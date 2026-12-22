@@ -7,6 +7,9 @@ const nextConfig = {
   turbopack: {
     root: __dirname,
   },
+  experimental: {
+    agentUpgrade: "security",
+  },
   // TypeScript checking done separately via `bun run type-check`
   // Disabled in build to avoid OOM on large codebases
   typescript: {
