@@ -67,8 +67,8 @@
       "description": "Consultez l'historique de vos GU Coins gagnés et dépensés"
     },
     "feed": {
-      "title": "Fil d'actualité des amis",
-      "description": "Suivez l'activité de vos amis : reviews, posts, sessions de jeu et succès débloqués"
+      "title": "Fil d'actualité",
+      "description": "Suivez l'activité de vos amis et abonnements : bibliothèque, avis, commentaires, temps de jeu et succès"
     }
   },
   "header": {
@@ -551,6 +551,7 @@
       "library": {
         "myLibrary": "Ma bibliothèque",
         "backlog": "Mon backlog",
+        "wishlist": "Ma liste de souhaits",
         "collections": "Mes collections",
         "favoriteCharacters": "Personnages favoris",
         "connections": "Connexions & sync"
@@ -588,6 +589,12 @@
     }
   },
   "common": {
+    "datePicker": {
+      "openCalendar": "Choisir une date",
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "today": "Aujourd'hui"
+    },
     "loading": "Chargement...",
     "error": "Une erreur est survenue",
     "retry": "Réessayer",
@@ -876,8 +883,8 @@
       "following": "Abonnements"
     },
     "feed": {
-      "feedLabel": "Fil d'actualité des abonnements",
-      "empty": "Abonnez-vous à des joueurs pour voir leurs activités ici."
+      "feedLabel": "Fil d'actualité des amis et abonnements",
+      "empty": "Ajoutez des amis ou abonnez-vous à des joueurs pour voir leur activité ici."
     },
     "library": {
       "empty": "Bibliothèque vide",
@@ -1170,9 +1177,34 @@
       "title": "Ajouter un jeu à votre bibliothèque",
       "addButton": "Ajouter à la bibliothèque"
     },
+    "wishlist": {
+      "open": "Ma liste de souhaits",
+      "kicker": "Liste de souhaits",
+      "titlePrefix": "Les jeux qui te",
+      "titleAccent": "font envie",
+      "subtitle": "Les jeux que tu aimerais faire mais que tu n'as pas encore achetés. Reviens ici quand tu cherches ton prochain achat.",
+      "metaTitle": "Ma liste de souhaits",
+      "metaDescription": "Les jeux que tu as envie de jouer mais que tu n'as pas encore achetés.",
+      "backToLibrary": "Retour à ma bibliothèque",
+      "count": "{count, plural, one {# jeu souhaité} other {# jeux souhaités}}",
+      "markOwnedLabel": "J'ai acheté {title} : le passer dans ma bibliothèque",
+      "markedOwned": "{title} ajouté à ta bibliothèque",
+      "removeLabel": "Retirer {title} de ma liste de souhaits",
+      "removed": "{title} retiré de ta liste de souhaits",
+      "error": "Impossible de modifier ta liste de souhaits, réessaie.",
+      "empty": {
+        "title": "Ta liste de souhaits est vide",
+        "description": "Ajoute les jeux qui te font envie depuis leur page avec « Ajouter à ma liste de souhaits » et retrouve-les ici au moment d'acheter.",
+        "exploreGames": "Explorer les jeux"
+      },
+      "authRequired": {
+        "title": "Ta liste de souhaits t'attend",
+        "description": "Connecte-toi pour garder une trace des jeux que tu veux acheter.",
+        "signIn": "Se connecter"
+      }
+    },
     "backlog": {
       "openManager": "Gérer mon backlog",
-      "backToLibrary": "Retour à la bibliothèque",
       "kicker": "Backlog",
       "titlePrefix": "Quelle est ta prochaine",
       "titleAccent": "partie ?",
@@ -1271,8 +1303,13 @@
     "readMore": "Découvrir",
     "quickAdd": {
       "add": "Ajouter {title} à ma bibliothèque",
-      "inLibrary": "{title} est dans ta bibliothèque",
-      "error": "Impossible d'ajouter ce jeu à ta bibliothèque, réessaie."
+      "remove": "Retirer {title} de ma bibliothèque",
+      "error": "Impossible d'ajouter ce jeu à ta bibliothèque, réessaie.",
+      "removeError": "Impossible de retirer ce jeu de ta bibliothèque, réessaie.",
+      "wishlistAdd": "Ajouter {title} à ma liste de souhaits",
+      "wishlistRemove": "Retirer {title} de ma liste de souhaits",
+      "wishlistError": "Impossible d'ajouter ce jeu à ta liste de souhaits, réessaie.",
+      "wishlistRemoveError": "Impossible de retirer ce jeu de ta liste de souhaits, réessaie."
     },
     "noGamesFound": "Aucun jeu trouvé",
     "modifySearch": "Essayez de modifier vos critères de recherche ou explorez d'autres catégories",
@@ -1305,10 +1342,6 @@
     "noResults": "Aucun jeu trouvé",
     "seeAll": "Voir tous les résultats",
     "loading": "Chargement...",
-    "source": {
-      "local": "En bibliothèque",
-      "igdb": "IGDB"
-    },
     "importing": "Import en cours...",
     "importError": "Échec de l'import"
   },
@@ -1526,6 +1559,7 @@
       "heroPlatformsCount": "{count} plateformes",
       "heroPlatformsOne": "1 plateforme",
       "libraryAdd": "Ajouter à la bibliothèque",
+      "wishlistAdd": "Ajouter à ma liste de souhaits",
       "liveTicker": "{players} en jeu · {streams} streams · {tournaments} tournois cette semaine",
       "score": "Score",
       "from": "À partir de",
@@ -1541,6 +1575,19 @@
         "excellent": "Excellent — largement acclamé par la presse et les joueurs.",
         "good": "Bon — solides recommandations de la presse.",
         "mixed": "Mitigé — consultez plusieurs avis avant de vous lancer."
+      },
+      "mediaViewer": {
+        "label": "Visionneuse de médias",
+        "moreScreenshots": "Autres captures",
+        "moreVideos": "Autres vidéos",
+        "openImage": "Agrandir la capture {index} sur {total}",
+        "playVideo": "Lire la vidéo : {title}",
+        "openVideo": "Ouvrir la vidéo",
+        "counter": "{index} / {total}",
+        "goTo": "Afficher le média {index} sur {total}",
+        "previous": "Média précédent",
+        "next": "Média suivant",
+        "close": "Fermer la visionneuse"
       },
       "sections": {
         "about": "À propos",
@@ -1579,13 +1626,14 @@
       },
       "universe": {
         "sheet": "Classification",
+        "genres": "Genre",
         "franchises": "Franchise",
         "themes": "Thèmes",
         "gameModes": "Modes de jeu",
         "perspectives": "Perspective",
         "engines": "Moteur",
         "multiplayer": "Multijoueur",
-        "multiplayerPlatforms": "Détails IGDB pour : {platforms}",
+        "multiplayerPlatforms": "Plateformes concernées : {platforms}",
         "upToPlayers": "Jusqu'à {count, plural, one {# joueur} other {# joueurs}}",
         "websites": "Liens",
         "opensInNewTab": "(s'ouvre dans un nouvel onglet)",
@@ -1836,7 +1884,7 @@
       "syncLibrary": "Synchroniser la bibliothèque",
       "syncDone": "Bibliothèque synchronisée",
       "syncSummary": "{matched}/{total} jeux associés ({unmatched} non trouvés)",
-      "syncImported": "{imported} nouveaux jeux importés depuis IGDB",
+      "syncImported": "{imported} nouveaux jeux ajoutés au catalogue",
       "syncPrivateProfile": "Votre profil Steam est privé — rendez-le public pour synchroniser",
       "syncEmpty": "Aucun jeu trouvé dans votre bibliothèque Steam",
       "syncUnavailable": "Synchronisation de bibliothèque non disponible pour cette plateforme",
@@ -1853,7 +1901,7 @@
         "starting": "Démarrage…",
         "fetching": "Récupération de la bibliothèque…",
         "resolving": "Association des jeux…",
-        "importing": "Import de nouveaux jeux depuis IGDB…",
+        "importing": "Ajout de nouveaux jeux au catalogue…",
         "saving": "Enregistrement…",
         "done": "Terminé",
         "failed": "Échec"
@@ -3889,7 +3937,7 @@
       "notePlaceholder": "Ajouter une note (optionnel)...",
       "addButton": "Ajouter à la collection",
       "adding": "Ajout en cours...",
-      "importing": "Import depuis IGDB...",
+      "importing": "Ajout en cours...",
       "changeGame": "Changer"
     },
     "actions": {
@@ -4077,7 +4125,7 @@
       "kicker": "Communauté",
       "titlePrefix": "Vos",
       "titleAccent": "groupes",
-      "subtitle": "Les groupes sont invite-only : rejoignez-les uniquement sur invitation d'un membre, ou créez le vôtre et invitez qui vous voulez (jusqu'à 50 membres).",
+      "subtitle": "Des espaces privés, accessibles sur invitation uniquement. Rejoignez un groupe lorsqu'un membre vous y invite, ou créez le vôtre et invitez jusqu'à 50 membres.",
       "createButton": "Créer un groupe",
       "myGroupsKicker": "Mes groupes",
       "errorLoading": "Impossible de charger les groupes. Veuillez réessayer.",
@@ -4320,7 +4368,7 @@
       "empty": "Aucun genre dans la bibliothèque"
     },
     "platformDistribution": {
-      "title": "Répartition par plateforme",
+      "title": "Top 5 plateformes",
       "empty": "Aucune donnée de plateforme. Ajoutez des jeux à votre bibliothèque pour voir la répartition par plateforme."
     },
     "completion": {
@@ -4391,7 +4439,12 @@
       "averageDuration": "Durée moyenne",
       "longestSession": "Plus longue session",
       "minutes": "min",
-      "sessionsCount": "sessions",
+      "last30Days": "Sur les 30 derniers jours",
+      "tooltipSessions": "{count, plural, one {# session} other {# sessions}}",
+      "tooltipTotalTime": "Temps total : {duration}",
+      "durationMinutes": "{minutes} min",
+      "durationHours": "{hours} h",
+      "durationHoursMinutes": "{hours} h {minutes} min",
       "days": {
         "monday": "Lun",
         "tuesday": "Mar",
@@ -4408,6 +4461,7 @@
       "addGoal": "Ajouter un objectif",
       "deleteGoal": "Supprimer",
       "completed": "Terminé",
+      "expired": "Expiré",
       "deadline": "Échéance",
       "targetValue": "Valeur cible",
       "goalTypes": {
@@ -4974,7 +5028,6 @@
     "kicker": "À la une",
     "title": "Tendances",
     "subtitle": "Découvrez les jeux les plus populaires du moment",
-    "count": "{count} jeux",
     "sections": {
       "trendingNow": "Tendances du moment",
       "mostViewed": "Les plus vus",
@@ -5051,9 +5104,8 @@
       "dismissed": "<game>{title}</game> ne te sera plus proposé.",
       "undo": "Annuler",
       "dismissError": "Impossible d'enregistrer ton choix, réessaie.",
-      "addToLibrary": "Ajouter {title} à ma bibliothèque",
       "added": "<game>{title}</game> a été ajouté à ta bibliothèque.",
-      "addError": "Impossible d'ajouter ce jeu à ta bibliothèque, réessaie.",
+      "wishlisted": "<game>{title}</game> a été ajouté à ta liste de souhaits.",
       "error": "Les recommandations sont indisponibles pour le moment."
     },
     "friendsActivity": {
@@ -5076,6 +5128,9 @@
   "coaching": {
     "settings": {
       "title": "Espace Coach",
+      "kicker": "Coaching",
+      "titlePrefix": "Espace",
+      "titleAccent": "coach",
       "subtitle": "Gérez votre profil coach, vos jeux et vos tarifs",
       "loginRequired": "Connectez-vous pour accéder à votre espace coach.",
       "login": "Se connecter",
@@ -5196,8 +5251,12 @@
     },
     "hub": {
       "title": "Coaching",
+      "kicker": "Coaching",
+      "titlePrefix": "Trouvez votre",
+      "titleAccent": "coach",
       "subtitle": "Trouvez le coach idéal pour progresser dans vos jeux préférés",
       "searchPlaceholder": "Rechercher un coach...",
+      "sortLabel": "Trier par",
       "sortRating": "Meilleure note",
       "sortSessions": "Plus de sessions",
       "sortPrice": "Prix croissant",
@@ -5211,6 +5270,11 @@
     },
     "sessions": {
       "title": "Mes sessions",
+      "kicker": "Coaching",
+      "titlePrefix": "Mes",
+      "titleAccent": "sessions",
+      "subtitle": "Suivez vos sessions de coaching, en tant qu'élève ou en tant que coach : confirmations, paiements et échanges.",
+      "roleLabel": "Affichage",
       "role": {
         "student": "En tant qu'élève",
         "coach": "En tant que coach"
@@ -5432,6 +5496,7 @@
       "metaDescription": "Découvrez les joueurs esport professionnels, leurs équipes et palmarès",
       "detailMetaTitle": "Fiche Joueur Esport",
       "title": "Joueurs Esport Pro",
+      "listingKicker": "Scène compétitive",
       "subtitle": "Joueurs professionnels de la scène compétitive",
       "searchPlaceholder": "Rechercher un joueur...",
       "noPlayers": "Aucun joueur trouvé",
@@ -5439,7 +5504,8 @@
       "loadError": "Impossible de charger les détails du joueur",
       "totalPlayers": "{count, plural, =0 {Aucun joueur} =1 {1 joueur} other {# joueurs}}",
       "matchingPlayers": "{count, plural, =0 {Aucun joueur correspondant} =1 {1 joueur correspondant} other {# joueurs correspondants}}",
-      "allGames": "Tous les jeux",
+      "gamesSection": "Jeux",
+      "gamesAvailable": "{count, plural, =1 {1 disponible} other {# disponibles}}",
       "about": "À propos",
       "fullName": "Nom complet",
       "role": "Rôle",
@@ -5528,9 +5594,9 @@
   },
   "feedPage": {
     "title": "Fil d'actualité",
-    "subtitle": "L'activité de vos amis en temps réel",
-    "empty": "Ajoutez des amis pour voir leur activité ici.",
-    "emptyFiltered": "Aucun de vos amis n'a encore publié ce type de contenu.",
+    "subtitle": "L'activité de vos amis et abonnements en temps réel",
+    "empty": "Ajoutez des amis ou abonnez-vous à des joueurs pour voir leur activité ici.",
+    "emptyFiltered": "Aucun de vos amis ou abonnements n'a encore publié ce type de contenu.",
     "errorTitle": "Une erreur est survenue",
     "errorDescription": "Impossible de charger le fil d'actualité. Veuillez réessayer.",
     "filters": {

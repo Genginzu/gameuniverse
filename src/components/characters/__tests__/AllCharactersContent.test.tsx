@@ -18,8 +18,10 @@ vi.mock("@/hooks/useCharacterFilters", () => ({
 vi.mock("@/components/providers/CharacterFavoriteStatusProvider", () => ({
   CharacterFavoriteStatusProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock("@/components/shared/EntityCard", () => ({
-  EntityCard: ({ entity }: { entity: CharacterSummary }) => <div>card:{entity.name}</div>,
+vi.mock("../CharacterCard", () => ({
+  CharacterCard: ({ character }: { character: CharacterSummary }) => (
+    <div>card:{character.name}</div>
+  ),
 }));
 vi.mock("@/components/shared/GridSkeleton", () => ({ GridSkeleton: () => <div>skeleton</div> }));
 vi.mock("../CharacterFilters", () => ({
@@ -70,13 +72,20 @@ describe("AllCharactersContent", () => {
     window.scrollTo = vi.fn();
   });
 
-  it("requests page 1 with no filters and renders the ISR data immediately", async () => {
+  it("renders the ISR data immediately without refetching page 1", async () => {
     respond("pending");
     renderContent({ locale: "en", initialData: { characters: [CHARACTER], pagination: PAGES } });
 
     expect(screen.getByText("card:Link")).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(requestedUrls()).toEqual([]);
+  });
+
+  it("requests page 1 with no filters when no server data was provided", async () => {
+    renderContent({ locale: "en" });
+
     await waitFor(() =>
-      expect(requestedUrls()).toEqual(["/api/characters?locale=en&page=1&limit=20"])
+      expect(requestedUrls()).toEqual(["/api/characters?locale=en&page=1&limit=24"])
     );
   });
 
@@ -87,7 +96,7 @@ describe("AllCharactersContent", () => {
 
     await waitFor(() =>
       expect(requestedUrls()).toContain(
-        "/api/characters?locale=fr&page=1&limit=20&roles=protagonist&platforms=pc"
+        "/api/characters?locale=fr&page=1&limit=24&roles=protagonist&platforms=pc"
       )
     );
     expect(await screen.findByText("card:Zelda")).toBeInTheDocument();
@@ -97,14 +106,14 @@ describe("AllCharactersContent", () => {
     renderContent();
     fireEvent.click(await screen.findByText("go-page-3"));
     await waitFor(() =>
-      expect(requestedUrls()).toContain("/api/characters?locale=fr&page=3&limit=20")
+      expect(requestedUrls()).toContain("/api/characters?locale=fr&page=3&limit=24")
     );
     expect(window.scrollTo).toHaveBeenCalled();
 
     fireEvent.click(screen.getByText("pick-role"));
     await waitFor(() =>
       expect(requestedUrls()).toContain(
-        "/api/characters?locale=fr&page=1&limit=20&roles=protagonist"
+        "/api/characters?locale=fr&page=1&limit=24&roles=protagonist"
       )
     );
   });

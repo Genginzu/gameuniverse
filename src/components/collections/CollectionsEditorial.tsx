@@ -17,6 +17,7 @@ import { Icon } from "@iconify/react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { KickerLabel } from "@/components/shared/KickerLabel";
+import { EditorialPageHeader } from "@/components/shared/EditorialPageHeader";
 import { EditorialContainer } from "@/components/layout/editorial/EditorialContainer";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -62,32 +63,30 @@ export function CollectionsEditorial() {
     <section className="w-full">
       <EditorialContainer>
         {/* Hero */}
-        <header className="mb-12 grid grid-cols-1 gap-4 lg:grid-cols-[5fr_7fr] lg:items-end lg:gap-12">
-          <div>
-            <KickerLabel>{t("kicker")}</KickerLabel>
-            <h1 className="mt-2 font-display text-[clamp(2rem,4vw+1rem,3.5rem)] leading-[1.05] font-bold tracking-tight text-white">
-              {t("titlePrefix")} <span className="text-editorial-accent">{t("titleAccent")}</span>
-            </h1>
-            <p className="text-editorial-muted mt-4 max-w-[60ch] text-base">{t("subtitle")}</p>
-          </div>
-
-          <div className="border-editorial-line grid grid-cols-2 gap-6 border-y py-6 md:grid-cols-3">
-            <Stat label={t("stats.collections")} value={String(stats.totalCollections)} accent />
-            <Stat label={t("stats.games")} value={String(stats.totalGames)} />
-            <Stat
-              label={t("stats.largest")}
-              value={
-                stats.largest ? (
-                  <span className="font-display text-xl leading-tight font-bold text-white line-clamp-2">
-                    {stats.largest.name}
-                  </span>
-                ) : (
-                  "—"
-                )
-              }
-            />
-          </div>
-        </header>
+        <EditorialPageHeader
+          kicker={t("kicker")}
+          title={t("titlePrefix")}
+          titleAccent={t("titleAccent")}
+          subtitle={t("subtitle")}
+          aside={
+            <div className="border-editorial-line grid grid-cols-2 gap-6 border-y py-6 md:grid-cols-3">
+              <Stat label={t("stats.collections")} value={String(stats.totalCollections)} accent />
+              <Stat label={t("stats.games")} value={String(stats.totalGames)} />
+              <Stat
+                label={t("stats.largest")}
+                value={
+                  stats.largest ? (
+                    <span className="font-display line-clamp-2 text-xl leading-tight font-bold text-white">
+                      {stats.largest.name}
+                    </span>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
+            </div>
+          }
+        />
 
         {/* Controls */}
         {!user ? (
@@ -101,7 +100,7 @@ export function CollectionsEditorial() {
                 <button
                   type="button"
                   onClick={() => setIsOpen(true)}
-                  className="btn-filled inline-flex h-14 items-center justify-center gap-2 rounded-[14px] px-6 text-[0.95rem] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
+                  className="btn-filled inline-flex h-14 items-center justify-center gap-2 rounded-md px-6 text-[0.95rem] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
                 >
                   <Icon icon="lucide:plus" className="h-4 w-4" aria-hidden="true" />
                   {t("createButton")}
@@ -153,13 +152,13 @@ function CollectionsAuthRequired() {
   const t = useTranslations("collections.editorial");
 
   return (
-    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-5 rounded-3xl border px-8 py-16 text-center">
+    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-5 rounded-lg border px-8 py-16 text-center">
       <div className="bg-editorial-accent/15 text-editorial-accent grid size-16 place-items-center rounded-full">
         <Icon icon="lucide:lock" className="h-7 w-7" aria-hidden="true" />
       </div>
       <h3 className="font-display text-2xl font-bold text-white">{t("authRequired.title")}</h3>
       <p className="text-editorial-muted max-w-[50ch]">{t("authRequired.description")}</p>
-      <Button asChild>
+      <Button asChild className="rounded-md">
         <Link href="/auth">
           <Icon icon="lucide:log-in" className="mr-2 h-4 w-4" aria-hidden="true" />
           {t("authRequired.signIn")}
@@ -173,13 +172,13 @@ function CollectionsEmptyState({ onCreate }: { onCreate: () => void }) {
   const t = useTranslations("collections.editorial");
 
   return (
-    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-5 rounded-3xl border px-8 py-16 text-center">
+    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-5 rounded-lg border px-8 py-16 text-center">
       <div className="bg-editorial-accent/15 text-editorial-accent grid size-16 place-items-center rounded-full">
         <Icon icon="lucide:layers" className="h-7 w-7" aria-hidden="true" />
       </div>
       <h3 className="font-display text-2xl font-bold text-white">{t("empty.title")}</h3>
       <p className="text-editorial-muted max-w-[50ch]">{t("empty.description")}</p>
-      <Button onClick={onCreate}>
+      <Button onClick={onCreate} className="rounded-md">
         <Icon icon="lucide:plus" className="mr-2 h-4 w-4" aria-hidden="true" />
         {t("empty.cta")}
       </Button>

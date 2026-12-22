@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { KickerLabel } from "@/components/shared/KickerLabel";
+import { EditorialPageHeader } from "@/components/shared/EditorialPageHeader";
 import { EditorialContainer } from "@/components/layout/editorial/EditorialContainer";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -26,22 +26,16 @@ export function FriendsPageContent() {
     <section className="w-full">
       <EditorialContainer>
         {/* Hero */}
-        <header className="mb-10">
-          <KickerLabel>{t("title")}</KickerLabel>
-          <h1 className="mt-2 font-display text-[clamp(2rem,4vw+1rem,3.5rem)] leading-[1.05] font-bold tracking-tight text-white">
-            {t("title")}
-          </h1>
-          <p className="text-editorial-muted mt-4 max-w-[60ch] text-base">{t("subtitle")}</p>
-        </header>
+        <EditorialPageHeader kicker={t("title")} title={t("title")} subtitle={t("subtitle")} />
 
         {/* Content */}
         {authLoading ? null : !user ? (
-          <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-4 rounded-3xl border px-8 py-16 text-center">
+          <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-4 rounded-lg border px-8 py-16 text-center">
             <h2 className="font-display text-2xl font-bold text-white">
               {t("authRequired.title")}
             </h2>
             <p className="text-editorial-muted max-w-[50ch]">{t("authRequired.description")}</p>
-            <Button asChild>
+            <Button asChild className="rounded-md">
               <Link href="/auth">{t("authRequired.signIn")}</Link>
             </Button>
           </div>

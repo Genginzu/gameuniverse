@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import type { CollectionDetail as CollectionDetailType } from "@/types/collection";
-import Image from "next/image";
+import { AppImage } from "@/components/ui/app-image";
 import { CollectionGameCard } from "./CollectionGameCard";
 
 interface CollectionDetailProps {
@@ -69,7 +69,7 @@ function OwnerBadge({ owner }: { owner: CollectionDetailType["owner"] }) {
   return (
     <div className="flex items-center gap-2">
       {owner.avatarUrl ? (
-        <Image
+        <AppImage
           src={owner.avatarUrl}
           alt={ownerName}
           width={24}
@@ -91,7 +91,7 @@ function EmptyState() {
   const t = useTranslations("collections.detail");
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-gray-300 py-10 text-center dark:border-gray-600">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-gray-300 py-10 text-center dark:border-gray-600">
       <svg
         className="mb-3 h-8 w-8 text-gray-400 dark:text-gray-500"
         fill="none"

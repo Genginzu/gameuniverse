@@ -67,8 +67,8 @@
       "description": "View your GU Coins earning and spending history"
     },
     "feed": {
-      "title": "Friends Activity Feed",
-      "description": "Follow your friends' activity: reviews, posts, gaming sessions and unlocked achievements"
+      "title": "Activity Feed",
+      "description": "Follow your friends' and subscriptions' activity: library, reviews, comments, playtime and achievements"
     }
   },
   "header": {
@@ -551,6 +551,7 @@
       "library": {
         "myLibrary": "My library",
         "backlog": "My backlog",
+        "wishlist": "My wishlist",
         "collections": "My collections",
         "favoriteCharacters": "Favorite characters",
         "connections": "Connections & sync"
@@ -588,6 +589,12 @@
     }
   },
   "common": {
+    "datePicker": {
+      "openCalendar": "Choose a date",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "today": "Today"
+    },
     "loading": "Loading...",
     "error": "An error occurred",
     "retry": "Retry",
@@ -876,8 +883,8 @@
       "following": "Following"
     },
     "feed": {
-      "feedLabel": "Subscribed feed",
-      "empty": "Subscribe to players to see their activity here."
+      "feedLabel": "Friends and subscriptions feed",
+      "empty": "Add friends or subscribe to players to see their activity here."
     },
     "library": {
       "empty": "Empty library",
@@ -1170,9 +1177,34 @@
       "title": "Add a game to your library",
       "addButton": "Add to library"
     },
+    "wishlist": {
+      "open": "My wishlist",
+      "kicker": "Wishlist",
+      "titlePrefix": "The games you",
+      "titleAccent": "want",
+      "subtitle": "Games you'd like to play but haven't bought yet. Come back here when you're looking for your next purchase.",
+      "metaTitle": "My wishlist",
+      "metaDescription": "The games you want to play but haven't bought yet.",
+      "backToLibrary": "Back to my library",
+      "count": "{count, plural, one {# game wished} other {# games wished}}",
+      "markOwnedLabel": "I bought {title}: move it to my library",
+      "markedOwned": "{title} moved to your library",
+      "removeLabel": "Remove {title} from my wishlist",
+      "removed": "{title} removed from your wishlist",
+      "error": "Unable to update your wishlist, please try again.",
+      "empty": {
+        "title": "Your wishlist is empty",
+        "description": "Add the games you'd like to play from their page with \"Add to wishlist\" and find them here when it's time to buy.",
+        "exploreGames": "Browse games"
+      },
+      "authRequired": {
+        "title": "Your wishlist is waiting for you",
+        "description": "Sign in to keep track of the games you want to buy.",
+        "signIn": "Sign in"
+      }
+    },
     "backlog": {
       "openManager": "Manage my backlog",
-      "backToLibrary": "Back to library",
       "kicker": "Backlog",
       "titlePrefix": "What's your next",
       "titleAccent": "game?",
@@ -1271,8 +1303,13 @@
     "readMore": "Discover",
     "quickAdd": {
       "add": "Add {title} to my library",
-      "inLibrary": "{title} is in your library",
-      "error": "Unable to add this game to your library, please try again."
+      "remove": "Remove {title} from my library",
+      "error": "Unable to add this game to your library, please try again.",
+      "removeError": "Unable to remove this game from your library, please try again.",
+      "wishlistAdd": "Add {title} to my wishlist",
+      "wishlistRemove": "Remove {title} from my wishlist",
+      "wishlistError": "Unable to add this game to your wishlist, please try again.",
+      "wishlistRemoveError": "Unable to remove this game from your wishlist, please try again."
     },
     "noGamesFound": "No games found",
     "modifySearch": "Try modifying your search criteria or explore other categories",
@@ -1305,10 +1342,6 @@
     "noResults": "No games found",
     "seeAll": "See all results",
     "loading": "Loading...",
-    "source": {
-      "local": "In library",
-      "igdb": "IGDB"
-    },
     "importing": "Importing...",
     "importError": "Import failed"
   },
@@ -1526,6 +1559,7 @@
       "heroPlatformsCount": "{count} platforms",
       "heroPlatformsOne": "1 platform",
       "libraryAdd": "Add to library",
+      "wishlistAdd": "Add to wishlist",
       "liveTicker": "{players} playing now · {streams} streams · {tournaments} tournaments this week",
       "score": "Score",
       "from": "From",
@@ -1541,6 +1575,19 @@
         "excellent": "Excellent — broadly acclaimed by press and players.",
         "good": "Good — solid recommendations from the press.",
         "mixed": "Mixed — read multiple reviews before committing."
+      },
+      "mediaViewer": {
+        "label": "Media viewer",
+        "moreScreenshots": "More screenshots",
+        "moreVideos": "More videos",
+        "openImage": "Enlarge screenshot {index} of {total}",
+        "playVideo": "Play video: {title}",
+        "openVideo": "Open video",
+        "counter": "{index} / {total}",
+        "goTo": "Show media {index} of {total}",
+        "previous": "Previous media",
+        "next": "Next media",
+        "close": "Close viewer"
       },
       "sections": {
         "about": "About",
@@ -1579,13 +1626,14 @@
       },
       "universe": {
         "sheet": "Classification",
+        "genres": "Genre",
         "franchises": "Franchise",
         "themes": "Themes",
         "gameModes": "Game modes",
         "perspectives": "Perspective",
         "engines": "Engine",
         "multiplayer": "Multiplayer",
-        "multiplayerPlatforms": "IGDB details for: {platforms}",
+        "multiplayerPlatforms": "Platforms: {platforms}",
         "upToPlayers": "Up to {count, plural, one {# player} other {# players}}",
         "websites": "Links",
         "opensInNewTab": "(opens in a new tab)",
@@ -1836,7 +1884,7 @@
       "syncLibrary": "Sync library",
       "syncDone": "Library synced",
       "syncSummary": "{matched}/{total} games matched ({unmatched} not found)",
-      "syncImported": "{imported} new games imported from IGDB",
+      "syncImported": "{imported} new games added to the catalogue",
       "syncPrivateProfile": "Your Steam profile is private — make it public to sync",
       "syncEmpty": "No games found in your Steam library",
       "syncUnavailable": "Library sync isn't available for this platform",
@@ -1853,7 +1901,7 @@
         "starting": "Starting…",
         "fetching": "Fetching your library…",
         "resolving": "Matching games…",
-        "importing": "Importing new games from IGDB…",
+        "importing": "Adding new games to the catalogue…",
         "saving": "Saving…",
         "done": "Done",
         "failed": "Failed"
@@ -3886,7 +3934,7 @@
       "notePlaceholder": "Add a note (optional)...",
       "addButton": "Add to collection",
       "adding": "Adding...",
-      "importing": "Importing from IGDB...",
+      "importing": "Adding...",
       "changeGame": "Change"
     },
     "actions": {
@@ -4074,7 +4122,7 @@
       "kicker": "Community",
       "titlePrefix": "Your",
       "titleAccent": "groups",
-      "subtitle": "Groups are invite-only: join one when a member invites you, or create your own and invite whoever you want (up to 50 members).",
+      "subtitle": "Private spaces, by invitation only. Join a group when a member invites you, or create your own and invite up to 50 members.",
       "createButton": "Create a group",
       "myGroupsKicker": "My groups",
       "errorLoading": "Unable to load groups. Please try again.",
@@ -4317,7 +4365,7 @@
       "empty": "No genres in library"
     },
     "platformDistribution": {
-      "title": "Platform Distribution",
+      "title": "Top 5 platforms",
       "empty": "No platform data. Add games to your library to see platform distribution."
     },
     "completion": {
@@ -4388,7 +4436,12 @@
       "averageDuration": "Average Duration",
       "longestSession": "Longest Session",
       "minutes": "min",
-      "sessionsCount": "sessions",
+      "last30Days": "Over the last 30 days",
+      "tooltipSessions": "{count, plural, one {# session} other {# sessions}}",
+      "tooltipTotalTime": "Total time: {duration}",
+      "durationMinutes": "{minutes} min",
+      "durationHours": "{hours} h",
+      "durationHoursMinutes": "{hours} h {minutes} min",
       "days": {
         "monday": "Mon",
         "tuesday": "Tue",
@@ -4405,6 +4458,7 @@
       "addGoal": "Add Goal",
       "deleteGoal": "Delete",
       "completed": "Completed",
+      "expired": "Expired",
       "deadline": "Deadline",
       "targetValue": "Target Value",
       "goalTypes": {
@@ -4971,7 +5025,6 @@
     "kicker": "Spotlight",
     "title": "Trending",
     "subtitle": "Discover the most popular games right now",
-    "count": "{count} games",
     "sections": {
       "trendingNow": "Trending Now",
       "mostViewed": "Most Viewed",
@@ -5048,9 +5101,8 @@
       "dismissed": "<game>{title}</game> won't be suggested again.",
       "undo": "Undo",
       "dismissError": "Unable to save your choice, please try again.",
-      "addToLibrary": "Add {title} to my library",
       "added": "<game>{title}</game> was added to your library.",
-      "addError": "Unable to add this game to your library, please try again.",
+      "wishlisted": "<game>{title}</game> was added to your wishlist.",
       "error": "Recommendations are unavailable right now."
     },
     "friendsActivity": {
@@ -5073,6 +5125,9 @@
   "coaching": {
     "settings": {
       "title": "Coach Settings",
+      "kicker": "Coaching",
+      "titlePrefix": "Coach",
+      "titleAccent": "settings",
       "subtitle": "Manage your coach profile, games and pricing",
       "loginRequired": "Log in to access your coach settings.",
       "login": "Log in",
@@ -5193,8 +5248,12 @@
     },
     "hub": {
       "title": "Coaching",
+      "kicker": "Coaching",
+      "titlePrefix": "Find your",
+      "titleAccent": "coach",
       "subtitle": "Find the perfect coach to level up in your favorite games",
       "searchPlaceholder": "Search for a coach...",
+      "sortLabel": "Sort by",
       "sortRating": "Best rated",
       "sortSessions": "Most sessions",
       "sortPrice": "Lowest price",
@@ -5208,6 +5267,11 @@
     },
     "sessions": {
       "title": "My Sessions",
+      "kicker": "Coaching",
+      "titlePrefix": "My",
+      "titleAccent": "sessions",
+      "subtitle": "Track your coaching sessions, as a student or as a coach: confirmations, payments and conversations.",
+      "roleLabel": "View",
       "role": {
         "student": "As student",
         "coach": "As coach"
@@ -5427,6 +5491,7 @@
       "metaDescription": "Discover professional esport players, their teams and achievements",
       "detailMetaTitle": "Esport Player Profile",
       "title": "Pro Esport Players",
+      "listingKicker": "Competitive scene",
       "subtitle": "Professional players from the competitive scene",
       "searchPlaceholder": "Search for a player...",
       "noPlayers": "No players found",
@@ -5434,7 +5499,8 @@
       "loadError": "Failed to load player details",
       "totalPlayers": "{count, plural, =0 {No players} =1 {1 player} other {# players}}",
       "matchingPlayers": "{count, plural, =0 {No matching players} =1 {1 matching player} other {# matching players}}",
-      "allGames": "All games",
+      "gamesSection": "Games",
+      "gamesAvailable": "{count, plural, =1 {1 available} other {# available}}",
       "about": "About",
       "fullName": "Full name",
       "role": "Role",
@@ -5523,9 +5589,9 @@
   },
   "feedPage": {
     "title": "Activity Feed",
-    "subtitle": "Your friends' activity in real time",
-    "empty": "Add friends to see their activity here.",
-    "emptyFiltered": "None of your friends have posted this type of content yet.",
+    "subtitle": "Your friends' and subscriptions' activity in real time",
+    "empty": "Add friends or subscribe to players to see their activity here.",
+    "emptyFiltered": "None of your friends or subscriptions have posted this type of content yet.",
     "errorTitle": "An error occurred",
     "errorDescription": "Failed to load the activity feed. Please try again.",
     "filters": {

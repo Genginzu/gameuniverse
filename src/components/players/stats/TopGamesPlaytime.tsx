@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import type { PlaytimeGameEntry } from "@/types/dashboard-stats";
-import Image from "next/image";
+import { AppImage } from "@/components/ui/app-image";
 import { formatLocalizedNumber } from "@/lib/utils/statsFormatters";
 
 interface TopGamesPlaytimeProps {
@@ -20,7 +20,7 @@ export function TopGamesPlaytime({ games, locale }: TopGamesPlaytimeProps) {
   const maxHours = games[0].playTimeHours;
 
   return (
-    <div className="glass-card flex flex-1 flex-col rounded-xl p-5 transition-all duration-300">
+    <div className="glass-card flex flex-1 flex-col rounded-lg p-5 transition-all duration-300">
       <p className="mb-3 text-sm font-medium text-gray-500 dark:text-slate-400">
         {t("playtime.topGames")}
       </p>
@@ -36,7 +36,7 @@ export function TopGamesPlaytime({ games, locale }: TopGamesPlaytimeProps) {
               {/* Cover */}
               <div className="h-10 w-7 shrink-0 overflow-hidden rounded-md">
                 {game.coverImage ? (
-                  <Image
+                  <AppImage
                     src={game.coverImage}
                     alt={game.title}
                     width={28}

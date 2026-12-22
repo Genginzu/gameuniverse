@@ -17,6 +17,30 @@
   color: #fff;
 }
 
+/*
+ * Game accent scope: remaps the site colour tokens onto the game accent
+ * (`--accent-*` injected by <DynamicAccent>) so every neon glow, spotlight
+ * halo, CTA gradient and `palette-primary-*` utility of the page follows the
+ * cover colour. Also applied to portalled dialogs opened from the page.
+ */
+.editorial-game-detail,
+.editorial-game-accent-scope {
+  --neon-primary: var(--accent-rgb);
+  --color-editorial-accent: rgb(var(--accent-rgb));
+  --color-cta-from: var(--accent-400);
+  --color-cta-to: var(--accent-500);
+  --color-palette-primary-50: var(--accent-50);
+  --color-palette-primary-100: var(--accent-100);
+  --color-palette-primary-200: var(--accent-200);
+  --color-palette-primary-300: var(--accent-300);
+  --color-palette-primary-400: var(--accent-400);
+  --color-palette-primary-500: var(--accent-500);
+  --color-palette-primary-600: var(--accent-600);
+  --color-palette-primary-700: var(--accent-700);
+  --color-palette-primary-800: var(--accent-800);
+  --color-palette-primary-900: var(--accent-900);
+}
+
 .editorial-game-detail-section {
   margin: 0 auto;
   width: 100%;
@@ -226,6 +250,28 @@
   color: rgba(255, 255, 255, 0.8);
 }
 
+/* Clickable pill (links to the filtered games listing) — 44px touch target on mobile */
+.editorial-game-detail-pill.is-link {
+  min-height: 2.75rem;
+  text-decoration: none;
+  transition:
+    border-color 200ms ease,
+    color 200ms ease,
+    background-color 200ms ease;
+}
+
+@media (min-width: 768px) {
+  .editorial-game-detail-pill.is-link {
+    min-height: 0;
+  }
+}
+
+.editorial-game-detail-pill.is-link:hover {
+  border-color: rgb(var(--accent-rgb, var(--neon-primary)) / 0.55);
+  background: rgb(var(--accent-rgb, var(--neon-primary)) / 0.1);
+  color: rgb(var(--accent-rgb, var(--neon-primary)));
+}
+
 .editorial-game-detail-hero-actions {
   margin-top: 2.5rem;
   display: flex;
@@ -297,6 +343,13 @@
 .editorial-game-detail-cta-ghost:hover {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Neutral at rest, tinted with the game accent on hover (e.g. "Add my playtime") */
+.editorial-game-detail-cta-ghost.is-accent-hover:hover {
+  border-color: rgb(var(--accent-rgb, var(--neon-primary)) / 0.55);
+  background: rgb(var(--accent-rgb, var(--neon-primary)) / 0.14);
+  color: rgb(var(--accent-rgb, var(--neon-primary)));
 }
 
 /* Active state (e.g. game already in library) — accent-tinted */
@@ -415,20 +468,6 @@
   font-size: 1.05rem;
   line-height: 1.65;
   color: rgba(255, 255, 255, 0.78);
-}
-
-@media (min-width: 1024px) {
-  .editorial-game-detail-about-text {
-    columns: 2;
-    column-gap: 3rem;
-    column-fill: balance;
-    display: block;
-  }
-
-  .editorial-game-detail-about-text > * {
-    break-inside: avoid;
-    margin-bottom: 1.5rem;
-  }
 }
 
 .editorial-game-detail-about-lead {
@@ -698,7 +737,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0.875rem 0.25rem 0.25rem;
-  border-radius: 9999px;
+  border-radius: 0.375rem;
   border: 1px solid var(--editorial-line);
   background: rgba(255, 255, 255, 0.03);
 }
@@ -762,19 +801,6 @@
 @media (prefers-reduced-motion: reduce) {
   .editorial-game-detail-media-tile img {
     transition: none;
-  }
-}
-
-.editorial-game-detail-video-grid {
-  margin-top: 1rem;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 640px) {
-  .editorial-game-detail-video-grid {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1149,8 +1175,6 @@
 }
 
 /* ===== Rayons resserrés (cartes 0.5rem, boutons/pastilles 0.375rem) ===== */
-.editorial-game-detail .spotlight-card,
-.editorial-game-detail .editorial-card,
-.editorial-game-detail .editorial-card-skeleton {
+.editorial-game-detail .spotlight-card {
   border-radius: 0.5rem;
 }

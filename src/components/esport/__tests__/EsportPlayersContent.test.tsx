@@ -57,11 +57,12 @@ describe("EsportPlayersContent", () => {
   const renderContent = (initialData?: EsportPlayersData) =>
     render(<EsportPlayersContent initialData={initialData} />, { wrapper: createSWRWrapper() });
 
-  it("uses the ISR payload on the default view and loads the game chips", async () => {
+  it("uses the ISR payload on the default view without refetching it, and loads the game chips", async () => {
     renderContent(PLAYERS);
     expect(screen.getByText("player:Faker")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("filter"));
     expect(await screen.findByText("CS2")).toBeInTheDocument();
-    await waitFor(() => expect(playerUrls()).toEqual(["/api/esport/players"]));
+    expect(playerUrls()).toEqual([]);
   });
 
   it("resets to the first page in a single request when the game filter changes", async () => {
@@ -69,6 +70,7 @@ describe("EsportPlayersContent", () => {
     fireEvent.click(await screen.findByText("go-page-2"));
     await waitFor(() => expect(playerUrls()).toContain("/api/esport/players?page=2"));
 
+    fireEvent.click(screen.getByText("filter"));
     fireEvent.click(await screen.findByText("CS2"));
     await waitFor(() => expect(playerUrls()).toContain("/api/esport/players?game=CS2"));
     expect(playerUrls()).not.toContain("/api/esport/players?game=CS2&page=2");

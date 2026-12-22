@@ -53,10 +53,18 @@ describe("useListingQuery", () => {
       wrapper: createSWRWrapper(),
     });
 
-  it("serves the ISR fallback immediately on the default view and keys on the default URL", async () => {
+  it("serves the ISR fallback without refetching it after mount", async () => {
     const { result } = renderListing(FALLBACK);
 
     expect(result.current.data).toEqual(FALLBACK);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(result.current.isValidating).toBe(false);
+  });
+
+  it("fetches the default URL on mount when no server data was provided", async () => {
+    renderListing();
+
     await waitFor(() => expect(mockFetch).toHaveBeenCalled());
     expect(requestedUrls(mockFetch)[0]).toBe(
       buildDefaultListingUrl(gamesListing, { locale: "fr" })
@@ -91,6 +99,24 @@ describe("useListingQuery", () => {
       )
     );
     expect(requestedUrls(mockFetch).some((url) => url.includes("esport=true&page=3"))).toBe(false);
+  });
+
+  it("fetches page 1 when coming back to it after leaving the ISR view", async () => {
+    const { result } = renderListing(FALLBACK);
+
+    act(() => result.current.setPage(2));
+    await waitFor(() =>
+      expect(requestedUrls(mockFetch)).toContain(
+        "/api/games?locale=fr&page=2&limit=20&fields=description"
+      )
+    );
+
+    act(() => result.current.setPage(1));
+    await waitFor(() =>
+      expect(requestedUrls(mockFetch)).toContain(
+        buildDefaultListingUrl(gamesListing, { locale: "fr" })
+      )
+    );
   });
 
   it("restores the default filters on reset", () => {

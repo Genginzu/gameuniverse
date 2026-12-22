@@ -17,6 +17,7 @@ import { GameCardSkeleton } from "@/components/games/GameCardSkeleton";
 import { LibraryStatusProvider } from "@/components/providers/LibraryStatusProvider";
 import { useHorizontalWheelScroll } from "@/hooks/useHorizontalWheelScroll";
 import type { GameSummary } from "@/types/game";
+import type { QuickAddCallbacks } from "@/types/library";
 import { HOME_RAIL_ITEM as ITEM_CLASSES } from "./layout";
 
 export interface HomeRailItem {
@@ -24,6 +25,10 @@ export interface HomeRailItem {
   overlay?: GameCardOverlay;
   /** Controls layered over the card (positioned absolutely by the caller). */
   action?: ReactNode;
+  /** Buttons stacked above the quick add ones (rails with `quickAdd`). */
+  quickAddLeading?: ReactNode;
+  /** Caller reactions to the quick add of this card. */
+  quickAddCallbacks?: QuickAddCallbacks;
 }
 
 interface HomeGameRailProps {
@@ -41,8 +46,9 @@ interface HomeGameRailProps {
 
 const SKELETON_COUNT = 6;
 
+// pt-2/-mt-2: headroom for the card hover lift (translateY), which overflow-x-auto would clip.
 const RAIL_CLASSES =
-  "editorial-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pointer-fine:snap-none md:-mx-8 md:gap-5 md:px-8 lg:mx-0 lg:px-0";
+  "editorial-scrollbar -mx-4 -mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-2 pb-4 pointer-fine:snap-none md:-mx-8 md:gap-5 md:px-8 lg:mx-0 lg:px-0";
 
 /** Vertical separator announcing the suggestion cards that follow. */
 function SuggestionsSeparator({ label }: { label: string }) {
@@ -87,7 +93,10 @@ export function HomeGameRail({
 
   if (allItems.length === 0) return <>{empty}</>;
 
-  const renderItem = ({ game, overlay, action }: HomeRailItem, index: number) => (
+  const renderItem = (
+    { game, overlay, action, quickAddLeading, quickAddCallbacks }: HomeRailItem,
+    index: number
+  ) => (
     <li key={game.id} className={ITEM_CLASSES}>
       <GameCard
         game={game}
@@ -95,6 +104,8 @@ export function HomeGameRail({
         priority={index < priorityCount}
         actions={action}
         quickAdd={quickAdd}
+        quickAddLeading={quickAddLeading}
+        quickAddCallbacks={quickAddCallbacks}
       />
     </li>
   );

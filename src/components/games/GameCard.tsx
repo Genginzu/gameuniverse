@@ -27,16 +27,17 @@
  */
 
 import type { ReactNode } from "react";
-import Image from "next/image";
+import { AppImage } from "@/components/ui/app-image";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { getDistinctPlatformIcons } from "@/lib/utils/platform-icons";
 import { hasTopLeftBadges } from "@/lib/utils/gameCardBadges";
-import { toHiResCover } from "@/lib/utils/igdbImage";
+import { DEFAULT_GAME_COVER, toHiResCover } from "@/lib/utils/igdbImage";
 import { formatReleaseMonthYear } from "@/lib/utils/releaseMonthYear";
 import type { GameSummary } from "@/types/game";
+import type { QuickAddCallbacks } from "@/types/library";
 import { GameCardQuickAdd } from "./GameCardQuickAdd";
 import { MetascoreBadge } from "./MetascoreBadge";
 
@@ -72,6 +73,10 @@ interface GameCardProps {
    * for a signed-in player; disable it where every game is already owned.
    */
   quickAdd?: boolean;
+  /** Context-specific buttons stacked above the quick add ones (e.g. "not interested"). */
+  quickAddLeading?: ReactNode;
+  /** Caller reactions to a quick add (e.g. drop a recommendation from its rail). */
+  quickAddCallbacks?: QuickAddCallbacks;
   /** Extra controls layered over the card (positioned by the caller); replaces the quick add. */
   actions?: ReactNode;
 }
@@ -84,6 +89,8 @@ export function GameCard({
   className = "",
   overlay,
   quickAdd = true,
+  quickAddLeading,
+  quickAddCallbacks,
   actions,
 }: GameCardProps) {
   return (
@@ -96,6 +103,8 @@ export function GameCard({
             gameId={game.id}
             title={game.title}
             belowBadges={hasTopLeftBadges(game, overlay)}
+            leading={quickAddLeading}
+            callbacks={quickAddCallbacks}
           />
         ))}
     </div>
@@ -122,20 +131,14 @@ function GameCardLink({
       data-overlay={overlay?.type ?? "default"}
     >
       <div className="editorial-card-media">
-        {game.coverImage ? (
-          <Image
-            src={toHiResCover(game.coverImage)}
-            alt={game.title}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-            priority={priority}
-            className="editorial-card-image"
-          />
-        ) : (
-          <div className="editorial-card-placeholder">
-            <Icon icon="lucide:gamepad-2" className="size-12" aria-hidden />
-          </div>
-        )}
+        <AppImage
+          src={game.coverImage ? toHiResCover(game.coverImage) : DEFAULT_GAME_COVER}
+          alt={game.title}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          priority={priority}
+          className="editorial-card-image"
+        />
 
         {/* Gradient localisé sur la moitié basse pour la lisibilité du footer */}
         <div className="editorial-card-gradient" aria-hidden="true" />

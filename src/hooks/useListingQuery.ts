@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useReducer } from "react";
+import { useCallback, useReducer, useState } from "react";
 import useSWR from "swr";
 
 import { fetcher } from "@/lib/swr/fetcher";
@@ -28,11 +28,27 @@ export function useListingQuery<TFilters extends object, TData>(
   const context = { locale, pathParams };
   const key = buildListingUrl(resource, state, context);
 
+  // ISR data only describes the first render: once the user leaves the initial view, coming back
+  // to it (e.g. page 1) must fetch, otherwise keepPreviousData keeps showing the other page.
+  const [initialKey] = useState(key);
+  const [leftInitialView, setLeftInitialView] = useState(false);
+  if (!leftInitialView && key !== initialKey) setLeftInitialView(true);
+
+  const resolvedFallback = leftInitialView
+    ? undefined
+    : resolveListingFallback(resource, state, context, fallbackData);
+  const hasServerData = resolvedFallback !== undefined;
+
   const { data, error, isLoading, isValidating, mutate } = useSWR<TData>(key, fetcher, {
     revalidateOnFocus: false,
     keepPreviousData: true,
+    // Server-rendered (ISR) data is already fresh enough: don't refetch it right after hydration.
+    // revalidateIfStale also covers re-renders after mount (StrictMode re-runs effects with the
+    // latest render, where SWR no longer sees an "initial mount"). Filter/page changes still fetch.
+    revalidateOnMount: !hasServerData,
+    revalidateIfStale: !hasServerData,
     ...resource.swr,
-    fallbackData: resolveListingFallback(resource, state, context, fallbackData),
+    fallbackData: resolvedFallback,
   });
 
   const setFilters = useCallback(
