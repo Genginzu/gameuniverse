@@ -12,7 +12,7 @@ Un jeu souhaité est une ligne `user_library` avec `status = 'wishlist'`
 
 - absent du listing `/library` (`get_games_listing` avec `p_in_library`) et de
   ses statistiques (`get_user_library_stats`) — migration
-  `20261030000001_wishlist_out_of_library.sql` ;
+  `20261222000004_wishlist_out_of_library.sql` ;
 - absent du backlog (`/api/library/backlog`) ;
 - non compté pour les succès « bibliothèque » et sans récompense
   `library_game_added` à l'ajout.
