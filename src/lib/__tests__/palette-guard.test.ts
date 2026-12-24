@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { describe, it, expect } from "vitest";
 
@@ -28,11 +28,10 @@ const HEX_LITERAL = /#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?\b/g;
 const RGB_LITERAL = /rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/g;
 
 function listSourceFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((entry) => {
-    const fullPath = join(dir, entry);
-    if (statSync(fullPath).isDirectory())
-      return SKIPPED_DIRS.has(entry) ? [] : listSourceFiles(fullPath);
-    return EXTENSIONS.has(extname(entry)) ? [fullPath] : [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) return SKIPPED_DIRS.has(entry.name) ? [] : listSourceFiles(fullPath);
+    return EXTENSIONS.has(extname(entry.name)) ? [fullPath] : [];
   });
 }
 

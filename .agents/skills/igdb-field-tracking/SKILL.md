@@ -42,4 +42,4 @@ Full procedure: `.agents/steering/igdb-field-tracking.md`.
 5. Keep `TRACKABLE_PAYLOAD_KEYS` in
    `supabase/functions/_shared/webhook-diff-applier.ts` aligned (enforced by
    `registry.test.ts`).
-6. Run `bunx vitest run src/lib/services/igdb-fields/`.
+6. Run `bun run test src/lib/services/igdb-fields/`.

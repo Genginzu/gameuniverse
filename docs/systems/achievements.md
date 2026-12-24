@@ -172,8 +172,8 @@ La page affiche :
 bun run test:all
 
 # Lancer les tests property-based du level system
-bunx vitest run test/unit/lib/services/levelSystem.property.test.ts
+bun run test test/unit/lib/services/levelSystem.property.test.ts
 
 # Lancer les tests du moteur d'évaluation
-bunx vitest run test/unit/lib/services/achievementEngine.property.test.ts
+bun run test test/unit/lib/services/achievementEngine.property.test.ts
 ```

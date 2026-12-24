@@ -6,21 +6,21 @@ inclusion: always
 
 ## Stack technique
 
-| Techno        | Version/Détail                        |
-| ------------- | ------------------------------------- |
-| Framework     | Next.js 16 (App Router, React 19)     |
-| Runtime       | Bun                                   |
-| BDD           | Supabase (PostgreSQL)                 |
-| Styling       | Tailwind CSS 4 + glassmorphism        |
-| i18n          | next-intl (FR/EN)                     |
-| Data fetching | SWR (client), API routes (server)     |
-| Forms         | react-hook-form + Zod                 |
-| Tests         | Vitest + Testing Library + fast-check |
-| Icônes        | @iconify/react                        |
-| Rich text     | TipTap                                |
-| Charts        | Recharts                              |
-| Monitoring    | Sentry                                |
-| Hébergement   | Vercel                                |
+| Techno        | Version/Détail                                       |
+| ------------- | ---------------------------------------------------- |
+| Framework     | Next.js 16 (App Router, React 19)                    |
+| Runtime       | Bun                                                  |
+| BDD           | Supabase (PostgreSQL)                                |
+| Styling       | Tailwind CSS 4 + glassmorphism                       |
+| i18n          | next-intl (FR/EN)                                    |
+| Data fetching | SWR (client), API routes (server)                    |
+| Forms         | react-hook-form + Zod                                |
+| Tests         | bun test (API Vitest) + Testing Library + fast-check |
+| Icônes        | @iconify/react                                       |
+| Rich text     | TipTap                                               |
+| Charts        | Recharts                                             |
+| Monitoring    | Sentry                                               |
+| Hébergement   | Vercel                                               |
 
 ## Structure src/
 
@@ -133,7 +133,7 @@ GlobalSearchCharacterItem, Footer
 bun run dev          # Dev server
 bun run build        # Build production
 bun run lint         # bun lint (config : bunfig.toml [lint])
-bun run test:all     # Tous les tests Vitest
+bun run test:all     # Tous les tests (bun test, passes node + jsdom)
 bun run type-check   # TypeScript check
 bun run format       # bun fmt
 bun run supabase:types  # Régénérer les types DB

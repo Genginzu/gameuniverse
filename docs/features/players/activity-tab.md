@@ -134,8 +134,8 @@ Le composant `ActivityFeed` utilise les attributs ARIA suivants :
 bun run test:all
 
 # Lancer uniquement les tests du service client
-bunx vitest run test/unit/lib/services/activityService.test.ts
+bun run test test/unit/lib/services/activityService.test.ts
 
 # Lancer les tests property-based
-bunx vitest run test/unit/lib/services/activityService.property.test.ts
+bun run test test/unit/lib/services/activityService.property.test.ts
 ```

@@ -207,6 +207,6 @@ component du résumé annuel.
 | `test/unit/api/players/year/route.test.ts`                      | Unitaire       | Route API résumé annuel               |
 
 ```bash
-bunx vitest run test/unit/lib/services/dashboardStatsCompute.property.test.ts
-bunx vitest run test/unit/lib/services/playerStatsService.test.ts
+bun run test test/unit/lib/services/dashboardStatsCompute.property.test.ts
+bun run test test/unit/lib/services/playerStatsService.test.ts
 ```

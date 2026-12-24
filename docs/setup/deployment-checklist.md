@@ -69,7 +69,7 @@ Vérifier avec `vercel env ls --environment production`.
 
 ```bash
 bun run lint
-bunx vitest run src/<domaines-modifiés>/
+bun run test src/<domaines-modifiés>/
 bun run type-check
 bun run build
 ```

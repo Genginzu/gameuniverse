@@ -29,16 +29,9 @@ hot = true
 prefer-bun = true
 
 [test]
-# Use Bun's built-in test runner
-preload = ["./test/setup.ts"]
-# Set timeout for tests (including property-based tests)
-timeout = 30000
-# Enable coverage by default
-coverage = true
-# Bail on first failure for faster feedback
-bail = false
-# Enable parallel execution - each worker has isolated module cache
-parallel = true
+# Tests import from "vitest" (built into bun test) and use its globals.
+# Run them through `bun run test` (scripts/dev/run-tests.ts), which picks node or jsdom per file.
+globals = "vitest"
 
 [build]
 # Optimize builds for production

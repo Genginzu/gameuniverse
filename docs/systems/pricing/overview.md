@@ -216,7 +216,7 @@ Tests property-based (fast-check) couvrant :
 - Précision des comparaisons
 
 ```bash
-bunx vitest run test/unit/lib/services/pricing
+bun run test test/unit/lib/services/pricing
 ```
 
 ## Ajouter un nouveau magasin

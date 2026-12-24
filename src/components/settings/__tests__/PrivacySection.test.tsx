@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 import { PrivacySection } from "@/components/settings/PrivacySection";
 
-// test/setup-vitest.ts mocks next-intl: t(key) returns the key.
+// test/setup-dom.ts mocks next-intl: t(key) returns the key.
 function renderSection(isPrivate: boolean, onChange = vi.fn().mockResolvedValue(undefined)) {
   render(<PrivacySection isPrivate={isPrivate} onChange={onChange} />);
   return onChange;

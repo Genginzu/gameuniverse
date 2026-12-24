@@ -34,8 +34,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Vitest shards the whole suite (both projects in vitest.config.mts).
-        # Shard 1 also runs lint + type-check to save one job setup.
+        # Each shard runs its slice of both passes (node + jsdom) of
+        # scripts/dev/run-tests.ts. Shard 1 also runs lint + type-check to save one job setup.
         include:
           - shard: 1
             static: true
@@ -54,7 +54,7 @@ jobs:
         run: bun run lint
       - if: matrix.static
         run: bun run type-check
-      - run: bunx vitest run --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: bun run test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   build:
     name: Build

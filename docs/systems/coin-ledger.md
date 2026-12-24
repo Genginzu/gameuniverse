@@ -64,7 +64,7 @@ bunx supabase db reset
 # URL et service_role key affichées par `bunx supabase status`
 $env:SUPABASE_LOCAL_URL = "http://127.0.0.1:54321"
 $env:SUPABASE_LOCAL_SERVICE_ROLE_KEY = "<service_role key>"
-bunx vitest run test/integration/coins/
+bun run test test/integration/coins/
 ```
 
 Sans ces variables (ou avec une URL non locale), la suite est ignorée.

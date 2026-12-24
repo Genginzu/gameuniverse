@@ -1,12 +1,14 @@
 /**
- * Vitest setup for UI/component tests.
- * Vitest handles jsdom natively via environment: 'jsdom' in vitest.config.mts.
- * No manual global.window assignment needed.
+ * Preload for the "dom" pass of scripts/dev/run-tests.ts (`*.test.tsx` files).
+ * `bun test --environment=jsdom` provides the DOM; this file adds jest-dom
+ * matchers and mocks the Next.js / next-intl / Iconify modules.
  */
 
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 import React from "react";
-import "@testing-library/jest-dom/vitest";
+import * as jestDomMatchers from "@testing-library/jest-dom/matchers";
+
+expect.extend(jestDomMatchers);
 
 // Mock next/headers
 vi.mock("next/headers", () => ({

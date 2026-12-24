@@ -47,8 +47,8 @@ bun run lint             # bun lint, config in bunfig.toml [lint] (run before pu
 bun run lint:fix         # Autofix lint issues
 bun run format           # bun fmt (Prettier-compatible, config in bunfig.toml)
 bun run type-check       # tsc --noEmit
-bun run test             # Full Vitest suite (~10 min — do not run during dev)
-bunx vitest run <path>   # Targeted tests (preferred — see Testing below)
+bun run test             # Full suite via bun test (~25 s — do not run during dev)
+bun run test <path>      # Targeted tests (preferred — see Testing below)
 bun run test:e2e         # Playwright E2E
 bun run supabase:types   # Regenerate src/lib/database.types.ts from local DB
 bun run supabase:start   # Start local Supabase
@@ -81,25 +81,29 @@ reference.
 
 ### Testing strategy
 
-The full test suite takes **10+ minutes** — never run `bun run test:all` during
-iteration. Match modified files to targeted test dirs:
+The full test suite takes about **25 s** locally — don't run `bun run test:all`
+during iteration. Match modified files to targeted test dirs:
 
-| Source changed                   | Targeted command                                   |
-| -------------------------------- | -------------------------------------------------- |
-| `src/components/games/X.tsx`     | `bunx vitest run src/components/games/__tests__/`  |
-| `src/hooks/useX.ts`              | `bunx vitest run src/hooks/__tests__/useX.test.ts` |
-| `src/lib/services/X.ts`          | `bunx vitest run src/lib/services/__tests__/X*`    |
-| `src/app/api/admin/.../route.ts` | `bunx vitest run src/app/api/admin/__tests__/`     |
+| Source changed                   | Targeted command                                |
+| -------------------------------- | ----------------------------------------------- |
+| `src/components/games/X.tsx`     | `bun run test src/components/games/__tests__/`  |
+| `src/hooks/useX.ts`              | `bun run test src/hooks/__tests__/useX.test.ts` |
+| `src/lib/services/X.ts`          | `bun run test src/lib/services/__tests__/X`     |
+| `src/app/api/admin/.../route.ts` | `bun run test src/app/api/admin/__tests__/`     |
+| Any uncommitted change           | `bun run test --changed`                        |
 
 **Never** append redirections (`2>&1`, `| tee`, etc.) to test commands. Unit
 tests are **co-located** in `src/**/__tests__/` next to source. Integration
-tests live in `test/integration/`, E2E in `test/e2e/`. Use Vitest only —
-**never** `bun:test`. See `.agents/steering/testing.md`.
+tests live in `test/integration/`, E2E in `test/e2e/`. Tests run on `bun test`
+but are written against the Vitest API and import from `"vitest"`, a module
+built into Bun (the `vitest` package is not installed). **Never** import from
+`bun:test`. See `.agents/steering/testing.md`.
 
-Vitest has a two-project setup (`node` vs `dom`) configured in
-`vitest.config.mts`, selected by extension: any test that renders React or uses
-`renderHook` must be named `*.test.tsx` (runs in jsdom); `*.test.ts` runs in
-node and fails with "document is not defined" if it touches the DOM. Tests must
+`bun run test` (`scripts/dev/run-tests.ts`) runs two `bun test` passes selected
+by extension: any test that renders React or uses `renderHook` must be named
+`*.test.tsx` (jsdom pass, preload `test/setup-dom.ts`); `*.test.ts` runs in node
+and fails with "document is not defined" if it touches the DOM. Don't call
+`bun test` directly: it would run `.test.tsx` files without jsdom. Tests must
 import and exercise the real code — never re-implement production logic inside a
 test file.
 
@@ -231,7 +235,8 @@ file when touching the related area:
 
 - `project-architecture.md` — full hook/component/service inventory
 - `code-quality.md` — file organization, placement rules, SWR usage
-- `testing.md` — Vitest-only, test colocation, targeted commands
+- `testing.md` — bun test with the Vitest API, test colocation, targeted
+  commands
 - `database.md` — Supabase migrations, explicit grants (no default privileges),
   seeds
 - `i18n-translations.md` — bilingual key requirements
@@ -286,10 +291,9 @@ keyword match in their `description`:
 **PostToolUse** (after writing/editing):
 
 - `run-related-tests.sh` (Write|Edit): when a `.ts`/`.tsx` file under `src/` or
-  `test/` is modified, the hook injects a reminder to run the targeted Vitest
-  command (`bunx vitest run --related <file>` for source,
-  `bunx vitest run <file>` for a test) at the next checkpoint — never the full
-  suite, no redirections.
+  `test/` is modified, the hook injects a reminder to run the targeted test
+  command (`bun run test --changed` for source, `bun run test <file>` for a
+  test) at the next checkpoint — never the full suite, no redirections.
 
 ## MCP servers
 

@@ -152,11 +152,11 @@ The friends list loads more friends automatically as you scroll down.
 bun run test:all
 
 # Run only friend service tests
-bunx vitest run test/unit/lib/services/friendService.test.ts
+bun run test test/unit/lib/services/friendService.test.ts
 
 # Run property-based tests
-bunx vitest run test/unit/lib/services/friendService.property.test.ts
+bun run test test/unit/lib/services/friendService.property.test.ts
 
 # Run API route tests
-bunx vitest run test/unit/api/players/friends.test.ts
+bun run test test/unit/api/players/friends.test.ts
 ```

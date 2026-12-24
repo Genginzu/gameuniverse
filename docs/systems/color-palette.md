@@ -46,7 +46,7 @@ Système transversal : s'applique à toutes les pages publiques et à l'admin.
 
 ## Prérequis
 
-Aucun. Les garde-fous tournent avec la suite Vitest (`src/lib/__tests__/`).
+Aucun. Les garde-fous tournent avec la suite de tests (`src/lib/__tests__/`).
 
 ## Utilisation
 
@@ -59,7 +59,7 @@ Aucun. Les garde-fous tournent avec la suite Vitest (`src/lib/__tests__/`).
    utilisé là où le CSS n'est pas lisible : favicon, image OG, manifest,
    `themeColor`.
 4. Reteinter l'image placeholder : `bun scripts/dev/recolor-no-cover.ts`.
-5. Lancer `bunx vitest run src/lib/`.
+5. Lancer `bun run test src/lib/`.
 
 ### Garde-fous
 

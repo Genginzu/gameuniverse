@@ -163,11 +163,11 @@ infini permet de charger les messages plus anciens via pagination cursor-based.
 bun run test:all
 
 # Tests property-based discussions
-bunx vitest run test/unit/lib/validations/discussion.property.test.ts
-bunx vitest run test/unit/lib/utils/discussion-utils.property.test.ts
-bunx vitest run test/unit/components/discussions/UnreadBadge.property.test.ts
+bun run test test/unit/lib/validations/discussion.property.test.ts
+bun run test test/unit/lib/utils/discussion-utils.property.test.ts
+bun run test test/unit/components/discussions/UnreadBadge.property.test.ts
 
 # Tests unitaires discussions
-bunx vitest run test/unit/lib/services/discussionServerService.test.ts
-bunx vitest run test/unit/api/discussions/route.test.ts
+bun run test test/unit/lib/services/discussionServerService.test.ts
+bun run test test/unit/api/discussions/route.test.ts
 ```
