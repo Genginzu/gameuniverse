@@ -24,8 +24,11 @@ interface TestPass {
 
 const CPU_COUNT = availableParallelism();
 
-// Node tests are bound by disk reads (some scan src/), more workers slow them down.
-// jsdom tests are CPU-bound and scale further.
+// Measured on a 20-core machine: both passes are fastest around 4 workers
+// (node 6.7 s, jsdom 15 s). More workers contend on CPU and disk: 16 jsdom
+// workers take 51 s, 8 node workers 17 s.
+const WORKERS = Math.min(4, CPU_COUNT);
+
 const PASSES: TestPass[] = [
   {
     name: "node",
@@ -35,13 +38,13 @@ const PASSES: TestPass[] = [
       "test/integration/**/*.test.ts",
       "test/scripts/**/*.test.ts",
     ],
-    workers: Math.min(8, CPU_COUNT),
+    workers: WORKERS,
     extraArgs: [],
   },
   {
     name: "dom",
     patterns: ["src/**/__tests__/*.test.tsx", "test/integration/**/*.test.tsx"],
-    workers: Math.min(16, CPU_COUNT),
+    workers: WORKERS,
     extraArgs: ["--environment=jsdom", "--preload", "./test/setup-dom.ts"],
   },
 ];
