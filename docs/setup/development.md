@@ -2,6 +2,13 @@
 
 ## Bun Runtime Configuration
 
+The project requires **Bun 1.5.x**. The range lives in `package.json`
+(`engines.bun`), `.bun-version` (read by `oven-sh/setup-bun` in CI) and
+`vercel.json` (`bunx bun@1.5.x`). A `preinstall` script
+(`scripts/check-bun-version.ts`) stops `bun install` when the running Bun does
+not satisfy `engines.bun`. To upgrade locally: `bun upgrade`. To move to another
+minor, update those three files together.
+
 This project is optimized for **Bun** runtime to provide superior development
 performance:
 

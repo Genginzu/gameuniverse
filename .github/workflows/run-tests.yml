@@ -32,6 +32,8 @@ jobs:
         with:
           ref: ${{ inputs.branch }}
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bunx vitest run --shard=${{ matrix.shard }}/4
 
@@ -54,6 +56,8 @@ jobs:
         run: apt-get update && apt-get install -y unzip
 
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
 
       - name: Build

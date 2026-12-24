@@ -4,8 +4,8 @@
       "main": false
     }
   },
-  "installCommand": "bunx bun@1.4.2 install",
-  "buildCommand": "bunx bun@1.4.2 run build",
+  "installCommand": "bunx bun@1.5.x install",
+  "buildCommand": "bunx bun@1.5.x run build",
   "crons": [
     {
       "path": "/api/cron/sync-libraries",
