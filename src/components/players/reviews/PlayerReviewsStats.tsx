@@ -24,7 +24,11 @@ export function PlayerReviewsStats({ stats }: PlayerReviewsStatsProps) {
         {/* Total reviews */}
         <div className="editorial-reviews-stats-metric">
           <div className="editorial-reviews-stats-metric-icon">
-            <Icon icon="lucide:message-square" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            <Icon
+              icon="lucide:message-square"
+              className="h-4 w-4 sm:h-5 sm:w-5"
+              aria-hidden="true"
+            />
           </div>
           <div className="min-w-0">
             <p className="editorial-reviews-stats-metric-label">{t("stats.totalReviews")}</p>

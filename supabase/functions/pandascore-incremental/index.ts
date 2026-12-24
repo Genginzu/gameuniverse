@@ -31,24 +31,14 @@
 
 import { logger } from "../_shared/logger.ts";
 import { getSupabaseAdmin } from "../_shared/supabase-admin.ts";
-import {
-  getAdditions,
-  getChanges,
-  getDeletions,
-} from "../_shared/pandascore/client.ts";
-import {
-  fetchAllPages,
-  SyncErrorCollector,
-} from "../_shared/pandascore/helpers.ts";
+import { getAdditions, getChanges, getDeletions } from "../_shared/pandascore/client.ts";
+import { fetchAllPages, SyncErrorCollector } from "../_shared/pandascore/helpers.ts";
 import {
   findIncidentFailure,
   IncidentFetchError,
   incrementalFailureStatus,
 } from "../_shared/pandascore/sync-run/index.ts";
-import type {
-  PandaScoreIncident,
-  PandaScoreListParams,
-} from "../_shared/pandascore/types.ts";
+import type { PandaScoreIncident, PandaScoreListParams } from "../_shared/pandascore/types.ts";
 import { acquireLock, releaseLock } from "./lib/lock.ts";
 import {
   completeLogEntry,
@@ -108,16 +98,20 @@ Deno.serve(async (req) => {
     logger.info("pandascore-incremental: lock held, skipping", {
       heldSince: lock.heldSince,
     });
-    return jsonResponse({ ok: true, skipped: true, reason: "locked", heldSince: lock.heldSince, error: lock.error });
+    return jsonResponse({
+      ok: true,
+      skipped: true,
+      reason: "locked",
+      heldSince: lock.heldSince,
+      error: lock.error,
+    });
   }
 
   // The cursor used as the `since` parameter for PandaScore Incidents API.
   // On first run (NULL), use a 24h window. We must commit `now()` (not the
   // request time) at the end so we don't miss events that arrive while we run.
   const runStartedAt = new Date();
-  const since =
-    lock.since ??
-    new Date(Date.now() - FIRST_RUN_WINDOW_MS).toISOString();
+  const since = lock.since ?? new Date(Date.now() - FIRST_RUN_WINDOW_MS).toISOString();
 
   // ── 2. Create audit log row ────────────────────────────────────────────
   // Trigger detection: cron jobs use pg_net which sends no special header.
@@ -207,11 +201,7 @@ Deno.serve(async (req) => {
 
     // ── 5. Sync upserts in FK-safe order ─────────────────────────────────
     counts.teams = await syncTeamsByIds(supabase, takeIds("team"), errors);
-    counts.tournaments = await syncTournamentsByIds(
-      supabase,
-      takeIds("tournament"),
-      errors,
-    );
+    counts.tournaments = await syncTournamentsByIds(supabase, takeIds("tournament"), errors);
     counts.players = await syncPlayersByIds(supabase, takeIds("player"), errors);
     counts.matches = await syncMatchesByIds(supabase, takeIds("match"), errors);
 
@@ -226,13 +216,7 @@ Deno.serve(async (req) => {
       }
     }
     for (const [type, ids] of deletionsByType) {
-      const result = await deleteByPandaIds(
-        supabase,
-        TABLE_MAP[type],
-        ids,
-        errors,
-        type,
-      );
+      const result = await deleteByPandaIds(supabase, TABLE_MAP[type], ids, errors, type);
       const key = (type === "match" ? "matches" : `${type}s`) as keyof SyncCounts;
       counts[key].synced += result.synced;
       counts[key].errors += result.errors;
@@ -282,6 +266,9 @@ Deno.serve(async (req) => {
     // re-process the same delta.
     await releaseLock(supabase, { advanceCursorTo: null });
 
-    return jsonResponse({ ok: false, error: message, reason, since }, incrementalFailureStatus(reason));
+    return jsonResponse(
+      { ok: false, error: message, reason, since },
+      incrementalFailureStatus(reason)
+    );
   }
 });

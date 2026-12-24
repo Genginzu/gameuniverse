@@ -5,7 +5,11 @@ import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PLATFORM_META, type GamingPlatform, type LinkedPlatform } from "@/types/linked-platforms";
-import { isSyncablePlatform, type LibrarySyncJob, type SyncablePlatform } from "@/types/library-sync";
+import {
+  isSyncablePlatform,
+  type LibrarySyncJob,
+  type SyncablePlatform,
+} from "@/types/library-sync";
 
 interface PlatformRowProps {
   platform: GamingPlatform;
@@ -83,9 +87,7 @@ function SyncProgress({
 
   if (job.status === "failed") {
     return (
-      <p className="text-xs text-red-400">
-        {t("syncFailed", { error: job.errorMessage ?? "" })}
-      </p>
+      <p className="text-xs text-red-400">{t("syncFailed", { error: job.errorMessage ?? "" })}</p>
     );
   }
 
@@ -139,7 +141,7 @@ function SyncProgress({
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
         <div
-          className="from-editorial-accent h-full rounded-full bg-gradient-to-r to-palette-accent-500 transition-all duration-500"
+          className="from-editorial-accent to-palette-accent-500 h-full rounded-full bg-gradient-to-r transition-all duration-500"
           style={{ width: pct !== null ? `${pct}%` : "0%" }}
         />
       </div>
@@ -200,7 +202,12 @@ function EditingRow({
         onKeyDown={(e) => e.key === "Enter" && onSave()}
         autoFocus
       />
-      <Button size="sm" className="rounded-md" onClick={onSave} disabled={saving || !editValue.trim()}>
+      <Button
+        size="sm"
+        className="rounded-md"
+        onClick={onSave}
+        disabled={saving || !editValue.trim()}
+      >
         <Icon icon="lucide:check" className="h-4 w-4" />
       </Button>
       <Button size="sm" variant="ghost" className="rounded-md" onClick={onCancel}>

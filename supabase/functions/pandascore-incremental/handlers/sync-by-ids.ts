@@ -16,10 +16,7 @@ import {
   getTeamById,
   getTournamentById,
 } from "../../_shared/pandascore/client.ts";
-import {
-  fetchInBatches,
-  type SyncErrorCollector,
-} from "../../_shared/pandascore/helpers.ts";
+import { fetchInBatches, type SyncErrorCollector } from "../../_shared/pandascore/helpers.ts";
 import {
   ingestMatches,
   ingestPlayers,
@@ -38,13 +35,13 @@ export interface SyncResult {
 type IdsSyncer = (
   supabase: SupabaseClient,
   ids: number[],
-  errors: SyncErrorCollector,
+  errors: SyncErrorCollector
 ) => Promise<SyncResult>;
 
 function idSource<T>(
   errorType: string,
   fetcher: (id: number) => Promise<T>,
-  ingest: (deps: IngestDeps, items: T[]) => Promise<IngestResult>,
+  ingest: (deps: IngestDeps, items: T[]) => Promise<IngestResult>
 ): IdsSyncer {
   return async (supabase, ids, errors) => {
     if (ids.length === 0) return { synced: 0, errors: 0 };
@@ -58,11 +55,7 @@ function idSource<T>(
 }
 
 export const syncTeamsByIds = idSource("team", getTeamById, ingestTeams);
-export const syncTournamentsByIds = idSource(
-  "tournament",
-  getTournamentById,
-  ingestTournaments,
-);
+export const syncTournamentsByIds = idSource("tournament", getTournamentById, ingestTournaments);
 export const syncPlayersByIds = idSource("player", getPlayerById, ingestPlayers);
 export const syncMatchesByIds = idSource("match", getMatchById, ingestMatches);
 
@@ -72,13 +65,10 @@ export async function deleteByPandaIds(
   table: string,
   ids: number[],
   errors: SyncErrorCollector,
-  errorType: string,
+  errorType: string
 ): Promise<SyncResult> {
   if (ids.length === 0) return { synced: 0, errors: 0 };
-  const { error } = await supabase
-    .from(table)
-    .delete()
-    .in("pandascore_id", ids);
+  const { error } = await supabase.from(table).delete().in("pandascore_id", ids);
 
   if (error) {
     for (const id of ids) {

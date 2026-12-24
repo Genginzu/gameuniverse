@@ -7,7 +7,7 @@ set -e
 echo "🔍 Running ESLint..."
 bun run lint
 
-echo "✨ Checking Prettier formatting..."
+echo "✨ Checking formatting (bun fmt)..."
 bun run format:check
 
 echo "🔧 Running TypeScript type check..."

@@ -45,8 +45,8 @@ rtk grep "pattern" .
 
 ## Règles
 
-- ✅ Toujours préfixer `git`, `bun`, `bunx`, `tsc`, `ls`, `find`,
-  `grep` avec `rtk`
+- ✅ Toujours préfixer `git`, `bun`, `bunx`, `tsc`, `ls`, `find`, `grep` avec
+  `rtk`
 - ✅ Utiliser les outils dédiés (read, write, glob, grep tool) quand disponibles
   — RTK ne s'applique qu'aux commandes shell
 - ✅ Si une commande RTK échoue, relancer sans `rtk` pour le debug

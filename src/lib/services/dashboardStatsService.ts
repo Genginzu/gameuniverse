@@ -237,7 +237,10 @@ export class DashboardStatsService {
     }
     const durations = rows.map((r) => r.duration_minutes);
     const sum = durations.reduce((a, b) => a + b, 0);
-    const timedRows = rows.map((r) => ({ startedAt: r.started_at, durationMinutes: r.duration_minutes }));
+    const timedRows = rows.map((r) => ({
+      startedAt: r.started_at,
+      durationMinutes: r.duration_minutes,
+    }));
     return {
       totalSessions: durations.length,
       averageDurationMinutes: Math.round(sum / durations.length),

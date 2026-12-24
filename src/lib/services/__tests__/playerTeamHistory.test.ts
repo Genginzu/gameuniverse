@@ -5,7 +5,12 @@ vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn() } }));
 type ChainResult = { data: unknown; error: unknown };
 type Operation =
   | { kind: "select"; table: string; filters: Array<{ op: string; col: string; value: unknown }> }
-  | { kind: "update"; table: string; payload: unknown; filters: Array<{ op: string; col: string; value: unknown }> }
+  | {
+      kind: "update";
+      table: string;
+      payload: unknown;
+      filters: Array<{ op: string; col: string; value: unknown }>;
+    }
   | { kind: "insert"; table: string; payload: unknown };
 
 const operations: Operation[] = [];

@@ -8,10 +8,10 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-Write-Host "✨ Checking Prettier formatting..." -ForegroundColor Blue
+Write-Host "✨ Checking formatting (bun fmt)..." -ForegroundColor Blue
 bun run format:check
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Prettier check failed" -ForegroundColor Red
+    Write-Host "❌ Format check failed" -ForegroundColor Red
     exit 1
 }
 

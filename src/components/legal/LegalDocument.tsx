@@ -1,4 +1,8 @@
-import { getLegalTranslator, type LegalPage, type LegalTranslator } from "@/lib/legal/legalMessages";
+import {
+  getLegalTranslator,
+  type LegalPage,
+  type LegalTranslator,
+} from "@/lib/legal/legalMessages";
 import {
   buildLegalRichTags,
   getHiddenLegalItems,

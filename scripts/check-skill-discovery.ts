@@ -10,11 +10,11 @@
  *
  * Exit 0 if all good, 1 if any check fails.
  */
-import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 
-const ROOT = resolve(import.meta.dirname, '..');
-const skillsDir = join(ROOT, '.agents', 'skills');
+const ROOT = resolve(import.meta.dirname, "..");
+const skillsDir = join(ROOT, ".agents", "skills");
 let failed = 0;
 
 function fail(msg: string) {
@@ -40,7 +40,7 @@ function parseFrontmatter(content: string): Record<string, string> {
           cont.push(lines[j].trim());
         } else break;
       }
-      val = cont.join(' ');
+      val = cont.join(" ");
     }
     fm[key] = val;
   }
@@ -48,25 +48,25 @@ function parseFrontmatter(content: string): Record<string, string> {
 }
 
 if (!existsSync(skillsDir)) {
-  console.log('No .agents/skills/ directory — nothing to check.');
+  console.log("No .agents/skills/ directory — nothing to check.");
   process.exit(0);
 }
 
 // Check Claude Code format: <name>/SKILL.md
-const subdirs = readdirSync(skillsDir).filter(d => {
+const subdirs = readdirSync(skillsDir).filter((d) => {
   const st = statSync(join(skillsDir, d));
   return st.isDirectory();
 });
 
 for (const dir of subdirs) {
-  const skillPath = join(skillsDir, dir, 'SKILL.md');
+  const skillPath = join(skillsDir, dir, "SKILL.md");
   if (!existsSync(skillPath)) {
     // Some dirs might not have SKILL.md (e.g. references for graphify)
-    if (dir === 'graphify') {
-      const graphifySkill = join(skillsDir, dir, 'SKILL.md');
+    if (dir === "graphify") {
+      const graphifySkill = join(skillsDir, dir, "SKILL.md");
       if (existsSync(graphifySkill)) {
         // Check frontmatter
-        const fm = parseFrontmatter(readFileSync(graphifySkill, 'utf8'));
+        const fm = parseFrontmatter(readFileSync(graphifySkill, "utf8"));
         if (!fm.name) fail(`skills/${dir}/SKILL.md: missing frontmatter 'name'`);
         if (!fm.description) fail(`skills/${dir}/SKILL.md: missing frontmatter 'description'`);
         else console.log(`  OK    skills/${dir}/SKILL.md`);
@@ -74,7 +74,7 @@ for (const dir of subdirs) {
     }
     continue;
   }
-  const fm = parseFrontmatter(readFileSync(skillPath, 'utf8'));
+  const fm = parseFrontmatter(readFileSync(skillPath, "utf8"));
   if (!fm.name) {
     fail(`skills/${dir}/SKILL.md: missing frontmatter 'name'`);
   } else if (fm.name !== dir) {
@@ -89,13 +89,13 @@ for (const dir of subdirs) {
 }
 
 // Check Kiro format: <name>.md (flat files)
-const flatSkills = readdirSync(skillsDir).filter(f => {
+const flatSkills = readdirSync(skillsDir).filter((f) => {
   const st = statSync(join(skillsDir, f));
-  return st.isFile() && f.endsWith('.md');
+  return st.isFile() && f.endsWith(".md");
 });
 
 for (const file of flatSkills) {
-  const fm = parseFrontmatter(readFileSync(join(skillsDir, file), 'utf8'));
+  const fm = parseFrontmatter(readFileSync(join(skillsDir, file), "utf8"));
   if (!fm.inclusion && !fm.name) {
     fail(`skills/${file}: missing frontmatter (expected 'inclusion' or 'name')`);
   } else {
@@ -107,4 +107,4 @@ if (failed > 0) {
   console.error(`\n${failed} check(s) failed.`);
   process.exit(1);
 }
-console.log('\nAll skill discovery checks passed.');
+console.log("\nAll skill discovery checks passed.");

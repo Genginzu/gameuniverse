@@ -41,7 +41,14 @@ describe("teamThatPlayed", () => {
   it("returns the player's team when on opponent1 side", () => {
     expect(
       teamThatPlayed(
-        { status: "finished", begin_at: null, game: null, opponent1_id: "A", opponent2_id: "X", winner_id: null },
+        {
+          status: "finished",
+          begin_at: null,
+          game: null,
+          opponent1_id: "A",
+          opponent2_id: "X",
+          winner_id: null,
+        },
         teamIds
       )
     ).toBe("A");
@@ -50,7 +57,14 @@ describe("teamThatPlayed", () => {
   it("returns the player's team when on opponent2 side", () => {
     expect(
       teamThatPlayed(
-        { status: "finished", begin_at: null, game: null, opponent1_id: "X", opponent2_id: "B", winner_id: null },
+        {
+          status: "finished",
+          begin_at: null,
+          game: null,
+          opponent1_id: "X",
+          opponent2_id: "B",
+          winner_id: null,
+        },
         teamIds
       )
     ).toBe("B");
@@ -59,7 +73,14 @@ describe("teamThatPlayed", () => {
   it("returns null when neither side is the player's team", () => {
     expect(
       teamThatPlayed(
-        { status: "finished", begin_at: null, game: null, opponent1_id: "X", opponent2_id: "Y", winner_id: null },
+        {
+          status: "finished",
+          begin_at: null,
+          game: null,
+          opponent1_id: "X",
+          opponent2_id: "Y",
+          winner_id: null,
+        },
         teamIds
       )
     ).toBeNull();
@@ -93,9 +114,7 @@ describe("countTitles", () => {
   });
 
   it("falls back to begin_at when end_at is missing", () => {
-    const tournaments = [
-      { begin_at: "2024-05-01T00:00:00Z", end_at: null, winner_id: "A" },
-    ];
+    const tournaments = [{ begin_at: "2024-05-01T00:00:00Z", end_at: null, winner_id: "A" }];
     expect(countTitles(tournaments, periods)).toBe(1);
   });
 });
@@ -134,9 +153,7 @@ describe("computeActivity", () => {
   });
 
   it("ignores draws in win/loss counters but still counts matches", () => {
-    const matches = [
-      { outcome: "draw" as const, matchTimeMs: NOW - 10 * 24 * 60 * 60 * 1000 },
-    ];
+    const matches = [{ outcome: "draw" as const, matchTimeMs: NOW - 10 * 24 * 60 * 60 * 1000 }];
     expect(computeActivity(matches, NOW)).toEqual({ days: 30, matches: 1, wins: 0, losses: 0 });
   });
 });

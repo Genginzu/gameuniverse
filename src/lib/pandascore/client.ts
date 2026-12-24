@@ -38,7 +38,12 @@ async function request<T>(path: string, params?: PandaScoreListParams): Promise<
     if ((response.status === 429 || response.status === 500) && attempt < RETRY_DELAYS.length) {
       const retryAfter = parseInt(response.headers.get("retry-after") || "0", 10) * 1000;
       const delay = response.status === 429 && retryAfter > 0 ? retryAfter : RETRY_DELAYS[attempt];
-      logger.warn("PandaScore retry", { status: response.status, path, attempt: attempt + 1, delay });
+      logger.warn("PandaScore retry", {
+        status: response.status,
+        path,
+        attempt: attempt + 1,
+        delay,
+      });
       await sleep(delay);
       continue;
     }

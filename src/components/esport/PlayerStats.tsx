@@ -2,9 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
-import type {
-  PlayerStats as PlayerStatsType,
-} from "@/lib/services/esportPlayerHistoryService";
+import type { PlayerStats as PlayerStatsType } from "@/lib/services/esportPlayerHistoryService";
 import { StatTile } from "./StatTile";
 
 interface PlayerStatsProps {
@@ -43,18 +41,8 @@ export function PlayerStats({ stats, isLoading }: PlayerStatsProps) {
           value={stats.losses}
           tone="negative"
         />
-        <StatTile
-          icon="mdi:percent"
-          label={t("winRate")}
-          value={`${winRatePct}%`}
-          tone="primary"
-        />
-        <StatTile
-          icon="mdi:trophy-award"
-          label={t("titles")}
-          value={stats.titles}
-          tone="warning"
-        />
+        <StatTile icon="mdi:percent" label={t("winRate")} value={`${winRatePct}%`} tone="primary" />
+        <StatTile icon="mdi:trophy-award" label={t("titles")} value={stats.titles} tone="warning" />
         <StreakTile streak={stats.currentStreak} t={t} />
         <StatTile
           icon="mdi:shield-account"
@@ -83,9 +71,7 @@ function StreakTile({
   t: ReturnType<typeof useTranslations>;
 }) {
   if (streak.type === null) {
-    return (
-      <StatTile icon="mdi:trending-neutral" label={t("streak")} value="—" tone="neutral" />
-    );
+    return <StatTile icon="mdi:trending-neutral" label={t("streak")} value="—" tone="neutral" />;
   }
   return (
     <StatTile

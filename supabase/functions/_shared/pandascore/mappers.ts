@@ -43,7 +43,7 @@ export function mapTournament(t: PandaScoreTournament): Record<string, unknown> 
 
 export function mapPlayer(
   p: PandaScorePlayer,
-  teamMap: Map<number, string>,
+  teamMap: Map<number, string>
 ): Record<string, unknown> {
   return {
     pandascore_id: p.id,
@@ -54,7 +54,7 @@ export function mapPlayer(
     nationality: p.nationality,
     image_url: p.image_url,
     role: p.role,
-    team_id: p.current_team?.id ? teamMap.get(p.current_team.id) ?? null : null,
+    team_id: p.current_team?.id ? (teamMap.get(p.current_team.id) ?? null) : null,
     game: p.current_videogame?.name ?? null,
   };
 }
@@ -62,7 +62,7 @@ export function mapPlayer(
 export function mapMatch(
   m: PandaScoreMatch,
   tournamentMap: Map<number, string>,
-  teamMap: Map<number, string>,
+  teamMap: Map<number, string>
 ): Record<string, unknown> {
   // PandaScore returns scores as `[{team_id, score}, ...]`. Our table
   // stores them per slot (opponent1_score, opponent2_score) so we look
@@ -84,11 +84,11 @@ export function mapMatch(
     begin_at: m.begin_at,
     end_at: m.end_at,
     tournament_id: tournamentMap.get(m.tournament_id) ?? null,
-    opponent1_id: opp1PandaId ? teamMap.get(opp1PandaId) ?? null : null,
+    opponent1_id: opp1PandaId ? (teamMap.get(opp1PandaId) ?? null) : null,
     opponent1_score: findScore(opp1PandaId),
-    opponent2_id: opp2PandaId ? teamMap.get(opp2PandaId) ?? null : null,
+    opponent2_id: opp2PandaId ? (teamMap.get(opp2PandaId) ?? null) : null,
     opponent2_score: findScore(opp2PandaId),
-    winner_id: m.winner_id ? teamMap.get(m.winner_id) ?? null : null,
+    winner_id: m.winner_id ? (teamMap.get(m.winner_id) ?? null) : null,
     game: m.videogame.name,
     streams: m.streams_list ?? null,
   };

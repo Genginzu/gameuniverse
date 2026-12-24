@@ -30,11 +30,7 @@ vi.mock("@/lib/supabase-server", () => ({
     }),
 }));
 
-const {
-  GET,
-  PUT,
-  DELETE: DELETE_HANDLER,
-} = await import("@/app/api/admin/platforms/[slug]/route");
+const { GET, PUT, DELETE: DELETE_HANDLER } = await import("@/app/api/admin/platforms/[slug]/route");
 
 function makeRequest(url: string, init?: RequestInit) {
   return new Request(url, init) as unknown as import("next/server").NextRequest;

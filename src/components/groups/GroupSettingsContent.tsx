@@ -73,7 +73,7 @@ export function GroupSettingsContent({ slug }: GroupSettingsContentProps) {
             {t("backToGroup")}
           </Link>
           <KickerLabel>{group.name}</KickerLabel>
-          <h1 className="mt-2 font-display text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
+          <h1 className="font-display mt-2 text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
             {t("title")}
           </h1>
         </header>

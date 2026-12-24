@@ -23,7 +23,10 @@ let pendingPosts: Pending[];
 let fetchMock: ReturnType<typeof vi.fn>;
 
 function json(body: unknown) {
-  return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 beforeEach(() => {
@@ -42,7 +45,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 function methods() {
-  return fetchMock.mock.calls.map(([url, init]) => `${(init as RequestInit | undefined)?.method ?? "GET"} ${url}`);
+  return fetchMock.mock.calls.map(
+    ([url, init]) => `${(init as RequestInit | undefined)?.method ?? "GET"} ${url}`
+  );
 }
 
 describe("useDismissWithUndo", () => {

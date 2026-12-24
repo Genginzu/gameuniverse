@@ -116,7 +116,12 @@
       "h2_necessary": "1. Cookies strictement nécessaires (sans consentement)",
       "p_necessary": "Indispensables au fonctionnement du site ; ils ne peuvent pas être désactivés.",
       "table_necessary": {
-        "head": { "tracker": "Traceur", "issuer": "Émetteur", "purpose": "Finalité", "duration": "Durée" },
+        "head": {
+          "tracker": "Traceur",
+          "issuer": "Émetteur",
+          "purpose": "Finalité",
+          "duration": "Durée"
+        },
         "rows": {
           "auth": {
             "tracker": "Cookies de session d’authentification (sb-*)",
@@ -146,7 +151,12 @@
       },
       "h2_analytics": "2. Mesure d’audience (consentement requis)",
       "table_analytics": {
-        "head": { "tracker": "Traceur", "issuer": "Émetteur", "purpose": "Finalité", "duration": "Durée" },
+        "head": {
+          "tracker": "Traceur",
+          "issuer": "Émetteur",
+          "purpose": "Finalité",
+          "duration": "Durée"
+        },
         "rows": {
           "analytics": {
             "tracker": "Vercel Web Analytics",
@@ -164,7 +174,12 @@
       },
       "h2_media": "3. Contenus multimédias intégrés (consentement requis)",
       "table_media": {
-        "head": { "tracker": "Traceur", "issuer": "Émetteur", "purpose": "Finalité", "duration": "Durée" },
+        "head": {
+          "tracker": "Traceur",
+          "issuer": "Émetteur",
+          "purpose": "Finalité",
+          "duration": "Durée"
+        },
         "rows": {
           "youtube": {
             "tracker": "Cookies YouTube (VISITOR_INFO1_LIVE, YSC, etc.)",

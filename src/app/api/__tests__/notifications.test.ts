@@ -177,13 +177,17 @@ describe("PATCH /api/notifications/read-all", () => {
 
   test("returns 401 when not authenticated", async () => {
     routeEnv.signOut();
-    const res = await PATCH_READ_ALL(new NextRequest("http://localhost/api/notifications/read-all", { method: "PATCH" }));
+    const res = await PATCH_READ_ALL(
+      new NextRequest("http://localhost/api/notifications/read-all", { method: "PATCH" })
+    );
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: "Authentication required", code: "unauthorized" });
   });
 
   test("returns 200 when successful", async () => {
-    const res = await PATCH_READ_ALL(new NextRequest("http://localhost/api/notifications/read-all", { method: "PATCH" }));
+    const res = await PATCH_READ_ALL(
+      new NextRequest("http://localhost/api/notifications/read-all", { method: "PATCH" })
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ success: true });
   });

@@ -3,7 +3,12 @@ import { z } from "zod";
 import type { LibraryStatus } from "@/types/library";
 
 /** Statuses a player can pick, in menu order. */
-export const LIBRARY_STATUSES = ["owned", "playing", "completed", "wishlist"] as const satisfies readonly LibraryStatus[];
+export const LIBRARY_STATUSES = [
+  "owned",
+  "playing",
+  "completed",
+  "wishlist",
+] as const satisfies readonly LibraryStatus[];
 
 export const libraryStatusSchema = z.enum(LIBRARY_STATUSES);
 

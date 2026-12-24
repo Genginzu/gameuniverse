@@ -111,7 +111,6 @@ describe("/api/upload POST", () => {
   });
 
   it("should return 400 for invalid context", async () => {
-
     const request = createUploadRequest({
       context: "invalid",
       contentType: "image/png",
@@ -123,7 +122,6 @@ describe("/api/upload POST", () => {
   });
 
   it("should return 400 for invalid content type", async () => {
-
     const request = createUploadRequest({
       context: "avatars",
       contentType: "text/plain",
@@ -135,7 +133,6 @@ describe("/api/upload POST", () => {
   });
 
   it("should return 400 for file size exceeding 5 MB", async () => {
-
     const request = createUploadRequest({
       context: "avatars",
       contentType: "image/png",
@@ -147,7 +144,6 @@ describe("/api/upload POST", () => {
   });
 
   it("should return 400 for missing fields", async () => {
-
     const request = createUploadRequest({ context: "avatars" });
     const response = await POST(request);
 

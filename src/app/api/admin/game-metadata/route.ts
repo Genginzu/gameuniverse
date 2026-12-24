@@ -45,7 +45,9 @@ export const GET = defineRoute({ auth: "admin", query: querySchema }, async ({ q
   }
 
   const results = await Promise.all(
-    LISTED_TABLES.map((table) => untypedTable(supabase, table).select("id, igdb_id, name").order("name"))
+    LISTED_TABLES.map((table) =>
+      untypedTable(supabase, table).select("id, igdb_id, name").order("name")
+    )
   );
   if (results.some((result) => result.error)) {
     return NextResponse.json({ error: "Failed to fetch metadata" }, { status: 500 });

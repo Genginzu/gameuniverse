@@ -99,7 +99,7 @@ export function BookingModal({ coachId, gameId, gameTitle, pricing, onClose }: B
                 <button
                   key={p.sessionType}
                   onClick={() => setSelected(p)}
-                  className={`w-full rounded-xl p-3 text-left transition-all ${selected?.sessionType === p.sessionType ? "bg-editorial-accent/15 ring-editorial-accent ring-1" : "border border-editorial-line bg-editorial-3 hover:border-editorial-accent/50"}`}
+                  className={`w-full rounded-xl p-3 text-left transition-all ${selected?.sessionType === p.sessionType ? "bg-editorial-accent/15 ring-editorial-accent ring-1" : "border-editorial-line bg-editorial-3 hover:border-editorial-accent/50 border"}`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-gray-900 dark:text-white">
@@ -124,7 +124,7 @@ export function BookingModal({ coachId, gameId, gameTitle, pricing, onClose }: B
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   min={new Date().toISOString().split("T")[0]}
-                  className="border border-editorial-line bg-editorial-3 text-white placeholder:text-editorial-muted w-full rounded-lg px-3 py-2 text-sm"
+                  className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted w-full rounded-lg border px-3 py-2 text-sm text-white"
                 />
               </div>
               <div>
@@ -135,7 +135,7 @@ export function BookingModal({ coachId, gameId, gameTitle, pricing, onClose }: B
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="border border-editorial-line bg-editorial-3 text-white placeholder:text-editorial-muted w-full rounded-lg px-3 py-2 text-sm"
+                  className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted w-full rounded-lg border px-3 py-2 text-sm text-white"
                 />
               </div>
             </div>
@@ -145,7 +145,7 @@ export function BookingModal({ coachId, gameId, gameTitle, pricing, onClose }: B
                 type="checkbox"
                 checked={cgvAccepted}
                 onChange={(e) => setCgvAccepted(e.target.checked)}
-                className="mt-0.5 size-4 shrink-0 accent-editorial-accent"
+                className="accent-editorial-accent mt-0.5 size-4 shrink-0"
               />
               <span>
                 {tConsent.rich("label", {

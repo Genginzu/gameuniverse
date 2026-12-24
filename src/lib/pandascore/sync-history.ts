@@ -36,9 +36,7 @@ export interface SyncJobRow {
   created_at: string;
 }
 
-export type SyncRunRecord =
-  | { source: "log"; row: SyncLogRow }
-  | { source: "job"; row: SyncJobRow };
+export type SyncRunRecord = { source: "log"; row: SyncLogRow } | { source: "job"; row: SyncJobRow };
 
 const PER_ENTITY_KEYS = ["teams", "players", "tournaments", "matches"] as const;
 
@@ -66,7 +64,14 @@ function errorLedger(stored: unknown): SyncErrorDetail[] {
 
 type SourceFacts = Pick<
   SyncHistoryEntry,
-  "kind" | "trigger" | "total_synced" | "total_errors" | "duration_ms" | "started_at" | "per_entity" | "entity"
+  | "kind"
+  | "trigger"
+  | "total_synced"
+  | "total_errors"
+  | "duration_ms"
+  | "started_at"
+  | "per_entity"
+  | "entity"
 >;
 
 function sourceFacts(record: SyncRunRecord): SourceFacts {
@@ -110,7 +115,7 @@ export function toSyncHistoryEntry(record: SyncRunRecord): SyncHistoryEntry {
 export function mergeSyncHistory(
   records: SyncRunRecord[],
   page: number,
-  limit: number,
+  limit: number
 ): SyncHistoryPage {
   const merged = records
     .map(toSyncHistoryEntry)

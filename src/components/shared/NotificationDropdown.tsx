@@ -65,9 +65,7 @@ export function NotificationDropdown({
     >
       {sorted.length === 0 ? (
         <>
-          <p className="px-3 py-6 text-center text-sm text-slate-400">
-            {t("noNotifications")}
-          </p>
+          <p className="px-3 py-6 text-center text-sm text-slate-400">{t("noNotifications")}</p>
           <div className="border-t pt-2" style={{ borderColor: "var(--editorial-line)" }}>
             <Link
               href="/notifications"

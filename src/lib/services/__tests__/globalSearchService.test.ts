@@ -827,9 +827,7 @@ describe("GlobalSearchService.toGlobalSearchResponse", () => {
         { id: 200, name: "P", slug: "p" },
         { id: 201, name: "Q", slug: "q" },
       ],
-      coaches: [
-        { id: "c1", username: "u", averageRating: 0, totalReviews: 0, isVerified: false },
-      ],
+      coaches: [{ id: "c1", username: "u", averageRating: 0, totalReviews: 0, isVerified: false }],
     });
 
     const response = GlobalSearchService.toGlobalSearchResponse(result);

@@ -37,14 +37,12 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   const supabase = await createRouteHandlerClient();
   const offset = (page - 1) * limit;
 
-  let query = supabase
-    .from("groups" as UntypedFrom)
-    .select(
-      `id, name, slug, visibility, created_at, owner_id,
+  let query = supabase.from("groups" as UntypedFrom).select(
+    `id, name, slug, visibility, created_at, owner_id,
          group_members(id),
          owner:profiles!groups_owner_id_fkey(username)`,
-      { count: "exact" }
-    );
+    { count: "exact" }
+  );
 
   if (search?.trim()) {
     query = query.ilike("name", `%${search.trim()}%`);
@@ -61,7 +59,14 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
     if (error.code === "PGRST205") {
       return NextResponse.json({
         groups: [],
-        pagination: { currentPage: 1, totalPages: 1, totalCount: 0, limit, hasNextPage: false, hasPreviousPage: false },
+        pagination: {
+          currentPage: 1,
+          totalPages: 1,
+          totalCount: 0,
+          limit,
+          hasNextPage: false,
+          hasPreviousPage: false,
+        },
       });
     }
     logger.error("Error fetching admin groups", { error });

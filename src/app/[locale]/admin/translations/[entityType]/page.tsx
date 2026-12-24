@@ -35,7 +35,9 @@ export default function TranslationEntityTypePage() {
   if (!entityTypeSchema.safeParse(entityType).success) return <InvalidEntity />;
 
   // Keyed by tab: selection and batch state never leak from one tab to the other.
-  return <EntityTableView key={status} entityType={entityType as EntityType} status={status} t={t} />;
+  return (
+    <EntityTableView key={status} entityType={entityType as EntityType} status={status} t={t} />
+  );
 }
 
 function InvalidEntity() {
@@ -78,7 +80,14 @@ function EntityTableView({
     reviewTargetLang: string;
   }>({ isOpen: false, item: null, translatedFields: {}, isSaving: false, reviewTargetLang: "" });
 
-  const swr = useAdminTranslations({ targetLang, entityType, status, page, limit: pageSize, search });
+  const swr = useAdminTranslations({
+    targetLang,
+    entityType,
+    status,
+    page,
+    limit: pageSize,
+    search,
+  });
   const batch = useTranslationSelectionRunner(swr.translateBatch);
 
   const handleTranslateSelection = useCallback(async () => {
@@ -267,7 +276,9 @@ function EntityTableView({
         buildSearchUrl={(q) => buildHref(entityType, searchParams, { search: q, page: null })}
         currentSearch={search}
         isLoading={swr.isLoadingItems}
-        translatingIds={batch.isRunning ? new Set([...translatingIds, ...batch.pendingIds]) : translatingIds}
+        translatingIds={
+          batch.isRunning ? new Set([...translatingIds, ...batch.pendingIds]) : translatingIds
+        }
       />
 
       {review.item && (

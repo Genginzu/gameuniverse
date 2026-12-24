@@ -32,7 +32,9 @@ function post(body: unknown) {
 
 function del(gameId: string) {
   return DELETE(
-    new NextRequest(`http://localhost/api/recommendations/dismissals/${gameId}`, { method: "DELETE" }),
+    new NextRequest(`http://localhost/api/recommendations/dismissals/${gameId}`, {
+      method: "DELETE",
+    }),
     { params: Promise.resolve({ gameId }) }
   );
 }
@@ -57,7 +59,10 @@ describe("POST /api/recommendations/dismissals", () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ dismissed: true, gameId: GAME_ID });
     expect(db.callsFor(TABLE, "upsert")).toEqual([
-      [{ user_id: USER_ID, game_id: GAME_ID }, { onConflict: "user_id,game_id", ignoreDuplicates: true }],
+      [
+        { user_id: USER_ID, game_id: GAME_ID },
+        { onConflict: "user_id,game_id", ignoreDuplicates: true },
+      ],
     ]);
     expect(routeEnv.rateLimitHits).toEqual([`recommendationFeedback:user:${USER_ID}`]);
   });

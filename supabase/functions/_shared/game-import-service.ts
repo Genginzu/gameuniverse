@@ -13,10 +13,7 @@ import { saveGameMetadata } from "./igdb-metadata.ts";
 import { IGDBService } from "./igdb-service.ts";
 import { logger } from "./logger.ts";
 import { fetchMetacriticScore } from "./metacritic-service.ts";
-import {
-  transformIGDBToSupabase,
-  transformIGDBToSupabaseUpdate,
-} from "./game-import/transform.ts";
+import { transformIGDBToSupabase, transformIGDBToSupabaseUpdate } from "./game-import/transform.ts";
 import {
   ensurePlatforms,
   ensureRelatedEntities,
@@ -80,10 +77,7 @@ export const GameImportService = {
           slug: existingGame.slug,
           igdbId,
         });
-        return await GameImportService.syncWithIGDB(
-          existingGame.id as string,
-          igdbId,
-        );
+        return await GameImportService.syncWithIGDB(existingGame.id as string, igdbId);
       }
 
       const relatedEntities = await ensureRelatedEntities(igdbGame);
@@ -184,7 +178,7 @@ export const GameImportService = {
   async createAllRelatedData(
     gameId: string,
     igdbGame: IGDBGame,
-    relatedEntities: { genreIds: string[]; developerIds: string[]; publisherIds: string[] },
+    relatedEntities: { genreIds: string[]; developerIds: string[]; publisherIds: string[] }
   ): Promise<void> {
     await createTranslations(gameId, igdbGame);
 

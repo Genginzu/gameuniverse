@@ -60,7 +60,7 @@ describe("findIncidentFailure", () => {
       findIncidentFailure([
         { label: "additions", failure: null },
         { label: "changes", failure: null },
-      ]),
+      ])
     ).toBeNull();
   });
 
@@ -70,7 +70,7 @@ describe("findIncidentFailure", () => {
         { label: "additions", failure: "transient" },
         { label: "changes", failure: "rate_limited" },
         { label: "deletions", failure: "fatal" },
-      ]),
+      ])
     ).toEqual({ label: "changes", reason: "rate_limited" });
   });
 
@@ -79,7 +79,7 @@ describe("findIncidentFailure", () => {
       findIncidentFailure([
         { label: "additions", failure: "transient" },
         { label: "deletions", failure: "fatal" },
-      ]),
+      ])
     ).toEqual({ label: "deletions", reason: "fatal" });
   });
 });

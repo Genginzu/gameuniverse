@@ -2,8 +2,8 @@
 
 ## Description
 
-Chaque mouvement de GU Coins (bonus d'inscription, récompense d'activité,
-mise et gain de pronostic, ajustement admin) passe par une seule fonction SQL,
+Chaque mouvement de GU Coins (bonus d'inscription, récompense d'activité, mise
+et gain de pronostic, ajustement admin) passe par une seule fonction SQL,
 `post_coin_entry` (migration `20261023000001_atomic_coin_ledger.sql`). Sous un
 verrou consultatif par joueur (`coins:<player>`), elle :
 
@@ -16,13 +16,13 @@ Vocabulaire : voir `GLOSSARY.md` (ledger, ledger entry, ledger key, settlement).
 
 ## Fonctions SQL (EXECUTE réservé à `service_role`)
 
-| Fonction                  | Rôle                                                         |
-| ------------------------- | ------------------------------------------------------------ |
-| `post_coin_entry`         | Seul chemin d'écriture du ledger                             |
-| `ensure_player_wallet`    | Ouvre le wallet (bonus d'inscription) une seule fois         |
-| `award_activity_reward`   | Plafonds / cooldown / dédoublonnage, puis `post_coin_entry`  |
-| `place_esport_prediction` | Mise (`prediction_bet:<id>`) + insertion du pronostic        |
-| `settle_esport_match`     | Règle et paie tout un match en une transaction (tout ou rien)|
+| Fonction                  | Rôle                                                          |
+| ------------------------- | ------------------------------------------------------------- |
+| `post_coin_entry`         | Seul chemin d'écriture du ledger                              |
+| `ensure_player_wallet`    | Ouvre le wallet (bonus d'inscription) une seule fois          |
+| `award_activity_reward`   | Plafonds / cooldown / dédoublonnage, puis `post_coin_entry`   |
+| `place_esport_prediction` | Mise (`prediction_bet:<id>`) + insertion du pronostic         |
+| `settle_esport_match`     | Règle et paie tout un match en une transaction (tout ou rien) |
 
 Toutes sont `SECURITY INVOKER` avec `search_path = ''`.
 
@@ -47,13 +47,14 @@ Les récompenses d'activité gardent leur dédoublonnage par
   génère un par tentative : un double clic ou un retry ne crédite qu'une fois.
   Codes d'erreur : `invalid_request` (400), `insufficient_balance` (409),
   `grant_failed` (500).
-- `resolvePredictionsForMatch(matchId, winnerId)` appelle
-  `settle_esport_match` ; en cas d'échec rien n'est réglé et l'erreur remonte.
+- `resolvePredictionsForMatch(matchId, winnerId)` appelle `settle_esport_match`
+  ; en cas d'échec rien n'est réglé et l'erreur remonte.
 
 ## Tests
 
 - Unitaires (mapping) : `src/lib/services/__tests__/coinService*.test.ts`,
-  `esportPredictionService.test.ts`, `src/app/api/admin/__tests__/coins-grant.test.ts`.
+  `esportPredictionService.test.ts`,
+  `src/app/api/admin/__tests__/coins-grant.test.ts`.
 - Intégration (concurrence, idempotence, règlement) :
   `test/integration/coins/ledger.test.ts`, contre la base locale uniquement :
 

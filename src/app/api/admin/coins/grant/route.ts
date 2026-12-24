@@ -6,7 +6,10 @@ import { logger } from "@/lib/logger";
 
 const grantSchema = z.object({
   playerId: z.uuid(),
-  amount: z.number().int().refine((value) => value !== 0),
+  amount: z
+    .number()
+    .int()
+    .refine((value) => value !== 0),
   description: z.string().trim().min(1),
   nonce: z.uuid(),
 });

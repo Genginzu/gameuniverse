@@ -11,7 +11,6 @@ import type { RelationshipStatus } from "@/types/friendship";
 const EDITORIAL_OUTLINE =
   "rounded-md border-editorial-line bg-editorial-3 text-white hover:bg-editorial-3 hover:border-editorial-accent/55 hover:text-editorial-accent";
 
-
 interface FriendActionButtonProps {
   playerId: string;
   isAuthenticated: boolean;

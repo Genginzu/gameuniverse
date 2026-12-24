@@ -25,10 +25,6 @@ export function useMyInvitations(): UseMyInvitationsReturn {
   return {
     invitations: data?.invitations ?? [],
     isLoading,
-    error: error
-      ? error instanceof Error
-        ? error.message
-        : "Failed to fetch invitations"
-      : null,
+    error: error ? (error instanceof Error ? error.message : "Failed to fetch invitations") : null,
   };
 }

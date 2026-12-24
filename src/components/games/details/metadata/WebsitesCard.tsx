@@ -30,21 +30,25 @@ export function WebsitesCard({ websites }: WebsitesCardProps) {
 
   return (
     <SpotlightCard className="p-5 md:p-6">
-      <h3 className="mb-4 font-display text-lg">{t("websites")}</h3>
-      <ul className="grid grid-cols-1 gap-2 xs:grid-cols-2">
+      <h3 className="font-display mb-4 text-lg">{t("websites")}</h3>
+      <ul className="xs:grid-cols-2 grid grid-cols-1 gap-2">
         {sorted.map((website) => (
           <li key={website.url}>
             <a
               href={website.url}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="flex min-h-11 items-center gap-3 rounded-md border border-editorial-line bg-white/[0.03] px-4 py-2 transition-colors hover:border-editorial-accent hover:text-editorial-accent"
+              className="border-editorial-line hover:border-editorial-accent hover:text-editorial-accent flex min-h-11 items-center gap-3 rounded-md border bg-white/[0.03] px-4 py-2 transition-colors"
             >
               <Icon icon={websiteIcon(website.typeId)} className="size-5 shrink-0" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-sm">
                 {igdbLabel(tLabels, "websiteTypes", website.typeId, hostOf(website.url))}
               </span>
-              <Icon icon="lucide:external-link" className="size-4 shrink-0 text-editorial-muted" aria-hidden />
+              <Icon
+                icon="lucide:external-link"
+                className="text-editorial-muted size-4 shrink-0"
+                aria-hidden
+              />
               <span className="sr-only">{t("opensInNewTab")}</span>
             </a>
           </li>

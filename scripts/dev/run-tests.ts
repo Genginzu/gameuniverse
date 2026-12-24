@@ -121,7 +121,7 @@ async function runPass(pass: TestPass, files: string[], flags: string[]): Promis
         ...flags,
         `--files-from=${listFile}`,
       ],
-      { stdio: ["inherit", "inherit", "inherit"] },
+      { stdio: ["inherit", "inherit", "inherit"] }
     );
     return await proc.exited;
   } finally {
@@ -132,7 +132,7 @@ async function runPass(pass: TestPass, files: string[], flags: string[]): Promis
 async function main(): Promise<number> {
   const { filters, flags } = splitArgs(process.argv.slice(2));
   const planned = await Promise.all(
-    PASSES.map(async (pass) => ({ pass, files: await collectFiles(pass, filters) })),
+    PASSES.map(async (pass) => ({ pass, files: await collectFiles(pass, filters) }))
   );
   const runnable = planned.filter(({ files }) => files.length > 0);
 

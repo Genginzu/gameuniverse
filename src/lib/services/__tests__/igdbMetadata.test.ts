@@ -17,7 +17,10 @@ const GAME: IGDBGame = {
   game_modes: [{ id: 2, name: "Multiplayer", slug: "multiplayer" }],
   player_perspectives: [{ id: 3, name: "Third person", slug: "third-person" }],
   franchise: { id: 10, name: "Main", slug: "main" },
-  franchises: [{ id: 10, name: "Main", slug: "main" }, { id: 11, name: "Other", slug: "other" }],
+  franchises: [
+    { id: 10, name: "Main", slug: "main" },
+    { id: 11, name: "Other", slug: "other" },
+  ],
   collections: [{ id: 62, name: "The Witcher", slug: "the-witcher" }],
   keywords: [{ id: 98, name: "monsters", slug: "monsters" }],
   game_engines: [{ id: 24, name: "REDengine", slug: "redengine" }],

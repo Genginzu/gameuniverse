@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { BatchProgressEvent, BatchSummary, TranslationMissingItem } from "@/types/admin-translations";
+import type {
+  BatchProgressEvent,
+  BatchSummary,
+  TranslationMissingItem,
+} from "@/types/admin-translations";
 import { planTranslationBatches } from "@/lib/utils/translationBatchPlan";
 
 type TranslateBatch = (
@@ -82,7 +86,12 @@ export function useTranslationSelectionRunner(translateBatch: TranslateBatch) {
       try {
         for (const request of requests) {
           if (controller.signal.aborted) break;
-          await translateBatch(request.entityIds, onProgress, controller.signal, request.targetLang);
+          await translateBatch(
+            request.entityIds,
+            onProgress,
+            controller.signal,
+            request.targetLang
+          );
         }
       } catch (err) {
         if (!controller.signal.aborted) {

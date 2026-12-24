@@ -58,7 +58,7 @@ export function PlayerDetailHero({
     <section className="mx-auto w-full max-w-[1600px] px-6 pt-16 pb-8 lg:px-12 lg:pt-24 lg:pb-12">
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
         {/* Avatar + frame */}
-        <div className="relative mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-lg border border-editorial-line lg:mx-0">
+        <div className="border-editorial-line relative mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-lg border lg:mx-0">
           {player.avatarUrl ? (
             <LazyImage
               src={player.avatarUrl}
@@ -95,7 +95,7 @@ export function PlayerDetailHero({
             {player.level > 0 ? t("kicker", { level: player.level }) : t("kickerNoLevel")}
           </KickerLabel>
 
-          <h1 className="mt-2 font-display text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.92] font-bold tracking-tight break-words text-white">
+          <h1 className="font-display mt-2 text-[clamp(2.5rem,7vw,5.5rem)] leading-[0.92] font-bold tracking-tight break-words text-white">
             {titleWords.length === 0 ? (
               <span className={ACCENT_TEXT}>{displayName}</span>
             ) : titleWords.length === 1 ? (

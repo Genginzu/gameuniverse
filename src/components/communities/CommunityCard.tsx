@@ -62,10 +62,10 @@ export function CommunityCard({ community }: CommunityCardProps) {
       </div>
 
       <div className="flex flex-col gap-2 px-[1.125rem] pt-4 pb-[1.125rem]">
-        <h3 className="font-display text-lg font-bold tracking-tight text-white line-clamp-1">
+        <h3 className="font-display line-clamp-1 text-lg font-bold tracking-tight text-white">
           {community.name}
         </h3>
-        <p className="text-editorial-muted min-h-[2.5em] text-sm line-clamp-2">
+        <p className="text-editorial-muted line-clamp-2 min-h-[2.5em] text-sm">
           {community.description || t("noDescription")}
         </p>
         {(community.gameName || community.genreName) && (

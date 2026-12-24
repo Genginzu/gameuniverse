@@ -7,10 +7,7 @@ import { getSupabaseAdmin } from "../supabase-admin.ts";
 import { IGDBService } from "../igdb-service.ts";
 import { logger } from "../logger.ts";
 import { untypedTable } from "../untyped-table.ts";
-import {
-  collectDlcExtensionIds,
-  transformIgdbToDlcExtensionRow,
-} from "../dlc-extension-utils.ts";
+import { collectDlcExtensionIds, transformIgdbToDlcExtensionRow } from "../dlc-extension-utils.ts";
 import type { IGDBGame } from "../igdb-types.ts";
 
 export async function createVersions(gameId: string, igdbId: number): Promise<void> {
@@ -51,7 +48,7 @@ export async function createDlcExtensions(gameId: string, igdbGame: IGDBGame): P
     if (taggedIds.length === 0) return;
 
     const categoryByIgdbId = new Map(
-      taggedIds.map(({ id, sourceCategory }) => [id, sourceCategory]),
+      taggedIds.map(({ id, sourceCategory }) => [id, sourceCategory])
     );
 
     const allIds = taggedIds.map(({ id }) => id);
@@ -98,8 +95,8 @@ export async function createSimilarGames(gameId: string, igdbGame: IGDBGame): Pr
 
     const igdbToLocal = new Map(
       (localGames ?? []).map(
-        (g: { id: string; igdb_id: number }) => [g.igdb_id, g.id] as [number, string],
-      ),
+        (g: { id: string; igdb_id: number }) => [g.igdb_id, g.id] as [number, string]
+      )
     );
 
     const rows = igdbGame.similar_games.map((igdbId, index) => ({

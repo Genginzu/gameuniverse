@@ -39,10 +39,7 @@ describe("search-recent: localStorage helpers", () => {
     });
 
     it("filters out non-string entries", () => {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(["valid", 42, null, "", "another"])
-      );
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(["valid", 42, null, "", "another"]));
       expect(readRecentSearches()).toEqual(["valid", "another"]);
     });
 

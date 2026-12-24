@@ -29,7 +29,9 @@ export async function listAdminFranchiseGames(
   locale: string
 ): Promise<AdminFranchiseGame[]> {
   const { data, error } = await untypedTable(supabase, "game_franchises")
-    .select("games(id, slug, cover_image_url, release_date, game_translations(title, language_code))")
+    .select(
+      "games(id, slug, cover_image_url, release_date, game_translations(title, language_code))"
+    )
     .eq("franchise_id", franchiseId);
   if (error) throw new Error(`game_franchises: ${error.message}`);
   return ((data ?? []) as unknown as LinkRow[])
@@ -38,7 +40,9 @@ export async function listAdminFranchiseGames(
     .map((game) => {
       const translations = game.game_translations ?? [];
       const title =
-        translations.find((tr) => tr.language_code === locale)?.title ?? translations[0]?.title ?? game.slug;
+        translations.find((tr) => tr.language_code === locale)?.title ??
+        translations[0]?.title ??
+        game.slug;
       return {
         id: game.id,
         slug: game.slug,
@@ -51,7 +55,12 @@ export async function listAdminFranchiseGames(
 }
 
 async function recordOverride(supabase: Client, gameId: string, userId: string) {
-  await upsertFieldOverrides(supabase as unknown as SupabaseClientLike, gameId, ["franchises"], userId);
+  await upsertFieldOverrides(
+    supabase as unknown as SupabaseClientLike,
+    gameId,
+    ["franchises"],
+    userId
+  );
 }
 
 export async function addAdminFranchiseGame(

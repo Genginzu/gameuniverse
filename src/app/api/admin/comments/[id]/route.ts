@@ -82,57 +82,54 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
 /**
  * PUT /api/admin/comments/[id] — Update a comment
  */
-export const PUT = defineRoute(
-  { auth: "admin", body: commentSchema },
-  async ({ params, body }) => {
-    const { id: commentId } = params;
+export const PUT = defineRoute({ auth: "admin", body: commentSchema }, async ({ params, body }) => {
+  const { id: commentId } = params;
 
-    if (!commentId) throw validationError(undefined, "Comment ID is required");
+  if (!commentId) throw validationError(undefined, "Comment ID is required");
 
-    const { content } = body;
-    const supabase = await createRouteHandlerClient();
+  const { content } = body;
+  const supabase = await createRouteHandlerClient();
 
-    // Check existence
-    const { data: existing, error: checkError } = await supabase
-      .from("character_comments")
-      .select("id")
-      .eq("id", commentId)
-      .single();
+  // Check existence
+  const { data: existing, error: checkError } = await supabase
+    .from("character_comments")
+    .select("id")
+    .eq("id", commentId)
+    .single();
 
-    if (checkError || !existing) throw notFound("Comment not found");
+  if (checkError || !existing) throw notFound("Comment not found");
 
-    // Update
-    const { error: updateError } = await supabase
-      .from("character_comments")
-      .update({
-        content,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", commentId);
+  // Update
+  const { error: updateError } = await supabase
+    .from("character_comments")
+    .update({
+      content,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", commentId);
 
-    if (updateError) {
-      logger.error("Error updating comment", { error: updateError });
-      return NextResponse.json({ error: "Failed to update comment" }, { status: 500 });
-    }
-
-    // Fetch updated comment
-    const { data: updated, error: fetchError } = await supabase
-      .from("character_comments")
-      .select(DETAIL_SELECT)
-      .eq("id", commentId)
-      .single();
-
-    if (fetchError || !updated) {
-      logger.error("Error fetching updated comment", { error: fetchError });
-      return NextResponse.json({ error: "Failed to fetch updated comment" }, { status: 500 });
-    }
-
-    const row = updated as unknown as CommentDetailRow;
-    const playerName = await fetchPlayerName(supabase, row.user_id);
-
-    return NextResponse.json(toAdminCommentDetail(row, playerName));
+  if (updateError) {
+    logger.error("Error updating comment", { error: updateError });
+    return NextResponse.json({ error: "Failed to update comment" }, { status: 500 });
   }
-);
+
+  // Fetch updated comment
+  const { data: updated, error: fetchError } = await supabase
+    .from("character_comments")
+    .select(DETAIL_SELECT)
+    .eq("id", commentId)
+    .single();
+
+  if (fetchError || !updated) {
+    logger.error("Error fetching updated comment", { error: fetchError });
+    return NextResponse.json({ error: "Failed to fetch updated comment" }, { status: 500 });
+  }
+
+  const row = updated as unknown as CommentDetailRow;
+  const playerName = await fetchPlayerName(supabase, row.user_id);
+
+  return NextResponse.json(toAdminCommentDetail(row, playerName));
+});
 
 /**
  * DELETE /api/admin/comments/[id] — Delete a comment

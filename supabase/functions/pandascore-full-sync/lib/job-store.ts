@@ -33,10 +33,7 @@ export interface JobRow {
   error_details: unknown;
 }
 
-export async function claimJob(
-  supabase: SupabaseClient,
-  jobId: string,
-): Promise<JobRow | null> {
+export async function claimJob(supabase: SupabaseClient, jobId: string): Promise<JobRow | null> {
   const { data, error } = await untypedTable(supabase, "pandascore_sync_jobs")
     .update(runningPatch(new Date()))
     .eq("id", jobId)
@@ -62,7 +59,7 @@ export interface JobProgressInput {
 
 export async function persistJobProgress(
   supabase: SupabaseClient,
-  input: JobProgressInput,
+  input: JobProgressInput
 ): Promise<void> {
   const { error } = await supabase.rpc("increment_pandascore_job_progress", {
     p_job_id: input.jobId,
@@ -80,7 +77,7 @@ export async function persistJobProgress(
 async function updateJob(
   supabase: SupabaseClient,
   jobId: string,
-  patch: Record<string, unknown>,
+  patch: Record<string, unknown>
 ): Promise<void> {
   await untypedTable(supabase, "pandascore_sync_jobs").update(patch).eq("id", jobId);
 }
@@ -96,7 +93,7 @@ export function markJobCompleted(supabase: SupabaseClient, jobId: string): Promi
 export function markJobFailed(
   supabase: SupabaseClient,
   jobId: string,
-  errorMessage: string,
+  errorMessage: string
 ): Promise<void> {
   return updateJob(supabase, jobId, failedPatch(errorMessage, new Date()));
 }

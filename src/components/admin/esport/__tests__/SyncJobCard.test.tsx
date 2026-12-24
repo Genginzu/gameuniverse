@@ -36,7 +36,16 @@ describe("SyncJobCard", () => {
   });
 
   it("only renders the selected entity for an entity job and surfaces failures", () => {
-    render(<SyncJobCard job={job({ kind: "entity", entity: "players", status: "failed", error_message: "Rate limit" })} />);
+    render(
+      <SyncJobCard
+        job={job({
+          kind: "entity",
+          entity: "players",
+          status: "failed",
+          error_message: "Rate limit",
+        })}
+      />
+    );
 
     expect(screen.getByText("entities.players")).toBeInTheDocument();
     expect(screen.queryByText("entities.teams")).not.toBeInTheDocument();

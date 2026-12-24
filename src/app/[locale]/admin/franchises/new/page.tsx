@@ -16,7 +16,10 @@ import type { FranchiseFormData } from "@/lib/validations/admin-franchise-form";
 export default function NewFranchisePage() {
   const t = useTranslations("admin.franchises");
   const router = useRouter();
-  const { form, submit, isSubmitting, supportedLanguages } = useAdminEntityForm(franchiseForm, "create");
+  const { form, submit, isSubmitting, supportedLanguages } = useAdminEntityForm(
+    franchiseForm,
+    "create"
+  );
 
   const handleSubmit = useCallback(
     async (data: FranchiseFormData) => {
@@ -37,11 +40,18 @@ export default function NewFranchisePage() {
 
   return (
     <div className="p-4 lg:p-6">
-      <Button variant="ghost" size="sm" className="mb-2 min-h-11" onClick={() => router.push("/admin/franchises")}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mb-2 min-h-11"
+        onClick={() => router.push("/admin/franchises")}
+      >
         <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
         {t("form.backToList")}
       </Button>
-      <h1 className="neon-text mb-6 text-2xl font-bold text-gray-900 dark:text-white">{t("createPage.title")}</h1>
+      <h1 className="neon-text mb-6 text-2xl font-bold text-gray-900 dark:text-white">
+        {t("createPage.title")}
+      </h1>
       <FranchiseForm
         mode="create"
         form={form}

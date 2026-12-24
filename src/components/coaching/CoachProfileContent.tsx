@@ -155,13 +155,18 @@ export function CoachProfileContent({ username }: { username: string }) {
 
       {/* Games & Pricing */}
       <div className="space-y-4">
-        <h2 className="font-display text-lg font-bold tracking-tight text-white">{t("gamesCoached")}</h2>
+        <h2 className="font-display text-lg font-bold tracking-tight text-white">
+          {t("gamesCoached")}
+        </h2>
         {games.length === 0 ? (
           <p className="text-editorial-muted text-sm">{t("noGames")}</p>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {games.map((game) => (
-              <div key={game.id} className="border-editorial-line bg-editorial-2 flex gap-4 rounded-xl border p-4">
+              <div
+                key={game.id}
+                className="border-editorial-line bg-editorial-2 flex gap-4 rounded-xl border p-4"
+              >
                 {(game.coverImageUrl || game.coverImage) && (
                   <img
                     src={(game.coverImageUrl || game.coverImage)!}

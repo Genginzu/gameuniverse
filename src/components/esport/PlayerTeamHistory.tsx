@@ -48,7 +48,7 @@ export function PlayerTeamHistory({ history, isLoading }: PlayerTeamHistoryProps
         {history.map((membership) => (
           <li key={membership.id} className="relative">
             <span
-              className={`bg-editorial-bg absolute -left-[27px] top-2 inline-block h-3 w-3 rounded-full ring-2 ${
+              className={`bg-editorial-bg absolute top-2 -left-[27px] inline-block h-3 w-3 rounded-full ring-2 ${
                 membership.isCurrent ? "bg-editorial-accent" : "bg-white/20"
               }`}
               aria-hidden

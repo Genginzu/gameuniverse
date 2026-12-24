@@ -66,10 +66,7 @@ function GameCard({ game, locale: _locale }: { game: CharacterGame; locale: stri
         )}
         {game.isPrimary && (
           <div className="absolute top-2 left-2">
-            <Badge
-              className="text-xs font-bold text-white"
-              style={{ backgroundColor: ACCENT }}
-            >
+            <Badge className="text-xs font-bold text-white" style={{ backgroundColor: ACCENT }}>
               {t("characters.details.primary")}
             </Badge>
           </div>

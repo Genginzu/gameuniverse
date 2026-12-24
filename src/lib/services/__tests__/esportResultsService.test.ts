@@ -24,9 +24,8 @@ function buildChain(table: string, result: { data: unknown; error: unknown }) {
     lastChain.filters.push({ op: "eq", col, value });
     return proxy;
   };
-  proxy.then = (
-    onFulfilled: (v: { data: unknown; error: unknown }) => unknown
-  ) => Promise.resolve(result).then(onFulfilled);
+  proxy.then = (onFulfilled: (v: { data: unknown; error: unknown }) => unknown) =>
+    Promise.resolve(result).then(onFulfilled);
 
   return proxy;
 }
@@ -99,9 +98,7 @@ describe("esportResultsService (DB-backed)", () => {
       .mockReturnValueOnce(
         buildChain("esport_tournaments", { data: [makeTournamentRow()], error: null })
       )
-      .mockReturnValueOnce(
-        buildChain("esport_matches", { data: [makeMatchRow()], error: null })
-      );
+      .mockReturnValueOnce(buildChain("esport_matches", { data: [makeMatchRow()], error: null }));
 
     const { getRecentResults } = await loadService();
     const { tournaments, matches } = await getRecentResults();
@@ -148,15 +145,13 @@ describe("esportResultsService (DB-backed)", () => {
     await getRecentResults({ game: "Valorant" });
 
     // The match query is the last buildChain call
-    expect(lastChain.filters.some((f) => f.op === "eq" && f.col === "game" && f.value === "Valorant")).toBe(
-      true
-    );
+    expect(
+      lastChain.filters.some((f) => f.op === "eq" && f.col === "game" && f.value === "Valorant")
+    ).toBe(true);
   });
 
   it("caches results across calls", async () => {
-    mockFrom.mockReturnValue(
-      buildChain("esport_tournaments", { data: [], error: null })
-    );
+    mockFrom.mockReturnValue(buildChain("esport_tournaments", { data: [], error: null }));
     const { getRecentResults } = await loadService();
     await getRecentResults();
     await getRecentResults();

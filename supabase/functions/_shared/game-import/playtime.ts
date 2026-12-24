@@ -18,10 +18,7 @@ function secondsToHours(seconds: number | null | undefined): number | null {
   return Math.round((seconds / 3600) * 10) / 10;
 }
 
-export async function fetchAndSavePlaytime(
-  gameId: string,
-  igdbId: number,
-): Promise<void> {
+export async function fetchAndSavePlaytime(gameId: string, igdbId: number): Promise<void> {
   try {
     const timeToBeat = await IGDBService.getTimeToBeat(igdbId);
     if (!timeToBeat) return;

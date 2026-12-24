@@ -250,20 +250,6 @@ export class ImportOrchestrator {
     console.log(`\n`);
   }
 
-  /** Initialize progress tracker from a known total (dump mode) */
-  private initProgressTracker(
-    total: number,
-    startOffset: number,
-    maxGames?: number,
-    label?: string
-  ): void {
-    if (this.options.verbose) return;
-    if (label) console.log(`[Import] ${label}`);
-    const effectiveTotal = maxGames ? Math.min(total - startOffset, maxGames) : total - startOffset;
-    this.progressTracker = new ProgressTracker(Math.max(effectiveTotal, 1), 500);
-    console.log(`\n`);
-  }
-
   /**
    * Generic paginated import loop. Works with both API and dump batch providers.
    */

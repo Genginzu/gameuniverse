@@ -80,7 +80,9 @@ function gatewayCost(providerMetadata: unknown): number | null {
  *
  * Requires AI_GATEWAY_API_KEY env var (used automatically by the AI SDK).
  */
-export async function translateFields(params: TranslateFieldsParams): Promise<Record<string, string>> {
+export async function translateFields(
+  params: TranslateFieldsParams
+): Promise<Record<string, string>> {
   return (await translateFieldsDetailed(params)).fields;
 }
 

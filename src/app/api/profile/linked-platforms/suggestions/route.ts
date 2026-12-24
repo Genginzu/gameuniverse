@@ -28,9 +28,7 @@ export async function GET() {
     );
     const discordRow = (data ?? []).find((row) => row.platform === "discord");
     const metadata = discordRow?.platform_metadata as
-      | { connections?: DiscordConnection[] }
-      | null
-      | undefined;
+      { connections?: DiscordConnection[] } | null | undefined;
     const connections = metadata?.connections ?? [];
 
     const suggestions = buildSuggestionsFromDiscord(connections, linked);

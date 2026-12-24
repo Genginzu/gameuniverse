@@ -46,14 +46,14 @@ src/app/
 
 ### Standard éditorial : Tailwind inline par défaut
 
-> **Standard depuis le dashboard (`/dashboard`, page de référence).**
-> La migration des pages éditoriales antérieures (encore en CSS module) se
-> fait progressivement.
+> **Standard depuis le dashboard (`/dashboard`, page de référence).** La
+> migration des pages éditoriales antérieures (encore en CSS module) se fait
+> progressivement.
 
 Les composants éditoriaux s'écrivent en **Tailwind inline**, pas en classes
-`.editorial-*` dans des modules CSS. La réutilisation passe par des
-**composants React** partagés (ex `KickerLabel`, `GameCard`) et par des
-**tokens `@theme`**, pas par des classes CSS sémantiques.
+`.editorial-*` dans des modules CSS. La réutilisation passe par des **composants
+React** partagés (ex `KickerLabel`, `GameCard`) et par des **tokens `@theme`**,
+pas par des classes CSS sémantiques.
 
 Les tokens éditoriaux sont exposés comme utilities Tailwind dans `@theme` :
 
@@ -79,19 +79,19 @@ Tout skeleton (état de chargement) affiché sur une page **refondue/éditoriale
 doit adopter la direction artistique éditoriale sombre dès le **premier paint**.
 Aucun skeleton ne doit apparaître blanc/clair puis basculer en sombre.
 
-- ✅ Surfaces sombres via tokens éditoriaux (`bg-editorial-2` / `bg-editorial-3`,
-  bordures `border-editorial-line`) ou blocs en transparence blanche
-  (`bg-white/[0.06]` à `bg-white/10`) qui ne dépendent **pas** du thème.
+- ✅ Surfaces sombres via tokens éditoriaux (`bg-editorial-2` /
+  `bg-editorial-3`, bordures `border-editorial-line`) ou blocs en transparence
+  blanche (`bg-white/[0.06]` à `bg-white/10`) qui ne dépendent **pas** du thème.
 - ✅ Réutiliser les classes skeleton éditoriales existantes quand elles
   conviennent (`.editorial-card-skeleton`, `.editorial-*-skeleton`).
 - ❌ Ne **jamais** utiliser de couleurs claires/dépendantes du thème dans un
-  skeleton éditorial : `bg-white` opaque, `bg-gray-*`, `bg-slate-*`,
-  `bg-muted` (le `Skeleton` de base `@/components/ui/skeleton`), `.glass-card`,
-  ni de gradient clair (`from-slate-50`, `from-blue-50`…).
-- ⚠️ Un composant skeleton **partagé** avec des pages legacy (ex `EntitySkeleton`,
-  `GridSkeleton`) ne doit pas être modifié globalement : neutraliser les surfaces
-  claires via un override scopé au conteneur éditorial racine
-  (`.editorial-layout-main`) plutôt qu'en touchant le composant partagé.
+  skeleton éditorial : `bg-white` opaque, `bg-gray-*`, `bg-slate-*`, `bg-muted`
+  (le `Skeleton` de base `@/components/ui/skeleton`), `.glass-card`, ni de
+  gradient clair (`from-slate-50`, `from-blue-50`…).
+- ⚠️ Un composant skeleton **partagé** avec des pages legacy (ex
+  `EntitySkeleton`, `GridSkeleton`) ne doit pas être modifié globalement :
+  neutraliser les surfaces claires via un override scopé au conteneur éditorial
+  racine (`.editorial-layout-main`) plutôt qu'en touchant le composant partagé.
 
 ### Quand un module CSS reste justifié
 
@@ -155,8 +155,8 @@ par-dessus `.editorial-display`) doivent venir **après** la classe parente.
 - ✅ Un module ne devrait **jamais dépasser 600 lignes**. Au-delà, le redécouper
   (ex : `editorial/search.css` proche de cette limite : si on ajoute une
   fonctionnalité significative, sortir un sous-module).
-- ✅ Si un module < 30 lignes peut être absorbé par un voisin, on le
-  laisse tant que le découpage thématique reste clair.
+- ✅ Si un module < 30 lignes peut être absorbé par un voisin, on le laisse tant
+  que le découpage thématique reste clair.
 
 ## Patterns interdits
 

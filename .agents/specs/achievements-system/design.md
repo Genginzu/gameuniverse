@@ -256,11 +256,7 @@ Aucune modification structurelle nécessaire. La table existante avec
 
 ```typescript
 type AchievementCategory =
-  | "library"
-  | "playtime"
-  | "reviews"
-  | "social"
-  | "collections";
+  "library" | "playtime" | "reviews" | "social" | "collections";
 type AchievementTier = "bronze" | "silver" | "gold";
 
 interface AchievementCatalogEntry {

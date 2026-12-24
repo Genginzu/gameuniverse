@@ -5,7 +5,9 @@ import type { ReactNode } from "react";
 vi.mock("next-intl", async (importOriginal) => importOriginal());
 
 vi.mock("@/i18n/navigation", () => ({
-  Link: ({ href, children }: { href: string; children: ReactNode }) => <a href={href}>{children}</a>,
+  Link: ({ href, children }: { href: string; children: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 import { LegalDocument } from "@/components/legal/LegalDocument";
@@ -30,7 +32,9 @@ describe("LegalDocument", () => {
 
   it("exposes the consumer mediation anchor used by the footer", async () => {
     const { container } = await renderDocument("fr", "cgv");
-    expect(container.querySelector("h2#mediation")?.textContent).toBe("7. Médiation de la consommation");
+    expect(container.querySelector("h2#mediation")?.textContent).toBe(
+      "7. Médiation de la consommation"
+    );
   });
 
   it("renders tables and locale-aware internal links", async () => {
@@ -38,7 +42,7 @@ describe("LegalDocument", () => {
     expect(container.querySelectorAll("table")).toHaveLength(3);
     await renderDocument("en", "cgu");
     expect(screen.getAllByRole("link", { name: "legal notice" })[0].getAttribute("href")).toBe(
-      "/mentions-legales",
+      "/mentions-legales"
     );
   });
 

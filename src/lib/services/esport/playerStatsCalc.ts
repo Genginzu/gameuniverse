@@ -125,9 +125,7 @@ export function countTitles(
  * Draws (no winner) and unattributed matches are ignored. The streak ends
  * as soon as a match flips its outcome.
  */
-export function computeCurrentStreak(
-  decidedOutcomes: Array<"win" | "loss">
-): CurrentStreak {
+export function computeCurrentStreak(decidedOutcomes: Array<"win" | "loss">): CurrentStreak {
   if (decidedOutcomes.length === 0) return { type: null, length: 0 };
   const head = decidedOutcomes[0];
   let length = 0;
@@ -193,12 +191,8 @@ export function computeOpponents(
   if (all.length === 0) return { best: null, worst: null, all };
 
   // Best = highest win rate, ties broken by more matches. Worst = lowest.
-  const sortedBest = [...all].sort(
-    (a, b) => b.winRate - a.winRate || b.matches - a.matches
-  );
-  const sortedWorst = [...all].sort(
-    (a, b) => a.winRate - b.winRate || b.matches - a.matches
-  );
+  const sortedBest = [...all].sort((a, b) => b.winRate - a.winRate || b.matches - a.matches);
+  const sortedWorst = [...all].sort((a, b) => a.winRate - b.winRate || b.matches - a.matches);
   return { best: sortedBest[0], worst: sortedWorst[0], all };
 }
 

@@ -142,7 +142,7 @@ export function PostComposer({
               aria-label={t("placeholder")}
               maxLength={MAX_LENGTH}
               rows={3}
-              className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted w-full resize-none rounded-md border p-3 pb-7 text-base text-white transition focus:border-editorial-accent focus:outline-none"
+              className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted focus:border-editorial-accent w-full resize-none rounded-md border p-3 pb-7 text-base text-white transition focus:outline-none"
             />
             <span
               className={`absolute right-3 bottom-2 text-xs ${remaining < 0 ? "text-red-500" : "text-gray-400 dark:text-slate-500"}`}

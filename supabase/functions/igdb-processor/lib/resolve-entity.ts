@@ -16,25 +16,17 @@ export interface ResolvedEntity {
 export async function resolveLocalEntity(
   entityType: string,
   igdbId: number,
-  popularityGameIgdbId: number | null = null,
+  popularityGameIgdbId: number | null = null
 ): Promise<ResolvedEntity> {
   const supabase = getSupabaseAdmin();
 
   if (entityType === "games") {
-    const { data } = await supabase
-      .from("games")
-      .select("id")
-      .eq("igdb_id", igdbId)
-      .single();
+    const { data } = await supabase.from("games").select("id").eq("igdb_id", igdbId).single();
     return { gameId: (data?.id as string) ?? null, characterId: null };
   }
 
   if (entityType === "characters") {
-    const { data } = await supabase
-      .from("characters")
-      .select("id")
-      .eq("igdb_id", igdbId)
-      .single();
+    const { data } = await supabase.from("characters").select("id").eq("igdb_id", igdbId).single();
     return { gameId: null, characterId: (data?.id as string) ?? null };
   }
 

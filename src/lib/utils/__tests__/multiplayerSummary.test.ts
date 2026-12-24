@@ -39,7 +39,9 @@ describe("summarizeMultiplayer", () => {
   });
 
   it("ignores zero caps but keeps flagged capabilities", () => {
-    const { capabilities } = summarizeMultiplayer([{ ...base, offlineCoop: true, offlineCoopMax: 0, dropIn: true }]);
+    const { capabilities } = summarizeMultiplayer([
+      { ...base, offlineCoop: true, offlineCoopMax: 0, dropIn: true },
+    ]);
 
     expect(capabilities).toEqual([
       { key: "offlineCoop", players: null },

@@ -76,7 +76,9 @@ describe("createSessionConversation", () => {
     expect(id).toBe("conv-1");
     expect(calls.lookups[0]).toEqual({ participant_1: STUDENT, participant_2: COACH });
     expect(calls.inserts).toHaveLength(0);
-    expect(calls.sessionUpdates).toEqual([{ values: { conversation_id: "conv-1" }, id: "session-1" }]);
+    expect(calls.sessionUpdates).toEqual([
+      { values: { conversation_id: "conv-1" }, id: "session-1" },
+    ]);
   });
 
   it("creates the conversation when none exists and links it to the session", async () => {

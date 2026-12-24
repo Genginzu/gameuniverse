@@ -112,8 +112,8 @@ try {
 
 ### useError
 
-Accès au contexte de l'`ErrorProvider` (`handleError`, `reportError`) depuis
-un composant enfant :
+Accès au contexte de l'`ErrorProvider` (`handleError`, `reportError`) depuis un
+composant enfant :
 
 ```typescript
 import { useError } from "@/components/providers/ErrorProvider";
@@ -122,6 +122,7 @@ const { handleError } = useError();
 ```
 
 ## Utilisation pratique
+
 ### 1. Erreurs réseau avec retry
 
 ```typescript
@@ -238,6 +239,7 @@ export default function MyPage() {
   );
 }
 ```
+
 Ce système fournit une gestion d'erreurs robuste et cohérente dans toute
 l'application, avec un minimum de code boilerplate pour les développeurs.
 

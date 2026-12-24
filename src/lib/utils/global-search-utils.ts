@@ -22,12 +22,7 @@ export type FlatSearchItem =
 
 /** Result group key. Matches the `GlobalSearchResponse` array fields. */
 export type SearchGroupKey =
-  | "games"
-  | "characters"
-  | "players"
-  | "teams"
-  | "proPlayers"
-  | "coaches";
+  "games" | "characters" | "players" | "teams" | "proPlayers" | "coaches";
 
 /** Filter tab: either "all" (mixed results) or a single group. */
 export type SearchTab = "all" | SearchGroupKey;

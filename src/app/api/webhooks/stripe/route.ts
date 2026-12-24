@@ -44,7 +44,11 @@ export async function POST(request: NextRequest) {
   try {
     await handleStripeEvent(event, db);
   } catch (error) {
-    logger.error("Error processing Stripe webhook", { error, eventType: event.type, eventId: event.id });
+    logger.error("Error processing Stripe webhook", {
+      error,
+      eventType: event.type,
+      eventId: event.id,
+    });
     await releaseEvent(db, event.id).catch(() => undefined);
     return NextResponse.json({ error: "Processing failed" }, { status: 500 });
   }

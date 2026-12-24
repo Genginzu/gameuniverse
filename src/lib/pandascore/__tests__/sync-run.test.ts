@@ -37,28 +37,39 @@ describe("decideChunkOutcome", () => {
   const at = { entity: "teams" as const, page: 4 };
 
   it("fails the job on a rate limit with an actionable message", () => {
-    const outcome = decideChunkOutcome({ failure: { reason: "rate_limited", ...at }, cursorComplete: false });
+    const outcome = decideChunkOutcome({
+      failure: { reason: "rate_limited", ...at },
+      cursorComplete: false,
+    });
 
     expect(outcome).toMatchObject({ action: "fail", reason: "rate_limited" });
     expect(outcome.action === "fail" && outcome.message).toContain("teams page 4");
   });
 
   it("fails the job on a fatal error", () => {
-    expect(decideChunkOutcome({ failure: { reason: "fatal", ...at }, cursorComplete: false })).toMatchObject({
+    expect(
+      decideChunkOutcome({ failure: { reason: "fatal", ...at }, cursorComplete: false })
+    ).toMatchObject({
       action: "fail",
       reason: "fatal",
     });
   });
 
   it("reschedules on a transient failure even when the rest of the cursor is done", () => {
-    expect(decideChunkOutcome({ failure: { reason: "transient", ...at }, cursorComplete: true })).toEqual({
+    expect(
+      decideChunkOutcome({ failure: { reason: "transient", ...at }, cursorComplete: true })
+    ).toEqual({
       action: "reschedule",
     });
   });
 
   it("completes when the scoped cursor is done", () => {
-    expect(decideChunkOutcome({ failure: null, cursorComplete: true })).toEqual({ action: "complete" });
-    expect(decideChunkOutcome({ failure: null, cursorComplete: false })).toEqual({ action: "reschedule" });
+    expect(decideChunkOutcome({ failure: null, cursorComplete: true })).toEqual({
+      action: "complete",
+    });
+    expect(decideChunkOutcome({ failure: null, cursorComplete: false })).toEqual({
+      action: "reschedule",
+    });
   });
 });
 
@@ -89,7 +100,10 @@ describe("cursor scope", () => {
   });
 
   it("migrates legacy cursor keys", () => {
-    const cursor = ensureCursor({ tournaments: { page: 2, done: true }, matches: { page: 9, done: false } });
+    const cursor = ensureCursor({
+      tournaments: { page: 2, done: true },
+      matches: { page: 9, done: false },
+    });
 
     expect(cursor.tournaments_upcoming).toEqual({ page: 2, done: true });
     expect(cursor.tournaments_running).toEqual({ page: 1, done: false });

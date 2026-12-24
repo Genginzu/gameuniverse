@@ -209,7 +209,11 @@ export class GroupServerService {
       .maybeSingle();
 
     if (error || !data) return null;
-    const row = data as unknown as { id: string; visibility: "public" | "private"; owner_id: string };
+    const row = data as unknown as {
+      id: string;
+      visibility: "public" | "private";
+      owner_id: string;
+    };
     return { id: row.id, visibility: row.visibility, ownerId: row.owner_id };
   }
 
@@ -238,7 +242,10 @@ export class GroupServerService {
       throw new Error(error.message ?? "Failed to create group");
     }
 
-    const created = await this.fetchGroupBySlug((data as unknown as { slug: string }).slug, ownerId);
+    const created = await this.fetchGroupBySlug(
+      (data as unknown as { slug: string }).slug,
+      ownerId
+    );
     if (!created) throw new Error("Group created but could not be fetched");
     return created;
   }
@@ -254,7 +261,10 @@ export class GroupServerService {
     if (input.gameId !== undefined) payload.game_id = input.gameId;
     if (input.genreId !== undefined) payload.genre_id = input.genreId;
 
-    const { error } = await supabase.from("groups" as UntypedFrom).update(payload).eq("slug", slug);
+    const { error } = await supabase
+      .from("groups" as UntypedFrom)
+      .update(payload)
+      .eq("slug", slug);
 
     if (error) {
       logger.error("Failed to update group", { error: error.message, slug });
@@ -265,7 +275,10 @@ export class GroupServerService {
   /** Delete a group. Caller must have verified owner role beforehand. */
   static async deleteGroup(slug: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
-    const { error } = await supabase.from("groups" as UntypedFrom).delete().eq("slug", slug);
+    const { error } = await supabase
+      .from("groups" as UntypedFrom)
+      .delete()
+      .eq("slug", slug);
 
     if (error) {
       logger.error("Failed to delete group", { error: error.message, slug });

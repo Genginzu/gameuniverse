@@ -83,14 +83,14 @@ export function ensureCursor(partial: unknown): Cursor {
 
 export function pickNextEntity(
   cursor: Cursor,
-  keys: readonly SyncEntity[] = SYNC_ENTITIES,
+  keys: readonly SyncEntity[] = SYNC_ENTITIES
 ): SyncEntity | null {
   return keys.find((key) => !cursor[key].done) ?? null;
 }
 
 export function isCursorComplete(
   cursor: Cursor,
-  keys: readonly SyncEntity[] = SYNC_ENTITIES,
+  keys: readonly SyncEntity[] = SYNC_ENTITIES
 ): boolean {
   return keys.every((key) => cursor[key].done);
 }

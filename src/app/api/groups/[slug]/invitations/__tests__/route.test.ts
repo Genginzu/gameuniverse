@@ -61,7 +61,11 @@ describe("/api/groups/[slug]/invitations — GET", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetUser.mockResolvedValue({ data: { user: { id: OWNER_ID } }, error: null });
-    mockGetGroupAccess.mockResolvedValue({ id: GROUP_ID, visibility: "private", ownerId: OWNER_ID });
+    mockGetGroupAccess.mockResolvedValue({
+      id: GROUP_ID,
+      visibility: "private",
+      ownerId: OWNER_ID,
+    });
     mockGetMemberRole.mockResolvedValue("owner");
     mockFetchGroupInvitations.mockResolvedValue([{ id: "inv1" }]);
   });
@@ -103,7 +107,11 @@ describe("/api/groups/[slug]/invitations — GET", () => {
 describe("/api/groups/[slug]/invitations — POST", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetGroupAccess.mockResolvedValue({ id: GROUP_ID, visibility: "private", ownerId: OWNER_ID });
+    mockGetGroupAccess.mockResolvedValue({
+      id: GROUP_ID,
+      visibility: "private",
+      ownerId: OWNER_ID,
+    });
     mockGetMemberRole.mockResolvedValue("owner");
     mockFetchGroupBySlug.mockResolvedValue({ id: GROUP_ID, name: "RPG Fans" });
     mockCreateInvitation.mockResolvedValue({ id: "inv1", status: "pending" });

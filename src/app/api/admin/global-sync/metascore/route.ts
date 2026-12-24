@@ -86,7 +86,6 @@ async function syncMetascore(supabase: any, entry: MetascoreEntry): Promise<Meta
         source = "metacritic";
       }
     }
-
 
     await supabase
       .from("games")

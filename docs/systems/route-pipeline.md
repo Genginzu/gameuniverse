@@ -14,13 +14,13 @@ Décision : [ADR 0001](../adr/0001-route-pipeline.md). Vocabulaire :
 
 Modules :
 
-| Fichier                  | Rôle                                                       |
-| ------------------------ | ---------------------------------------------------------- |
-| `defineRoute.ts`         | Interface : config + handler, ordre des étapes             |
-| `routeErrors.ts`         | `RouteError` + factories (`notFound`, `conflict`…)         |
-| `parseInput.ts`          | Lecture JSON, validation zod du body / query / params      |
-| `routeEnvironment.ts`    | Seam I/O : identité, suspension, rate limit (adapter Supabase) |
-| `src/test-helpers/route-environment.ts` | Adapter en mémoire pour les tests          |
+| Fichier                                 | Rôle                                                           |
+| --------------------------------------- | -------------------------------------------------------------- |
+| `defineRoute.ts`                        | Interface : config + handler, ordre des étapes                 |
+| `routeErrors.ts`                        | `RouteError` + factories (`notFound`, `conflict`…)             |
+| `parseInput.ts`                         | Lecture JSON, validation zod du body / query / params          |
+| `routeEnvironment.ts`                   | Seam I/O : identité, suspension, rate limit (adapter Supabase) |
+| `src/test-helpers/route-environment.ts` | Adapter en mémoire pour les tests                              |
 
 ## Utilisation
 
@@ -61,8 +61,8 @@ Un compte suspendu ne consomme pas de quota ; un body malformé en consomme un.
 
 Codes : `unauthorized` 401, `forbidden` 403, `suspended` 403, `not_found` 404,
 `validation` 400, `conflict` 409, `rate_limited` 429, `internal` 500. Les
-messages sont en anglais ; le client se fonde sur `code`
-(`createApiError` dans `src/lib/services/apiError.ts`).
+messages sont en anglais ; le client se fonde sur `code` (`createApiError` dans
+`src/lib/services/apiError.ts`).
 
 Une `RouteError` n'est pas journalisée. Toute autre exception est journalisée
 une fois (méthode + chemin) et répond 500 `internal`.
@@ -96,16 +96,15 @@ tests continuent de le mocker (`createSupabaseQueryMock`).
 
 - ✅ Tranche 1 : toutes les routes `src/app/api/admin/**` et
   `games/[slug]/sync`. `src/lib/auth-admin.ts` supprimé.
-- ✅ Tranche 2 : routes utilisateur mutantes, avec une décision de rate limit
-  et de suspension par route (cf. `rate-limiting.md`). Ajout de la suspension
-  sur les commentaires de personnages et de matchs, les posts de groupes et
-  communautés, les messages, les collections publiques, le profil, l'avatar,
-  le profil de coach et ses avis.
+- ✅ Tranche 2 : routes utilisateur mutantes, avec une décision de rate limit et
+  de suspension par route (cf. `rate-limiting.md`). Ajout de la suspension sur
+  les commentaires de personnages et de matchs, les posts de groupes et
+  communautés, les messages, les collections publiques, le profil, l'avatar, le
+  profil de coach et ses avis.
   - `games/import` garde son limiteur propre (contournement admin).
-  - Hors périmètre : cron, internal, webhooks, callbacks OAuth
-    (`auth/callback`, `auth/itch/callback`) et les modules déjà approfondis
-    (`auth/psn` via `platform-connection`, `profile/*/sync-library` via
-    `library-sync`).
+  - Hors périmètre : cron, internal, webhooks, callbacks OAuth (`auth/callback`,
+    `auth/itch/callback`) et les modules déjà approfondis (`auth/psn` via
+    `platform-connection`, `profile/*/sync-library` via `library-sync`).
   - Durcissements de validation suivis à part : #433 à #438.
 - ⏳ Tranche 3 : routes GET à auth optionnelle / requise, `views` et `search`
   (limités par IP) ; puis suppression de `enforceRateLimit` et

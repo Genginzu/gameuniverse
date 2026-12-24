@@ -5,18 +5,18 @@
 Chaque jeu stocke les métadonnées IGDB suivantes (issues #77 à #82), importées,
 synchronisées et éditables dans l'admin comme les autres champs suivis :
 
-| Donnée              | Stockage                                             | Champ suivi           |
-| ------------------- | ---------------------------------------------------- | --------------------- |
-| Thèmes              | `themes` + `game_themes`                             | `themes`              |
-| Modes de jeu        | `game_modes` + `game_game_modes`                     | `game_modes`          |
-| Perspectives        | `player_perspectives` + `game_player_perspectives`   | `player_perspectives` |
-| Modes multijoueur   | `game_multiplayer_modes` (une ligne par plateforme)  | `multiplayer_modes`   |
-| Franchises          | `franchises` + `game_franchises`                     | `franchises`          |
-| Collections IGDB    | `series` + `game_series`                             | `franchises`          |
-| Mots-clés           | `keywords` + `game_keywords`                         | `keywords`            |
-| Moteurs             | `game_engines` + `game_game_engines`                 | `game_engines`        |
-| Liens officiels     | `game_websites` (type IGDB, URL, vérifié)            | `websites`            |
-| Note IGDB           | `games.igdb_total_rating`, `igdb_total_rating_count` | `igdb_rating`         |
+| Donnée            | Stockage                                             | Champ suivi           |
+| ----------------- | ---------------------------------------------------- | --------------------- |
+| Thèmes            | `themes` + `game_themes`                             | `themes`              |
+| Modes de jeu      | `game_modes` + `game_game_modes`                     | `game_modes`          |
+| Perspectives      | `player_perspectives` + `game_player_perspectives`   | `player_perspectives` |
+| Modes multijoueur | `game_multiplayer_modes` (une ligne par plateforme)  | `multiplayer_modes`   |
+| Franchises        | `franchises` + `game_franchises`                     | `franchises`          |
+| Collections IGDB  | `series` + `game_series`                             | `franchises`          |
+| Mots-clés         | `keywords` + `game_keywords`                         | `keywords`            |
+| Moteurs           | `game_engines` + `game_game_engines`                 | `game_engines`        |
+| Liens officiels   | `game_websites` (type IGDB, URL, vérifié)            | `websites`            |
+| Note IGDB         | `games.igdb_total_rating`, `igdb_total_rating_count` | `igdb_rating`         |
 
 Les collections IGDB vivent dans `series` car `game_collections` est déjà la
 fonctionnalité de collections utilisateurs. Elles partagent le type de page des
@@ -39,21 +39,21 @@ La note IGDB est stockée sans affichage public pour l'instant.
 
 ## Accès
 
-| Route / page                        | Rôle                                                              |
-| ----------------------------------- | ----------------------------------------------------------------- |
-| `/games/[slug]` section 03          | Fiche technique, multijoueur, liens                               |
-| `/games/[slug]` section 14          | Autres jeux de la franchise                                       |
+| Route / page                        | Rôle                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `/games/[slug]` section 03          | Fiche technique, multijoueur, liens                                            |
+| `/games/[slug]` section 14          | Autres jeux de la franchise                                                    |
 | `/games?themes=&gameModes=&…`       | Filtres `themes`, `gameModes`, `perspectives`, `engines`, `franchises` (slugs) |
-| `/franchises`, `/franchises/[slug]` | Listing (recherche) et page d'une franchise ou collection         |
-| `/admin/games/[id]/edit`            | Onglets « Classification » et « Liens & multijoueur »             |
-| `/admin/franchises`                 | CRUD des franchises (nom, slug, description FR/EN)                |
-| `/admin/bulk-import/[champ]`        | Import en masse par champ                                         |
-| `GET /api/game-metadata`            | Options des filtres du listing                                    |
-| `GET /api/franchises[/slug]`        | Listing (`list_franchises`) et détail                             |
+| `/franchises`, `/franchises/[slug]` | Listing (recherche) et page d'une franchise ou collection                      |
+| `/admin/games/[id]/edit`            | Onglets « Classification » et « Liens & multijoueur »                          |
+| `/admin/franchises`                 | CRUD des franchises (nom, slug, description FR/EN)                             |
+| `/admin/bulk-import/[champ]`        | Import en masse par champ                                                      |
+| `GET /api/game-metadata`            | Options des filtres du listing                                                 |
+| `GET /api/franchises[/slug]`        | Listing (`list_franchises`) et détail                                          |
 
 La recherche de jeux (`/api/games?search=`, recherche hybride) ajoute aux
-correspondances de titre les jeux dont un mot-clé IGDB porte exactement le
-terme recherché.
+correspondances de titre les jeux dont un mot-clé IGDB porte exactement le terme
+recherché.
 
 ## Prérequis
 

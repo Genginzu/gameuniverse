@@ -66,7 +66,7 @@ export function PlayerLibraryGrid({
 
   return (
     <LibraryStatusProvider gameIds={quickAdd ? sortedGames.map((game) => game.gameId) : []}>
-      <div className="grid grid-cols-1 gap-4 min-[475px]:grid-cols-2 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5 min-[1536px]:grid-cols-6 min-[1536px]:gap-5">
+      <div className="grid grid-cols-1 gap-4 min-[475px]:grid-cols-2 min-[1536px]:grid-cols-6 min-[1536px]:gap-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
         {sortedGames.map((game, index) => (
           <GameCard
             key={game.id}

@@ -43,9 +43,9 @@ describe("isSameOriginSubmission", () => {
   });
 
   it("falls back to an allowlisted Origin, and refuses when both are missing", () => {
-    expect(isSameOriginSubmission(new Headers({ origin: "https://gameuniverse.example" }), allowed)).toBe(
-      true
-    );
+    expect(
+      isSameOriginSubmission(new Headers({ origin: "https://gameuniverse.example" }), allowed)
+    ).toBe(true);
     expect(isSameOriginSubmission(new Headers({ origin: "https://evil.example" }), allowed)).toBe(
       false
     );

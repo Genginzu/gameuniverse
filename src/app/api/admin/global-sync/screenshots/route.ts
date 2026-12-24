@@ -59,10 +59,7 @@ export const POST = defineRoute({ auth: "admin" }, async () => {
 
   // Mark all as synced in one update
   const syncIds = entries.map((e) => e.id);
-  await supabase
-    .from("igdb_global_sync")
-    .update({ is_screenshots_synced: true })
-    .in("id", syncIds);
+  await supabase.from("igdb_global_sync").update({ is_screenshots_synced: true }).in("id", syncIds);
 
   const results = entries.map((e) => ({ igdbId: e.igdb_id, name: e.name, success: true }));
 

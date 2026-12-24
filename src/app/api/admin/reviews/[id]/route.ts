@@ -87,60 +87,57 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
 /**
  * PUT /api/admin/reviews/[id] — Update a review
  */
-export const PUT = defineRoute(
-  { auth: "admin", body: reviewSchema },
-  async ({ params, body }) => {
-    const { id: reviewId } = params;
+export const PUT = defineRoute({ auth: "admin", body: reviewSchema }, async ({ params, body }) => {
+  const { id: reviewId } = params;
 
-    if (!reviewId) throw validationError(undefined, "Review ID is required");
+  if (!reviewId) throw validationError(undefined, "Review ID is required");
 
-    const { rating, content, positivePoints, negativePoints } = body;
-    const supabase = await createRouteHandlerClient();
+  const { rating, content, positivePoints, negativePoints } = body;
+  const supabase = await createRouteHandlerClient();
 
-    // Check existence
-    const { data: existing, error: checkError } = await supabase
-      .from("game_reviews")
-      .select("id")
-      .eq("id", reviewId)
-      .single();
+  // Check existence
+  const { data: existing, error: checkError } = await supabase
+    .from("game_reviews")
+    .select("id")
+    .eq("id", reviewId)
+    .single();
 
-    if (checkError || !existing) throw notFound("Review not found");
+  if (checkError || !existing) throw notFound("Review not found");
 
-    // Update
-    const { error: updateError } = await supabase
-      .from("game_reviews")
-      .update({
-        rating,
-        content,
-        positive_points: positivePoints,
-        negative_points: negativePoints,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", reviewId);
+  // Update
+  const { error: updateError } = await supabase
+    .from("game_reviews")
+    .update({
+      rating,
+      content,
+      positive_points: positivePoints,
+      negative_points: negativePoints,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", reviewId);
 
-    if (updateError) {
-      logger.error("Error updating review", { error: updateError });
-      return NextResponse.json({ error: "Failed to update review" }, { status: 500 });
-    }
-
-    // Fetch updated review
-    const { data: updated, error: fetchError } = await supabase
-      .from("game_reviews")
-      .select(DETAIL_SELECT)
-      .eq("id", reviewId)
-      .single();
-
-    if (fetchError || !updated) {
-      logger.error("Error fetching updated review", { error: fetchError });
-      return NextResponse.json({ error: "Failed to fetch updated review" }, { status: 500 });
-    }
-
-    const row = updated as unknown as ReviewDetailRow;
-    const playerName = await fetchPlayerName(supabase, row.user_id);
-
-    return NextResponse.json(toAdminReviewDetail(row, playerName));
+  if (updateError) {
+    logger.error("Error updating review", { error: updateError });
+    return NextResponse.json({ error: "Failed to update review" }, { status: 500 });
   }
-);
+
+  // Fetch updated review
+  const { data: updated, error: fetchError } = await supabase
+    .from("game_reviews")
+    .select(DETAIL_SELECT)
+    .eq("id", reviewId)
+    .single();
+
+  if (fetchError || !updated) {
+    logger.error("Error fetching updated review", { error: fetchError });
+    return NextResponse.json({ error: "Failed to fetch updated review" }, { status: 500 });
+  }
+
+  const row = updated as unknown as ReviewDetailRow;
+  const playerName = await fetchPlayerName(supabase, row.user_id);
+
+  return NextResponse.json(toAdminReviewDetail(row, playerName));
+});
 
 /**
  * DELETE /api/admin/reviews/[id] — Delete a review

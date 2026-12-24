@@ -17,9 +17,8 @@ export function parseLibraryQueryParams(searchParams: URLSearchParams): LibraryQ
   const status = LIBRARY_STATUSES.find((value) => value === rawStatus) ?? null;
 
   const parsedLimit = Number.parseInt(searchParams.get("limit") ?? "", 10);
-  const limit = Number.isInteger(parsedLimit) && parsedLimit > 0
-    ? Math.min(parsedLimit, MAX_LIMIT)
-    : null;
+  const limit =
+    Number.isInteger(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, MAX_LIMIT) : null;
 
   return { status, limit };
 }

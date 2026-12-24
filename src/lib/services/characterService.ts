@@ -36,10 +36,6 @@ const characterServiceInstance = new CharacterServiceImpl();
  * Service pour la gestion des personnages
  */
 export class CharacterService {
-  private static getBaseUrl(): string {
-    return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-  }
-
   static async fetchCharactersFromDB(
     options: {
       search?: string;
@@ -79,8 +75,7 @@ export class CharacterService {
   ): Promise<CharactersResponse> {
     const response = await characterServiceInstance.fetchList(options as CharacterFetchOptions);
     const rawResponse = response as unknown as
-      | CharactersResponse
-      | PaginatedResponse<CharacterSummary>;
+      CharactersResponse | PaginatedResponse<CharacterSummary>;
 
     if ("characters" in rawResponse) {
       return rawResponse;

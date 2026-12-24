@@ -30,9 +30,8 @@ function buildChain(table: string, result: { data: unknown; error: unknown }) {
     // The chain is awaited at the very end via the proxy's then.
     return proxy;
   };
-  proxy.then = (
-    onFulfilled: (v: { data: unknown; error: unknown }) => unknown
-  ) => Promise.resolve(result).then(onFulfilled);
+  proxy.then = (onFulfilled: (v: { data: unknown; error: unknown }) => unknown) =>
+    Promise.resolve(result).then(onFulfilled);
 
   return proxy;
 }
@@ -121,9 +120,7 @@ describe("esportTeamService (DB-backed)", () => {
   });
 
   it("caches the team list across calls", async () => {
-    mockFrom.mockReturnValue(
-      buildChain("esport_teams", { data: [makeTeamRow()], error: null })
-    );
+    mockFrom.mockReturnValue(buildChain("esport_teams", { data: [makeTeamRow()], error: null }));
     const { getTeamsList } = await loadService();
     await getTeamsList();
     await getTeamsList();
@@ -132,9 +129,7 @@ describe("esportTeamService (DB-backed)", () => {
 
   it("fetches team detail with its roster", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_teams", { data: [makeTeamRow()], error: null })
-      )
+      .mockReturnValueOnce(buildChain("esport_teams", { data: [makeTeamRow()], error: null }))
       .mockReturnValueOnce(
         buildChain("esport_players", {
           data: [makePlayerRosterRow()],
@@ -160,9 +155,7 @@ describe("esportTeamService (DB-backed)", () => {
   });
 
   it("returns null when the team is not found", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_teams", { data: [], error: null })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_teams", { data: [], error: null }));
     const { getTeamDetail } = await loadService();
     const detail = await getTeamDetail(999);
     expect(detail).toBeNull();

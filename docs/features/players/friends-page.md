@@ -95,15 +95,15 @@ confirmation s'affiche avant la suppression effective.
 
 ### Fichiers modifiés
 
-| Fichier                                                | Modification                               |
-| ------------------------------------------------------ | ------------------------------------------ |
-| `src/lib/services/friendService.ts`                    | Ajout méthode `getPendingCount()`          |
-| `src/components/layout/editorial/EditorialRail.tsx`    | Lien `/friends` (espace « account »)       |
-| `src/components/layout/editorial/NavCountBadge.tsx`    | Badge demandes en attente (sub-sidebar + nav mobile) |
-| `src/messages/en.json` / `src/messages/fr.json`        | Clés `friends.page.*`, `dashboard.friends` |
+| Fichier                                             | Modification                                         |
+| --------------------------------------------------- | ---------------------------------------------------- |
+| `src/lib/services/friendService.ts`                 | Ajout méthode `getPendingCount()`                    |
+| `src/components/layout/editorial/EditorialRail.tsx` | Lien `/friends` (espace « account »)                 |
+| `src/components/layout/editorial/NavCountBadge.tsx` | Badge demandes en attente (sub-sidebar + nav mobile) |
+| `src/messages/en.json` / `src/messages/fr.json`     | Clés `friends.page.*`, `dashboard.friends`           |
 
-> Le compteur `usePendingRequestCount` est affiché par `NavCountBadge` sur le lien
-> `/friends` de la sub-sidebar desktop et de la nav mobile (#307).
+> Le compteur `usePendingRequestCount` est affiché par `NavCountBadge` sur le
+> lien `/friends` de la sub-sidebar desktop et de la nav mobile (#307).
 
 ## Tests
 

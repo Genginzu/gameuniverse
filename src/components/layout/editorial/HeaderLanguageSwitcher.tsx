@@ -102,7 +102,12 @@ export function HeaderLanguageSwitcher({ className = "" }: HeaderLanguageSwitche
   // ----------------------------------------------------------------------
 
   const handleTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+    if (
+      event.key === "ArrowDown" ||
+      event.key === "ArrowUp" ||
+      event.key === "Enter" ||
+      event.key === " "
+    ) {
       event.preventDefault();
       open();
     }
@@ -193,9 +198,7 @@ export function HeaderLanguageSwitcher({ className = "" }: HeaderLanguageSwitche
               >
                 <FlagComponent className="header-language-option-flag" title={name} />
                 <span className="flex-1">{name}</span>
-                {isSelected && (
-                  <Icon icon="mdi:check" className="size-4 shrink-0" aria-hidden />
-                )}
+                {isSelected && <Icon icon="mdi:check" className="size-4 shrink-0" aria-hidden />}
               </li>
             );
           })}

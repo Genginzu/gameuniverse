@@ -17,17 +17,17 @@ export function SearchOverlayLoginPrompt({ onLogin }: SearchOverlayLoginPromptPr
   return (
     <div
       role="alert"
-      className="mb-3 flex flex-col gap-3 rounded-xl border border-editorial-line bg-editorial-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+      className="border-editorial-line bg-editorial-3 mb-3 flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex items-start gap-3">
         <Icon
           icon="lucide:lock"
-          className="mt-0.5 size-5 shrink-0 text-editorial-accent"
+          className="text-editorial-accent mt-0.5 size-5 shrink-0"
           aria-hidden
         />
         <div className="min-w-0">
           <p className="text-base font-semibold">{t("loginToImportTitle")}</p>
-          <p className="text-sm text-editorial-muted">{t("loginToImportDescription")}</p>
+          <p className="text-editorial-muted text-sm">{t("loginToImportDescription")}</p>
         </div>
       </div>
       <button

@@ -7,14 +7,12 @@ const OWNER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 const PLAYER_ID = "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb";
 const SLUG = "rpg-fans";
 
-const { mockGetGroupAccess, mockGetMemberRole, mockJoinGroup, mockLeaveGroup } = vi.hoisted(
-  () => ({
-    mockGetGroupAccess: vi.fn(),
-    mockGetMemberRole: vi.fn(),
-    mockJoinGroup: vi.fn(),
-    mockLeaveGroup: vi.fn(),
-  })
-);
+const { mockGetGroupAccess, mockGetMemberRole, mockJoinGroup, mockLeaveGroup } = vi.hoisted(() => ({
+  mockGetGroupAccess: vi.fn(),
+  mockGetMemberRole: vi.fn(),
+  mockJoinGroup: vi.fn(),
+  mockLeaveGroup: vi.fn(),
+}));
 
 const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", { id: PLAYER_ID }) });
 
@@ -76,7 +74,11 @@ describe("/api/groups/[slug]/join — POST", () => {
   });
 
   it("returns 403 when the group is private", async () => {
-    mockGetGroupAccess.mockResolvedValue({ id: GROUP_ID, visibility: "private", ownerId: OWNER_ID });
+    mockGetGroupAccess.mockResolvedValue({
+      id: GROUP_ID,
+      visibility: "private",
+      ownerId: OWNER_ID,
+    });
     const res = await POST(joinRequest("POST"), makeParams());
 
     expect(res.status).toBe(403);

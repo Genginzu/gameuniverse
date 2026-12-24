@@ -35,8 +35,7 @@ export function CommunitySettingsContent({ slug }: CommunitySettingsContentProps
   const [tab, setTab] = useState<SettingsTab>("info");
 
   const { community, isLoading, error, isUpdating, update } = useCommunity(slug);
-  const canManage =
-    community?.viewerRole === "owner" || community?.viewerRole === "moderator";
+  const canManage = community?.viewerRole === "owner" || community?.viewerRole === "moderator";
   const { members, updateRole, removeMember } = useCommunityMembers(slug);
 
   if (isLoading) {
@@ -71,7 +70,7 @@ export function CommunitySettingsContent({ slug }: CommunitySettingsContentProps
             {t("backToCommunity")}
           </Link>
           <KickerLabel>{community.name}</KickerLabel>
-          <h1 className="mt-2 font-display text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
+          <h1 className="font-display mt-2 text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
             {t("title")}
           </h1>
         </header>

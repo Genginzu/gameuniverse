@@ -38,8 +38,7 @@ const dictionaries: Record<string, Record<string, string>> = {
 
 vi.mock("next-intl", () => ({
   useTranslations:
-    (namespace: string) =>
-    (key: string, params?: Record<string, string | number>) => {
+    (namespace: string) => (key: string, params?: Record<string, string | number>) => {
       let value = dictionaries[namespace]?.[key] ?? `${namespace}.${key}`;
       if (params) {
         for (const [paramKey, paramValue] of Object.entries(params)) {

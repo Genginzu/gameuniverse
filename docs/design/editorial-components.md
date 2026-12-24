@@ -2,8 +2,8 @@
 
 Cette page documente les composants, tokens et utilitaires de la refonte
 éditoriale (Imba-inspired). Voir
-[`editorial-refonte-plan.md`](./editorial-refonte-plan.md) pour le plan
-global, la direction artistique et les choix de design.
+[`editorial-refonte-plan.md`](./editorial-refonte-plan.md) pour le plan global,
+la direction artistique et les choix de design.
 
 ## Sommaire
 
@@ -34,33 +34,33 @@ global, la direction artistique et les choix de design.
 
 ## Direction artistique en bref
 
-| Règle           | Détail                                                                  |
-| --------------- | ----------------------------------------------------------------------- |
-| Glassmorphism   | **Retiré** sur les composants éditoriaux. Pas de `backdrop-blur`.       |
-| Fond            | Noir profond `--editorial-bg`, blocs secondaires `--editorial-bg-2`.    |
-| Bordures        | `1px solid var(--editorial-line)` — fines, faiblement contrastées.      |
-| Typo affichage  | [Tomorrow](https://fonts.google.com/specimen/Tomorrow) via `next/font`. |
-| Typo kicker     | Police monospace système, uppercase, lettrage espacé.                   |
-| Accent          | Palette dynamique par jeu/personnage (`--accent-50` à `--accent-900`).  |
-| Animations      | Toujours désactivées sous `prefers-reduced-motion: reduce`.             |
+| Règle          | Détail                                                                  |
+| -------------- | ----------------------------------------------------------------------- |
+| Glassmorphism  | **Retiré** sur les composants éditoriaux. Pas de `backdrop-blur`.       |
+| Fond           | Noir profond `--editorial-bg`, blocs secondaires `--editorial-bg-2`.    |
+| Bordures       | `1px solid var(--editorial-line)` — fines, faiblement contrastées.      |
+| Typo affichage | [Tomorrow](https://fonts.google.com/specimen/Tomorrow) via `next/font`. |
+| Typo kicker    | Police monospace système, uppercase, lettrage espacé.                   |
+| Accent         | Palette dynamique par jeu/personnage (`--accent-50` à `--accent-900`).  |
+| Animations     | Toujours désactivées sous `prefers-reduced-motion: reduce`.             |
 
 ---
 
 ## Design tokens
 
 Les tokens sont définis dans `src/app/globals.css` et exposés en CSS variables
-sur `:root`. Ils sont utilisables n'importe où dans l'application
-(Tailwind arbitrary values, classes utilitaires, styles inline).
+sur `:root`. Ils sont utilisables n'importe où dans l'application (Tailwind
+arbitrary values, classes utilitaires, styles inline).
 
 ### Tokens éditoriaux
 
-| Variable                | Rôle                                                | Valeur (light & dark)         |
-| ----------------------- | --------------------------------------------------- | ----------------------------- |
-| `--editorial-bg`        | Fond principal (overlay mobile, hero, rail)         | `#08020f`                     |
-| `--editorial-bg-2`      | Fond secondaire (sub-sidebar, panneaux de page)     | `#0e051c`                     |
-| `--editorial-line`      | Bordure fine (rail, sub-sidebar, dividers)          | `rgba(255, 255, 255, 0.06)`   |
-| `--editorial-muted`     | Texte secondaire / icônes inactives                 | `#a89dbf`                     |
-| `--font-display`        | Police display (Tomorrow, chargée via `next/font`)  | `"Tomorrow", system-ui, ...`  |
+| Variable            | Rôle                                               | Valeur (light & dark)        |
+| ------------------- | -------------------------------------------------- | ---------------------------- |
+| `--editorial-bg`    | Fond principal (overlay mobile, hero, rail)        | `#08020f`                    |
+| `--editorial-bg-2`  | Fond secondaire (sub-sidebar, panneaux de page)    | `#0e051c`                    |
+| `--editorial-line`  | Bordure fine (rail, sub-sidebar, dividers)         | `rgba(255, 255, 255, 0.06)`  |
+| `--editorial-muted` | Texte secondaire / icônes inactives                | `#a89dbf`                    |
+| `--font-display`    | Police display (Tomorrow, chargée via `next/font`) | `"Tomorrow", system-ui, ...` |
 
 ### Tokens d'accent
 
@@ -75,28 +75,26 @@ Injectés par `<DynamicAccent>` (sinon défaut `--neon-primary`).
 Exemple d'usage Tailwind :
 
 ```tsx
-<button className="bg-[rgb(var(--accent-500))] text-white">
-  Action
-</button>
+<button className="bg-[rgb(var(--accent-500))] text-white">Action</button>
 ```
 
 ---
 
 ## Système d'accent dynamique <a id="systeme-daccent-dynamique"></a>
 
-Le système permet à chaque jeu / personnage d'avoir sa propre palette
-d'accent (générée depuis `game.accentColor`), tout en restant compatible
-avec un fallback global.
+Le système permet à chaque jeu / personnage d'avoir sa propre palette d'accent
+(générée depuis `game.accentColor`), tout en restant compatible avec un fallback
+global.
 
 ### `paletteFromHex` <a id="palettefromhex"></a>
 
-**Fichier :** `src/lib/utils/accent-palette.ts`
-**Type :** module pur, server-safe (pas de `"use client"`).
+**Fichier :** `src/lib/utils/accent-palette.ts` **Type :** module pur,
+server-safe (pas de `"use client"`).
 
-Génère une `AccentPalette` complète à partir d'une couleur hex.
-Préserve la teinte et la saturation, fait varier la luminosité pour
-obtenir une échelle 50→900. Fallback gracieux vers `DEFAULT_PALETTE`
-(magenta) si l'entrée est invalide.
+Génère une `AccentPalette` complète à partir d'une couleur hex. Préserve la
+teinte et la saturation, fait varier la luminosité pour obtenir une échelle
+50→900. Fallback gracieux vers `DEFAULT_PALETTE` (magenta) si l'entrée est
+invalide.
 
 ```ts
 import { paletteFromHex, DEFAULT_PALETTE } from "@/lib/utils/accent-palette";
@@ -105,8 +103,8 @@ const palette = paletteFromHex("#ff4655", "valorant");
 // palette.scale[500]  → "#dd4757" (mid-tone)
 // palette.rgbTriplet  → "255 70 85"
 
-paletteFromHex("invalid")  // ⇒ DEFAULT_PALETTE
-paletteFromHex(null)        // ⇒ DEFAULT_PALETTE
+paletteFromHex("invalid"); // ⇒ DEFAULT_PALETTE
+paletteFromHex(null); // ⇒ DEFAULT_PALETTE
 ```
 
 5 palettes prédéfinies sont aussi exportées : `MAGENTA_PALETTE`,
@@ -114,19 +112,19 @@ paletteFromHex(null)        // ⇒ DEFAULT_PALETTE
 
 ### `DynamicAccent` <a id="dynamicaccent"></a>
 
-**Fichier :** `src/components/shared/DynamicAccent.tsx`
-**Usage :** Server **ou** Client component (pas de `"use client"`).
+**Fichier :** `src/components/shared/DynamicAccent.tsx` **Usage :** Server
+**ou** Client component (pas de `"use client"`).
 
 Wrapper qui injecte les CSS variables `--accent-*` sur son sous-arbre.
 
 #### API
 
-| Prop        | Type                                       | Défaut    | Description                              |
-| ----------- | ------------------------------------------ | --------- | ---------------------------------------- |
-| `palette`   | `AccentPalette`                            | requis    | Palette à appliquer.                     |
-| `children`  | `ReactNode`                                | requis    | Sous-arbre qui consommera les variables. |
-| `as`        | `"div" \| "section" \| "article" \| "main"` | `"div"`  | Tag HTML rendu.                          |
-| `className` | `string`                                   | —         | Classes additionnelles.                  |
+| Prop        | Type                                        | Défaut  | Description                              |
+| ----------- | ------------------------------------------- | ------- | ---------------------------------------- |
+| `palette`   | `AccentPalette`                             | requis  | Palette à appliquer.                     |
+| `children`  | `ReactNode`                                 | requis  | Sous-arbre qui consommera les variables. |
+| `as`        | `"div" \| "section" \| "article" \| "main"` | `"div"` | Tag HTML rendu.                          |
+| `className` | `string`                                    | —       | Classes additionnelles.                  |
 
 #### Exemple
 
@@ -146,8 +144,8 @@ export default async function GamePage({ params }) {
 }
 ```
 
-Tout `bg-[rgb(var(--accent-500))]` ou `border-[rgb(var(--accent-rgb))]/20`
-à l'intérieur héritera de la couleur du jeu.
+Tout `bg-[rgb(var(--accent-500))]` ou `border-[rgb(var(--accent-rgb))]/20` à
+l'intérieur héritera de la couleur du jeu.
 
 #### Quand l'utiliser
 
@@ -161,20 +159,20 @@ Tout `bg-[rgb(var(--accent-500))]` ou `border-[rgb(var(--accent-rgb))]/20`
 
 ### `EditorialHero`
 
-**Fichier :** `src/components/shared/EditorialHero.tsx`
-**Rôle :** Hero immersif avec image plein cadre, kicker, titre display
-géant pouvant contenir une image inline, paragraphe descriptif et CTAs.
+**Fichier :** `src/components/shared/EditorialHero.tsx` **Rôle :** Hero immersif
+avec image plein cadre, kicker, titre display géant pouvant contenir une image
+inline, paragraphe descriptif et CTAs.
 
 #### API
 
-| Prop              | Type                       | Description                                              |
-| ----------------- | -------------------------- | -------------------------------------------------------- |
-| `kicker`          | `string`                   | Petit label uppercase au-dessus du titre.                |
-| `parts`           | `EditorialHeroPart[]`      | Mots du titre, avec `text` / `break` / `image`.          |
-| `description`     | `string`                   | Paragraphe court en bas à droite.                        |
-| `ctas`            | `ReactNode`                | Slot pour les boutons.                                   |
-| `backgroundImage` | `string`                   | URL de l'image plein cadre.                              |
-| `backgroundAlt`   | `string`                   | Texte alternatif.                                        |
+| Prop              | Type                  | Description                                     |
+| ----------------- | --------------------- | ----------------------------------------------- |
+| `kicker`          | `string`              | Petit label uppercase au-dessus du titre.       |
+| `parts`           | `EditorialHeroPart[]` | Mots du titre, avec `text` / `break` / `image`. |
+| `description`     | `string`              | Paragraphe court en bas à droite.               |
+| `ctas`            | `ReactNode`           | Slot pour les boutons.                          |
+| `backgroundImage` | `string`              | URL de l'image plein cadre.                     |
+| `backgroundAlt`   | `string`              | Texte alternatif.                               |
 
 `EditorialHeroPart` :
 
@@ -217,17 +215,17 @@ type EditorialHeroPart =
 
 ### `SpotlightCard`
 
-**Fichier :** `src/components/shared/SpotlightCard.tsx`
-**Rôle :** Carte avec halo lumineux qui suit le curseur (style Linear, Resend).
+**Fichier :** `src/components/shared/SpotlightCard.tsx` **Rôle :** Carte avec
+halo lumineux qui suit le curseur (style Linear, Resend).
 
 #### API
 
-| Prop        | Type                                       | Défaut    | Description                              |
-| ----------- | ------------------------------------------ | --------- | ---------------------------------------- |
-| `as`        | `"div" \| "article" \| "section" \| "a"`   | `"div"`   | Tag HTML rendu.                          |
-| `href`      | `string`                                   | —         | Requis si `as="a"`.                      |
-| `glowColor` | `string`                                   | —         | Triplet RGB override (ex: `"168 85 247"`). |
-| `className` | `string`                                   | —         | Classes additionnelles.                  |
+| Prop        | Type                                     | Défaut  | Description                                |
+| ----------- | ---------------------------------------- | ------- | ------------------------------------------ |
+| `as`        | `"div" \| "article" \| "section" \| "a"` | `"div"` | Tag HTML rendu.                            |
+| `href`      | `string`                                 | —       | Requis si `as="a"`.                        |
+| `glowColor` | `string`                                 | —       | Triplet RGB override (ex: `"168 85 247"`). |
+| `className` | `string`                                 | —       | Classes additionnelles.                    |
 
 Quand `glowColor` est omis, la carte utilise `--neon-primary` du thème (ou
 `--accent-rgb` si elle est dans un `DynamicAccent`).
@@ -256,17 +254,16 @@ Quand `glowColor` est omis, la carte utilise `--neon-primary` du thème (ou
 
 ### `Marquee`
 
-**Fichier :** `src/components/shared/Marquee.tsx`
-**Rôle :** Conteneur défilant infini horizontal, duplique automatiquement
-le contenu pour éviter les sauts.
+**Fichier :** `src/components/shared/Marquee.tsx` **Rôle :** Conteneur défilant
+infini horizontal, duplique automatiquement le contenu pour éviter les sauts.
 
 #### API
 
-| Prop           | Type        | Défaut     | Description                                         |
-| -------------- | ----------- | ---------- | --------------------------------------------------- |
-| `children`     | `ReactNode` | requis     | Items à faire défiler.                              |
-| `className`    | `string`    | —          | Classes sur le wrapper externe.                     |
-| `gapClassName` | `string`    | `"gap-16"` | Espacement entre items dupliqués (Tailwind class).  |
+| Prop           | Type        | Défaut     | Description                                        |
+| -------------- | ----------- | ---------- | -------------------------------------------------- |
+| `children`     | `ReactNode` | requis     | Items à faire défiler.                             |
+| `className`    | `string`    | —          | Classes sur le wrapper externe.                    |
+| `gapClassName` | `string`    | `"gap-16"` | Espacement entre items dupliqués (Tailwind class). |
 
 L'animation est désactivée sous `prefers-reduced-motion: reduce`.
 
@@ -290,17 +287,17 @@ L'animation est désactivée sous `prefers-reduced-motion: reduce`.
 
 ### `KickerLabel`
 
-**Fichier :** `src/components/shared/KickerLabel.tsx`
-**Rôle :** Petit label uppercase mono, lettrage espacé. Utilisé au-dessus
-des titres ou comme en-tête de section.
+**Fichier :** `src/components/shared/KickerLabel.tsx` **Rôle :** Petit label
+uppercase mono, lettrage espacé. Utilisé au-dessus des titres ou comme en-tête
+de section.
 
 #### API
 
-| Prop        | Type                                                                | Défaut | Description           |
-| ----------- | ------------------------------------------------------------------- | ------ | --------------------- |
-| `children`  | `ReactNode`                                                         | requis | Texte du kicker.      |
-| `as`        | `"p" \| "span" \| "div" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"p"` | Tag HTML rendu. |
-| `className` | `string`                                                            | —      | Classes additionnelles. |
+| Prop        | Type                                                                     | Défaut | Description             |
+| ----------- | ------------------------------------------------------------------------ | ------ | ----------------------- |
+| `children`  | `ReactNode`                                                              | requis | Texte du kicker.        |
+| `as`        | `"p" \| "span" \| "div" \| "h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6"` | `"p"`  | Tag HTML rendu.         |
+| `className` | `string`                                                                 | —      | Classes additionnelles. |
 
 Applique automatiquement la classe `.editorial-kicker`.
 
@@ -326,24 +323,24 @@ Applique automatiquement la classe `.editorial-kicker`.
 
 ### `EditorialPageHeader`
 
-**Fichier :** `src/components/shared/EditorialPageHeader.tsx`
-**Rôle :** En-tête standard des pages éditoriales : kicker + titre display
-(avec mot accentué) + sous-titre muted. Toute nouvelle page éditoriale
-l'utilise au lieu de recopier le markup.
+**Fichier :** `src/components/shared/EditorialPageHeader.tsx` **Rôle :** En-tête
+standard des pages éditoriales : kicker + titre display (avec mot accentué) +
+sous-titre muted. Toute nouvelle page éditoriale l'utilise au lieu de recopier
+le markup.
 
 #### API
 
-| Prop          | Type                     | Défaut      | Description                                                     |
-| ------------- | ------------------------ | ----------- | --------------------------------------------------------------- |
-| `kicker`      | `ReactNode`              | requis      | Label au-dessus du titre.                                       |
-| `title`       | `ReactNode`              | requis      | Début du titre (ou titre complet, ex `t.rich(...)`).            |
-| `titleAccent` | `ReactNode`              | —           | Fin du titre en couleur d'accent.                               |
-| `subtitle`    | `ReactNode`              | —           | Sous-titre, pleine largeur (pas de `max-w`).                    |
-| `children`    | `ReactNode`              | —           | Contenu sous le sous-titre (lien, badge…).                      |
-| `aside`       | `ReactNode`              | —           | Bloc droit desktop (stats) : active la grille `5fr / 7fr`.      |
-| `actions`     | `ReactNode`              | —           | Boutons alignés à droite du titre.                              |
-| `variant`     | `"default" \| "compact"` | `"default"` | `compact` : titre réduit + filet bas (paramètres, sous-pages).  |
-| `className`   | `string`                 | —           | Classes additionnelles (ex override de marge `mb-8`).           |
+| Prop          | Type                     | Défaut      | Description                                                    |
+| ------------- | ------------------------ | ----------- | -------------------------------------------------------------- |
+| `kicker`      | `ReactNode`              | requis      | Label au-dessus du titre.                                      |
+| `title`       | `ReactNode`              | requis      | Début du titre (ou titre complet, ex `t.rich(...)`).           |
+| `titleAccent` | `ReactNode`              | —           | Fin du titre en couleur d'accent.                              |
+| `subtitle`    | `ReactNode`              | —           | Sous-titre, pleine largeur (pas de `max-w`).                   |
+| `children`    | `ReactNode`              | —           | Contenu sous le sous-titre (lien, badge…).                     |
+| `aside`       | `ReactNode`              | —           | Bloc droit desktop (stats) : active la grille `5fr / 7fr`.     |
+| `actions`     | `ReactNode`              | —           | Boutons alignés à droite du titre.                             |
+| `variant`     | `"default" \| "compact"` | `"default"` | `compact` : titre réduit + filet bas (paramètres, sous-pages). |
+| `className`   | `string`                 | —           | Classes additionnelles (ex override de marge `mb-8`).          |
 
 #### Exemple
 
@@ -366,18 +363,17 @@ l'utilise au lieu de recopier le markup.
 
 ### `StatXL`
 
-**Fichier :** `src/components/shared/StatXL.tsx`
-**Rôle :** Statistique éditoriale avec un chiffre XL (police display) et
-un `KickerLabel` en dessous.
+**Fichier :** `src/components/shared/StatXL.tsx` **Rôle :** Statistique
+éditoriale avec un chiffre XL (police display) et un `KickerLabel` en dessous.
 
 #### API
 
-| Prop        | Type                              | Défaut  | Description                                    |
-| ----------- | --------------------------------- | ------- | ---------------------------------------------- |
-| `value`     | `ReactNode`                       | requis  | Chiffre / valeur principale (peut être un nœud). |
-| `label`     | `ReactNode`                       | requis  | Label sous la valeur.                          |
-| `as`        | `"div" \| "li" \| "article"`      | `"div"` | Tag HTML rendu.                                |
-| `className` | `string`                          | —       | Classes additionnelles.                        |
+| Prop        | Type                         | Défaut  | Description                                      |
+| ----------- | ---------------------------- | ------- | ------------------------------------------------ |
+| `value`     | `ReactNode`                  | requis  | Chiffre / valeur principale (peut être un nœud). |
+| `label`     | `ReactNode`                  | requis  | Label sous la valeur.                            |
+| `as`        | `"div" \| "li" \| "article"` | `"div"` | Tag HTML rendu.                                  |
+| `className` | `string`                     | —       | Classes additionnelles.                          |
 
 #### Exemple
 
@@ -407,21 +403,20 @@ un `KickerLabel` en dessous.
 
 ### `EditorialRail`
 
-**Fichier :** `src/components/layout/editorial/EditorialRail.tsx`
-**Rôle :** Barre verticale 56px persistante (Discord-style) avec une icône
-par Space du Navigation Model (voir
-[navigation-model.md](../systems/navigation-model.md)).
+**Fichier :** `src/components/layout/editorial/EditorialRail.tsx` **Rôle :**
+Barre verticale 56px persistante (Discord-style) avec une icône par Space du
+Navigation Model (voir [navigation-model.md](../systems/navigation-model.md)).
 
 #### API
 
-| Prop            | Type                                               | Défaut | Description                                              |
-| --------------- | -------------------------------------------------- | ------ | -------------------------------------------------------- |
-| `openSpace`     | `NavSpaceKey \| null`                              | —      | Space dont la sub-sidebar est ouverte (driven par parent). |
-| `onToggleSpace` | `(key: NavSpaceKey) => void`                       | —      | Callback au clic sur une icône.                          |
-| `className`     | `string`                                           | —      | Classes additionnelles.                                  |
+| Prop            | Type                         | Défaut | Description                                                |
+| --------------- | ---------------------------- | ------ | ---------------------------------------------------------- |
+| `openSpace`     | `NavSpaceKey \| null`        | —      | Space dont la sub-sidebar est ouverte (driven par parent). |
+| `onToggleSpace` | `(key: NavSpaceKey) => void` | —      | Callback au clic sur une icône.                            |
+| `className`     | `string`                     | —      | Classes additionnelles.                                    |
 
-Espaces, libellés et Active Space viennent de `useEditorialNavigation()` :
-le rail doit être rendu sous `EditorialNavigationProvider` (monté par
+Espaces, libellés et Active Space viennent de `useEditorialNavigation()` : le
+rail doit être rendu sous `EditorialNavigationProvider` (monté par
 `EditorialLayout`).
 
 #### Exemple
@@ -447,31 +442,32 @@ function Shell({ children }) {
 
 - ✅ Layout principal du site éditorial (assemble avec `EditorialSubSidebar`).
 - ❌ Pages d'admin (utiliser le `Sidebar` admin existant).
-- ❌ Mobile (utiliser `EditorialMobileNav` à la place — le rail est masqué via CSS sous `lg`).
+- ❌ Mobile (utiliser `EditorialMobileNav` à la place — le rail est masqué via
+  CSS sous `lg`).
 
 ---
 
 ### `EditorialSubSidebar`
 
-**Fichier :** `src/components/layout/editorial/EditorialSubSidebar.tsx`
-**Rôle :** Panneau secondaire 220px qui glisse depuis la gauche, à droite
-du rail. Affiche les liens du space sélectionné.
+**Fichier :** `src/components/layout/editorial/EditorialSubSidebar.tsx` **Rôle
+:** Panneau secondaire 220px qui glisse depuis la gauche, à droite du rail.
+Affiche les liens du space sélectionné.
 
 #### API
 
-| Prop              | Type                       | Défaut  | Description                                                   |
-| ----------------- | -------------------------- | ------- | ------------------------------------------------------------- |
-| `spaceKey`        | `NavSpaceKey \| null`      | requis  | Space affiché. `null` = sub-sidebar fermée.                   |
-| `onClose`         | `() => void`               | requis  | Callback (Escape, ╳, clic en dehors, clic sur un lien).       |
-| `closeOnNavigate` | `boolean`                  | `true`  | Si `true`, ferme aussi au clic sur un lien.                   |
-| `insideRefs`      | `RefObject<HTMLElement>[]` | —       | Inside regions en plus du panneau (le rail, via ref).         |
+| Prop              | Type                       | Défaut | Description                                             |
+| ----------------- | -------------------------- | ------ | ------------------------------------------------------- |
+| `spaceKey`        | `NavSpaceKey \| null`      | requis | Space affiché. `null` = sub-sidebar fermée.             |
+| `onClose`         | `() => void`               | requis | Callback (Escape, ╳, clic en dehors, clic sur un lien). |
+| `closeOnNavigate` | `boolean`                  | `true` | Si `true`, ferme aussi au clic sur un lien.             |
+| `insideRefs`      | `RefObject<HTMLElement>[]` | —      | Inside regions en plus du panneau (le rail, via ref).   |
 
 #### Comportement
 
 - Slide-in / slide-out via `width: 0 ↔ 220px` (transition CSS 250 ms).
-- Dismissable layer (`useDismissableLayer`) : fermeture sur **Escape** et
-  **clic en dehors** (sauf dans `insideRefs` : `EditorialLayout` y passe le
-  rail), et clic sur un lien (configurable).
+- Dismissable layer (`useDismissableLayer`) : fermeture sur **Escape** et **clic
+  en dehors** (sauf dans `insideRefs` : `EditorialLayout` y passe le rail), et
+  clic sur un lien (configurable).
 - Liens, Membership Links (mes groupes / mes communautés) et Active Link
   viennent de `useEditorialNavigation()`.
 
@@ -504,18 +500,18 @@ function Shell({ children }) {
 
 ### `EditorialMobileNav`
 
-**Fichier :** `src/components/layout/editorial/EditorialMobileNav.tsx`
-**Rôle :** Bouton hamburger + overlay full-screen pour la navigation mobile.
+**Fichier :** `src/components/layout/editorial/EditorialMobileNav.tsx` **Rôle
+:** Bouton hamburger + overlay full-screen pour la navigation mobile.
 
 #### API
 
-| Prop        | Type     | Défaut | Description                                |
-| ----------- | -------- | ------ | ------------------------------------------ |
+| Prop        | Type     | Défaut | Description                                     |
+| ----------- | -------- | ------ | ----------------------------------------------- |
 | `className` | `string` | —      | Classes additionnelles sur le bouton hamburger. |
 
-Le composant gère son propre state d'ouverture et l'accordéon. Il rend tout
-le Navigation Model (`useEditorialNavigation()`) : parité stricte avec le
-desktop, vérifiée par `navigation-parity.test.tsx`.
+Le composant gère son propre state d'ouverture et l'accordéon. Il rend tout le
+Navigation Model (`useEditorialNavigation()`) : parité stricte avec le desktop,
+vérifiée par `navigation-parity.test.tsx`.
 
 #### Comportement
 
@@ -550,26 +546,27 @@ function MobileHeader() {
 
 ### `useEditorialRailState`
 
-**Fichier :** `src/hooks/useEditorialRailState.ts`
-**Rôle :** State + persistance localStorage du space ouvert dans la sub-sidebar.
+**Fichier :** `src/hooks/useEditorialRailState.ts` **Rôle :** State +
+persistance localStorage du space ouvert dans la sub-sidebar.
 
 #### Retour
 
-| Champ          | Type                                                | Description                                                   |
-| -------------- | --------------------------------------------------- | ------------------------------------------------------------- |
-| `openSpace`    | `NavSpaceKey \| null`                               | Space dont la sub-sidebar est ouverte. `null` si fermée.      |
-| `toggleSpace`  | `(key: NavSpaceKey) => void`                        | Toggle (clic sur icône du rail).                              |
-| `closeSpace`   | `() => void`                                        | Force la fermeture (Escape, ╳, clic en dehors).               |
-| `openSpaceKey` | `(key: NavSpaceKey) => void`                        | Force l'ouverture d'un space spécifique.                      |
-| `hydrated`     | `boolean`                                           | `true` une fois la lecture localStorage terminée.             |
+| Champ          | Type                         | Description                                              |
+| -------------- | ---------------------------- | -------------------------------------------------------- |
+| `openSpace`    | `NavSpaceKey \| null`        | Space dont la sub-sidebar est ouverte. `null` si fermée. |
+| `toggleSpace`  | `(key: NavSpaceKey) => void` | Toggle (clic sur icône du rail).                         |
+| `closeSpace`   | `() => void`                 | Force la fermeture (Escape, ╳, clic en dehors).          |
+| `openSpaceKey` | `(key: NavSpaceKey) => void` | Force l'ouverture d'un space spécifique.                 |
+| `hydrated`     | `boolean`                    | `true` une fois la lecture localStorage terminée.        |
 
 #### Notes
 
-- Le state initial est **toujours `null`** côté server, puis on hydrate
-  via `localStorage` après mount → pas de mismatch d'hydratation Next.js.
+- Le state initial est **toujours `null`** côté server, puis on hydrate via
+  `localStorage` après mount → pas de mismatch d'hydratation Next.js.
 - Storage key : `gu.editorial.openSpace.v1`.
 - Tolère les erreurs (mode privé, quota dépassé, JSON corrompu).
-- Valide la valeur stockée contre `EDITORIAL_SPACE_KEYS` (`@/lib/navigation`) — ignore les clés inconnues.
+- Valide la valeur stockée contre `EDITORIAL_SPACE_KEYS` (`@/lib/navigation`) —
+  ignore les clés inconnues.
 
 ---
 
@@ -577,32 +574,31 @@ function MobileHeader() {
 
 ### `GameCard`
 
-**Fichier :** `src/components/games/GameCard.tsx`
-**Rôle :** Carte canonique d'un jeu utilisée sur **toutes les pages
-éditoriales** : home (`/`), library (`/library`), games listing
-(`/games`), game detail (`/games/[slug]` — sections similaires +
-recommandations), trending (`/trending`), upcoming (`/upcoming`).
+**Fichier :** `src/components/games/GameCard.tsx` **Rôle :** Carte canonique
+d'un jeu utilisée sur **toutes les pages éditoriales** : home (`/`), library
+(`/library`), games listing (`/games`), game detail (`/games/[slug]` — sections
+similaires + recommandations), trending (`/trending`), upcoming (`/upcoming`).
 
 #### Design
 
 - Cover en aspect 3/4 full-bleed (`Image fill` Next).
 - **Plateformes** chip-stack en haut à gauche, **toujours visibles**.
 - **Métascore** en haut à droite, **visible au hover uniquement**.
-- Gradient sombre localisé sur la moitié basse pour la lisibilité du
-  footer (titre + studio + année).
+- Gradient sombre localisé sur la moitié basse pour la lisibilité du footer
+  (titre + studio + année).
 - Au hover : panneau qui slide depuis le bas avec la description tronquée
-  + CTA « Découvrir ».
+  - CTA « Découvrir ».
 
-Toutes les classes CSS utilisent le préfixe `editorial-card-*` et sont
-définies dans `src/app/styles/editorial/game-card.css`.
+Toutes les classes CSS utilisent le préfixe `editorial-card-*` et sont définies
+dans `src/app/styles/editorial/game-card.css`.
 
 #### API
 
-| Prop        | Type           | Défaut  | Description                                                |
-| ----------- | -------------- | ------- | ---------------------------------------------------------- |
-| `game`      | `GameSummary`  | requis  | Données du jeu (cover, titre, studio, plateformes, etc.).  |
-| `priority`  | `boolean`      | `false` | Hint Next/Image `priority` (cartes au-dessus du fold).     |
-| `className` | `string`       | —       | Classes additionnelles sur le `<a>` racine.                |
+| Prop        | Type          | Défaut  | Description                                               |
+| ----------- | ------------- | ------- | --------------------------------------------------------- |
+| `game`      | `GameSummary` | requis  | Données du jeu (cover, titre, studio, plateformes, etc.). |
+| `priority`  | `boolean`     | `false` | Hint Next/Image `priority` (cartes au-dessus du fold).    |
+| `className` | `string`      | —       | Classes additionnelles sur le `<a>` racine.               |
 
 #### Exemple
 
@@ -617,7 +613,7 @@ import { GameCard } from "@/components/games/GameCard";
       priority={idx < 6} // 6 premières cartes au-dessus du fold
     />
   ))}
-</div>
+</div>;
 ```
 
 #### Quand l'utiliser
@@ -631,24 +627,22 @@ import { GameCard } from "@/components/games/GameCard";
 
 - Le composant utilise `next-intl` pour la clé `games.readMore` (CTA hover).
 - L'aspect 3/4 + le placeholder gamepad gèrent les jeux sans cover.
-- `data-testid="editorial-card"` et `data-game-id={game.id}` sont
-  exposés pour les tests (cf `GamesListingEditorial.test.tsx`).
+- `data-testid="editorial-card"` et `data-game-id={game.id}` sont exposés pour
+  les tests (cf `GamesListingEditorial.test.tsx`).
 
 ---
 
 ### `GameCardSkeleton`
 
-**Fichier :** `src/components/games/GameCardSkeleton.tsx`
-**Rôle :** Silhouette d'une `GameCard` pendant le loading, avec le **même
-aspect 3/4** et un shimmer subtil. À utiliser dans toutes les grilles
-qui rendent des `GameCard` pour éviter le layout shift au premier
-chargement.
+**Fichier :** `src/components/games/GameCardSkeleton.tsx` **Rôle :** Silhouette
+d'une `GameCard` pendant le loading, avec le **même aspect 3/4** et un shimmer
+subtil. À utiliser dans toutes les grilles qui rendent des `GameCard` pour
+éviter le layout shift au premier chargement.
 
 #### API
 
 Pas de props — composant statique. Réutilise la classe utilitaire
-`editorial-card-skeleton` définie dans
-`src/app/styles/editorial/game-card.css`.
+`editorial-card-skeleton` définie dans `src/app/styles/editorial/game-card.css`.
 
 #### Exemple
 
@@ -659,7 +653,7 @@ import { GameCardSkeleton } from "@/components/games/GameCardSkeleton";
   {Array.from({ length: 12 }).map((_, i) => (
     <GameCardSkeleton key={i} />
   ))}
-</div>
+</div>;
 ```
 
 #### Quand l'utiliser
@@ -672,10 +666,10 @@ import { GameCardSkeleton } from "@/components/games/GameCardSkeleton";
 
 ## Composants encore à venir <a id="composants-encore-a-venir"></a>
 
-| Composant            | Issue / Phase  | Statut                                  |
-| -------------------- | -------------- | --------------------------------------- |
-| `EditorialLayout`    | F0-06 (#207)   | À implémenter (assemble rail + sub + mobile + futur mega-menu). |
-| `EditorialMegaMenu`  | F0-07 (#210)   | À implémenter (header avec catégories survolables).             |
+| Composant           | Issue / Phase | Statut                                                          |
+| ------------------- | ------------- | --------------------------------------------------------------- |
+| `EditorialLayout`   | F0-06 (#207)  | À implémenter (assemble rail + sub + mobile + futur mega-menu). |
+| `EditorialMegaMenu` | F0-07 (#210)  | À implémenter (header avec catégories survolables).             |
 
 Cette page sera mise à jour au fur et à mesure de leur arrivée.
 
@@ -684,14 +678,14 @@ Cette page sera mise à jour au fur et à mesure de leur arrivée.
 ## Conventions générales
 
 - ✅ **Pas de `backdrop-blur`** dans les composants éditoriaux.
-- ✅ Tous les libellés visibles passent par `next-intl`
-  (namespace `editorial.*`).
+- ✅ Tous les libellés visibles passent par `next-intl` (namespace
+  `editorial.*`).
 - ✅ Animations désactivées sous `prefers-reduced-motion: reduce`.
 - ✅ `src/lib/navigation` est la single source of truth de la navigation
-  éditoriale (Public Entries, Spaces, Account Links, règle d'Active Link).
-  Un lien ajouté au catalogue apparaît dans le rail, la sub-sidebar, le
-  mega-menu, le dropdown et le mobile nav.
-- ❌ Ne pas hardcoder de classes `.glass-*` dans un composant éditorial
-  (cf retrait du glassmorphism sur ce périmètre).
+  éditoriale (Public Entries, Spaces, Account Links, règle d'Active Link). Un
+  lien ajouté au catalogue apparaît dans le rail, la sub-sidebar, le mega-menu,
+  le dropdown et le mobile nav.
+- ❌ Ne pas hardcoder de classes `.glass-*` dans un composant éditorial (cf
+  retrait du glassmorphism sur ce périmètre).
 - ❌ Ne pas dupliquer de liens ni recalculer d'état actif dans un renderer ;
   lire `useEditorialNavigation()`.

@@ -67,10 +67,6 @@ const gameServiceInstance = new GameServiceImpl();
  * Maintains the same API as the original implementation
  */
 export class GameService {
-  private static getBaseUrl(): string {
-    return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-  }
-
   /**
    * Récupère les détails d'un jeu par son slug
    * @param slug - Le slug du jeu

@@ -73,11 +73,11 @@ export function CollectionActions({
         </Button>
 
         <Button
-            variant="destructive"
-            size="sm"
-            className="rounded-md"
-            onClick={() => setShowDeleteDialog(true)}
-          >
+          variant="destructive"
+          size="sm"
+          className="rounded-md"
+          onClick={() => setShowDeleteDialog(true)}
+        >
           <Icon icon="lucide:trash-2" className="mr-1.5 h-4 w-4" />
           {t("delete")}
         </Button>

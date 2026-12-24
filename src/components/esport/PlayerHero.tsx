@@ -48,7 +48,7 @@ export function PlayerHero({ player }: { player: PlayerDetail }) {
                   />
                 </div>
               )}
-              <span className="text-editorial-muted text-xs font-medium uppercase tracking-wider">
+              <span className="text-editorial-muted text-xs font-medium tracking-wider uppercase">
                 {t("currentTeam")}
               </span>
               <span className="font-semibold">{player.teamName}</span>

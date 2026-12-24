@@ -18,10 +18,7 @@ const MAX_GROUP_LIMIT = 20;
  *   the service's defaults (5 for character/player/team/proPlayer/coach).
  */
 const QuerySchema = z.object({
-  query: z
-    .string()
-    .trim()
-    .min(2, "Query must be at least 2 characters long"),
+  query: z.string().trim().min(2, "Query must be at least 2 characters long"),
   locale: z.string().trim().min(1).default("fr"),
   charactersLimit: z.coerce.number().int().positive().max(MAX_GROUP_LIMIT).optional(),
   playersLimit: z.coerce.number().int().positive().max(MAX_GROUP_LIMIT).optional(),

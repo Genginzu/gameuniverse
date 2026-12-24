@@ -117,18 +117,17 @@ describe("/api/auth/callback", () => {
     expect(response.status).toBe(303);
   });
 
-  it.each([
-    [{ "sec-fetch-site": "cross-site" }],
-    [{ origin: "https://attacker.example" }],
-    [{}],
-  ])("refuses a cross-site POST (login CSRF) %j", async (headers) => {
-    const response = await POST(confirmPost({ token_hash: "hash_123", type: "signup" }, headers));
+  it.each([[{ "sec-fetch-site": "cross-site" }], [{ origin: "https://attacker.example" }], [{}]])(
+    "refuses a cross-site POST (login CSRF) %j",
+    async (headers) => {
+      const response = await POST(confirmPost({ token_hash: "hash_123", type: "signup" }, headers));
 
-    expect(mockVerifyOtp).not.toHaveBeenCalled();
-    expect(response.headers.get("location")).toBe(
-      "http://localhost:3000/auth/error?reason=forbidden"
-    );
-  });
+      expect(mockVerifyOtp).not.toHaveBeenCalled();
+      expect(response.headers.get("location")).toBe(
+        "http://localhost:3000/auth/error?reason=forbidden"
+      );
+    }
+  );
 
   it("follows a safe relative next path and ignores an external one", async () => {
     const safe = await POST(

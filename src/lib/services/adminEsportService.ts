@@ -20,9 +20,7 @@ function paginate(page: number, limit: number): [number, number] {
 
 export async function getTeams(page: number, limit: number, search?: string) {
   const supabase = getSupabaseAdmin();
-  let query = supabase
-    .from("esport_teams" as UntypedFrom)
-    .select("*", { count: "exact" });
+  let query = supabase.from("esport_teams" as UntypedFrom).select("*", { count: "exact" });
   if (search) query = query.ilike("name", `%${search}%`);
 
   const [from, to] = paginate(page, limit);
@@ -83,9 +81,7 @@ export async function upsertPlayer(playerData: Partial<EsportPlayer>) {
 
 export async function getTournaments(page: number, limit: number, search?: string) {
   const supabase = getSupabaseAdmin();
-  let query = supabase
-    .from("esport_tournaments" as UntypedFrom)
-    .select("*", { count: "exact" });
+  let query = supabase.from("esport_tournaments" as UntypedFrom).select("*", { count: "exact" });
   if (search) query = query.ilike("name", `%${search}%`);
 
   const [from, to] = paginate(page, limit);
@@ -154,4 +150,3 @@ export async function upsertMatch(matchData: Partial<EsportMatch>) {
   if (error) throw error;
   return data as EsportMatch;
 }
-

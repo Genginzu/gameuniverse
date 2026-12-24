@@ -8,9 +8,9 @@ module gère la liste SWR, la pagination, la recherche, le tri, la suppression,
 la lecture de l'usage et le submit création/édition.
 
 - `defineAdminResource` (`src/lib/admin-resource/defineAdminResource.ts`) :
-  config de liste (`path`, `listKey`, `keyOf`, `mapRow`, `defaultSort`,
-  `usage`, `forceDelete`, `localized`, `paginated`). Une resource par entité
-  dans `src/lib/admin-resource/resources/`.
+  config de liste (`path`, `listKey`, `keyOf`, `mapRow`, `defaultSort`, `usage`,
+  `forceDelete`, `localized`, `paginated`). Une resource par entité dans
+  `src/lib/admin-resource/resources/`.
 - `useAdminResource(resource, { pathParams })` : bâti sur `useListingQuery`.
   Retourne `rows`, `pagination`, `isLoading`, `error`, `search`, `sort`,
   `setSearch`, `setSort`, `setPage`, `remove(row)`, `checkUsage(row)`,
@@ -36,8 +36,8 @@ du dialog.
 
 Toutes les pages `/admin/*` de liste d'entités (genres, companies, platforms,
 roles, languages, genders, species, achievements, age-classifications et leurs
-onglets ratings/descriptors, characters, games, comments, reviews,
-communities, groups).
+onglets ratings/descriptors, characters, games, comments, reviews, communities,
+groups).
 
 ## Prérequis
 

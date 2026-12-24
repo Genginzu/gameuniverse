@@ -21,7 +21,13 @@ interface MetadataSearchPickerProps {
 }
 
 /** Selected chips plus a name search over a large reference table (franchises, engines…). */
-export function MetadataSearchPicker({ kind, title, selected, onChange, indicator }: MetadataSearchPickerProps) {
+export function MetadataSearchPicker({
+  kind,
+  title,
+  selected,
+  onChange,
+  indicator,
+}: MetadataSearchPickerProps) {
   const t = useTranslations("admin.games.form.metadata");
   const [query, setQuery] = useState("");
   const { results, loading } = useAdminMetadataSearch(kind, query);

@@ -44,11 +44,7 @@ export function SearchOverlayEmptyState({
     <div className="search-overlay-empty" data-testid="search-overlay-empty">
       <div className="search-overlay-recent-header">
         <h2 className="editorial-kicker">{tRecent("title")}</h2>
-        <button
-          type="button"
-          onClick={onClearAll}
-          className="search-overlay-recent-clear-all"
-        >
+        <button type="button" onClick={onClearAll} className="search-overlay-recent-clear-all">
           {tRecent("clearAll")}
         </button>
       </div>

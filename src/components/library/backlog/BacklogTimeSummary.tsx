@@ -17,11 +17,7 @@ export function BacklogTimeSummary({ summary, locale }: BacklogTimeSummaryProps)
 
   return (
     <div className="border-editorial-line bg-editorial-2 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border p-5">
-      <Metric
-        icon="lucide:library"
-        value={String(summary.gameCount)}
-        label={t("summary.games")}
-      />
+      <Metric icon="lucide:library" value={String(summary.gameCount)} label={t("summary.games")} />
       <Metric
         icon="lucide:hourglass"
         value={t("hoursValue", { hours: formatPlayTime(summary.totalEstimatedHours, locale) })}
@@ -58,10 +54,10 @@ function Metric({
         <Icon icon={icon} className="h-5 w-5" />
       </span>
       <span>
-        <span className="block font-display text-xl font-bold leading-none text-white">
+        <span className="font-display block text-xl leading-none font-bold text-white">
           {value}
         </span>
-        <span className="text-editorial-muted mt-1 block text-xs uppercase tracking-wide">
+        <span className="text-editorial-muted mt-1 block text-xs tracking-wide uppercase">
           {label}
         </span>
       </span>

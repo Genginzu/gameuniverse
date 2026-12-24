@@ -6,21 +6,21 @@ inclusion: always
 
 ## Stack technique
 
-| Techno        | Version/Détail                        |
-| ------------- | ------------------------------------- |
-| Framework     | Next.js 16 (App Router, React 19)     |
-| Runtime       | Bun                                   |
-| BDD           | Supabase (PostgreSQL)                 |
-| Styling       | Tailwind CSS 4 + glassmorphism        |
-| i18n          | next-intl (FR/EN)                     |
-| Data fetching | SWR (client), API routes (server)     |
-| Forms         | react-hook-form + Zod                 |
+| Techno        | Version/Détail                                       |
+| ------------- | ---------------------------------------------------- |
+| Framework     | Next.js 16 (App Router, React 19)                    |
+| Runtime       | Bun                                                  |
+| BDD           | Supabase (PostgreSQL)                                |
+| Styling       | Tailwind CSS 4 + glassmorphism                       |
+| i18n          | next-intl (FR/EN)                                    |
+| Data fetching | SWR (client), API routes (server)                    |
+| Forms         | react-hook-form + Zod                                |
 | Tests         | bun test (API Vitest) + Testing Library + fast-check |
-| Icônes        | @iconify/react                        |
-| Rich text     | TipTap                                |
-| Charts        | Recharts                              |
-| Monitoring    | Sentry                                |
-| Hébergement   | Vercel                                |
+| Icônes        | @iconify/react                                       |
+| Rich text     | TipTap                                               |
+| Charts        | Recharts                                             |
+| Monitoring    | Sentry                                               |
+| Hébergement   | Vercel                                               |
 
 ## Structure src/
 
@@ -61,8 +61,8 @@ useCharacterForm, useGameForm
 
 ### Jeux (6)
 
-useGenres, usePlatforms, useGameLibraryStatus, useGameOverrides,
-useGameSync, useBackgroundSync
+useGenres, usePlatforms, useGameLibraryStatus, useGameOverrides, useGameSync,
+useBackgroundSync
 
 ### Listings (3)
 
@@ -76,9 +76,8 @@ useCharacterSync
 
 ### Joueurs (7)
 
-usePlayerActivity, usePlayerAchievementManager,
-usePlayerPlaytime, usePlayerPosts, usePlayerReviews, usePostImageUpload,
-useProfile
+usePlayerActivity, usePlayerAchievementManager, usePlayerPlaytime,
+usePlayerPosts, usePlayerReviews, usePostImageUpload, useProfile
 
 ### Social (4)
 
@@ -97,8 +96,8 @@ useComments, useReviews, useReviewVote, useMentionAutocomplete
 
 useAuth, useCropEditor, useDebouncedValue, useImageUpload, useInView,
 usePriceHistory, useGlobalSearch, useDismissableLayer, useWebhookEvents,
-useWebhookRegistrations, useAchievements,
-useRecommendations, usePersonalRecommendations
+useWebhookRegistrations, useAchievements, useRecommendations,
+usePersonalRecommendations
 
 ## Composants UI (`src/components/ui/`)
 
@@ -133,9 +132,9 @@ GlobalSearchCharacterItem, Footer
 ```bash
 bun run dev          # Dev server
 bun run build        # Build production
-bun run lint         # ESLint
+bun run lint         # bun lint (config : bunfig.toml [lint])
 bun run test:all     # Tous les tests (bun test, passes node + jsdom)
 bun run type-check   # TypeScript check
-bun run format       # Prettier
+bun run format       # bun fmt
 bun run supabase:types  # Régénérer les types DB
 ```

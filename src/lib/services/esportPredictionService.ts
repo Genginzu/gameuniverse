@@ -79,7 +79,10 @@ export async function getMyPredictions(playerId: string): Promise<EsportPredicti
  * in a single DB transaction (settle_esport_match, migration 20261023000001).
  * Re-running it is a no-op; a failure settles nothing and throws.
  */
-export async function resolvePredictionsForMatch(matchId: number, winnerId: number): Promise<number> {
+export async function resolvePredictionsForMatch(
+  matchId: number,
+  winnerId: number
+): Promise<number> {
   // Server-internal callback (no user context): service-role client (issue #372).
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase.rpc("settle_esport_match", {

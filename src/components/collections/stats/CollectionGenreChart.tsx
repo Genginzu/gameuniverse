@@ -32,7 +32,7 @@ export function CollectionGenreChart({ distribution }: CollectionGenreChartProps
   const t = useTranslations("collections.stats");
 
   return (
-    <div className="border-editorial-line bg-editorial-3 rounded-lg border  p-6 transition-all duration-300">
+    <div className="border-editorial-line bg-editorial-3 rounded-lg border p-6 transition-all duration-300">
       <h3 className="mb-4 text-sm font-semibold text-gray-900 dark:text-white">
         {t("genreDistribution")}
       </h3>

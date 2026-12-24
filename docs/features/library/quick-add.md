@@ -11,8 +11,8 @@ l'autre, sans ouvrir la fiche :
   annoncer le retrait).
 - **Liste de souhaits** (icône `lucide:star`, voir [wishlist.md](wishlist.md)) :
   même fonctionnement (`status: "wishlist"`). Toujours affiché : un jeu possédé
-  passe dans la liste de souhaits (`PATCH { status: "wishlist" }`) et un clic sur
-  le bouton bibliothèque d'un jeu souhaité le passe « possédé »
+  passe dans la liste de souhaits (`PATCH { status: "wishlist" }`) et un clic
+  sur le bouton bibliothèque d'un jeu souhaité le passe « possédé »
   (`PATCH { status: "owned" }`).
 
 Le bouton cliqué affiche un spinner pendant la requête.
@@ -22,16 +22,15 @@ Le bouton cliqué affiche un spinner pendant la requête.
 Boutons en haut à gauche de la carte, sous les plateformes ou le badge de
 statut. Visibles au survol / focus sur desktop, en permanence sur écran tactile.
 
-Pages concernées : `/games`, `/trending`, `/upcoming`, rails « Tendances » et
-« À venir » de l'accueil connecté, jeux similaires et recommandations d'une
-fiche jeu, bibliothèque d'un autre joueur (`/players/[id]`).
+Pages concernées : `/games`, `/trending`, `/upcoming`, rails « Tendances » et «
+À venir » de l'accueil connecté, jeux similaires et recommandations d'une fiche
+jeu, bibliothèque d'un autre joueur (`/players/[id]`).
 
 Désactivé là où tous les jeux sont déjà possédés : `/library` (remplacé par le
-menu de statut, voir [status.md](status.md)), son propre profil joueur,
-« Continuer à jouer », jeux en commun. Les recommandations de l'accueil
-utilisent les mêmes boutons, avec « Pas intéressé » empilé au-dessus
-(`quickAddLeading`) : un jeu ajouté quitte le rail et un message le confirme
-(`quickAddCallbacks`).
+menu de statut, voir [status.md](status.md)), son propre profil joueur, «
+Continuer à jouer », jeux en commun. Les recommandations de l'accueil utilisent
+les mêmes boutons, avec « Pas intéressé » empilé au-dessus (`quickAddLeading`) :
+un jeu ajouté quitte le rail et un message le confirme (`quickAddCallbacks`).
 
 ## Prérequis
 
@@ -43,8 +42,8 @@ utilisent les mêmes boutons, avec « Pas intéressé » empilé au-dessus
 ## Utilisation
 
 - Ajout : `POST /api/library { gameId }` (ou `{ gameId, status: "wishlist" }`),
-  mise à jour optimiste du statut (bouton accent immédiat), puis revalidation des
-  listes bibliothèque et des recommandations personnelles.
+  mise à jour optimiste du statut (bouton accent immédiat), puis revalidation
+  des listes bibliothèque et des recommandations personnelles.
 - Retrait : `DELETE /api/library/[gameId]`, retour optimiste au bouton neutre et
   mêmes revalidations.
 - En cas d'échec : retour à l'état précédent et toast d'erreur.

@@ -7,9 +7,9 @@ appeler PostgREST directement (`/rest/v1/<table>`, `/rest/v1/rpc/<fonction>`)
 sans passer par les routes API. Les **grants**, les **policies RLS** et les
 **triggers de garde** constituent donc le vrai périmètre de sécurité.
 
-Depuis la migration `20261018000017_revoke_default_privileges.sql`, les
-nouveaux objets du schéma `public` ne sont **plus** accordés automatiquement à
-`anon` / `authenticated` :
+Depuis la migration `20261018000017_revoke_default_privileges.sql`, les nouveaux
+objets du schéma `public` ne sont **plus** accordés automatiquement à `anon` /
+`authenticated` :
 
 | Objet créé                 | `anon` | `authenticated` | `service_role` |
 | -------------------------- | ------ | --------------- | -------------- |
@@ -28,14 +28,14 @@ sont `SECURITY INVOKER` pour respecter `stats_private`.
 Ces tables n'ont pas de policy d'insertion client ; elles sont écrites via
 `getSupabaseAdmin()` :
 
-| Table / colonne                 | Écrit par                                   |
-| ------------------------------- | ------------------------------------------- |
-| `player_achievements`           | `AchievementEngine`, routes admin           |
-| `coin_transactions` / wallets   | `post_coin_entry` uniquement (verrou par joueur, ledger key idempotente, pas de découvert) — voir `coin-ledger.md` |
-| `content_reports`               | `ReportServerService`                       |
-| `game_price_history`            | trigger sur `game_prices`, admins           |
-| `match_comments.reactions`      | RPC `toggle_match_comment_reaction`         |
-| `coaching_sessions.conversation_id` | `coachingConversationService`           |
+| Table / colonne                     | Écrit par                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `player_achievements`               | `AchievementEngine`, routes admin                                                                                  |
+| `coin_transactions` / wallets       | `post_coin_entry` uniquement (verrou par joueur, ledger key idempotente, pas de découvert) — voir `coin-ledger.md` |
+| `content_reports`                   | `ReportServerService`                                                                                              |
+| `game_price_history`                | trigger sur `game_prices`, admins                                                                                  |
+| `match_comments.reactions`          | RPC `toggle_match_comment_reaction`                                                                                |
+| `coaching_sessions.conversation_id` | `coachingConversationService`                                                                                      |
 
 Gardes par trigger pour les données saisies par les joueurs (`20261019000001`,
 `20261019000003`) : amitiés (seul `status` change, création en `pending`),
@@ -60,14 +60,13 @@ CREATE FUNCTION public.ma_rpc(...) ... SECURITY INVOKER ...;
 GRANT EXECUTE ON FUNCTION public.ma_rpc(...) TO authenticated;
 ```
 
-- Objet réservé au serveur : aucun `GRANT` client, RLS activé sans policy,
-  accès via `getSupabaseAdmin()`.
+- Objet réservé au serveur : aucun `GRANT` client, RLS activé sans policy, accès
+  via `getSupabaseAdmin()`.
 - `SECURITY DEFINER` seulement si nécessaire, avec `SET search_path` et un
   contrôle `auth.uid()` / `public.is_admin()` dans le corps.
-- Colonnes sensibles (prix, paiement, soldes, notes, rôles, ids Stripe,
-  tokens) : trigger `BEFORE INSERT OR UPDATE` qui les fige pour
-  `authenticated` / `anon` (voir `enforce_coaching_session_write`,
-  `enforce_coach_profile_write`).
+- Colonnes sensibles (prix, paiement, soldes, notes, rôles, ids Stripe, tokens)
+  : trigger `BEFORE INSERT OR UPDATE` qui les fige pour `authenticated` / `anon`
+  (voir `enforce_coaching_session_write`, `enforce_coach_profile_write`).
 - Le rôle admin se lit dans `app_metadata` (`public.is_admin()`), jamais dans
   `user_metadata`.
 

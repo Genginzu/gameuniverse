@@ -34,11 +34,7 @@ export const SearchOverlayInput = forwardRef<HTMLInputElement, SearchOverlayInpu
 
     return (
       <div className="search-overlay-input-wrapper" data-loading={isLoading}>
-        <Icon
-          icon="mdi:magnify"
-          className="search-overlay-input-icon"
-          aria-hidden
-        />
+        <Icon icon="mdi:magnify" className="search-overlay-input-icon" aria-hidden />
         <input
           ref={ref}
           type="search"

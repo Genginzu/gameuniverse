@@ -17,22 +17,24 @@ inclusion: always
 >
 > Suivre la direction artistique éditoriale **à la place** :
 >
-> - 📘 **Plan** : [`docs/design/editorial-refonte-plan.md`](../../docs/design/editorial-refonte-plan.md)
-> - 📘 **Composants** : [`docs/design/editorial-components.md`](../../docs/design/editorial-components.md)
+> - 📘 **Plan** :
+>   [`docs/design/editorial-refonte-plan.md`](../../docs/design/editorial-refonte-plan.md)
+> - 📘 **Composants** :
+>   [`docs/design/editorial-components.md`](../../docs/design/editorial-components.md)
 >
-> Les classes `.glass-*` sont marquées `@deprecated` dans `globals.css` :
-> elles fonctionnent encore mais ne doivent plus être utilisées dans les
-> nouveaux composants. Suppression définitive après la refonte de l'admin.
+> Les classes `.glass-*` sont marquées `@deprecated` dans `globals.css` : elles
+> fonctionnent encore mais ne doivent plus être utilisées dans les nouveaux
+> composants. Suppression définitive après la refonte de l'admin.
 >
 > ## Quand utiliser ce steering vs l'éditorial
 >
-> | Contexte                                                  | Steering à suivre               |
-> | --------------------------------------------------------- | ------------------------------- |
-> | Nouvelle page / composant **public** ou éditorial         | Editorial (plan + composants)   |
-> | Nouvelle page / composant **dans `/admin`**               | Glassmorphism (ce fichier)      |
-> | Modification d'une page legacy non encore refondue        | Glassmorphism (compat)          |
-> | Composants `src/components/layout/editorial/*`            | Editorial — pas de `.glass-*`   |
-> | Composants `src/components/admin/*`                       | Glassmorphism                   |
+> | Contexte                                           | Steering à suivre             |
+> | -------------------------------------------------- | ----------------------------- |
+> | Nouvelle page / composant **public** ou éditorial  | Editorial (plan + composants) |
+> | Nouvelle page / composant **dans `/admin`**        | Glassmorphism (ce fichier)    |
+> | Modification d'une page legacy non encore refondue | Glassmorphism (compat)        |
+> | Composants `src/components/layout/editorial/*`     | Editorial — pas de `.glass-*` |
+> | Composants `src/components/admin/*`                | Glassmorphism                 |
 
 ## Règle principale (admin & legacy)
 
@@ -92,19 +94,21 @@ Le projet utilise un système de couleurs sémantiques défini dans
 
 Palette actuelle (terracotta) :
 
-- **Primary** (terracotta #e08a5c, H:21) : `palette-primary-{50..950}` — couleur dominante
+- **Primary** (terracotta #e08a5c, H:21) : `palette-primary-{50..950}` — couleur
+  dominante
 - **Secondary** (amber/peach, H:29) : `palette-secondary-{50..950}` — couleur
   complémentaire
 - **Accent** (deep terracotta, H:15) : `palette-accent-{50..950}` — accents vifs
-- **Neutral** (gris foncés éditoriaux) : `palette-neutral-{50..950}` — 950 = fond
-  de page, 900/800 = surfaces, 400 = texte secondaire. Les échelles Tailwind
-  `gray-*`, `slate-*` et `zinc-*` sont aliasées dessus dans `@theme`.
+- **Neutral** (gris foncés éditoriaux) : `palette-neutral-{50..950}` — 950 =
+  fond de page, 900/800 = surfaces, 400 = texte secondaire. Les échelles
+  Tailwind `gray-*`, `slate-*` et `zinc-*` sont aliasées dessus dans `@theme`.
 
 Tokens dérivés (ne pas leur donner de valeur brute) :
 
-- `--editorial-*`, tokens shadcn (`--primary`, `--ring`, `--muted`…), `--chart-1..8`
-  (séries Recharts via `chartColor(i)` de `src/lib/utils/chart-colors.ts`),
-  `--color-cta-from/to` (`.btn-filled`) → tous en `var(--color-palette-*)`.
+- `--editorial-*`, tokens shadcn (`--primary`, `--ring`, `--muted`…),
+  `--chart-1..8` (séries Recharts via `chartColor(i)` de
+  `src/lib/utils/chart-colors.ts`), `--color-cta-from/to` (`.btn-filled`) → tous
+  en `var(--color-palette-*)`.
 
 Variables néon pour les effets glow/border :
 
@@ -124,20 +128,22 @@ Garde-fous automatiques :
 
 - `src/lib/utils/__tests__/brand-colors.test.ts` échoue si `BRAND_COLORS` ou les
   `--neon-*` divergent de `globals.css`.
-- `src/lib/__tests__/palette-guard.test.ts` échoue si une teinte froide codée en dur
-  (`blue-*`, `sky-*`, `cyan-*`, `indigo-*`, `violet-*`, `purple-*`, `pink-*`, hex/rgb
-  bleu-violet) apparaît dans `src/`.
+- `src/lib/__tests__/palette-guard.test.ts` échoue si une teinte froide codée en
+  dur (`blue-*`, `sky-*`, `cyan-*`, `indigo-*`, `violet-*`, `purple-*`,
+  `pink-*`, hex/rgb bleu-violet) apparaît dans `src/`.
 - ❌ Ne jamais coder une couleur en dur : utiliser `palette-*` / `editorial-*` /
-  `neon-*`, `var(--color-palette-*)`, `chartColor()` ou `BRAND_COLORS`. Les seules
-  couleurs littérales tolérées sont sémantiques (rouge erreur, vert succès, ambre/jaune
-  avertissement ou note).
+  `neon-*`, `var(--color-palette-*)`, `chartColor()` ou `BRAND_COLORS`. Les
+  seules couleurs littérales tolérées sont sémantiques (rouge erreur, vert
+  succès, ambre/jaune avertissement ou note).
 - ✅ Couleurs officielles de marques tierces (logos réseaux sociaux) : tokens
   `--color-brand-*` dans le `@theme` de `globals.css` (`bg-brand-facebook`,
-  `bg-brand-x`, `bg-brand-twitch`). Ils ne changent pas lors d'un rebrand du site.
-- ❌ Ne pas utiliser de couleur stockée en base (`accent_color`, `background_color`)
-  pour styliser l'UI publique : l'accent est `DEFAULT_PALETTE`, **sauf sur la page
-  détail d'un jeu** où l'accent est dérivé de la cover
-  (`paletteFromHex(game.accentColor, game.slug)`, fallback `DEFAULT_PALETTE`).
+  `bg-brand-x`, `bg-brand-twitch`). Ils ne changent pas lors d'un rebrand du
+  site.
+- ❌ Ne pas utiliser de couleur stockée en base (`accent_color`,
+  `background_color`) pour styliser l'UI publique : l'accent est
+  `DEFAULT_PALETTE`, **sauf sur la page détail d'un jeu** où l'accent est dérivé
+  de la cover (`paletteFromHex(game.accentColor, game.slug)`, fallback
+  `DEFAULT_PALETTE`).
 
 > Pour le périmètre éditorial, voir le système d'accent dynamique
 > (`paletteFromHex`, `DynamicAccent`) dans
@@ -191,9 +197,9 @@ bg-linear-to-r from-neon-secondary to-neon-primary
   avec l'existant.
 - ❌ Ne **jamais** créer de composant UI sans vérifier la cohérence avec les
   composants similaires déjà en place.
-- ❌ Ne **jamais** réutiliser une classe `.glass-*` dans un composant
-  éditorial (`src/components/layout/editorial/*` ou les composants éditoriaux
-  de `src/components/shared/`).
+- ❌ Ne **jamais** réutiliser une classe `.glass-*` dans un composant éditorial
+  (`src/components/layout/editorial/*` ou les composants éditoriaux de
+  `src/components/shared/`).
 
 ## Icônes : Iconify uniquement
 

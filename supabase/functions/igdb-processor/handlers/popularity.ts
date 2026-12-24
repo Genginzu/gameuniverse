@@ -18,15 +18,15 @@ export interface HandlePopularityInput {
 }
 
 export async function handlePopularity(
-  input: HandlePopularityInput,
+  input: HandlePopularityInput
 ): Promise<{ success: boolean }> {
   const { eventId, gameId, popularityGameIgdbId } = input;
 
   if (!gameId || !popularityGameIgdbId) {
-    logger.info(
-      "Webhook: popularity_primitives for unknown game, skipping",
-      { eventId, popularityGameIgdbId },
-    );
+    logger.info("Webhook: popularity_primitives for unknown game, skipping", {
+      eventId,
+      popularityGameIgdbId,
+    });
     await updateEventStatus(eventId, "processed");
     return { success: true };
   }

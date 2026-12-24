@@ -35,10 +35,8 @@ export async function POST(request: NextRequest) {
   }
 
   const inputs = (body.inputs ?? []).filter(
-    (
-      x,
-    ): x is { playerLocalId: string; newTeamLocalId: string | null } =>
-      typeof x?.playerLocalId === "string",
+    (x): x is { playerLocalId: string; newTeamLocalId: string | null } =>
+      typeof x?.playerLocalId === "string"
   );
 
   if (inputs.length === 0) {
@@ -52,7 +50,7 @@ export async function POST(request: NextRequest) {
     logger.error("reconcile-history callback failed", { error });
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unknown error" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

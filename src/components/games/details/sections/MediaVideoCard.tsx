@@ -26,7 +26,13 @@ function formatDuration(seconds?: number): string | null {
 }
 
 /** Video thumbnail card with accent play button; a click opens the media viewer. */
-export function MediaVideoCard({ video, fallbackThumbnail, sizes, onOpen, className }: MediaVideoCardProps) {
+export function MediaVideoCard({
+  video,
+  fallbackThumbnail,
+  sizes,
+  onOpen,
+  className,
+}: MediaVideoCardProps) {
   const t = useTranslations("gameDetails.editorial.mediaViewer");
   const thumb = buildYouTubeThumbnail(video.url, video.thumbnailUrl ?? fallbackThumbnail);
   const duration = formatDuration(video.duration);

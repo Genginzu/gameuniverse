@@ -54,7 +54,7 @@ export function BacklogItem({
       <button
         type="button"
         aria-label={t("dragHandle")}
-        className="text-editorial-muted hover:text-white flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg active:cursor-grabbing"
+        className="text-editorial-muted flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg hover:text-white active:cursor-grabbing"
       >
         <Icon icon="lucide:grip-vertical" className="h-5 w-5" />
       </button>

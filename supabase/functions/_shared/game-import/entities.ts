@@ -20,20 +20,18 @@ export interface RelatedEntities {
 
 export async function ensureRelatedEntities(igdbGame: IGDBGame): Promise<RelatedEntities> {
   const genreIds = await ensureGenres(igdbGame.genres ?? []);
-  const { developerIds, publisherIds } = await ensureCompanies(
-    igdbGame.involved_companies ?? [],
-  );
+  const { developerIds, publisherIds } = await ensureCompanies(igdbGame.involved_companies ?? []);
   return { genreIds, developerIds, publisherIds };
 }
 
 async function ensureGenres(
-  igdbGenres: Array<{ id: number; name: string; slug: string } | null | undefined>,
+  igdbGenres: Array<{ id: number; name: string; slug: string } | null | undefined>
 ): Promise<string[]> {
   // Filter out genres without a usable slug — IGDB occasionally sends
   // a numeric ID instead of the expanded object.
   const valid = igdbGenres.filter(
     (g): g is { id: number; name: string; slug: string } =>
-      g != null && typeof g === "object" && typeof g.slug === "string" && g.slug.length > 0,
+      g != null && typeof g === "object" && typeof g.slug === "string" && g.slug.length > 0
   );
   if (valid.length === 0) return [];
 
@@ -75,11 +73,15 @@ async function ensureGenres(
 }
 
 async function ensureCompanies(
-  involvedCompanies: Array<{
-    company?: { id: number; name: string; slug: string } | null;
-    developer?: boolean;
-    publisher?: boolean;
-  } | null | undefined>,
+  involvedCompanies: Array<
+    | {
+        company?: { id: number; name: string; slug: string } | null;
+        developer?: boolean;
+        publisher?: boolean;
+      }
+    | null
+    | undefined
+  >
 ): Promise<{ developerIds: string[]; publisherIds: string[] }> {
   const developerIds: string[] = [];
   const publisherIds: string[] = [];
@@ -89,7 +91,7 @@ async function ensureCompanies(
   // created on their side.
   const valid = involvedCompanies.filter(
     (
-      ic,
+      ic
     ): ic is {
       company: { id: number; name: string; slug: string };
       developer?: boolean;
@@ -100,7 +102,7 @@ async function ensureCompanies(
       ic.company != null &&
       typeof ic.company === "object" &&
       typeof ic.company.slug === "string" &&
-      ic.company.slug.length > 0,
+      ic.company.slug.length > 0
   );
 
   if (valid.length === 0) {
@@ -159,7 +161,7 @@ export async function linkGenres(gameId: string, genreIds: string[]): Promise<vo
 export async function linkCompanies(
   gameId: string,
   companyIds: string[],
-  role: "developer" | "publisher",
+  role: "developer" | "publisher"
 ): Promise<void> {
   if (companyIds.length === 0) return;
   const supabase = getSupabaseAdmin();
@@ -181,7 +183,7 @@ export async function ensurePlatforms(igdbGame: IGDBGame): Promise<string[]> {
   // Defensive filter: keep only platforms with a usable id.
   const valid = igdbGame.platforms.filter(
     (p): p is { id: number; name: string } =>
-      p != null && typeof p === "object" && typeof p.id === "number",
+      p != null && typeof p === "object" && typeof p.id === "number"
   );
   if (valid.length === 0) return [];
 
@@ -258,7 +260,7 @@ export async function syncPlatforms(gameId: string, igdbGame: IGDBGame): Promise
     .eq("game_id", gameId);
 
   const existingIds = new Set(
-    (existingLinks ?? []).map((l: { platform_id: string }) => l.platform_id),
+    (existingLinks ?? []).map((l: { platform_id: string }) => l.platform_id)
   );
   const newIds = platformIds.filter((id) => !existingIds.has(id));
   if (newIds.length === 0) return;

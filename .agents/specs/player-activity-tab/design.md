@@ -128,12 +128,7 @@ les pages de détail.
 
 /** Types d'événements d'activité */
 export type ActivityEventType =
-  | "review"
-  | "comment"
-  | "library"
-  | "playtime"
-  | "favorite"
-  | "collection";
+  "review" | "comment" | "library" | "playtime" | "favorite" | "collection";
 
 /** Événement d'activité générique */
 export interface ActivityEvent {

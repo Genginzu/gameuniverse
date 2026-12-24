@@ -123,21 +123,29 @@ function collectMobile(): { hrefs: Set<string>; active: Set<string> } {
 const HEAVY_RENDER_TIMEOUT_MS = 15_000;
 
 describe("editorial navigation parity (mobile vs desktop)", () => {
-  it("offers exactly the same destinations on mobile and desktop", () => {
-    const desktop = collectDesktop();
-    const mobile = collectMobile();
+  it(
+    "offers exactly the same destinations on mobile and desktop",
+    () => {
+      const desktop = collectDesktop();
+      const mobile = collectMobile();
 
-    expect([...mobile.hrefs].sort()).toEqual([...desktop.hrefs].sort());
-    expect(mobile.hrefs).toContain("/groups/speedrunners");
-    expect(mobile.hrefs).toContain("/communities/retro");
-    expect(mobile.hrefs).toContain("/settings");
-  }, HEAVY_RENDER_TIMEOUT_MS);
+      expect([...mobile.hrefs].sort()).toEqual([...desktop.hrefs].sort());
+      expect(mobile.hrefs).toContain("/groups/speedrunners");
+      expect(mobile.hrefs).toContain("/communities/retro");
+      expect(mobile.hrefs).toContain("/settings");
+    },
+    HEAVY_RENDER_TIMEOUT_MS
+  );
 
-  it("highlights the same Active Link on mobile and desktop", () => {
-    const desktop = collectDesktop();
-    const mobile = collectMobile();
+  it(
+    "highlights the same Active Link on mobile and desktop",
+    () => {
+      const desktop = collectDesktop();
+      const mobile = collectMobile();
 
-    expect([...desktop.active]).toEqual(["/groups/speedrunners"]);
-    expect([...mobile.active]).toEqual(["/groups/speedrunners"]);
-  }, HEAVY_RENDER_TIMEOUT_MS);
+      expect([...desktop.active]).toEqual(["/groups/speedrunners"]);
+      expect([...mobile.active]).toEqual(["/groups/speedrunners"]);
+    },
+    HEAVY_RENDER_TIMEOUT_MS
+  );
 });

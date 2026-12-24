@@ -80,11 +80,24 @@ async function loadSamples(
     const source = nonEmpty(en, fields);
     if (Object.keys(source).length === 0) return [];
     const currentFr = nonEmpty(fr, fields);
-    return [{ entityType, identifier, source, currentFr: Object.keys(currentFr).length ? currentFr : null }];
+    return [
+      {
+        entityType,
+        identifier,
+        source,
+        currentFr: Object.keys(currentFr).length ? currentFr : null,
+      },
+    ];
   });
 }
 
-async function pickEntities(table: string, idField: string, limit: number, order?: string, slugs?: string[]) {
+async function pickEntities(
+  table: string,
+  idField: string,
+  limit: number,
+  order?: string,
+  slugs?: string[]
+) {
   let query = supabase.from(table).select(`id, ${idField}`);
   if (slugs) query = query.in(idField, slugs);
   else if (order) query = query.order(order, { ascending: false, nullsFirst: false });
@@ -132,7 +145,8 @@ async function translateWithRetry(model: string, sample: Sample) {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const rateLimited = /429|rate limit/i.test(message);
-      if (!rateLimited || attempt === 3) return { ok: false as const, ms: Date.now() - started, error: message };
+      if (!rateLimited || attempt === 3)
+        return { ok: false as const, ms: Date.now() - started, error: message };
       await new Promise((r) => setTimeout(r, 5_000 * attempt));
     }
   }
@@ -142,14 +156,23 @@ async function translateWithRetry(model: string, sample: Sample) {
 async function main() {
   const outPath = process.argv[2] ?? "benchmark-translation-models.json";
   const samples = await collectSamples();
-  console.log(`${samples.length} samples: ${samples.map((s) => `${s.entityType}:${s.identifier}`).join(", ")}`);
+  console.log(
+    `${samples.length} samples: ${samples.map((s) => `${s.entityType}:${s.identifier}`).join(", ")}`
+  );
 
   const results: Record<string, unknown>[] = [];
   for (const model of MODELS) {
     for (const sample of samples) {
       const result = await translateWithRetry(model, sample);
-      results.push({ model, entityType: sample.entityType, identifier: sample.identifier, ...result });
-      console.log(`${model} ${sample.identifier}: ${result.ok ? `ok ${result.ms}ms $${result.costUsd}` : `FAIL ${result.error}`}`);
+      results.push({
+        model,
+        entityType: sample.entityType,
+        identifier: sample.identifier,
+        ...result,
+      });
+      console.log(
+        `${model} ${sample.identifier}: ${result.ok ? `ok ${result.ms}ms $${result.costUsd}` : `FAIL ${result.error}`}`
+      );
     }
   }
 

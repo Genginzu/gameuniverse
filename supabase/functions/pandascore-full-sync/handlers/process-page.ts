@@ -25,10 +25,7 @@ import {
   getTeams,
   getUpcomingTournaments,
 } from "../../_shared/pandascore/client.ts";
-import {
-  fetchOnePage,
-  type SyncErrorCollector,
-} from "../../_shared/pandascore/helpers.ts";
+import { fetchOnePage, type SyncErrorCollector } from "../../_shared/pandascore/helpers.ts";
 import {
   ingestMatches,
   ingestPlayers,
@@ -54,17 +51,13 @@ export interface PageResult {
   errors: number;
 }
 
-type PageProcessor = (
-  deps: IngestDeps,
-  page: number,
-  game: string | null,
-) => Promise<PageResult>;
+type PageProcessor = (deps: IngestDeps, page: number, game: string | null) => Promise<PageResult>;
 
 function pageSource<T>(
   label: string,
   errorType: string,
   fetcher: (params: PandaScoreListParams) => Promise<T[]>,
-  ingest: (deps: IngestDeps, items: T[]) => Promise<IngestResult>,
+  ingest: (deps: IngestDeps, items: T[]) => Promise<IngestResult>
 ): PageProcessor {
   return async (deps, page, game) => {
     const fetched = await fetchOnePage<T>(fetcher, {
@@ -91,22 +84,17 @@ const PAGE_PROCESSORS: Record<SyncEntity, PageProcessor> = {
     "tournaments-upcoming",
     "tournament",
     getUpcomingTournaments,
-    ingestTournaments,
+    ingestTournaments
   ),
   tournaments_running: pageSource(
     "tournaments-running",
     "tournament",
     getRunningTournaments,
-    ingestTournaments,
+    ingestTournaments
   ),
   players: pageSource("players", "player", getPlayers, ingestPlayers),
   matches_past: pageSource("matches-past", "match", getPastMatches, ingestMatches),
-  matches_running: pageSource(
-    "matches-running",
-    "match",
-    getRunningMatches,
-    ingestMatches,
-  ),
+  matches_running: pageSource("matches-running", "match", getRunningMatches, ingestMatches),
 };
 
 export function processEntityPage(
@@ -114,7 +102,7 @@ export function processEntityPage(
   entity: SyncEntity,
   page: number,
   game: string | null,
-  errors: SyncErrorCollector,
+  errors: SyncErrorCollector
 ): Promise<PageResult> {
   return PAGE_PROCESSORS[entity](createIngestDeps(supabase, errors), page, game);
 }

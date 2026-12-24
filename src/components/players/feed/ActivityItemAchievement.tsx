@@ -21,9 +21,7 @@ export function ActivityItemAchievement({ data }: ActivityItemAchievementProps) 
           {data.achievementName}
         </p>
         {data.achievementDescription && (
-          <p className="text-xs text-gray-500 dark:text-slate-400">
-            {data.achievementDescription}
-          </p>
+          <p className="text-xs text-gray-500 dark:text-slate-400">{data.achievementDescription}</p>
         )}
       </div>
     </div>

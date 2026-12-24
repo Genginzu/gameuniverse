@@ -22,11 +22,7 @@ function formatDeadline(isoDate: string, locale: string): string {
   }).format(new Date(isoDate));
 }
 
-export function PersonalGoals({
-  goals: initialGoals,
-  isOwnProfile,
-  playerId,
-}: PersonalGoalsProps) {
+export function PersonalGoals({ goals: initialGoals, isOwnProfile, playerId }: PersonalGoalsProps) {
   const t = useTranslations("playerStats");
   const locale = useLocale();
   const [goals, setGoals] = useState<PlayerGoal[]>(initialGoals);

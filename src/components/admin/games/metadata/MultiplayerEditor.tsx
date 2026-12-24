@@ -33,7 +33,8 @@ const EMPTY_MODE = {
   ...Object.fromEntries(MAXES.map((max) => [max, null])),
 } as never;
 
-const toNullableNumber = (value: unknown) => (value === "" || value === null ? null : Number(value));
+const toNullableNumber = (value: unknown) =>
+  value === "" || value === null ? null : Number(value);
 
 const inputClass =
   "focus:border-primary focus:ring-primary min-h-11 w-full rounded-lg border border-gray-200 bg-white/60 px-3 text-base text-gray-900 focus:ring-1 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800/60 dark:text-white";
@@ -41,7 +42,10 @@ const inputClass =
 /** IGDB multiplayer modes of a game, one row per platform (or all platforms). */
 export function MultiplayerEditor({ form, isIgdbField, platforms }: MultiplayerEditorProps) {
   const t = useTranslations("admin.games.form.metadata");
-  const { fields, append, remove } = useFieldArray({ control: form.control, name: "multiplayer_modes" });
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "multiplayer_modes",
+  });
   const platformOptions = platforms.filter((platform) => typeof platform.igdbId === "number");
 
   return (
@@ -50,7 +54,10 @@ export function MultiplayerEditor({ form, isIgdbField, platforms }: MultiplayerE
         {t("multiplayerTitle")}
         <span className="font-normal text-gray-400">({fields.length})</span>
         {isIgdbField && (
-          <IgdbFieldIndicator fieldName="multiplayer_modes" isIgdbField={isIgdbField("multiplayer_modes")} />
+          <IgdbFieldIndicator
+            fieldName="multiplayer_modes"
+            isIgdbField={isIgdbField("multiplayer_modes")}
+          />
         )}
       </legend>
       <ul className="space-y-3">
@@ -61,7 +68,9 @@ export function MultiplayerEditor({ form, isIgdbField, platforms }: MultiplayerE
           >
             <div className="flex items-center gap-2">
               <select
-                {...form.register(`multiplayer_modes.${index}.igdb_platform_id`, { setValueAs: toNullableNumber })}
+                {...form.register(`multiplayer_modes.${index}.igdb_platform_id`, {
+                  setValueAs: toNullableNumber,
+                })}
                 aria-label={t("multiplayerPlatform")}
                 className={inputClass}
               >
@@ -81,22 +90,31 @@ export function MultiplayerEditor({ form, isIgdbField, platforms }: MultiplayerE
                 <Icon icon="mdi:delete-outline" className="h-5 w-5" aria-hidden />
               </button>
             </div>
-            <div className="grid grid-cols-1 gap-x-4 xs:grid-cols-2 lg:grid-cols-4">
+            <div className="xs:grid-cols-2 grid grid-cols-1 gap-x-4 lg:grid-cols-4">
               {FLAGS.map((flag) => (
-                <label key={flag} className="flex min-h-11 items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                  <input type="checkbox" {...form.register(`multiplayer_modes.${index}.${flag}`)} className="h-4 w-4" />
+                <label
+                  key={flag}
+                  className="flex min-h-11 items-center gap-2 text-sm text-gray-600 dark:text-gray-300"
+                >
+                  <input
+                    type="checkbox"
+                    {...form.register(`multiplayer_modes.${index}.${flag}`)}
+                    className="h-4 w-4"
+                  />
                   {t(`multiplayerFlags.${flag}`)}
                 </label>
               ))}
             </div>
-            <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 lg:grid-cols-4">
+            <div className="xs:grid-cols-2 grid grid-cols-1 gap-3 lg:grid-cols-4">
               {MAXES.map((max) => (
                 <label key={max} className="text-sm text-gray-600 dark:text-gray-300">
                   {t(`multiplayerMaxes.${max}`)}
                   <input
                     type="number"
                     min={1}
-                    {...form.register(`multiplayer_modes.${index}.${max}`, { setValueAs: toNullableNumber })}
+                    {...form.register(`multiplayer_modes.${index}.${max}`, {
+                      setValueAs: toNullableNumber,
+                    })}
                     className={`${inputClass} mt-1`}
                   />
                 </label>

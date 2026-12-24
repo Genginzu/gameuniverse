@@ -5,10 +5,7 @@ import {
   generateStoragePath,
   getBucketName,
 } from "@/lib/utils/uploadUtils";
-import {
-  type SignedUploadUrlParams,
-  type SignedUploadUrlResult,
-} from "@/types/upload";
+import { type SignedUploadUrlParams, type SignedUploadUrlResult } from "@/types/upload";
 
 // Lazy-initialized Supabase admin client (service role) to avoid build-time errors
 let _supabaseAdmin: SupabaseClient | null = null;

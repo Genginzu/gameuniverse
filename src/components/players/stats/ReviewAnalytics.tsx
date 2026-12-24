@@ -26,7 +26,7 @@ function CustomTooltip({ active, payload, gameLabel, gamesLabel }: CustomTooltip
   const data = payload[0].payload;
   const suffix = data.count > 1 ? gamesLabel : gameLabel;
   return (
-    <div className="rounded-lg border border-editorial-line bg-editorial-2 px-3 py-2 shadow-lg shadow-black/30">
+    <div className="border-editorial-line bg-editorial-2 rounded-lg border px-3 py-2 shadow-lg shadow-black/30">
       <p className="text-sm font-semibold text-gray-900 dark:text-white">{data.range}</p>
       <p className="text-xs text-gray-500 dark:text-slate-400">
         {data.count} {suffix}

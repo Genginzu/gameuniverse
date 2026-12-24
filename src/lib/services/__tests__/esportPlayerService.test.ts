@@ -119,18 +119,14 @@ describe("esportPlayerService (DB-backed)", () => {
   });
 
   it("applies a name search via ilike", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null, count: 0 })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null, count: 0 }));
     const { getPlayersList } = await loadService();
     await getPlayersList({ search: "caps" });
     expect(lastChain.filters.some((f) => f.op === "ilike" && f.col === "name")).toBe(true);
   });
 
   it("applies a game filter via eq('game', ...)", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null, count: 0 })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null, count: 0 }));
     const { getPlayersList } = await loadService();
     await getPlayersList({ game: "Valorant" });
     expect(
@@ -139,9 +135,7 @@ describe("esportPlayerService (DB-backed)", () => {
   });
 
   it("computes the correct range from page/limit", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null, count: 0 })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null, count: 0 }));
     const { getPlayersList } = await loadService();
     await getPlayersList({ page: 3, limit: 10 });
 
@@ -151,9 +145,7 @@ describe("esportPlayerService (DB-backed)", () => {
   });
 
   it("caps the limit to MAX_PAGE_SIZE", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null, count: 0 })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null, count: 0 }));
     const { getPlayersList } = await loadService();
     const result = await getPlayersList({ limit: 9999 });
     expect(result.limit).toBe(100);
@@ -174,9 +166,7 @@ describe("esportPlayerService (DB-backed)", () => {
       .mockReturnValueOnce(
         buildChain("esport_players", { data: [makePlayerRow()], error: null, count: 1 })
       )
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [], error: null, count: 0 })
-      );
+      .mockReturnValueOnce(buildChain("esport_players", { data: [], error: null, count: 0 }));
     const { getPlayersList } = await loadService();
     await getPlayersList();
     await getPlayersList({ game: "Valorant" });
@@ -197,9 +187,7 @@ describe("esportPlayerService (DB-backed)", () => {
   });
 
   it("returns null when the player is not found", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null }));
     const { getPlayerDetail } = await loadService();
     const detail = await getPlayerDetail(999);
     expect(detail).toBeNull();

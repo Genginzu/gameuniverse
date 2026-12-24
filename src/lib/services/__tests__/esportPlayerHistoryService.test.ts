@@ -86,17 +86,13 @@ describe("esportPlayerHistoryService.getPlayerTeamHistory", () => {
   });
 
   it("returns an empty array when the player isn't in the DB", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null }));
     const { getPlayerTeamHistory } = await load();
     expect(await getPlayerTeamHistory(999)).toEqual([]);
   });
 
   it("caches results for identical pandascoreId", async () => {
-    mockFrom.mockReturnValue(
-      buildChain("esport_players", { data: [{ id: "u" }], error: null })
-    );
+    mockFrom.mockReturnValue(buildChain("esport_players", { data: [{ id: "u" }], error: null }));
     const { getPlayerTeamHistory } = await load();
     await getPlayerTeamHistory(7);
     await getPlayerTeamHistory(7);
@@ -110,9 +106,7 @@ describe("esportPlayerHistoryService.getPlayerStats", () => {
   }
 
   it("returns zero stats when player isn't found", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null }));
     const { getPlayerStats } = await load();
     const stats = await getPlayerStats(404);
     expect(stats).toMatchObject({
@@ -132,12 +126,8 @@ describe("esportPlayerHistoryService.getPlayerStats", () => {
 
   it("returns zero stats when player has no memberships", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [{ id: "p" }], error: null })
-      )
-      .mockReturnValueOnce(
-        buildChain("esport_player_team_history", { data: [], error: null })
-      );
+      .mockReturnValueOnce(buildChain("esport_players", { data: [{ id: "p" }], error: null }))
+      .mockReturnValueOnce(buildChain("esport_player_team_history", { data: [], error: null }));
     const { getPlayerStats } = await load();
     const stats = await getPlayerStats(1);
     expect(stats).toMatchObject({ wins: 0, losses: 0, teamsCount: 0, titles: 0 });
@@ -145,14 +135,10 @@ describe("esportPlayerHistoryService.getPlayerStats", () => {
 
   it("computes wins/losses, titles, streak and game breakdown over the membership period", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [{ id: "p" }], error: null })
-      )
+      .mockReturnValueOnce(buildChain("esport_players", { data: [{ id: "p" }], error: null }))
       .mockReturnValueOnce(
         buildChain("esport_player_team_history", {
-          data: [
-            { team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null },
-          ],
+          data: [{ team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null }],
           error: null,
         })
       )
@@ -201,8 +187,16 @@ describe("esportPlayerHistoryService.getPlayerStats", () => {
       .mockReturnValueOnce(
         buildChain("esport_tournaments", {
           data: [
-            { begin_at: "2024-04-01T00:00:00Z", end_at: "2024-05-01T00:00:00Z", winner_id: "team-A" },
-            { begin_at: "2023-01-01T00:00:00Z", end_at: "2023-02-01T00:00:00Z", winner_id: "team-A" },
+            {
+              begin_at: "2024-04-01T00:00:00Z",
+              end_at: "2024-05-01T00:00:00Z",
+              winner_id: "team-A",
+            },
+            {
+              begin_at: "2023-01-01T00:00:00Z",
+              end_at: "2023-02-01T00:00:00Z",
+              winner_id: "team-A",
+            },
           ],
           error: null,
         })

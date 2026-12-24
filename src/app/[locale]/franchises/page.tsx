@@ -35,7 +35,9 @@ export default async function FranchisesPage({ params }: FranchisesPageProps) {
   return (
     <EditorialShell>
       <ErrorBoundary
-        fallback={<ErrorFallback description={t("loadError")} showRefresh={true} showHomeButton={true} />}
+        fallback={
+          <ErrorFallback description={t("loadError")} showRefresh={true} showHomeButton={true} />
+        }
       >
         <FranchisesListing initialData={initialData} />
       </ErrorBoundary>

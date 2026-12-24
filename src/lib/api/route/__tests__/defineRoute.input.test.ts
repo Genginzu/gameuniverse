@@ -71,13 +71,19 @@ describe("defineRoute query and params", () => {
   it("answers 400 validation for invalid query parameters", async () => {
     const res = await get("?page=0", ID);
     expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({ error: "Invalid query parameters", code: "validation" });
+    expect(await res.json()).toMatchObject({
+      error: "Invalid query parameters",
+      code: "validation",
+    });
   });
 
   it("answers 400 validation for invalid route params", async () => {
     const res = await get("", "not-a-uuid");
     expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({ error: "Invalid route parameters", code: "validation" });
+    expect(await res.json()).toMatchObject({
+      error: "Invalid route parameters",
+      code: "validation",
+    });
   });
 
   it("passes the raw params when no params schema is declared", async () => {

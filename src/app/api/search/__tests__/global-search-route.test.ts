@@ -84,24 +84,18 @@ describe("GET /api/search/global", () => {
 
   it("returns 400 for invalid limit values (Zod rejects non-positive integers)", async () => {
     // With Zod validation, invalid limits fail early instead of being silently coerced
-    const response = await GET(
-      makeRequest({ query: "test", charactersLimit: "-1" })
-    );
+    const response = await GET(makeRequest({ query: "test", charactersLimit: "-1" }));
     expect(response.status).toBe(400);
     expect(mockSearch).not.toHaveBeenCalled();
   });
 
   it("returns 400 for non-integer limit values", async () => {
-    const response = await GET(
-      makeRequest({ query: "test", playersLimit: "abc" })
-    );
+    const response = await GET(makeRequest({ query: "test", playersLimit: "abc" }));
     expect(response.status).toBe(400);
   });
 
   it("returns 400 for zero limits (must be positive)", async () => {
-    const response = await GET(
-      makeRequest({ query: "test", coachesLimit: "0" })
-    );
+    const response = await GET(makeRequest({ query: "test", coachesLimit: "0" }));
     expect(response.status).toBe(400);
   });
 

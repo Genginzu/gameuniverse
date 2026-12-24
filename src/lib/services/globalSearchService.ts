@@ -368,10 +368,7 @@ export class GlobalSearchService {
    *
    * Requirement: F0-07d.
    */
-  private static async searchTeams(
-    query: string,
-    limit: number
-  ): Promise<GlobalSearchTeamItem[]> {
+  private static async searchTeams(query: string, limit: number): Promise<GlobalSearchTeamItem[]> {
     const trimmed = query.trim();
     if (!trimmed) return [];
 

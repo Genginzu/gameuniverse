@@ -229,8 +229,7 @@ export const POST = defineRoute(
     // Sync play_time_hours (INTEGER column) with the highest available value
     // (represents actual time spent), rounded: the three fields keep 1 decimal.
     updateFields.play_time_hours =
-      Math.round(Math.max(mergedCompletely ?? 0, mergedNormally ?? 0, mergedHastily ?? 0)) ||
-      null;
+      Math.round(Math.max(mergedCompletely ?? 0, mergedNormally ?? 0, mergedHastily ?? 0)) || null;
 
     if (existing) {
       const { error: updateError } = await supabase

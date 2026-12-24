@@ -170,10 +170,7 @@ export class AchievementEngine {
    * XP et niveau sont des écritures server-only (issue #372) : on utilise le
    * client service-role (supabase-admin.ts) qui bypasse les RLS client-only.
    */
-  private static async updateXpAndLevel(
-    userId: string,
-    xpToAdd: number
-  ): Promise<number | null> {
+  private static async updateXpAndLevel(userId: string, xpToAdd: number): Promise<number | null> {
     const supabase = getSupabaseAdmin();
 
     // Récupérer l'XP actuel (ou 0 si pas de ligne)

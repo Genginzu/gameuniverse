@@ -14,12 +14,18 @@ import type { NotificationHrefContext, NotificationType } from "@/types/notifica
 const MIGRATIONS_DIR = join(process.cwd(), "supabase", "migrations");
 
 function typesAllowedByLatestMigration(): string[] {
-  const latest = readdirSync(MIGRATIONS_DIR)
+  const newestFirst = readdirSync(MIGRATIONS_DIR)
     .filter((file) => file.endsWith(".sql"))
     .sort()
-    .map((file) => readFileSync(join(MIGRATIONS_DIR, file), "utf8"))
-    .filter((sql) => sql.includes("ADD CONSTRAINT notifications_type_check"))
-    .pop();
+    .reverse();
+  let latest: string | undefined;
+  for (const file of newestFirst) {
+    const sql = readFileSync(join(MIGRATIONS_DIR, file), "utf8");
+    if (sql.includes("ADD CONSTRAINT notifications_type_check")) {
+      latest = sql;
+      break;
+    }
+  }
   const constraint = latest?.split("ADD CONSTRAINT notifications_type_check")[1] ?? "";
   const checkList = constraint.slice(0, constraint.indexOf(");"));
   return (checkList.match(/'[a-z_]+'/g) ?? []).map((quoted) => quoted.slice(1, -1));

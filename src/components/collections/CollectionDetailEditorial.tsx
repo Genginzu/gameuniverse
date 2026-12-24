@@ -50,8 +50,14 @@ export function CollectionDetailEditorial({ slug, locale }: CollectionDetailEdit
 
   const { collection, stats, isLoading, error, notFound } = useCollectionDetail(playerId, slug);
 
-  const { updateCollection, deleteCollection, toggleVisibility, addItem, removeItem, updateItemNote } =
-    useCollectionMutations({ playerId });
+  const {
+    updateCollection,
+    deleteCollection,
+    toggleVisibility,
+    addItem,
+    removeItem,
+    updateItemNote,
+  } = useCollectionMutations({ playerId });
 
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddGameDialog, setShowAddGameDialog] = useState(false);
@@ -216,16 +222,19 @@ export function CollectionDetailEditorial({ slug, locale }: CollectionDetailEdit
           <header className="mb-6 flex items-end justify-between gap-4">
             <div>
               <KickerLabel>{t("gamesKicker")}</KickerLabel>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white">
+              <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-white">
                 {t("gamesTitle")}
               </h2>
             </div>
           </header>
 
           {sortedItems.length === 0 ? (
-            <CollectionDetailEmptyState isOwner={isOwner} onAdd={() => setShowAddGameDialog(true)} />
+            <CollectionDetailEmptyState
+              isOwner={isOwner}
+              onAdd={() => setShowAddGameDialog(true)}
+            />
           ) : (
-            <div className="grid grid-cols-2 gap-4 min-[475px]:grid-cols-3 md:grid-cols-4 md:gap-5 lg:grid-cols-5 xl:grid-cols-6 min-[1536px]:grid-cols-7">
+            <div className="grid grid-cols-2 gap-4 min-[475px]:grid-cols-3 min-[1536px]:grid-cols-7 md:grid-cols-4 md:gap-5 lg:grid-cols-5 xl:grid-cols-6">
               {sortedItems.map((item) => (
                 <CollectionGameCardEditorial
                   key={item.id}

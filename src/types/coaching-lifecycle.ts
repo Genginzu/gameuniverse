@@ -2,12 +2,7 @@ import type { CancellationPolicy } from "@/types/coaching";
 import type { CoachingTransitionNotificationType } from "@/types/notification";
 
 export type SessionStatus =
-  | "requested"
-  | "confirmed"
-  | "in_progress"
-  | "completed"
-  | "cancelled"
-  | "disputed";
+  "requested" | "confirmed" | "in_progress" | "completed" | "cancelled" | "disputed";
 
 export type PaymentStatus = "pending" | "paid" | "refund_pending" | "refunded" | "released";
 
@@ -95,7 +90,10 @@ export interface PaymentReport {
 
 export type RecordPaymentResult =
   | { ok: true; outcome: "paid" | "already_recorded" | "refund_started" }
-  | { ok: false; reason: "not_paid" | "not_found" | "forbidden" | "amount_mismatch" | "not_payable" };
+  | {
+      ok: false;
+      reason: "not_paid" | "not_found" | "forbidden" | "amount_mismatch" | "not_payable";
+    };
 
 export interface ExternalRefundReport {
   paymentIntentId: string;

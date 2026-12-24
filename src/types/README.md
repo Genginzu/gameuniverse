@@ -72,7 +72,8 @@ Types pour les composants UI de base :
    `DatabaseGameData`)
 2. **Types transformés** : Noms simples (ex: `GameDetails`)
 3. **Props de composants** : Suffixés par `Props` (ex: `GameCardProps`)
-4. **Retours de hooks** : Suffixés par `Return` (ex: `UseCharacterFiltersReturn`)
+4. **Retours de hooks** : Suffixés par `Return` (ex:
+   `UseCharacterFiltersReturn`)
 5. **Options de hooks** : Suffixées par `Options`
 
 ## Usage

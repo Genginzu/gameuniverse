@@ -47,7 +47,15 @@ describe("flattenResults", () => {
       players: [{ id: "p1", username: "player1" }],
       teams: [{ id: 100, name: "G2", slug: "g2" }],
       proPlayers: [{ id: 200, name: "Caps", slug: "caps" }],
-      coaches: [{ id: "c-1", username: "coachname", averageRating: 4.5, totalReviews: 10, isVerified: true }],
+      coaches: [
+        {
+          id: "c-1",
+          username: "coachname",
+          averageRating: 4.5,
+          totalReviews: 10,
+          isVerified: true,
+        },
+      ],
       counts: { games: 1, characters: 1, players: 1, teams: 1, proPlayers: 1, coaches: 1 },
     };
 
@@ -78,9 +86,7 @@ describe("flattenResults", () => {
 
   it("preserves the property values of each item via spread", () => {
     const response = emptyResponse();
-    response.teams = [
-      { id: 42, name: "Team Liquid", slug: "team-liquid", acronym: "TL" },
-    ];
+    response.teams = [{ id: 42, name: "Team Liquid", slug: "team-liquid", acronym: "TL" }];
     response.counts.teams = 1;
 
     const [item] = flattenResults(response);

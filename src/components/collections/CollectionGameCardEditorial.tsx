@@ -73,7 +73,7 @@ export function CollectionGameCardEditorial({
             showSkeleton
           />
           {item.note && (
-            <div className="absolute inset-0 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 group-focus-within/card:opacity-100">
+            <div className="absolute inset-0 opacity-0 transition-opacity duration-200 group-focus-within/card:opacity-100 group-hover/card:opacity-100">
               <div
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent"
                 aria-hidden="true"
@@ -86,7 +86,7 @@ export function CollectionGameCardEditorial({
             </div>
           )}
         </div>
-        <h3 className="px-0.5 text-sm leading-tight font-semibold text-white line-clamp-2">
+        <h3 className="line-clamp-2 px-0.5 text-sm leading-tight font-semibold text-white">
           {item.title}
         </h3>
       </Link>
@@ -95,7 +95,7 @@ export function CollectionGameCardEditorial({
         <button
           type="button"
           onClick={handleRemoveClick}
-          className="pointer-events-none absolute top-2 right-2 z-[2] grid size-9 scale-90 place-items-center rounded-full border border-red-600/40 bg-editorial-bg/80 text-red-300 opacity-0 backdrop-blur-md transition group-focus-within/card:pointer-events-auto group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:pointer-events-auto group-hover/card:scale-100 group-hover/card:opacity-100 hover:border-red-600/90 hover:bg-red-600/90 hover:text-white focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 pointer-coarse:pointer-events-auto pointer-coarse:scale-100 pointer-coarse:opacity-100"
+          className="bg-editorial-bg/80 pointer-events-none absolute top-2 right-2 z-[2] grid size-9 scale-90 place-items-center rounded-full border border-red-600/40 text-red-300 opacity-0 backdrop-blur-md transition group-focus-within/card:pointer-events-auto group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:pointer-events-auto group-hover/card:scale-100 group-hover/card:opacity-100 hover:border-red-600/90 hover:bg-red-600/90 hover:text-white focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 pointer-coarse:pointer-events-auto pointer-coarse:scale-100 pointer-coarse:opacity-100"
           aria-label={t("ariaLabel", { title: item.title })}
         >
           <Icon icon="lucide:trash-2" className="h-4 w-4" aria-hidden="true" />
@@ -106,7 +106,7 @@ export function CollectionGameCardEditorial({
         <button
           type="button"
           onClick={handleEditNoteClick}
-          className="pointer-events-none absolute top-2 left-2 z-[2] grid size-9 scale-90 place-items-center rounded-full border border-[rgba(var(--accent-rgb,var(--neon-primary)),0.4)] bg-editorial-bg/80 text-[rgb(var(--accent-rgb,var(--neon-primary)))] opacity-0 backdrop-blur-md transition group-focus-within/card:pointer-events-auto group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:pointer-events-auto group-hover/card:scale-100 group-hover/card:opacity-100 hover:border-[rgb(var(--accent-rgb,var(--neon-primary)))] hover:bg-[rgb(var(--accent-rgb,var(--neon-primary)))] hover:text-white focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))] pointer-coarse:pointer-events-auto pointer-coarse:scale-100 pointer-coarse:opacity-100"
+          className="bg-editorial-bg/80 pointer-events-none absolute top-2 left-2 z-[2] grid size-9 scale-90 place-items-center rounded-full border border-[rgba(var(--accent-rgb,var(--neon-primary)),0.4)] text-[rgb(var(--accent-rgb,var(--neon-primary)))] opacity-0 backdrop-blur-md transition group-focus-within/card:pointer-events-auto group-focus-within/card:scale-100 group-focus-within/card:opacity-100 group-hover/card:pointer-events-auto group-hover/card:scale-100 group-hover/card:opacity-100 hover:border-[rgb(var(--accent-rgb,var(--neon-primary)))] hover:bg-[rgb(var(--accent-rgb,var(--neon-primary)))] hover:text-white focus-visible:scale-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))] pointer-coarse:pointer-events-auto pointer-coarse:scale-100 pointer-coarse:opacity-100"
           aria-label={tNote("ariaLabel", { title: item.title })}
         >
           <Icon icon="lucide:pencil" className="h-4 w-4" aria-hidden="true" />

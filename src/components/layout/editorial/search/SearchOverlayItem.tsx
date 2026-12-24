@@ -28,7 +28,13 @@ interface SearchOverlayItemProps {
   importing?: boolean;
 }
 
-export function SearchOverlayItem({ item, active, index, onSelect, importing }: SearchOverlayItemProps) {
+export function SearchOverlayItem({
+  item,
+  active,
+  index,
+  onSelect,
+  importing,
+}: SearchOverlayItemProps) {
   const t = useTranslations("globalSearch.overlay");
   // Stagger fade-in : on plafonne `--i` à 8 pour que les items plus loin
   // apparaissent immédiatement (évite un délai cumulé excessif sur les
@@ -155,19 +161,13 @@ function renderItemContent(item: FlatSearchItem) {
       );
 
     case "proPlayer": {
-      const fullName =
-        [item.firstName, item.lastName].filter(Boolean).join(" ") || null;
-      const teamAndGame =
-        [item.teamName, item.game].filter(Boolean).join(" \u2014 ") || null;
+      const fullName = [item.firstName, item.lastName].filter(Boolean).join(" ") || null;
+      const teamAndGame = [item.teamName, item.game].filter(Boolean).join(" \u2014 ") || null;
       return (
         <ItemLayout
           avatar={
             item.imageUrl ? (
-              <img
-                src={item.imageUrl}
-                alt=""
-                className="search-overlay-item-avatar avatar-round"
-              />
+              <img src={item.imageUrl} alt="" className="search-overlay-item-avatar avatar-round" />
             ) : (
               <div className="search-overlay-item-avatar avatar-round placeholder">
                 <Icon icon="lucide:trophy" className="size-5" aria-hidden />

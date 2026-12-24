@@ -18,7 +18,11 @@ function thumbnailOf(item: GameMediaViewerItem): string | undefined {
 }
 
 /** Horizontal strip of every viewer item; the active one is kept in view. */
-export function MediaLightboxThumbnails({ items, activeIndex, onSelect }: MediaLightboxThumbnailsProps) {
+export function MediaLightboxThumbnails({
+  items,
+  activeIndex,
+  onSelect,
+}: MediaLightboxThumbnailsProps) {
   const t = useTranslations("gameDetails.editorial.mediaViewer");
   const activeRef = useRef<HTMLButtonElement>(null);
 
@@ -41,12 +45,17 @@ export function MediaLightboxThumbnails({ items, activeIndex, onSelect }: MediaL
             aria-current={isActive ? "true" : undefined}
             className={cn(
               "relative h-12 w-20 shrink-0 overflow-hidden rounded-md border-2 bg-editorial-3 transition-opacity sm:h-14 sm:w-24",
-              isActive ? "border-editorial-accent opacity-100" : "border-transparent opacity-50 hover:opacity-90"
+              isActive
+                ? "border-editorial-accent opacity-100"
+                : "border-transparent opacity-50 hover:opacity-90"
             )}
           >
             {thumb && <AppImage src={thumb} alt="" fill sizes="96px" className="object-cover" />}
             {item.kind === "video" && (
-              <span className="absolute inset-0 grid place-items-center bg-black/30 text-white" aria-hidden="true">
+              <span
+                className="absolute inset-0 grid place-items-center bg-black/30 text-white"
+                aria-hidden="true"
+              >
                 <Icon icon="lucide:play" className="size-4 fill-current" />
               </span>
             )}

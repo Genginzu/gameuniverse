@@ -64,7 +64,13 @@ export function CommunityDetailEditorial({ slug }: CommunityDetailEditorialProps
           <div className="flex gap-4">
             <div className="border-editorial-line bg-editorial-2 relative size-20 shrink-0 overflow-hidden rounded-2xl border">
               {community.imageUrl ? (
-                <LazyImage src={community.imageUrl} alt="" fill sizes="80px" className="object-cover" />
+                <LazyImage
+                  src={community.imageUrl}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
               ) : (
                 <div className="text-editorial-accent/50 grid h-full w-full place-items-center">
                   <Icon icon="lucide:globe-2" className="h-8 w-8" aria-hidden="true" />
@@ -75,7 +81,7 @@ export function CommunityDetailEditorial({ slug }: CommunityDetailEditorialProps
               <KickerLabel>
                 {community.visibility === "public" ? t("public") : t("private")}
               </KickerLabel>
-              <h1 className="mt-1 font-display text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
+              <h1 className="font-display mt-1 text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
                 {community.name}
               </h1>
               <p className="text-editorial-muted mt-2 text-sm">

@@ -25,7 +25,11 @@ export function EmailLinkConfirmCard({ tokenHash, type, next }: EmailLinkConfirm
   const t = useTranslations("auth.confirm");
 
   return (
-    <AuthCard icon="lucide:mail-check" title={t("confirmTitle")} description={t("confirmDescription")}>
+    <AuthCard
+      icon="lucide:mail-check"
+      title={t("confirmTitle")}
+      description={t("confirmDescription")}
+    >
       <form method="post" action="/api/auth/callback" className="space-y-3">
         <input type="hidden" name="token_hash" value={tokenHash} />
         <input type="hidden" name="type" value={type} />

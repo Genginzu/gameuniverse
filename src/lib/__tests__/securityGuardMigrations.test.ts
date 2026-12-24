@@ -47,7 +47,9 @@ describe("20261018000011 coach_profiles", () => {
 
 describe("20261018000012 storage", () => {
   it("scopes avatar and banner uploads to the uploader's folder", () => {
-    const folderChecks = storage.match(/auth\.uid\(\)::text = \(storage\.foldername\(name\)\)\[1\]/g);
+    const folderChecks = storage.match(
+      /auth\.uid\(\)::text = \(storage\.foldername\(name\)\)\[1\]/g
+    );
     expect(folderChecks).toHaveLength(2);
   });
 });
@@ -61,7 +63,9 @@ describe("20261018000013 personal data and internal RPCs", () => {
   });
 
   it("hides OAuth tokens from anon and authenticated", () => {
-    expect(dataExposure).toContain("REVOKE SELECT ON public.player_linked_platforms FROM anon, authenticated");
+    expect(dataExposure).toContain(
+      "REVOKE SELECT ON public.player_linked_platforms FROM anon, authenticated"
+    );
     const grant = dataExposure.match(/GRANT SELECT \(([^)]*)\) ON public\.player_linked_platforms/);
     expect(grant?.[1]).not.toContain("access_token");
     expect(grant?.[1]).not.toContain("refresh_token");
@@ -94,7 +98,9 @@ describe("20261018000014 stats_private", () => {
     "public.friendships",
     "public.player_subscriptions",
   ])("guards %s SELECT with is_stats_private", (table) => {
-    const policy = statsPrivate.match(new RegExp(`ON ${table.replace(".", "\\.")} FOR SELECT USING \\(([^;]*)\\);`));
+    const policy = statsPrivate.match(
+      new RegExp(`ON ${table.replace(".", "\\.")} FOR SELECT USING \\(([^;]*)\\);`)
+    );
     expect(policy?.[1]).toContain("public.is_stats_private(");
   });
 
@@ -118,8 +124,12 @@ const fantasy = read("20261018000016_lock_fantasy_writes.sql");
 
 describe("20261018000015 Stripe webhook ledger", () => {
   it("creates a server-only event ledger keyed by the Stripe event id", () => {
-    expect(stripeEvents).toContain("CREATE TABLE IF NOT EXISTS public.stripe_webhook_events ( id TEXT PRIMARY KEY");
-    expect(stripeEvents).toContain("REVOKE ALL ON public.stripe_webhook_events FROM anon, authenticated");
+    expect(stripeEvents).toContain(
+      "CREATE TABLE IF NOT EXISTS public.stripe_webhook_events ( id TEXT PRIMARY KEY"
+    );
+    expect(stripeEvents).toContain(
+      "REVOKE ALL ON public.stripe_webhook_events FROM anon, authenticated"
+    );
   });
 });
 
@@ -142,7 +152,9 @@ describe("20261018000017 default privileges", () => {
   it("stops auto-granting new tables and functions to clients", () => {
     expect(defaultPrivileges).toContain("REVOKE ALL ON TABLES FROM anon, authenticated");
     expect(defaultPrivileges).toContain("REVOKE ALL ON FUNCTIONS FROM anon, authenticated");
-    expect(defaultPrivileges).toContain("ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC");
+    expect(defaultPrivileges).toContain(
+      "ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC"
+    );
   });
 });
 
@@ -164,7 +176,9 @@ describe("20261018000019 conversations", () => {
   });
 
   it("keeps coaching_sessions.conversation_id server-only", () => {
-    expect(conversationsGuard).toContain("NEW.conversation_id IS DISTINCT FROM OLD.conversation_id");
+    expect(conversationsGuard).toContain(
+      "NEW.conversation_id IS DISTINCT FROM OLD.conversation_id"
+    );
     expect(conversationsGuard).toContain("BEFORE UPDATE ON public.coaching_sessions");
   });
 });
@@ -181,7 +195,9 @@ describe("20261019000001 social graph", () => {
   });
 
   it("only lets the invitee accept or decline a pending, unexpired invitation", () => {
-    expect(socialGraph).toContain("(to_jsonb(NEW) - 'status') IS DISTINCT FROM (to_jsonb(OLD) - 'status')");
+    expect(socialGraph).toContain(
+      "(to_jsonb(NEW) - 'status') IS DISTINCT FROM (to_jsonb(OLD) - 'status')"
+    );
     expect(socialGraph).toContain("OR OLD.expires_at <= now()");
   });
 
@@ -216,7 +232,9 @@ describe("20261019000002 legacy RPCs", () => {
 describe("20261019000003 integrity", () => {
   it("removes client writes on achievements, price history and reports", () => {
     expect(integrity).toContain("DROP POLICY IF EXISTS player_achievements_insert_own");
-    expect(integrity).toContain('DROP POLICY IF EXISTS "Authenticated users can insert price history"');
+    expect(integrity).toContain(
+      'DROP POLICY IF EXISTS "Authenticated users can insert price history"'
+    );
     expect(integrity).toContain('DROP POLICY IF EXISTS "Users can create reports"');
   });
 
@@ -228,7 +246,9 @@ describe("20261019000003 integrity", () => {
 
 describe("20261019000004 coin rewards", () => {
   it("serialises rewards per player and de-duplicates references", () => {
-    expect(coinRewards).toContain("pg_advisory_xact_lock(hashtextextended('coins:' || p_player_id::text, 0))");
+    expect(coinRewards).toContain(
+      "pg_advisory_xact_lock(hashtextextended('coins:' || p_player_id::text, 0))"
+    );
     expect(coinRewards).toContain("AND t.reference_id = p_reference_id");
     expect(coinRewards).toContain(
       "REVOKE EXECUTE ON FUNCTION public.award_activity_reward(uuid, text, uuid)"

@@ -52,7 +52,7 @@ export function CommunityMembersList({
                 <p className="text-sm font-medium text-white">
                   {member.player.username ?? t("unknownPlayer")}
                 </p>
-                <p className="text-editorial-muted text-xs uppercase tracking-wide">
+                <p className="text-editorial-muted text-xs tracking-wide uppercase">
                   {t(`roles.${member.role}`)}
                 </p>
               </div>

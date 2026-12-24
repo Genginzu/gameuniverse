@@ -37,7 +37,7 @@ export function SearchInputField({
           e.preventDefault();
           onSubmit();
         }}
-        className="group bg-editorial-2 border-editorial-line hover:bg-editorial-3 focus-within:border-editorial-accent relative flex h-14 w-full items-center rounded-[14px] border transition hover:border-white/[0.18] focus-within:shadow-[0_0_0_3px_rgba(var(--accent-rgb,var(--neon-primary)),0.15)]"
+        className="group bg-editorial-2 border-editorial-line hover:bg-editorial-3 focus-within:border-editorial-accent relative flex h-14 w-full items-center rounded-[14px] border transition focus-within:shadow-[0_0_0_3px_rgba(var(--accent-rgb,var(--neon-primary)),0.15)] hover:border-white/[0.18]"
       >
         <span
           className="text-editorial-muted group-focus-within:text-editorial-accent pointer-events-none grid h-full w-12 place-items-center"
@@ -94,7 +94,7 @@ export function SearchInputField({
       <div className="group relative">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
           <svg
-            className="h-5 w-5 text-palette-primary-500 transition-colors group-focus-within:text-palette-primary-600"
+            className="text-palette-primary-500 group-focus-within:text-palette-primary-600 h-5 w-5 transition-colors"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -114,7 +114,7 @@ export function SearchInputField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onFocus={onFocus}
-          className="h-10 w-full rounded-xl border-2 border-palette-primary-200 bg-palette-primary-50/50 pr-10 pl-11 text-sm text-gray-900 placeholder-gray-500 shadow-xs transition-all duration-300 hover:border-palette-primary-300 hover:bg-white hover:shadow-md focus:border-palette-primary-500 focus:bg-white focus:shadow-lg focus:ring-2 focus:ring-palette-primary-500/20 sm:h-12 sm:pr-12 sm:pl-12 sm:text-base dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:hover:border-gray-500 dark:hover:bg-gray-700 dark:focus:border-palette-primary-500 dark:focus:bg-gray-700"
+          className="border-palette-primary-200 bg-palette-primary-50/50 hover:border-palette-primary-300 focus:border-palette-primary-500 focus:ring-palette-primary-500/20 dark:focus:border-palette-primary-500 h-10 w-full rounded-xl border-2 pr-10 pl-11 text-sm text-gray-900 placeholder-gray-500 shadow-xs transition-all duration-300 hover:bg-white hover:shadow-md focus:bg-white focus:shadow-lg focus:ring-2 sm:h-12 sm:pr-12 sm:pl-12 sm:text-base dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400 dark:hover:border-gray-500 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
         />
 
         {value && (

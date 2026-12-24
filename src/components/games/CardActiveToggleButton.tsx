@@ -43,7 +43,9 @@ export function CardActiveToggleButton({
       aria-label={label}
       title={label}
       className={`bg-editorial-accent group/active focus-visible:outline-editorial-accent grid size-11 place-items-center rounded-full text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
-        busy ? "cursor-wait" : "hover:bg-red-500 focus-visible:bg-red-500 disabled:cursor-not-allowed"
+        busy
+          ? "cursor-wait"
+          : "hover:bg-red-500 focus-visible:bg-red-500 disabled:cursor-not-allowed"
       }`}
     >
       {busy ? (

@@ -135,11 +135,11 @@ Page Server Component (async)
 
 ### Durées de revalidation
 
-| Type de données          | Revalidate | Exemple                          |
-| ------------------------ | ---------- | -------------------------------- |
-| Données très dynamiques  | 60s        | Détail d'un jeu, personnage     |
-| Listings / trending      | 300s (5m)  | Liste jeux, trending, upcoming   |
-| Données peu volatiles    | 3600s (1h) | Esport (rafraîchi 1x/jour)      |
+| Type de données         | Revalidate | Exemple                        |
+| ----------------------- | ---------- | ------------------------------ |
+| Données très dynamiques | 60s        | Détail d'un jeu, personnage    |
+| Listings / trending     | 300s (5m)  | Liste jeux, trending, upcoming |
+| Données peu volatiles   | 3600s (1h) | Esport (rafraîchi 1x/jour)     |
 
 ### Règles
 
@@ -190,8 +190,6 @@ export function MyContent({ initialData }) {
   // ...
 }
 ```
-
-
 
 ## Bonnes pratiques
 

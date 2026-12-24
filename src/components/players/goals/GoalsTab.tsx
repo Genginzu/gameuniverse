@@ -76,7 +76,7 @@ export function GoalsTab({ playerId, locale }: GoalsTabProps) {
             setShowGoalForm((v) => !v);
             if (!showGoalForm) setShowSessionComposer(false);
           }}
-          className="bg-editorial-3 border-editorial-line inline-flex h-11 items-center justify-center gap-2 rounded-md border px-5 text-[0.9rem] font-semibold text-white transition hover:border-editorial-accent/55 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
+          className="bg-editorial-3 border-editorial-line hover:border-editorial-accent/55 inline-flex h-11 items-center justify-center gap-2 rounded-md border px-5 text-[0.9rem] font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
         >
           {showGoalForm ? (
             <Icon icon="lucide:x" className="h-4 w-4" aria-hidden="true" />

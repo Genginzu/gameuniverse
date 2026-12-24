@@ -18,7 +18,7 @@ export async function bulkUpsert(
   db: EsportDb,
   table: string,
   rows: Record<string, unknown>[],
-  options: { errorCollector?: SyncErrorCollector; errorType?: string } = {},
+  options: { errorCollector?: SyncErrorCollector; errorType?: string } = {}
 ): Promise<IngestResult> {
   let synced = 0;
   let errors = 0;
@@ -53,7 +53,7 @@ export async function bulkUpsert(
 export async function preloadIdMap(
   db: EsportDb,
   table: string,
-  pandaIds: number[],
+  pandaIds: number[]
 ): Promise<Map<number, string>> {
   const map = new Map<number, string>();
   const uniqueIds = Array.from(new Set(pandaIds));

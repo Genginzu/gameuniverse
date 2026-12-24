@@ -81,7 +81,7 @@ function can(field: string, overrides: Set<string>, force: Set<string>): boolean
 
 export async function applyWebhookPayload(
   supabase: SupabaseClient,
-  { gameId, payload, forceFields = new Set() }: ApplyPayloadOptions,
+  { gameId, payload, forceFields = new Set() }: ApplyPayloadOptions
 ): Promise<ApplyPayloadResult> {
   // ── Early-out: if nothing in the payload maps to a trackable field,
   // don't even open the DB. ~80% of IGDB update events are like this. ─
@@ -95,14 +95,12 @@ export async function applyWebhookPayload(
 
   // ── Single round-trip for what we always need: overrides set + slug.
   const [overridesRes, gameRes] = await Promise.all([
-    untypedTable(supabase, "game_field_overrides")
-      .select("field_name")
-      .eq("game_id", gameId),
+    untypedTable(supabase, "game_field_overrides").select("field_name").eq("game_id", gameId),
     supabase.from("games").select("slug").eq("id", gameId).single(),
   ]);
 
   const ov = new Set<string>(
-    (overridesRes.data ?? []).map((o: { field_name: string }) => o.field_name),
+    (overridesRes.data ?? []).map((o: { field_name: string }) => o.field_name)
   );
   const f = forceFields;
   const gameSlug = (gameRes.data?.slug as string | undefined) ?? null;
@@ -116,9 +114,7 @@ export async function applyWebhookPayload(
   if (payload.first_release_date !== undefined) {
     if (can("release_date", ov, f)) {
       gameUpdate.release_date = payload.first_release_date
-        ? new Date((payload.first_release_date as number) * 1000)
-            .toISOString()
-            .split("T")[0]
+        ? new Date((payload.first_release_date as number) * 1000).toISOString().split("T")[0]
         : null;
       applied.push("release_date");
     } else {
@@ -193,10 +189,7 @@ export async function applyWebhookPayload(
 
   if (Object.keys(gameUpdate).length > 0) {
     gameUpdate.last_synced_at = new Date().toISOString();
-    const { error } = await supabase
-      .from("games")
-      .update(gameUpdate)
-      .eq("id", gameId);
+    const { error } = await supabase.from("games").update(gameUpdate).eq("id", gameId);
     if (error) {
       logger.error("Failed to apply webhook game update", { gameId, error });
       return { appliedFields: [], skippedFields: [], error: error.message };
@@ -209,12 +202,7 @@ export async function applyWebhookPayload(
     payload.summary !== undefined ||
     payload.storyline !== undefined
   ) {
-    if (
-      can("translations", ov, f) ||
-      f.has("name") ||
-      f.has("summary") ||
-      f.has("storyline")
-    ) {
+    if (can("translations", ov, f) || f.has("name") || f.has("summary") || f.has("storyline")) {
       const tu: Record<string, unknown> = {};
       if (payload.name !== undefined) tu.title = payload.name;
       if (payload.summary !== undefined) tu.description = payload.summary ?? null;
@@ -290,10 +278,7 @@ export async function applyWebhookPayload(
       }
 
       if (bgUrl) {
-        await supabase
-          .from("games")
-          .update({ background_image_url: bgUrl })
-          .eq("id", gameId);
+        await supabase.from("games").update({ background_image_url: bgUrl }).eq("id", gameId);
         applied.push("background_image");
       }
     } else {
@@ -388,9 +373,7 @@ export async function applyWebhookPayload(
   }
 
   // Genres
-  const pGenres = payload.genres as
-    | Array<{ id: number; name: string; slug: string }>
-    | undefined;
+  const pGenres = payload.genres as Array<{ id: number; name: string; slug: string }> | undefined;
   if (pGenres !== undefined) {
     if (can("genres", ov, f)) {
       const validGenres = pGenres.filter((g) => typeof g === "object" && g?.slug);
@@ -433,9 +416,7 @@ export async function applyWebhookPayload(
   }
 
   // Platforms
-  const pPlatforms = payload.platforms as
-    | Array<{ id: number; name: string }>
-    | undefined;
+  const pPlatforms = payload.platforms as Array<{ id: number; name: string }> | undefined;
   if (pPlatforms !== undefined) {
     if (can("platforms", ov, f)) {
       const valid = pPlatforms.filter((p) => typeof p === "object" && p?.id);
@@ -471,11 +452,9 @@ export async function applyWebhookPayload(
           }
         }
         if (platformIds.length > 0) {
-          await untypedTable(supabase, "game_platforms")
-            .delete()
-            .eq("game_id", gameId);
+          await untypedTable(supabase, "game_platforms").delete().eq("game_id", gameId);
           await untypedTable(supabase, "game_platforms").insert(
-            platformIds.map((pid) => ({ game_id: gameId, platform_id: pid })),
+            platformIds.map((pid) => ({ game_id: gameId, platform_id: pid }))
           );
           applied.push("platforms");
         }
@@ -488,16 +467,14 @@ export async function applyWebhookPayload(
   // Companies
   const pCompanies = payload.involved_companies as
     | Array<{
-      company: { id: number; name: string; slug: string };
-      developer: boolean;
-      publisher: boolean;
-    }>
+        company: { id: number; name: string; slug: string };
+        developer: boolean;
+        publisher: boolean;
+      }>
     | undefined;
   if (pCompanies !== undefined) {
     if (can("companies", ov, f)) {
-      const valid = pCompanies.filter(
-        (c) => typeof c === "object" && c?.company?.slug,
-      );
+      const valid = pCompanies.filter((c) => typeof c === "object" && c?.company?.slug);
       if (valid.length > 0) {
         const rows: Array<{
           game_id: string;
@@ -524,11 +501,7 @@ export async function applyWebhookPayload(
               .insert({
                 name: ic.company.name,
                 slug: ic.company.slug,
-                company_type: ic.developer
-                  ? "developer"
-                  : ic.publisher
-                    ? "publisher"
-                    : null,
+                company_type: ic.developer ? "developer" : ic.publisher ? "publisher" : null,
               })
               .select("id")
               .single();
@@ -569,9 +542,7 @@ export async function applyWebhookPayload(
   }
 
   // Age ratings: complex — we don't auto-apply (need full import logic).
-  const pAgeRatings = payload.age_ratings as
-    | Array<{ rating_category: number }>
-    | undefined;
+  const pAgeRatings = payload.age_ratings as Array<{ rating_category: number }> | undefined;
   if (pAgeRatings !== undefined && pAgeRatings.length > 0) {
     if (can("age_ratings", ov, f)) {
       logger.info("Webhook: age_ratings present but require full import logic", {
@@ -594,9 +565,8 @@ export async function applyWebhookPayload(
 
         const igdbToLocal = new Map(
           (localGames ?? []).map(
-            (g: { id: string; igdb_id: number }) =>
-              [g.igdb_id, g.id] as [number, string],
-          ),
+            (g: { id: string; igdb_id: number }) => [g.igdb_id, g.id] as [number, string]
+          )
         );
 
         const rows = pSimilar.map((igdbId, i) => ({
@@ -606,9 +576,7 @@ export async function applyWebhookPayload(
           display_order: i,
         }));
 
-        await untypedTable(supabase, "game_similar_games")
-          .delete()
-          .eq("game_id", gameId);
+        await untypedTable(supabase, "game_similar_games").delete().eq("game_id", gameId);
         await untypedTable(supabase, "game_similar_games").upsert(rows, {
           onConflict: "game_id,similar_igdb_id",
         });

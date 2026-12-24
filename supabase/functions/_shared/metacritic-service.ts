@@ -32,7 +32,7 @@ async function rateLimitedFetch(url: string): Promise<Response> {
     return await fetch(url, {
       headers: {
         "User-Agent": USER_AGENT,
-        "Accept": "text/html,application/xhtml+xml",
+        Accept: "text/html,application/xhtml+xml",
         "Accept-Language": "en-US,en;q=0.9",
       },
       signal: controller.signal,
@@ -62,8 +62,7 @@ export async function fetchMetacriticScore(slug: string): Promise<number | null>
     // AbortError when the timeout fires — keep this at info level since
     // it's expected and recoverable.
     const isAbort =
-      error instanceof Error &&
-      (error.name === "AbortError" || error.name === "TimeoutError");
+      error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError");
     if (isAbort) {
       logger.info("Metacritic: fetch timed out", { slug, timeoutMs: FETCH_TIMEOUT_MS });
     } else {
@@ -80,7 +79,7 @@ function parseMetascore(html: string): number | null {
 
   // JSON-LD first (most reliable)
   const jsonLdMatch = html.match(
-    /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i,
+    /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i
   );
   if (jsonLdMatch) {
     try {

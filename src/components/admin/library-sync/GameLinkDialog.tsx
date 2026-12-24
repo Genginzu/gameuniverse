@@ -145,7 +145,10 @@ export function GameLinkDialog({ open, initialQuery, onClose, onSelect }: GameLi
                       </span>
                     </span>
                     {linkingId === g.igdbId && (
-                      <Icon icon="lucide:loader-2" className="h-5 w-5 shrink-0 animate-spin text-gray-400" />
+                      <Icon
+                        icon="lucide:loader-2"
+                        className="h-5 w-5 shrink-0 animate-spin text-gray-400"
+                      />
                     )}
                   </button>
                 </li>

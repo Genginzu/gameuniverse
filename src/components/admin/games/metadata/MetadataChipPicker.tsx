@@ -14,7 +14,13 @@ interface MetadataChipPickerProps {
 }
 
 /** Toggle chips over a short reference list (themes, game modes, perspectives). */
-export function MetadataChipPicker({ title, options, selectedIds, onToggle, indicator }: MetadataChipPickerProps) {
+export function MetadataChipPicker({
+  title,
+  options,
+  selectedIds,
+  onToggle,
+  indicator,
+}: MetadataChipPickerProps) {
   return (
     <fieldset>
       <legend className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">

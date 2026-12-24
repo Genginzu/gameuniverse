@@ -6,12 +6,9 @@ describe("safeEqual", () => {
     expect(safeEqual("s3cr3t-value", "s3cr3t-value")).toBe(true);
   });
 
-  it.each([["s3cr3t-valuf"], ["s3cr3t"], [""], [null], [undefined]])(
-    "rejects %s",
-    (provided) => {
-      expect(safeEqual(provided, "s3cr3t-value")).toBe(false);
-    }
-  );
+  it.each([["s3cr3t-valuf"], ["s3cr3t"], [""], [null], [undefined]])("rejects %s", (provided) => {
+    expect(safeEqual(provided, "s3cr3t-value")).toBe(false);
+  });
 
   it("never matches an empty expected secret", () => {
     expect(safeEqual("", "")).toBe(false);

@@ -45,8 +45,15 @@ export const EMPTY_GAME_METADATA: GameDetailMetadata = {
   franchiseGames: [],
 };
 
-function pickTranslation<T extends { language_code: string }>(rows: T[], locale: string): T | undefined {
-  return rows.find((row) => row.language_code === locale) ?? rows.find((row) => row.language_code === "en") ?? rows[0];
+function pickTranslation<T extends { language_code: string }>(
+  rows: T[],
+  locale: string
+): T | undefined {
+  return (
+    rows.find((row) => row.language_code === locale) ??
+    rows.find((row) => row.language_code === "en") ??
+    rows[0]
+  );
 }
 
 async function linkedRows(
@@ -111,7 +118,10 @@ async function platformNames(
     platform_translations: Array<{ name: string; language_code: string }>;
   }>;
   return new Map(
-    rows.map((row) => [row.igdb_id, pickTranslation(row.platform_translations ?? [], locale)?.name ?? row.slug])
+    rows.map((row) => [
+      row.igdb_id,
+      pickTranslation(row.platform_translations ?? [], locale)?.name ?? row.slug,
+    ])
   );
 }
 
@@ -155,7 +165,9 @@ interface CardRow {
   metascore: number | null;
   release_date: string | null;
   game_translations: Array<{ title: string; language_code: string }>;
-  game_genres: Array<{ genres: { genre_translations: Array<{ name: string; language_code: string }> } | null }>;
+  game_genres: Array<{
+    genres: { genre_translations: Array<{ name: string; language_code: string }> } | null;
+  }>;
   game_companies: Array<{ role: string; is_primary: boolean; companies: { name: string } | null }>;
 }
 
@@ -196,7 +208,9 @@ export async function fetchRelatedGameCards(
   if (options.excludeAdult) query = query.eq("is_adult", false);
   const { data, error } = await query;
   if (error) throw new Error(`related games: ${error.message}`);
-  return new Map(((data ?? []) as unknown as CardRow[]).map((row) => [row.id, toCard(row, locale)]));
+  return new Map(
+    ((data ?? []) as unknown as CardRow[]).map((row) => [row.id, toCard(row, locale)])
+  );
 }
 
 async function gameIdsLinkedTo(
@@ -206,7 +220,10 @@ async function gameIdsLinkedTo(
   ids: string[]
 ): Promise<string[]> {
   if (ids.length === 0) return [];
-  const { data } = await untypedTable(supabase, linkTable).select("game_id").in(column, ids).limit(200);
+  const { data } = await untypedTable(supabase, linkTable)
+    .select("game_id")
+    .in(column, ids)
+    .limit(200);
   return ((data ?? []) as Array<{ game_id: string }>).map((row) => row.game_id);
 }
 
@@ -218,8 +235,18 @@ async function fetchFranchiseGames(
   locale: string
 ): Promise<RelatedGameCard[]> {
   const ids = new Set([
-    ...(await gameIdsLinkedTo(supabase, "game_franchises", "franchise_id", franchiseRows.map((r) => r.id as string))),
-    ...(await gameIdsLinkedTo(supabase, "game_series", "series_id", seriesRows.map((r) => r.id as string))),
+    ...(await gameIdsLinkedTo(
+      supabase,
+      "game_franchises",
+      "franchise_id",
+      franchiseRows.map((r) => r.id as string)
+    )),
+    ...(await gameIdsLinkedTo(
+      supabase,
+      "game_series",
+      "series_id",
+      seriesRows.map((r) => r.id as string)
+    )),
   ]);
   ids.delete(gameId);
   const cards = await fetchRelatedGameCards(supabase, [...ids], locale, { excludeAdult: true });
@@ -232,10 +259,18 @@ async function fetchFranchiseGames(
 function toFranchiseLinks(franchises: NamedRow[], series: NamedRow[]): GameFranchiseLink[] {
   const slugs = new Set(franchises.map((row) => row.slug));
   return [
-    ...franchises.map((row) => ({ kind: "franchise" as const, slug: row.slug as string, name: row.name as string })),
+    ...franchises.map((row) => ({
+      kind: "franchise" as const,
+      slug: row.slug as string,
+      name: row.name as string,
+    })),
     ...series
       .filter((row) => !slugs.has(row.slug))
-      .map((row) => ({ kind: "series" as const, slug: row.slug as string, name: row.name as string })),
+      .map((row) => ({
+        kind: "series" as const,
+        slug: row.slug as string,
+        name: row.name as string,
+      })),
   ];
 }
 

@@ -76,7 +76,7 @@ export function CollectionsPageContent({ playerId, locale }: CollectionsPageCont
           <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <KickerLabel>{t("kicker")}</KickerLabel>
-              <h1 className="mt-2 font-display text-[clamp(2rem,4vw+1rem,3.5rem)] leading-[1.05] font-bold tracking-tight text-white">
+              <h1 className="font-display mt-2 text-[clamp(2rem,4vw+1rem,3.5rem)] leading-[1.05] font-bold tracking-tight text-white">
                 {t("title")}
               </h1>
             </div>

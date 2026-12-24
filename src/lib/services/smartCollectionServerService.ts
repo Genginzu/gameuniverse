@@ -138,9 +138,7 @@ export class SmartCollectionServerService {
       throw new Error(itemsError.message ?? "Failed to fetch collection items");
     }
 
-    return new Set(
-      ((items ?? []) as unknown as Array<{ game_id: string }>).map((i) => i.game_id)
-    );
+    return new Set(((items ?? []) as unknown as Array<{ game_id: string }>).map((i) => i.game_id));
   }
 
   /**
