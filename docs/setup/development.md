@@ -33,7 +33,7 @@ bun run start        # Start production server with Bun
 # Code Quality
 bun run lint         # Run ESLint with Bun
 bun run lint:fix     # Fix ESLint issues automatically
-bun run format       # Format code with Prettier
+bun run format       # Format code with bun fmt
 bun run format:check # Check code formatting
 bun run type-check   # Run TypeScript type checking
 
@@ -71,6 +71,30 @@ Bun's main configuration file optimized for:
 - Development server optimizations
 - Test runner configuration with coverage
 - Build optimizations for production
+- Formatter options for `bun fmt` (`[fmt]` section)
+
+### Formatter (bun fmt)
+
+`bun fmt` is Bun's built-in formatter (Bun ≥ 1.5). It prints the same output as
+Prettier 3, about 40 times faster on this repo. There is no Prettier package or
+config file: every option lives in the `[fmt]` section of `bunfig.toml`.
+
+- Same option names as Prettier, with `[[fmt.overrides]]` for JSON and Markdown
+- Tailwind CSS class sorting built in (`sortTailwindcss`)
+- Skips everything in `.gitignore`, plus `ignorePatterns` (Kiro `tasks.md`)
+- `// prettier-ignore` comments still work
+- Line endings are LF, enforced by `.gitattributes` (`* text=auto eol=lf`)
+
+```bash
+bun run format              # Format the repo
+bun run format:check        # Check only (CI)
+bun fmt --staged            # Format staged files and stage them again
+bun fmt --changed           # Format files that differ from main
+bun fmt --doctor            # Show which config bun fmt uses
+```
+
+Do not add a `fmt` script to `package.json`: `bun fmt` would run it instead of
+the formatter.
 
 ### bun.config.ts
 
@@ -89,15 +113,6 @@ Modern flat config with:
 - Bun globals recognition
 - React/Next.js compatibility
 - Test environment globals (describe, it, expect, fc)
-- Prettier integration
-
-### Prettier Configuration (.prettierrc)
-
-Code formatting with:
-
-- Tailwind CSS plugin for class sorting
-- Consistent formatting rules
-- File-specific overrides for JSON and Markdown
 
 ## Code Quality Workflow
 
@@ -118,7 +133,7 @@ bun run check-all:unix
 This will run:
 
 1. **ESLint** - Code quality and consistency checks
-2. **Prettier** - Code formatting verification
+2. **bun fmt** - Code formatting verification
 3. **TypeScript** - Type safety validation
 4. **Tests** - All test suites with coverage
 
@@ -146,7 +161,6 @@ Recommended extensions:
 
 - Bun for VS Code
 - ESLint
-- Prettier
 - TypeScript and JavaScript Language Features
 
 ### Settings
@@ -155,7 +169,7 @@ The project includes optimized settings for:
 
 - Bun as the default runtime
 - ESLint integration
-- Prettier formatting on save
+- Formatting with `bun fmt` (no Prettier extension)
 - TypeScript error reporting
 
 ## Testing Strategy

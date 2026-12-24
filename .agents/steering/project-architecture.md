@@ -136,6 +136,6 @@ bun run build        # Build production
 bun run lint         # ESLint
 bun run test:all     # Tous les tests Vitest
 bun run type-check   # TypeScript check
-bun run format       # Prettier
+bun run format       # bun fmt
 bun run supabase:types  # Régénérer les types DB
 ```

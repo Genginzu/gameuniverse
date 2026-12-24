@@ -42,7 +42,7 @@ bun run dev              # Next.js dev server (host 0.0.0.0)
 bun run build            # Production build
 bun run lint             # ESLint (run before pushing)
 bun run lint:fix         # Autofix lint issues
-bun run format           # Prettier write
+bun run format           # bun fmt (Prettier-compatible, config in bunfig.toml)
 bun run type-check       # tsc --noEmit
 bun run test             # Full Vitest suite (~10 min — do not run during dev)
 bunx vitest run <path>   # Targeted tests (preferred — see Testing below)

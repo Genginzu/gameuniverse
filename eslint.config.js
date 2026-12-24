@@ -1,7 +1,6 @@
 import js from "@eslint/js";
 import typescript from "@typescript-eslint/eslint-plugin";
 import typescriptParser from "@typescript-eslint/parser";
-import prettier from "eslint-config-prettier";
 
 export default [
   js.configs.recommended,
@@ -78,7 +77,6 @@ export default [
 
       // Code quality rules
       eqeqeq: ["error", "always"],
-      curly: ["error", "all"],
       "no-eval": "error",
       "no-implied-eval": "error",
     },
@@ -149,7 +147,6 @@ export default [
       "no-restricted-imports": "off",
     },
   },
-  prettier, // Must be last to override other configs
   {
     ignores: [
       ".next/",

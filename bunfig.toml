@@ -63,3 +63,33 @@ clear = true
 [macro]
 # Enable macros for build-time optimizations
 react-refresh = true
+
+[fmt]
+# Formatter (bun fmt): Prettier-compatible options
+semi = true
+trailingComma = "es5"
+singleQuote = false
+printWidth = 100
+tabWidth = 2
+useTabs = false
+bracketSpacing = true
+bracketSameLine = false
+arrowParens = "always"
+endOfLine = "lf"
+quoteProps = "as-needed"
+jsxSingleQuote = false
+proseWrap = "preserve"
+htmlWhitespaceSensitivity = "css"
+embeddedLanguageFormatting = "auto"
+# Sort Tailwind classes in class/className only (no cn()/clsx() calls)
+sortTailwindcss = { functions = [] }
+# Kiro spec task lists are edited by tooling and must keep their layout
+ignorePatterns = ["**/tasks.md"]
+
+[[fmt.overrides]]
+files = "*.json"
+options = { printWidth = 80 }
+
+[[fmt.overrides]]
+files = "*.md"
+options = { printWidth = 80, proseWrap = "always" }
