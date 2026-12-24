@@ -40,7 +40,7 @@ Runtime is **Bun** (not npm/yarn). All scripts are defined in `package.json`.
 ```bash
 bun run dev              # Next.js dev server (host 0.0.0.0)
 bun run build            # Production build
-bun run lint             # ESLint (run before pushing)
+bun run lint             # bun lint, config in bunfig.toml [lint] (run before pushing)
 bun run lint:fix         # Autofix lint issues
 bun run format           # Prettier write
 bun run type-check       # tsc --noEmit

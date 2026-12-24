@@ -28,7 +28,6 @@ pids
 
 # Generated files
 *.tsbuildinfo
-.eslintcache
 
 # IDE files
 .vscode/
