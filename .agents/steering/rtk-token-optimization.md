@@ -22,7 +22,7 @@ rtk git commit -m "message"
 rtk git push
 
 # Tests
-rtk vitest run test/unit/...
+rtk bun run test src/lib/utils/__tests__/
 rtk bun run test:all
 rtk bun run lint
 
@@ -45,7 +45,7 @@ rtk grep "pattern" .
 
 ## Règles
 
-- ✅ Toujours préfixer `git`, `bun`, `bunx`, `vitest`, `tsc`, `ls`, `find`,
+- ✅ Toujours préfixer `git`, `bun`, `bunx`, `tsc`, `ls`, `find`,
   `grep` avec `rtk`
 - ✅ Utiliser les outils dédiés (read, write, glob, grep tool) quand disponibles
   — RTK ne s'applique qu'aux commandes shell

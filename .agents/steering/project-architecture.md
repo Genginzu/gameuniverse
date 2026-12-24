@@ -15,7 +15,7 @@ inclusion: always
 | i18n          | next-intl (FR/EN)                     |
 | Data fetching | SWR (client), API routes (server)     |
 | Forms         | react-hook-form + Zod                 |
-| Tests         | Vitest + Testing Library + fast-check |
+| Tests         | bun test (API Vitest) + Testing Library + fast-check |
 | Icônes        | @iconify/react                        |
 | Rich text     | TipTap                                |
 | Charts        | Recharts                              |
@@ -134,7 +134,7 @@ GlobalSearchCharacterItem, Footer
 bun run dev          # Dev server
 bun run build        # Build production
 bun run lint         # ESLint
-bun run test:all     # Tous les tests Vitest
+bun run test:all     # Tous les tests (bun test, passes node + jsdom)
 bun run type-check   # TypeScript check
 bun run format       # Prettier
 bun run supabase:types  # Régénérer les types DB

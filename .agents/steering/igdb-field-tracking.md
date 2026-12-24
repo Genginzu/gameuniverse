@@ -70,5 +70,5 @@ Tout en est dérivé : `TRACKABLE_FIELDS`, `detectChangedFields()`,
 ☐ Fonction de sync + entrée FIELD_SYNC_MAP
 ☐ Traductions fr.json et en.json
 ☐ TRACKABLE_PAYLOAD_KEYS Deno aligné si payload keys modifiées
-☐ bunx vitest run src/lib/services/igdb-fields/
+☐ bun run test src/lib/services/igdb-fields/
 ```

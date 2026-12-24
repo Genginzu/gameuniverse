@@ -38,7 +38,6 @@
     "**/*.test.tsx",
     "test/**/*",
     "test-resend.js",
-    "vitest.config.mts",
     "supabase/functions/**/*"
   ]
 }

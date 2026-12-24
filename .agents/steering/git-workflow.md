@@ -50,9 +50,9 @@ emploie un terme équivalent : « push », « envoie », « commit + push », «
 peux pousser »), exécuter dans cet ordre **strict** :
 
 1. **`bun run lint`** — corriger les erreurs/warnings éventuels
-2. **`bunx vitest run test/unit/<dossiers-concernés>/`** — tests ciblés sur
-   les fichiers modifiés (voir `testing.md` pour la correspondance). Ne
-   **pas** lancer `bun run test:all` sauf demande explicite
+2. **`bun run test src/<dossiers-concernés>/`** (ou `bun run test --changed`) —
+   tests ciblés sur les fichiers modifiés (voir `testing.md` pour la
+   correspondance). Ne **pas** lancer `bun run test:all` sauf demande explicite
 3. **`bun run type-check`** — vérifier qu'il n'y a pas d'erreurs TypeScript
 4. **`bun run build`** — vérifier que le build de production passe
 5. **`git status`** + **`git add`** ciblé + **`git commit`** avec message
@@ -134,7 +134,7 @@ Quand l'utilisateur demande de travailler sur une issue GitHub :
 Le CI (`.github/workflows/ci.yml`) se déclenche sur les **PR vers `main`** (et
 `workflow_dispatch`). Il ignore les changements purement docs/config agents
 (`docs/**`, `**/*.md`, `.agents/**`, `.vscode/**`). Jobs : 4 shards
-`unit-tests` (`vitest --shard`, toute la suite ; le premier inclut lint +
+`unit-tests` (`bun run test --shard`, toute la suite ; le premier inclut lint +
 type-check), `build`, puis `e2e`
 (Playwright, 2 shards). Tous doivent passer avant le squash and merge.
 

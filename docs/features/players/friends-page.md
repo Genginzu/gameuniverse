@@ -121,11 +121,11 @@ confirmation s'affiche avant la suppression effective.
 bun run test:all
 
 # Lancer les tests de la page amis
-bunx vitest run test/unit/components/friends/
+bun run test test/unit/components/friends/
 
 # Lancer les tests property-based
-bunx vitest run test/unit/lib/utils/friendsPage.property.test.ts
+bun run test test/unit/lib/utils/friendsPage.property.test.ts
 
 # Lancer le test API
-bunx vitest run test/unit/api/players/pending-count.test.ts
+bun run test test/unit/api/players/pending-count.test.ts
 ```

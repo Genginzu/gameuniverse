@@ -142,8 +142,8 @@ existants :
 bun run test:all
 
 # Lancer les tests de transformation vidéo
-bunx vitest run test/scripts/igdb-import/video-transform.test.ts
+bun run test test/scripts/igdb-import/video-transform.test.ts
 
 # Lancer les tests property-based de transformation
-bunx vitest run test/scripts/igdb-import/video-transform.property.test.ts
+bun run test test/scripts/igdb-import/video-transform.property.test.ts
 ```

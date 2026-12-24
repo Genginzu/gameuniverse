@@ -119,6 +119,9 @@ function collectMobile(): { hrefs: Set<string>; active: Set<string> } {
   return { hrefs, active };
 }
 
+// Renders every navigation surface; the first test also pays the cold import cost.
+const HEAVY_RENDER_TIMEOUT_MS = 15_000;
+
 describe("editorial navigation parity (mobile vs desktop)", () => {
   it("offers exactly the same destinations on mobile and desktop", () => {
     const desktop = collectDesktop();
@@ -128,7 +131,7 @@ describe("editorial navigation parity (mobile vs desktop)", () => {
     expect(mobile.hrefs).toContain("/groups/speedrunners");
     expect(mobile.hrefs).toContain("/communities/retro");
     expect(mobile.hrefs).toContain("/settings");
-  });
+  }, HEAVY_RENDER_TIMEOUT_MS);
 
   it("highlights the same Active Link on mobile and desktop", () => {
     const desktop = collectDesktop();
@@ -136,5 +139,5 @@ describe("editorial navigation parity (mobile vs desktop)", () => {
 
     expect([...desktop.active]).toEqual(["/groups/speedrunners"]);
     expect([...mobile.active]).toEqual(["/groups/speedrunners"]);
-  });
+  }, HEAVY_RENDER_TIMEOUT_MS);
 });

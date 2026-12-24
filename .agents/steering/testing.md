@@ -2,12 +2,15 @@
 inclusion: always
 ---
 
-# Tests : Vitest uniquement
+# Tests : `bun test` avec l'API Vitest
 
 ## Règle
 
-Le projet utilise **Vitest** comme unique framework de test. Ne **jamais**
-utiliser `bun:test`.
+Les tests tournent avec **`bun test`** (Bun 1.5+), lancé par
+`scripts/dev/run-tests.ts`. Le paquet `vitest` n'est **pas** installé : le
+module `"vitest"` est fourni par Bun et se comporte comme Vitest. Les tests
+s'écrivent avec l'API Vitest et importent depuis `"vitest"`. Ne **jamais**
+importer depuis `bun:test`.
 
 ## Imports
 
@@ -55,7 +58,7 @@ test/
 ├── integration/            # Tests d'intégration
 ├── scripts/                # Tests de scripts igdb-import
 ├── e2e/                    # Tests E2E (Playwright)
-└── setup-vitest.ts         # Setup Vitest (jsdom, mocks Next)
+└── setup-dom.ts            # Preload de la passe jsdom (jest-dom, mocks Next)
 ```
 
 ## Nommage des fichiers
@@ -63,7 +66,7 @@ test/
 - Tests classiques : `*.test.ts` (environnement node) ou `*.test.tsx`
   (environnement jsdom)
 - ✅ Tout test qui fait un rendu React ou utilise `renderHook` **doit** être en
-  `.test.tsx` : l'extension sélectionne le projet Vitest (`dom` vs `node`)
+  `.test.tsx` : l'extension choisit la passe de `run-tests.ts` (`dom` vs `node`)
 - ❌ Ne **jamais** réimplémenter la logique de production dans un test
   (« simulated handlers », copies de helpers) : importer le vrai code, ou
   extraire le helper dans `src/lib/utils/` pour le partager
@@ -71,42 +74,64 @@ test/
 
 ## Chemins d'import
 
-- Utiliser les alias (`@/lib/utils`) — résolus par vitest.config.mts
+- Utiliser les alias (`@/lib/utils`) — résolus par Bun via `tsconfig.json`
 
 ## Isolation
 
-Vitest isole chaque fichier de test dans son propre scope. Les `vi.mock()` ne
-fuient pas entre fichiers. Pas besoin de dossier `test/isolated/`.
+`run-tests.ts` lance `bun test --isolate=modules` : chaque fichier a ses
+propres modules, mocks et fenêtre jsdom. Les changements de `globalThis`,
+`process.env` et du répertoire courant sont annulés entre les fichiers.
 
 - ✅ `vi.mock()` est automatiquement scopé au fichier
 - ✅ Les modifications de `globalThis.fetch` dans `beforeEach`/`afterEach` sont
   sûres en parallèle
+- ⚠️ Les modules natifs (`node:fs`, etc.) sont partagés entre fichiers : ne pas
+  modifier leurs exports dans un test
+- ❌ Ne **jamais** lancer `bun test --no-isolate` : le DOM fuit entre fichiers
 - ❌ Ne **jamais** recréer de dossier `test/isolated/`
+
+## Différences avec Vitest à connaître
+
+- ⚠️ `await` obligatoire sur `.resolves`, `.rejects` et `toThrow()` d'une
+  fonction async : sans `await`, l'assertion ne vérifie rien.
+- ⚠️ `beforeEach(() => mock.mockClear())` renvoie le mock, que Bun exécute
+  comme teardown : écrire un bloc `beforeEach(() => { mock.mockClear(); })`.
+- ⚠️ Un `vi.mock()` ne remplace pas un paquet pour les bibliothèques de
+  `node_modules` : il ne s'applique qu'aux imports du code du projet.
+- ⚠️ Délai par défaut : 5 s par test. Pour un test lent, passer le délai en
+  troisième argument de `it()`.
+- ❌ Non supportés : `bench`, mode navigateur, chaînes Chai
+  (`expect(x).to.equal(y)`), `vitest/config`.
 
 ## Exécution des tests
 
 ### Stratégie : tests ciblés (pas de suite complète)
 
-La suite complète (`bun run test:all`) dure **10+ minutes**. Ne **jamais** la
-lancer pendant le développement. Lancer uniquement les tests liés aux fichiers
-modifiés.
+La suite complète (`bun run test:all`) dure environ **1 min 30** en local.
+Ne **pas** la lancer pendant le développement. Lancer uniquement les tests
+liés aux fichiers modifiés.
+
+`bun run test` accepte des filtres (sous-chaîne ou glob du chemin) et
+transmet les options à `bun test` (`-t`, `--shard`, `--changed`…). Ne pas
+lancer `bun test` directement : il n'active pas jsdom pour les `.test.tsx`.
 
 #### Correspondance fichier source → fichier test
 
 | Fichier source modifié              | Tests à lancer                                              |
 | ----------------------------------- | ----------------------------------------------------------- |
-| `src/components/games/GameCard.tsx` | `bunx vitest run src/components/games/__tests__/`          |
-| `src/hooks/useGameForm.ts`          | `bunx vitest run src/hooks/__tests__/useGameForm.test.ts`  |
-| `src/lib/services/playerService.ts` | `bunx vitest run src/lib/services/__tests__/playerService*`|
-| `src/lib/utils/slug-utils.ts`       | `bunx vitest run src/lib/utils/__tests__/slug*`            |
-| `src/app/api/admin/games/route.ts`  | `bunx vitest run src/app/api/admin/__tests__/`             |
+| `src/components/games/GameCard.tsx` | `bun run test src/components/games/__tests__/`              |
+| `src/hooks/useGameForm.ts`          | `bun run test src/hooks/__tests__/useGameForm.test.ts`      |
+| `src/lib/services/playerService.ts` | `bun run test src/lib/services/__tests__/playerService`     |
+| `src/lib/utils/slug-utils.ts`       | `bun run test src/lib/utils/__tests__/slug`                 |
+| `src/app/api/admin/games/route.ts`  | `bun run test src/app/api/admin/__tests__/`                 |
 
 #### Règles d'exécution
 
-- ✅ Lancer `bunx vitest run src/<domain>/__tests__/` pour les
-  fichiers modifiés
-- ✅ Si plusieurs domaines sont touchés, lancer plusieurs commandes ciblées
-- ✅ Utiliser `bunx vitest run src/` (tous les tests co-localisés) uniquement si
+- ✅ Lancer `bun run test src/<domain>/__tests__/` pour les fichiers modifiés
+- ✅ `bun run test --changed` lance les tests touchés par les modifications
+  non commitées (graphe d'imports, via git)
+- ✅ Si plusieurs domaines sont touchés, passer plusieurs filtres
+- ✅ Utiliser `bun run test src/` (tous les tests co-localisés) uniquement si
   les modifications sont transversales (ex : utilitaire partagé, type global)
 - ✅ `bun run test:all` uniquement si l'utilisateur le demande explicitement
 - ❌ Ne **jamais** lancer `bun run test:all` automatiquement
@@ -115,18 +140,19 @@ modifiés.
 
 ```bash
 # ✅ Tests ciblés (préféré)
-bunx vitest run src/components/games/__tests__/
-bunx vitest run src/hooks/__tests__/useGameForm.test.ts
-bunx vitest run src/lib/services/__tests__/playerService*
+bun run test src/components/games/__tests__/
+bun run test src/hooks/__tests__/useGameForm.test.ts
+bun run test src/lib/services/__tests__/playerService
+bun run test --changed
 
 # ✅ Tous les tests co-localisés (si modifications transversales)
-bunx vitest run src/
+bun run test src/
 
 # ✅ Suite complète (uniquement sur demande explicite de l'utilisateur)
 bun run test:all
 
-# Mode watch
-bun run test:ui
+# Mode watch (filtres limités à des .test.ts OU des .test.tsx)
+bun run test:watch src/hooks/__tests__/useGameForm.test.ts
 ```
 
 ## Maintenance des tests
@@ -181,6 +207,7 @@ tests qui ne correspondent plus à du code existant. Un test obsolète est :
 - ❌ Importer depuis `bun:test`
 - ❌ Utiliser `mock()` ou `spyOn()` de `bun:test`
 - ❌ Utiliser `mock.module()` — utiliser `vi.mock()` à la place
+- ❌ Réinstaller le paquet `vitest` (Bun fournit le module `"vitest"`)
 - ❌ Créer des tests en dehors de `src/**/__tests__/` (unit) ou `test/` (integration/e2e)
 - ❌ Utiliser l'extension `.vitest.ts` / `.vitest.tsx`
 - ❌ Ajouter des redirections aux commandes de test

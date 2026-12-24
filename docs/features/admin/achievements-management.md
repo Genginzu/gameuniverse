@@ -152,11 +152,11 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
 bun run test:all
 
 # Lancer les tests property-based de validation
-bunx vitest run test/unit/lib/validations/admin-achievement-form.property.test.ts
+bun run test test/unit/lib/validations/admin-achievement-form.property.test.ts
 
 # Lancer les tests API CRUD
-bunx vitest run test/unit/api/admin/achievements/route.test.ts
+bun run test test/unit/api/admin/achievements/route.test.ts
 
 # Lancer les tests property-based XP/niveau
-bunx vitest run test/unit/lib/services/player-achievement-xp.property.test.ts
+bun run test test/unit/lib/services/player-achievement-xp.property.test.ts
 ```
