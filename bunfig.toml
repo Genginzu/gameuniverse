@@ -63,3 +63,125 @@ clear = true
 [macro]
 # Enable macros for build-time optimizations
 react-refresh = true
+
+[lint]
+# Bun's built-in linter (bun lint). Replaces eslint.config.js.
+# .gitignore already skips node_modules, .next, out, build, dist and coverage.
+ignorePatterns = [
+  "/*.config.js",
+  "/*.config.ts",
+  "/*.config.mts",
+  "/.husky/",
+  "/public/",
+  "/test-resend.js",
+  "/scripts/dev/test-igdb-age-ratings.js",
+  "/supabase/functions/",
+]
+
+[lint.rules]
+# Bun's defaults (typescript-eslint recommended, React hooks, bun:test, softer
+# severities) are replaced by an explicit list: ESLint recommended as errors,
+# plus the project rules.
+"@typescript-eslint/*" = "off"
+"react/*" = "off"
+"react-hooks/*" = "off"
+"bun:test/*" = "off"
+"prefer-rest-params" = "off"
+"prefer-spread" = "off"
+"no-unexpected-multiline" = "off"
+"no-undef" = "off"
+
+# ESLint recommended
+"constructor-super" = "error"
+"for-direction" = "error"
+"getter-return" = "error"
+"no-async-promise-executor" = "error"
+"no-case-declarations" = "error"
+"no-class-assign" = "error"
+"no-compare-neg-zero" = "error"
+"no-cond-assign" = "error"
+"no-const-assign" = "error"
+"no-constant-binary-expression" = ["error", { allowLiteralToggle = false }]
+"no-constant-condition" = "error"
+"no-control-regex" = "error"
+"no-debugger" = "error"
+"no-delete-var" = "error"
+"no-dupe-args" = "error"
+"no-dupe-class-members" = "error"
+"no-dupe-else-if" = "error"
+"no-dupe-keys" = "error"
+"no-duplicate-case" = "error"
+"no-empty" = "error"
+"no-empty-character-class" = "error"
+"no-empty-pattern" = ["error", { allowObjectPatternsAsParameters = false }]
+"no-empty-static-block" = "error"
+"no-ex-assign" = "error"
+"no-extra-boolean-cast" = "error"
+"no-fallthrough" = ["error", { commentPattern = "(?i:falls?\\s?through)" }]
+"no-func-assign" = "error"
+"no-global-assign" = "error"
+"no-import-assign" = "error"
+"no-invalid-regexp" = "error"
+"no-irregular-whitespace" = ["error", { skipComments = false, skipTemplates = false, skipJSXText = false, skipRegExps = false }]
+"no-loss-of-precision" = ["error", { ignoreDecimals = false }]
+"no-misleading-character-class" = "error"
+"no-new-native-nonconstructor" = "error"
+"no-nonoctal-decimal-escape" = "error"
+"no-obj-calls" = "error"
+"no-octal" = "error"
+"no-prototype-builtins" = "error"
+"no-redeclare" = "error"
+"no-regex-spaces" = "error"
+"no-self-assign" = "error"
+"no-setter-return" = "error"
+"no-shadow-restricted-names" = "error"
+"no-sparse-arrays" = "error"
+"no-this-before-super" = "error"
+"no-unassigned-vars" = "error"
+"no-unreachable" = "error"
+"no-unsafe-finally" = "error"
+"no-unsafe-negation" = "error"
+"no-unsafe-optional-chaining" = "error"
+"no-unused-labels" = "error"
+"no-unused-private-class-members" = "error"
+"no-useless-assignment" = "error"
+"no-useless-backreference" = "error"
+"no-useless-catch" = "error"
+"no-useless-escape" = "error"
+"no-with" = "error"
+"preserve-caught-error" = "error"
+"require-yield" = "error"
+"use-isnan" = "error"
+"valid-typeof" = "error"
+
+# Project rules
+"@typescript-eslint/no-unused-vars" = ["error", { argsIgnorePattern = "^_", varsIgnorePattern = "^_", ignoreRestSiblings = true }]
+"@typescript-eslint/no-explicit-any" = "warn"
+"@typescript-eslint/no-var-requires" = "error"
+"prefer-const" = "error"
+"no-var" = "error"
+"no-console" = ["warn", { allow = ["warn", "error"] }]
+"no-duplicate-imports" = "error"
+"no-restricted-imports" = ["error", { paths = [{ name = "next/image", importNames = ["default"], message = "Use AppImage from @/components/ui/app-image: it applies the image loader policy (IGDB presets, Vercel quota)." }] }]
+eqeqeq = ["error", "always"]
+"no-eval" = "error"
+"no-implied-eval" = "error"
+
+[[lint.overrides]]
+files = ["**/*.test.{js,jsx,ts,tsx}", "**/*.spec.{js,jsx,ts,tsx}", "test/**/*"]
+[lint.overrides.rules]
+"@typescript-eslint/no-explicit-any" = "off"
+"@typescript-eslint/no-unused-vars" = "off"
+"no-useless-assignment" = "off"
+"no-console" = "off"
+
+[[lint.overrides]]
+files = ["scripts/**/*.{js,ts}"]
+[lint.overrides.rules]
+"no-console" = "off"
+
+[[lint.overrides]]
+files = ["src/components/ui/app-image.tsx"]
+[lint.overrides.rules]
+# The single place allowed to wrap next/image
+"no-restricted-imports" = "off"

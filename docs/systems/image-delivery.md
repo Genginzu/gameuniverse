@@ -50,7 +50,7 @@ import { AppImage } from "@/components/ui/app-image";
 - Toujours fournir `sizes` sur une image `fill` : sans lui, le srcset cible
   `100vw` et une jaquette serait téléchargée en `1080p`.
 - `unoptimized` ou `loader` explicites sont respectés tels quels.
-- Importer `next/image` directement est bloqué par ESLint
+- Importer `next/image` directement est bloqué par `bun lint`
   (`no-restricted-imports`), sauf dans `app-image.tsx`.
 - Un nouvel hôte va dans `remotePatterns` (`next.config.js`). S'il sert déjà des
   fichiers petits ou dimensionnés, l'ajouter aussi à `PASSTHROUGH_HOSTS`.
