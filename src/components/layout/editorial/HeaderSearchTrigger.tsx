@@ -56,7 +56,12 @@ export function HeaderSearchTrigger({
 
       // Ne pas capturer quand l'utilisateur tape dans un input/textarea/contenteditable
       const target = event.target as HTMLElement | null;
-      if (target && typeof (target as HTMLElement).tagName === "string" && isEditableElement(target)) return;
+      if (
+        target &&
+        typeof (target as HTMLElement).tagName === "string" &&
+        isEditableElement(target)
+      )
+        return;
 
       event.preventDefault();
       onActivate();
@@ -75,9 +80,7 @@ export function HeaderSearchTrigger({
       data-testid="header-search-trigger"
     >
       <Icon icon="mdi:magnify" className="size-4 shrink-0" aria-hidden />
-      <span className="header-search-trigger-placeholder hidden md:inline">
-        {t("placeholder")}
-      </span>
+      <span className="header-search-trigger-placeholder hidden md:inline">{t("placeholder")}</span>
     </button>
   );
 }

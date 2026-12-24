@@ -19,7 +19,14 @@ interface PostCardProps {
   onDelete: (postId: string) => void;
 }
 
-export function PostCard({ post, playerName, playerAvatar, locale, isOwner, onDelete }: PostCardProps) {
+export function PostCard({
+  post,
+  playerName,
+  playerAvatar,
+  locale,
+  isOwner,
+  onDelete,
+}: PostCardProps) {
   const t = useTranslations("players.posts");
   const format = useFormatter();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -34,14 +41,19 @@ export function PostCard({ post, playerName, playerAvatar, locale, isOwner, onDe
 
   const handleDelete = async () => {
     setIsDeleting(true);
-    try { await onDelete(post.id); } finally { setIsDeleting(false); setShowMenu(false); }
+    try {
+      await onDelete(post.id);
+    } finally {
+      setIsDeleting(false);
+      setShowMenu(false);
+    }
   };
 
   return (
     <article className="border-editorial-line bg-editorial-2 rounded-lg border p-5">
       <div className="mb-3 flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-linear-to-br from-palette-primary-100 to-palette-accent-100 dark:from-palette-primary-900/30 dark:to-palette-accent-900/30">
+          <div className="from-palette-primary-100 to-palette-accent-100 dark:from-palette-primary-900/30 dark:to-palette-accent-900/30 relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-linear-to-br">
             {playerAvatar ? (
               <LazyImage
                 src={playerAvatar}
@@ -53,13 +65,19 @@ export function PostCard({ post, playerName, playerAvatar, locale, isOwner, onDe
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
-                <Icon icon="lucide:user" className="h-5 w-5 text-palette-primary-300" />
+                <Icon icon="lucide:user" className="text-palette-primary-300 h-5 w-5" />
               </div>
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">{displayName}</p>
-            <time dateTime={post.createdAt} className="text-xs text-gray-400 dark:text-slate-500" suppressHydrationWarning>
+            <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
+              {displayName}
+            </p>
+            <time
+              dateTime={post.createdAt}
+              className="text-xs text-gray-400 dark:text-slate-500"
+              suppressHydrationWarning
+            >
               {relativeDate}
             </time>
           </div>
@@ -83,7 +101,14 @@ export function PostCard({ post, playerName, playerAvatar, locale, isOwner, onDe
       <div className="pl-[52px]">
         {post.imageUrl && !imageError && (
           <div className="relative mb-3 aspect-video w-full overflow-hidden rounded-md">
-            <AppImage src={post.imageUrl} alt="" fill onError={() => setImageError(true)} className="object-cover" sizes="(max-width: 768px) 100vw, 600px" />
+            <AppImage
+              src={post.imageUrl}
+              alt=""
+              fill
+              onError={() => setImageError(true)}
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 600px"
+            />
           </div>
         )}
 

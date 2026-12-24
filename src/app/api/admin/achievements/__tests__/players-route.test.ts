@@ -35,11 +35,7 @@ vi.mock("@/lib/services/levelSystem", () => ({
 }));
 
 // Import after mocks
-const {
-  GET,
-  POST,
-  DELETE: DEL,
-} = await import("@/app/api/admin/achievements/players/route");
+const { GET, POST, DELETE: DEL } = await import("@/app/api/admin/achievements/players/route");
 
 const BASE_URL = "http://localhost/api/admin/achievements/players";
 const USER_ID = "aaaaaaaa-bbbb-4ccc-aaaa-eeeeeeeeeeee";

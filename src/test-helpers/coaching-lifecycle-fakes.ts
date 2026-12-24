@@ -131,7 +131,10 @@ export function createLifecycleHarness(
     paymentIntents?: Record<string, string>;
   } = {}
 ) {
-  const db = createInMemorySessionStore(sessions, options.policies ?? { [COACH_ID]: FLEXIBLE_POLICY });
+  const db = createInMemorySessionStore(
+    sessions,
+    options.policies ?? { [COACH_ID]: FLEXIBLE_POLICY }
+  );
   const gateway = createFakePaymentGateway(options.paymentIntents);
   const recorded = createRecordingEffects();
   const deps: CoachingLifecycleDeps = {

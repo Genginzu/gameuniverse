@@ -113,7 +113,10 @@ export function TranslationBulkActions({
         disabled={selectedCount === 0 || isRunning}
         className="btn-filled inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-all duration-300 disabled:opacity-50 sm:min-h-0"
       >
-        <Icon icon={isRunning ? "mdi:loading" : "mdi:translate"} className={`size-4 ${isRunning ? "animate-spin" : ""}`} />
+        <Icon
+          icon={isRunning ? "mdi:loading" : "mdi:translate"}
+          className={`size-4 ${isRunning ? "animate-spin" : ""}`}
+        />
         {t("buttons.translateSelection")}
       </button>
     </div>

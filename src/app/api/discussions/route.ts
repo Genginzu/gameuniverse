@@ -35,10 +35,7 @@ export const POST = defineRoute(
   { auth: "required", rateLimit: "message", body: createConversationSchema },
   async ({ user, body }) => {
     try {
-      const conversation = await DiscussionServerService.createConversation(
-        user.id,
-        body.friendId
-      );
+      const conversation = await DiscussionServerService.createConversation(user.id, body.friendId);
       return NextResponse.json(conversation, { status: 201 });
     } catch (error) {
       const message = error instanceof Error ? error.message : "";

@@ -14,12 +14,7 @@ vi.mock("@/i18n/navigation", () => ({
     children: React.ReactNode;
     href: string;
     className?: string;
-  }) =>
-    React.createElement(
-      "a",
-      { href, className, "data-testid": `link-${href}` },
-      children
-    ),
+  }) => React.createElement("a", { href, className, "data-testid": `link-${href}` }, children),
 }));
 
 // Mock next-intl with passthrough + interpolation
@@ -74,12 +69,7 @@ function emptyResponse(): GlobalSearchResponse {
 describe("SearchOverlayResults", () => {
   it("renders nothing when results is null", () => {
     const { container } = render(
-      <SearchOverlayResults
-        results={null}
-        activeIndex={-1}
-        query="zelda"
-        onSelect={() => {}}
-      />
+      <SearchOverlayResults results={null} activeIndex={-1} query="zelda" onSelect={() => {}} />
     );
     expect(container.firstChild).toBeNull();
   });
@@ -93,7 +83,7 @@ describe("SearchOverlayResults", () => {
         onSelect={() => {}}
       />
     );
-    expect(screen.getByText('No results for “absolutely-nothing”')).toBeDefined();
+    expect(screen.getByText("No results for “absolutely-nothing”")).toBeDefined();
     expect(screen.getByText("Try different keywords.")).toBeDefined();
     expect(screen.queryByRole("listbox")).toBeNull();
   });
@@ -112,12 +102,7 @@ describe("SearchOverlayResults", () => {
     };
 
     const { container } = render(
-      <SearchOverlayResults
-        results={response}
-        activeIndex={-1}
-        query="zelda"
-        onSelect={() => {}}
-      />
+      <SearchOverlayResults results={response} activeIndex={-1} query="zelda" onSelect={() => {}} />
     );
 
     // 4 groups should be rendered (games, characters, teams, coaches)
@@ -140,12 +125,7 @@ describe("SearchOverlayResults", () => {
     };
 
     const { container } = render(
-      <SearchOverlayResults
-        results={response}
-        activeIndex={-1}
-        query="zelda"
-        onSelect={() => {}}
-      />
+      <SearchOverlayResults results={response} activeIndex={-1} query="zelda" onSelect={() => {}} />
     );
 
     expect(container.querySelector('[data-group="players"]')).toBeNull();
@@ -160,12 +140,7 @@ describe("SearchOverlayResults", () => {
     response.counts.games = 1;
 
     render(
-      <SearchOverlayResults
-        results={response}
-        activeIndex={-1}
-        query="zelda"
-        onSelect={() => {}}
-      />
+      <SearchOverlayResults results={response} activeIndex={-1} query="zelda" onSelect={() => {}} />
     );
     expect(screen.getByRole("listbox", { name: "Search results" })).toBeDefined();
   });
@@ -179,18 +154,11 @@ describe("SearchOverlayResults", () => {
 
     const onSelect = vi.fn();
     render(
-      <SearchOverlayResults
-        results={response}
-        activeIndex={-1}
-        query="zelda"
-        onSelect={onSelect}
-      />
+      <SearchOverlayResults results={response} activeIndex={-1} query="zelda" onSelect={onSelect} />
     );
 
     fireEvent.click(screen.getByText("Zelda"));
-    expect(onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "game", slug: "zelda" })
-    );
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ type: "game", slug: "zelda" }));
   });
 
   it("marks the active item with aria-selected=true", () => {
@@ -204,12 +172,7 @@ describe("SearchOverlayResults", () => {
     response.counts.games = 2;
 
     render(
-      <SearchOverlayResults
-        results={response}
-        activeIndex={1}
-        query="x"
-        onSelect={() => {}}
-      />
+      <SearchOverlayResults results={response} activeIndex={1} query="x" onSelect={() => {}} />
     );
 
     const options = screen.getAllByRole("option");
@@ -245,12 +208,7 @@ describe("SearchOverlayResults", () => {
     response.counts.teams = 1;
 
     render(
-      <SearchOverlayResults
-        results={response}
-        activeIndex={-1}
-        query="g2"
-        onSelect={() => {}}
-      />
+      <SearchOverlayResults results={response} activeIndex={-1} query="g2" onSelect={() => {}} />
     );
     expect(screen.getByTestId("link-/esport/teams?q=g2")).toBeDefined();
   });
@@ -265,12 +223,7 @@ describe("SearchOverlayResults", () => {
     response.counts.coaches = 1;
 
     render(
-      <SearchOverlayResults
-        results={response}
-        activeIndex={-1}
-        query="top"
-        onSelect={() => {}}
-      />
+      <SearchOverlayResults results={response} activeIndex={-1} query="top" onSelect={() => {}} />
     );
     expect(screen.getByTestId("link-/coaching?q=top")).toBeDefined();
   });

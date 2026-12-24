@@ -25,8 +25,6 @@ test.describe("Coaching — pages", () => {
     await page.waitForLoadState("domcontentloaded");
 
     const url = page.url();
-    expect(
-      url.includes("/coaching/settings") || url.includes("/auth")
-    ).toBeTruthy();
+    expect(url.includes("/coaching/settings") || url.includes("/auth")).toBeTruthy();
   });
 });

@@ -8,8 +8,8 @@ orchestrées par `HomeContent` :
 - **Visiteur déconnecté** (rendu par défaut) : landing marketing `HomeLanding`
   rendu côté serveur (HTML ISR + premier paint), avec 6 aperçus produit live,
   trending, stats réelles et CTA d'inscription.
-- **Utilisateur connecté** : `HomeDashboard`, accueil personnalisé (#427).
-  Voir [Accueil connecté](#structure-utilisateur-connecté).
+- **Utilisateur connecté** : `HomeDashboard`, accueil personnalisé (#427). Voir
+  [Accueil connecté](#structure-utilisateur-connecté).
 
 La page reste ISR (pas de cookies, pas de `force-dynamic`) : le HTML serveur
 contient toujours le landing. Pour éviter de le montrer à un utilisateur
@@ -79,24 +79,24 @@ scroll-snap de `GameCard`, skeletons puis état vide `HomeEmptyState`). À la
 souris, la molette fait défiler le rail horizontalement tant qu'il n'est pas au
 bout, puis la page reprend (`useHorizontalWheelScroll`).
 
-| Section              | Composant                | Données                                           |
-| -------------------- | ------------------------ | ------------------------------------------------- |
-| Hero                 | `HomeHero`               | `/api/profile`, `/api/players/:id/xp`, `/api/library/stats` (`useHomeHero`) |
-| Raccourcis           | `HomeShortcuts`          | bibliothèque, backlog, fil, profil                |
-| Reprendre            | `ContinuePlayingSection` | `/api/library`, statut `playing`                  |
-| Recommandations      | `RecommendationsSection` | `usePersonalRecommendations`                      |
-| Activité des amis    | `FriendsActivitySection` | `/api/feed?page=1` (4 événements, `FeedItem`)     |
-| Tendances / sorties  | `DiscoverSections`       | `/api/home` (ISR en `fallbackData`)               |
+| Section             | Composant                | Données                                                                     |
+| ------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| Hero                | `HomeHero`               | `/api/profile`, `/api/players/:id/xp`, `/api/library/stats` (`useHomeHero`) |
+| Raccourcis          | `HomeShortcuts`          | bibliothèque, backlog, fil, profil                                          |
+| Reprendre           | `ContinuePlayingSection` | `/api/library`, statut `playing`                                            |
+| Recommandations     | `RecommendationsSection` | `usePersonalRecommendations`                                                |
+| Activité des amis   | `FriendsActivitySection` | `/api/feed?page=1` (4 événements, `FeedItem`)                               |
+| Tendances / sorties | `DiscoverSections`       | `/api/home` (ISR en `fallbackData`)                                         |
 
 `/dashboard` reste la page compte (infos du compte, stats, accès rapides).
 
-Recommandations : le moteur SQL note tout le catalogue en une passe (≈ 1 s,
-voir [Recommandations](games/recommendations.md)), sans cache serveur. Pendant
-le chargement, `HomeLoadingNotice` affiche un message (plus un second après
-6 s). « Recalculer » relance le calcul. Chaque carte est la `GameCard` commune
-avec son ajout rapide (bibliothèque + liste de souhaits, voir
-[quick-add.md](library/quick-add.md)) et un bouton « Pas intéressé » (avec
-« Annuler ») empilé au-dessus.
+Recommandations : le moteur SQL note tout le catalogue en une passe (≈ 1 s, voir
+[Recommandations](games/recommendations.md)), sans cache serveur. Pendant le
+chargement, `HomeLoadingNotice` affiche un message (plus un second après 6 s). «
+Recalculer » relance le calcul. Chaque carte est la `GameCard` commune avec son
+ajout rapide (bibliothèque + liste de souhaits, voir
+[quick-add.md](library/quick-add.md)) et un bouton « Pas intéressé » (avec «
+Annuler ») empilé au-dessus.
 
 Reprendre : tant que le rail a moins de 5 jeux « En cours », il est complété
 jusqu'à 5 par les derniers jeux « Possédé » (`usePlayingSuggestions`,

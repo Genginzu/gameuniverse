@@ -282,10 +282,10 @@ const { data: comparison } = await supabase.rpc("compare_game_prices", {
 
 ## Editorial Design System (refonte)
 
-Les pages publiques utilisent la **direction artistique éditoriale** (dark,
-typo display Tomorrow, accent dynamique) introduite par la refonte
-`design/editorial-refonte`. L'admin (`/admin/*`) conserve son
-`AdminLayout` glassmorphism.
+Les pages publiques utilisent la **direction artistique éditoriale** (dark, typo
+display Tomorrow, accent dynamique) introduite par la refonte
+`design/editorial-refonte`. L'admin (`/admin/*`) conserve son `AdminLayout`
+glassmorphism.
 
 ### Layout
 
@@ -298,9 +298,9 @@ typo display Tomorrow, accent dynamique) introduite par la refonte
 
 ### Conventions
 
-- **Tailwind inline** par défaut (pas de classes `.editorial-*` dans des
-  modules CSS pour le simple layout/couleur). Réutilisation via composants
-  React partagés (`KickerLabel`, `GameCard`…) et tokens `@theme`.
+- **Tailwind inline** par défaut (pas de classes `.editorial-*` dans des modules
+  CSS pour le simple layout/couleur). Réutilisation via composants React
+  partagés (`KickerLabel`, `GameCard`…) et tokens `@theme`.
 - Tokens : surfaces `bg-editorial-2` / `bg-editorial-3`, bordures
   `border-editorial-line`, texte secondaire `text-editorial-muted`, accent
   dynamique `text-editorial-accent` / `bg-editorial-accent/15`. Titres en
@@ -316,8 +316,10 @@ typo display Tomorrow, accent dynamique) introduite par la refonte
 
 ### Références
 
-- Plan : [`docs/design/editorial-refonte-plan.md`](../design/editorial-refonte-plan.md)
-- Composants : [`docs/design/editorial-components.md`](../design/editorial-components.md)
+- Plan :
+  [`docs/design/editorial-refonte-plan.md`](../design/editorial-refonte-plan.md)
+- Composants :
+  [`docs/design/editorial-components.md`](../design/editorial-components.md)
 - Steering : `.kiro/steering/styles-organization.md`, `design-glassmorphism.md`
 
 ## Development Best Practices

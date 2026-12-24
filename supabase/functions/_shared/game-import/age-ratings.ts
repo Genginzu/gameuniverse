@@ -6,11 +6,7 @@
 import { getSupabaseAdmin } from "../supabase-admin.ts";
 import { IGDBService } from "../igdb-service.ts";
 import { logger } from "../logger.ts";
-import {
-  IGDB_ALL_RATINGS,
-  IGDB_RATING_CATEGORIES,
-  type IGDBGame,
-} from "../igdb-types.ts";
+import { IGDB_ALL_RATINGS, IGDB_RATING_CATEGORIES, type IGDBGame } from "../igdb-types.ts";
 
 export async function createAgeRatings(gameId: string, igdbGame: IGDBGame): Promise<void> {
   if (!igdbGame.age_ratings || igdbGame.age_ratings.length === 0) return;
@@ -178,10 +174,7 @@ export async function updateAgeRatings(gameId: string, igdbGame: IGDBGame): Prom
 
   if (existingRatings && existingRatings.length > 0) {
     for (const r of existingRatings) {
-      await supabase
-        .from("game_rating_descriptors")
-        .delete()
-        .eq("game_rating_id", r.id);
+      await supabase.from("game_rating_descriptors").delete().eq("game_rating_id", r.id);
     }
     await supabase.from("game_ratings").delete().eq("game_id", gameId);
   }

@@ -3,5 +3,9 @@
  * migration 20261024000002); see src/lib/services/recommendationService.ts.
  */
 
-export { asRecommendationClient, type RecommendationClient, type RecommendationRow } from "./client";
+export {
+  asRecommendationClient,
+  type RecommendationClient,
+  type RecommendationRow,
+} from "./client";
 export { fetchGameMetadata, type GameMetadata } from "./gameMetadata";

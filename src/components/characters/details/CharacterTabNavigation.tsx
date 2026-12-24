@@ -39,7 +39,7 @@ export function CharacterTabNavigation({
 
   return (
     <div className="mb-8 flex justify-center">
-      <div className="border-editorial-line bg-editorial-2 flex max-w-full gap-1 overflow-x-auto rounded-2xl border p-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="border-editorial-line bg-editorial-2 flex max-w-full [scrollbar-width:none] gap-1 overflow-x-auto rounded-2xl border p-1.5 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map(({ key, icon, label, count }) => (
           <button
             key={key}

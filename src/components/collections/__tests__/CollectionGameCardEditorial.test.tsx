@@ -10,8 +10,7 @@ import type { CollectionItem } from "@/types/collection";
 
 vi.mock("next-intl", () => ({
   useTranslations:
-    (namespace: string) =>
-    (key: string, params?: Record<string, string | number>) => {
+    (namespace: string) => (key: string, params?: Record<string, string | number>) => {
       // Inclut explicitement les params dans la valeur retournée pour qu'on
       // puisse les vérifier dans les assertions.
       let value = `${namespace}.${key}`;
@@ -121,9 +120,7 @@ describe("CollectionGameCardEditorial", () => {
   });
 
   it("renders the note when the item has one", () => {
-    render(
-      <CollectionGameCardEditorial item={makeItem({ note: "Best game ever" })} />
-    );
+    render(<CollectionGameCardEditorial item={makeItem({ note: "Best game ever" })} />);
     expect(screen.getByText("Best game ever")).toBeTruthy();
   });
 });

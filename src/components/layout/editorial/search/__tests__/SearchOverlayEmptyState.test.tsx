@@ -103,7 +103,7 @@ describe("SearchOverlayEmptyState", () => {
           onClearAll={() => {}}
         />
       );
-      fireEvent.click(screen.getByLabelText('Remove search “zelda”'));
+      fireEvent.click(screen.getByLabelText("Remove search “zelda”"));
       expect(onRemoveRecent).toHaveBeenCalledWith("zelda");
     });
 
@@ -118,7 +118,7 @@ describe("SearchOverlayEmptyState", () => {
           onClearAll={() => {}}
         />
       );
-      fireEvent.click(screen.getByLabelText('Remove search “zelda”'));
+      fireEvent.click(screen.getByLabelText("Remove search “zelda”"));
       expect(onRemoveRecent).toHaveBeenCalled();
       expect(onSelectRecent).not.toHaveBeenCalled();
     });
@@ -146,8 +146,8 @@ describe("SearchOverlayEmptyState", () => {
           onClearAll={() => {}}
         />
       );
-      expect(screen.getByLabelText('Remove search “zelda”')).toBeDefined();
-      expect(screen.getByLabelText('Remove search “mario”')).toBeDefined();
+      expect(screen.getByLabelText("Remove search “zelda”")).toBeDefined();
+      expect(screen.getByLabelText("Remove search “mario”")).toBeDefined();
     });
   });
 });

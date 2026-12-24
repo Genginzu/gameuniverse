@@ -81,8 +81,6 @@ interface GameCardProps {
   actions?: ReactNode;
 }
 
-
-
 export function GameCard({
   game,
   priority = false,

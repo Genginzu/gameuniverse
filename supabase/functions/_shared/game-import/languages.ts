@@ -13,14 +13,17 @@ export async function createLanguages(gameId: string, igdbGame: IGDBGame): Promi
   const supabase = getSupabaseAdmin();
 
   // Group language supports by language code (consolidate audio/subs/interface)
-  const languageMap = new Map<string, {
-    name: string;
-    nativeName: string;
-    code: string;
-    hasAudio: boolean;
-    hasSubtitles: boolean;
-    hasInterface: boolean;
-  }>();
+  const languageMap = new Map<
+    string,
+    {
+      name: string;
+      nativeName: string;
+      code: string;
+      hasAudio: boolean;
+      hasSubtitles: boolean;
+      hasInterface: boolean;
+    }
+  >();
 
   for (const ls of igdbGame.language_supports) {
     if (!ls.language?.locale) continue;
@@ -68,7 +71,7 @@ export async function createLanguages(gameId: string, igdbGame: IGDBGame): Promi
     .in("code", codes);
 
   const nameMap = new Map(
-    (supportedLangs ?? []).map((sl: { code: string; name: string }) => [sl.code, sl.name]),
+    (supportedLangs ?? []).map((sl: { code: string; name: string }) => [sl.code, sl.name])
   );
 
   const languageEntries = langs.map((lang) => ({

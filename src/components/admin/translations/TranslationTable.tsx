@@ -43,9 +43,24 @@ interface TranslationTableProps {
 }
 
 export function TranslationTable({
-  status = "missing", items, pagination, pageSize, onPageSizeChange, isBatchRunning,
-  onTranslateSelection, selectedIds, onToggleSelect, onSelectAll, onClearSelection, onTranslate,
-  onTranslateAndReview, rowHref, buildPageUrl, buildSearchUrl, currentSearch, isLoading,
+  status = "missing",
+  items,
+  pagination,
+  pageSize,
+  onPageSizeChange,
+  isBatchRunning,
+  onTranslateSelection,
+  selectedIds,
+  onToggleSelect,
+  onSelectAll,
+  onClearSelection,
+  onTranslate,
+  onTranslateAndReview,
+  rowHref,
+  buildPageUrl,
+  buildSearchUrl,
+  currentSearch,
+  isLoading,
   translatingIds,
 }: TranslationTableProps) {
   const t = useTranslations("admin.translations");
@@ -71,8 +86,18 @@ export function TranslationTable({
     <div className="glass-card overflow-hidden rounded-2xl">
       <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-xs flex-1">
-          <Icon icon="mdi:magnify" className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-400" />
-          <input type="text" value={searchValue} onChange={(e) => setSearchValue(e.target.value)} onKeyDown={handleKeyDown} placeholder={t("table.searchPlaceholder")} className="glass-input w-full rounded-lg py-2 pr-3 pl-9 text-base sm:text-sm" />
+          <Icon
+            icon="mdi:magnify"
+            className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-400"
+          />
+          <input
+            type="text"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={t("table.searchPlaceholder")}
+            className="glass-input w-full rounded-lg py-2 pr-3 pl-9 text-base sm:text-sm"
+          />
         </div>
         {isMissing && (
           <TranslationBulkActions
@@ -93,22 +118,41 @@ export function TranslationTable({
             <tr className="border-b border-white/10 text-xs font-medium text-gray-500 dark:text-gray-400">
               {isMissing && (
                 <th className="px-3 py-3">
-                  <input type="checkbox" checked={allSelected} onChange={handleSelectAllToggle} className="text-palette-secondary-500 focus:ring-palette-secondary-500 size-4 rounded border-gray-300 dark:border-slate-600" aria-label={t("table.selectAll")} />
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={handleSelectAllToggle}
+                    className="text-palette-secondary-500 focus:ring-palette-secondary-500 size-4 rounded border-gray-300 dark:border-slate-600"
+                    aria-label={t("table.selectAll")}
+                  />
                 </th>
               )}
               <th className="px-3 py-3">ID</th>
               <th className="px-3 py-3">{t("table.source")}</th>
               <th className="px-3 py-3">{t("table.sourceLang")}</th>
-              <th className="px-3 py-3">{isMissing ? t("table.missingLangs") : t("table.status")}</th>
+              <th className="px-3 py-3">
+                {isMissing ? t("table.missingLangs") : t("table.status")}
+              </th>
               <th className="px-3 py-3">{t("table.actions")}</th>
             </tr>
           </thead>
           <tbody>
             {isLoading
-              ? Array.from({ length: 5 }).map((_, i) => <TranslationSkeletonRow key={i} columns={isMissing ? 6 : 5} />)
+              ? Array.from({ length: 5 }).map((_, i) => (
+                  <TranslationSkeletonRow key={i} columns={isMissing ? 6 : 5} />
+                ))
               : items.map((item) =>
                   isMissing ? (
-                    <TranslationTableRow key={item.entityId} item={item} isSelected={selectedIds.has(item.entityId)} isTranslating={translatingIds.has(item.entityId)} href={rowHref(item)} onToggleSelect={onToggleSelect} onTranslate={onTranslate} onTranslateAndReview={onTranslateAndReview} />
+                    <TranslationTableRow
+                      key={item.entityId}
+                      item={item}
+                      isSelected={selectedIds.has(item.entityId)}
+                      isTranslating={translatingIds.has(item.entityId)}
+                      href={rowHref(item)}
+                      onToggleSelect={onToggleSelect}
+                      onTranslate={onTranslate}
+                      onTranslateAndReview={onTranslateAndReview}
+                    />
                   ) : (
                     <TranslationCompleteRow key={item.entityId} item={item} href={rowHref(item)} />
                   )
@@ -119,7 +163,10 @@ export function TranslationTable({
 
       {!isLoading && items.length === 0 && (
         <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400">
-          <Icon icon={isMissing ? "mdi:check-all" : "mdi:translate-off"} className="mb-3 size-10 opacity-40" />
+          <Icon
+            icon={isMissing ? "mdi:check-all" : "mdi:translate-off"}
+            className="mb-3 size-10 opacity-40"
+          />
           <p className="text-sm">{isMissing ? t("table.noMissing") : t("table.noComplete")}</p>
         </div>
       )}

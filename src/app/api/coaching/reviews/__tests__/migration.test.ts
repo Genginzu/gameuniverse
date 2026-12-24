@@ -22,7 +22,9 @@ const normalized = sql.replace(/\s+/g, " ");
 
 describe("Migration 20261018000003 — coaching_reviews hardening", () => {
   test("INSERT policy requires a completed session owned by the student", () => {
-    expect(normalized).toContain('CREATE POLICY "Students can create reviews for completed sessions"');
+    expect(normalized).toContain(
+      'CREATE POLICY "Students can create reviews for completed sessions"'
+    );
     expect(normalized).toContain("FROM public.coaching_sessions cs");
     expect(normalized).toContain("cs.student_id = auth.uid()");
     expect(normalized).toContain("cs.coach_id = coaching_reviews.coach_id");
@@ -56,7 +58,9 @@ describe("Migration 20261018000003 — coaching_reviews hardening", () => {
   });
 
   test("a BEFORE UPDATE trigger restricts which columns each role may change", () => {
-    expect(normalized).toContain("CREATE OR REPLACE FUNCTION public.enforce_coaching_review_update()");
+    expect(normalized).toContain(
+      "CREATE OR REPLACE FUNCTION public.enforce_coaching_review_update()"
+    );
     expect(normalized).toContain("BEFORE UPDATE ON public.coaching_reviews");
     // Coach is blocked from changing rating / comment.
     expect(normalized).toContain("coaches can only set coach_response, not rating or comment");

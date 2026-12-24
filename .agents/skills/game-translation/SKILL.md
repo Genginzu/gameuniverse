@@ -39,8 +39,8 @@ Games table has no title/description columns — all text lives in
 
    The service-role key bypasses RLS; use it only for this admin batch work.
 
-2. **Pick games to translate.** Fetch candidates with an `en` translation and
-   no `fr` row, then filter client-side:
+2. **Pick games to translate.** Fetch candidates with an `en` translation and no
+   `fr` row, then filter client-side:
 
    ```bash
    curl -s "$URL/rest/v1/games?select=id,slug,game_translations(language_code,title,description)&order=popularity_score.desc&limit=40" \
@@ -53,8 +53,8 @@ Games table has no title/description columns — all text lives in
 
 3. **Translate.** Translate `description` into French. Keep `title` unchanged —
    game titles are official names, identical in French. Natural, idiomatic
-   French; keep IGDB terms (Nether, l'End, redstone) as in the community
-   French localization.
+   French; keep IGDB terms (Nether, l'End, redstone) as in the community French
+   localization.
 
 4. **Write the payload file** with Python, UTF-8 (Windows console is cp1252):
 
@@ -84,16 +84,16 @@ Games table has no title/description columns — all text lives in
      -H "Prefer: count=exact" | grep -i content-range
    ```
 
-   Expected: count grows by the number of translated games. Then remove the
-   temp files (`games_tmp.json`, `fr_translations.json`) from the repo root.
+   Expected: count grows by the number of translated games. Then remove the temp
+   files (`games_tmp.json`, `fr_translations.json`) from the repo root.
 
 ## Windows gotchas
 
 - Use `python`, not `python3` (alias not installed).
 - Always `open(path, encoding='utf-8')` — default cp1252 decoding crashes on
   accented text.
-- Git Bash `/tmp` is not visible to Windows Python: write temp files in the
-  repo root, delete them after.
+- Git Bash `/tmp` is not visible to Windows Python: write temp files in the repo
+  root, delete them after.
 - `�` seen when printing descriptions is a console-encoding artifact; the
   database text is intact.
 - Print summaries via Python, not `cat`/`echo` on UTF-8 JSON files.

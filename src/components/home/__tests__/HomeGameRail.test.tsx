@@ -30,8 +30,18 @@ vi.mock("@/components/games/GameCard", () => ({
 }));
 
 vi.mock("@/components/providers/LibraryStatusProvider", () => ({
-  LibraryStatusProvider: ({ gameIds, children }: { gameIds: string[]; children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "status-provider", "data-ids": gameIds.join(",") }, children),
+  LibraryStatusProvider: ({
+    gameIds,
+    children,
+  }: {
+    gameIds: string[];
+    children: React.ReactNode;
+  }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "status-provider", "data-ids": gameIds.join(",") },
+      children
+    ),
 }));
 
 vi.mock("@/components/games/GameCardSkeleton", () => ({
@@ -93,9 +103,7 @@ describe("HomeGameRail", () => {
   });
 
   it("keeps showing items during a background revalidation", () => {
-    render(
-      <HomeGameRail label="rail" items={[{ game: makeGame("a") }]} isLoading empty={EMPTY} />
-    );
+    render(<HomeGameRail label="rail" items={[{ game: makeGame("a") }]} isLoading empty={EMPTY} />);
     expect(screen.getByText("Game a")).toBeInTheDocument();
     expect(screen.queryByTestId("card-skeleton")).not.toBeInTheDocument();
   });

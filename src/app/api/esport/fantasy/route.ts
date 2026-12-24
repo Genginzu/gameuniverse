@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import {
-  createTeam,
-  getMyTeam,
-  getLeaderboard,
-} from "@/lib/services/fantasyService";
+import { createTeam, getMyTeam, getLeaderboard } from "@/lib/services/fantasyService";
 import { logger } from "@/lib/logger";
 import { defineRoute, validationError } from "@/lib/api/route";
 

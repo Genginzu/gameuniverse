@@ -60,7 +60,12 @@ describe("SyncErrorCollector ledger", () => {
   it("parses the dropped count from a legacy summary without the typed field", () => {
     const legacy = [
       detail(1),
-      { type: "summary", id: null, phase: "fetch", error: "12 additional errors omitted (cap: 50)" },
+      {
+        type: "summary",
+        id: null,
+        phase: "fetch",
+        error: "12 additional errors omitted (cap: 50)",
+      },
     ];
 
     const restored = SyncErrorCollector.fromJSON(legacy);

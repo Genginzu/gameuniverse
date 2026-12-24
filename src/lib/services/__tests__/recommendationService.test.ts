@@ -107,7 +107,9 @@ describe("getPersonalRecommendations", () => {
 
   it("surfaces RPC errors", async () => {
     rpc.mockResolvedValue({ data: null, error: { message: "timeout" } });
-    await expect(getPersonalRecommendations(client)).rejects.toThrow("recommend_games_for_me failed: timeout");
+    await expect(getPersonalRecommendations(client)).rejects.toThrow(
+      "recommend_games_for_me failed: timeout"
+    );
   });
 });
 
@@ -118,7 +120,10 @@ describe("getRecommendationsForGame", () => {
 
     const recs = await getRecommendationsForGame(client, "game-1");
 
-    expect(rpc).toHaveBeenCalledWith("recommend_similar_games", { p_game_id: "game-1", p_limit: 12 });
+    expect(rpc).toHaveBeenCalledWith("recommend_similar_games", {
+      p_game_id: "game-1",
+      p_limit: 12,
+    });
     expect(recs).toEqual([expect.objectContaining({ id: "pick", title: "Pick EN" })]);
     expect(recs[0]).not.toHaveProperty("reason");
   });

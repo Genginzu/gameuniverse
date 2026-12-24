@@ -10,10 +10,7 @@ export interface DbResult {
 }
 
 export interface EsportTable {
-  upsert(
-    rows: Record<string, unknown>[],
-    options: { onConflict: string },
-  ): PromiseLike<DbResult>;
+  upsert(rows: Record<string, unknown>[], options: { onConflict: string }): PromiseLike<DbResult>;
   select(columns: string): {
     in(column: string, values: number[]): PromiseLike<DbResult>;
   };
@@ -30,10 +27,7 @@ export interface PlayerTeamHistoryInput {
 
 export interface IngestSideEffects {
   reconcilePlayerTeamHistory(inputs: PlayerTeamHistoryInput[]): Promise<void>;
-  resolvePredictionsForMatch(
-    matchPandaId: number,
-    winnerPandaId: number,
-  ): Promise<void>;
+  resolvePredictionsForMatch(matchPandaId: number, winnerPandaId: number): Promise<void>;
 }
 
 export interface IngestDeps {

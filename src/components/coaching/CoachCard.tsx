@@ -42,10 +42,7 @@ export function CoachCard({ coach }: CoachCardProps) {
               {coach.displayName || coach.username}
             </span>
             {coach.isVerified && (
-              <Icon
-                icon="lucide:badge-check"
-                className="text-editorial-accent size-4 shrink-0"
-              />
+              <Icon icon="lucide:badge-check" className="text-editorial-accent size-4 shrink-0" />
             )}
           </div>
           <div className="text-editorial-muted flex items-center gap-3 text-xs">
@@ -64,9 +61,7 @@ export function CoachCard({ coach }: CoachCardProps) {
         )}
       </div>
 
-      {coach.bio && (
-        <p className="text-editorial-muted mt-3 line-clamp-2 text-xs">{coach.bio}</p>
-      )}
+      {coach.bio && <p className="text-editorial-muted mt-3 line-clamp-2 text-xs">{coach.bio}</p>}
 
       {coach.games.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">

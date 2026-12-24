@@ -98,8 +98,8 @@ export function ResetPasswordForm() {
 
   if (status === "loading") {
     return (
-      <div className="flex w-full items-center justify-center rounded-2xl border border-editorial-line bg-editorial-2 py-16 shadow-2xl shadow-black/40">
-        <Icon icon="lucide:loader-2" className="size-8 animate-spin text-editorial-accent" />
+      <div className="border-editorial-line bg-editorial-2 flex w-full items-center justify-center rounded-2xl border py-16 shadow-2xl shadow-black/40">
+        <Icon icon="lucide:loader-2" className="text-editorial-accent size-8 animate-spin" />
       </div>
     );
   }
@@ -112,9 +112,7 @@ export function ResetPasswordForm() {
         title={t("invalidLink")}
         description={t("invalidLinkDescription")}
       >
-        <p className="text-center text-sm text-editorial-muted">
-          {linkError ?? t("noTokenFound")}
-        </p>
+        <p className="text-editorial-muted text-center text-sm">{linkError ?? t("noTokenFound")}</p>
         <Button asChild className={AUTH_PRIMARY_BTN_CLASS}>
           <Link href="/auth">{t("backToLogin")}</Link>
         </Button>
@@ -163,7 +161,7 @@ export function ResetPasswordForm() {
               type="button"
               variant="ghost"
               size="sm"
-              className="absolute top-0 right-0 h-full px-3 text-editorial-muted hover:bg-transparent hover:text-white"
+              className="text-editorial-muted absolute top-0 right-0 h-full px-3 hover:bg-transparent hover:text-white"
               onClick={() => setShowPassword(!showPassword)}
             >
               <Icon icon={showPassword ? "lucide:eye-off" : "lucide:eye"} className="size-4" />
@@ -187,7 +185,7 @@ export function ResetPasswordForm() {
               type="button"
               variant="ghost"
               size="sm"
-              className="absolute top-0 right-0 h-full px-3 text-editorial-muted hover:bg-transparent hover:text-white"
+              className="text-editorial-muted absolute top-0 right-0 h-full px-3 hover:bg-transparent hover:text-white"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
             >
               <Icon
@@ -200,7 +198,7 @@ export function ResetPasswordForm() {
             <p className="text-sm text-red-400">{errors.confirmPassword.message}</p>
           )}
         </div>
-        <div className="rounded-xl border border-editorial-line bg-editorial-3 p-3 text-xs text-editorial-muted">
+        <div className="border-editorial-line bg-editorial-3 text-editorial-muted rounded-xl border p-3 text-xs">
           <p className="font-semibold text-white">{t("requirements.title")}</p>
           <ul className="mt-1 list-inside list-disc space-y-0.5">
             <li>{t("requirements.minLength")}</li>
@@ -219,7 +217,7 @@ export function ResetPasswordForm() {
           )}
         </Button>
       </form>
-      <div className="border-t border-editorial-line pt-4 text-center text-sm">
+      <div className="border-editorial-line border-t pt-4 text-center text-sm">
         <Link href="/auth" className={`inline-flex items-center ${AUTH_LINK_CLASS}`}>
           <Icon icon="lucide:arrow-left" className="mr-1 size-4" />
           {t("backToLogin")}

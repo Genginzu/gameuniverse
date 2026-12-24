@@ -3,11 +3,7 @@
 import type { Profile } from "@/types/profile";
 
 export type UploadContext =
-  | "avatars"
-  | "banners"
-  | "post-images"
-  | "group-images"
-  | "community-images";
+  "avatars" | "banners" | "post-images" | "group-images" | "community-images";
 
 export const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 
@@ -57,11 +53,7 @@ export interface UploadConfirmResponse {
 }
 
 /** Contextes d'upload utilisant l'éditeur de crop (avatar-like ou bannière). */
-export type CroppableUploadContext =
-  | "avatars"
-  | "banners"
-  | "group-images"
-  | "community-images";
+export type CroppableUploadContext = "avatars" | "banners" | "group-images" | "community-images";
 
 /** Dimensions de sortie par contexte d'upload croppable */
 export const OUTPUT_DIMENSIONS: Record<CroppableUploadContext, { width: number; height: number }> =

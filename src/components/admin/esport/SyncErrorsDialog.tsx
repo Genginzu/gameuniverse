@@ -63,7 +63,10 @@ export function SyncErrorsDialog({ open, onOpenChange, errors, startedAt }: Sync
             ))}
             {summary && (
               <div className="mt-3 rounded-lg border border-amber-200/50 bg-amber-50/50 p-3 text-xs text-amber-700 dark:border-amber-800/30 dark:bg-amber-900/10 dark:text-amber-400">
-                <Icon icon="mdi:information-outline" className="mr-1 inline size-4 align-text-bottom" />
+                <Icon
+                  icon="mdi:information-outline"
+                  className="mr-1 inline size-4 align-text-bottom"
+                />
                 {summary.error}
               </div>
             )}
@@ -77,7 +80,8 @@ export function SyncErrorsDialog({ open, onOpenChange, errors, startedAt }: Sync
 function ErrorRow({ error }: { error: SyncErrorDetail }) {
   const t = useTranslations("admin.esport.syncPage");
   const icon = TYPE_ICONS[error.type] ?? "mdi:alert-circle-outline";
-  const phaseColor = PHASE_COLORS[error.phase] ?? "bg-gray-100 text-gray-700 dark:bg-gray-700/30 dark:text-gray-400";
+  const phaseColor =
+    PHASE_COLORS[error.phase] ?? "bg-gray-100 text-gray-700 dark:bg-gray-700/30 dark:text-gray-400";
 
   return (
     <div className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white/50 p-3 dark:border-gray-700 dark:bg-slate-800/40">
@@ -90,11 +94,13 @@ function ErrorRow({ error }: { error: SyncErrorDetail }) {
               {t("errorsDialogId")}: <span className="font-mono">{error.id}</span>
             </span>
           )}
-          <Badge className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase ${phaseColor}`}>
+          <Badge
+            className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase ${phaseColor}`}
+          >
             {error.phase}
           </Badge>
         </div>
-        <p className="break-words text-xs text-gray-700 dark:text-gray-300">{error.error}</p>
+        <p className="text-xs break-words text-gray-700 dark:text-gray-300">{error.error}</p>
       </div>
     </div>
   );

@@ -61,8 +61,8 @@ useCharacterForm, useGameForm
 
 ### Jeux (6)
 
-useGenres, usePlatforms, useGameLibraryStatus, useGameOverrides,
-useGameSync, useBackgroundSync
+useGenres, usePlatforms, useGameLibraryStatus, useGameOverrides, useGameSync,
+useBackgroundSync
 
 ### Listings (3)
 
@@ -76,9 +76,8 @@ useCharacterSync
 
 ### Joueurs (7)
 
-usePlayerActivity, usePlayerAchievementManager,
-usePlayerPlaytime, usePlayerPosts, usePlayerReviews, usePostImageUpload,
-useProfile
+usePlayerActivity, usePlayerAchievementManager, usePlayerPlaytime,
+usePlayerPosts, usePlayerReviews, usePostImageUpload, useProfile
 
 ### Social (4)
 
@@ -97,8 +96,8 @@ useComments, useReviews, useReviewVote, useMentionAutocomplete
 
 useAuth, useCropEditor, useDebouncedValue, useImageUpload, useInView,
 usePriceHistory, useGlobalSearch, useDismissableLayer, useWebhookEvents,
-useWebhookRegistrations, useAchievements,
-useRecommendations, usePersonalRecommendations
+useWebhookRegistrations, useAchievements, useRecommendations,
+usePersonalRecommendations
 
 ## Composants UI (`src/components/ui/`)
 

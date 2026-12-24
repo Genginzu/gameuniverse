@@ -212,9 +212,9 @@ describe("detectChangedFields", () => {
     });
     expect(detectChangedFields(current, unchanged)).toEqual([]);
 
-    expect(
-      detectChangedFields(current, { ...unchanged, series: [{ series_id: "s" }] })
-    ).toEqual(["franchises"]);
+    expect(detectChangedFields(current, { ...unchanged, series: [{ series_id: "s" }] })).toEqual([
+      "franchises",
+    ]);
   });
 
   it("does not report false positives for null and empty values", () => {

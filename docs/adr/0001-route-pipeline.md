@@ -19,11 +19,11 @@ message.
 ## Consequences
 
 - La suspension passe avant le rate limit : un compte suspendu refusé ne
-  consomme pas son quota. Le rate limit passe avant la lecture du body : un
-  spam malformé est décompté.
+  consomme pas son quota. Le rate limit passe avant la lecture du body : un spam
+  malformé est décompté.
 - Un appelant déconnecté reçoit 401 (et non 403) sur les routes admin.
 - La seam d'I/O (`RouteEnvironment` : identité, suspension, rate limit) a deux
-  adapters, Supabase et en mémoire (`src/test-helpers/route-environment.ts`).
-  Le client de données reste hors de cette seam.
+  adapters, Supabase et en mémoire (`src/test-helpers/route-environment.ts`). Le
+  client de données reste hors de cette seam.
 - Les messages `error` restent en anglais et ne sont pas traduits ; l'i18n se
   fait côté client à partir de `code`.

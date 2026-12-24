@@ -110,9 +110,7 @@ function InfoCards({
 
       <InfoCard icon="lucide:gamepad-2" label={t("characters.details.primaryGame")}>
         <p className="text-lg font-semibold text-white">{primaryGameName}</p>
-        {primaryGameYear && (
-          <p className="text-editorial-muted mt-1 text-sm">{primaryGameYear}</p>
-        )}
+        {primaryGameYear && <p className="text-editorial-muted mt-1 text-sm">{primaryGameYear}</p>}
       </InfoCard>
 
       <InfoCard icon="lucide:users" label={t("characters.details.appearances")}>

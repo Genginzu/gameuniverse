@@ -36,7 +36,7 @@ export function FeedFilters({ activeFilter, onFilterChange }: FeedFiltersProps) 
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
               isActive
                 ? "bg-[rgba(var(--accent-rgb,var(--neon-primary)),0.15)] text-[rgb(var(--accent-rgb,var(--neon-primary)))] ring-1 ring-[rgba(var(--accent-rgb,var(--neon-primary)),0.4)]"
-                : "border border-[var(--editorial-line)] bg-[var(--editorial-bg-3)] text-[var(--editorial-muted)] hover:text-white hover:border-[rgba(var(--accent-rgb,var(--neon-primary)),0.3)]"
+                : "border border-[var(--editorial-line)] bg-[var(--editorial-bg-3)] text-[var(--editorial-muted)] hover:border-[rgba(var(--accent-rgb,var(--neon-primary)),0.3)] hover:text-white"
             }`}
             aria-pressed={isActive}
           >

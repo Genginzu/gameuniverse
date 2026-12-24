@@ -48,17 +48,9 @@ export async function fetchOnePage<T>(
     label?: string;
     errorCollector?: SyncErrorCollector;
     errorType?: string;
-  },
+  }
 ): Promise<PageFetchResult<T>> {
-  const {
-    page,
-    perPage = 100,
-    game,
-    extra,
-    label,
-    errorCollector,
-    errorType,
-  } = options;
+  const { page, perPage = 100, game, extra, label, errorCollector, errorType } = options;
 
   const params: PandaScoreListParams = { page, per_page: perPage, ...extra };
   if (game) params["filter[videogame_title]"] = game;
@@ -98,10 +90,9 @@ export async function fetchAllPages<T>(
     label?: string;
     errorCollector?: SyncErrorCollector;
     errorType?: string;
-  },
+  }
 ): Promise<PageFetchResult<T>> {
-  const { maxPages, perPage = 100, extra, label, errorCollector, errorType } =
-    options;
+  const { maxPages, perPage = 100, extra, label, errorCollector, errorType } = options;
   const all: T[] = [];
 
   for (let page = 1; page <= maxPages; page++) {
@@ -131,7 +122,7 @@ export async function fetchInBatches<T>(
   fetcher: (id: number) => Promise<T>,
   type: string,
   errors: SyncErrorCollector,
-  concurrency = 8,
+  concurrency = 8
 ): Promise<T[]> {
   const results: T[] = [];
   for (let i = 0; i < ids.length; i += concurrency) {

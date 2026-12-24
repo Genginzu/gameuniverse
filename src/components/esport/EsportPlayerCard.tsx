@@ -24,7 +24,7 @@ export function EsportPlayerCard({ player }: { player: EsportPlayerCardData }) {
 
   return (
     <Link href={`/esport/players/${player.id}`} className="block h-full">
-      <div className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/50 group relative flex h-full min-h-[218px] flex-col items-center overflow-hidden sm:min-h-[226px] rounded-2xl border p-4 text-center transition-all duration-300 hover:-translate-y-1 sm:p-5">
+      <div className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/50 group relative flex h-full min-h-[218px] flex-col items-center overflow-hidden rounded-2xl border p-4 text-center transition-all duration-300 hover:-translate-y-1 sm:min-h-[226px] sm:p-5">
         {/* subtle accent halo on hover */}
         <div className="bg-editorial-accent/[0.08] pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 

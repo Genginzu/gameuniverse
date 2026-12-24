@@ -31,8 +31,7 @@ export const POST = defineRoute(
       .eq("id", user.id)
       .single();
 
-    const oldUrl =
-      (currentProfile as Record<string, string | null> | null)?.[profileField] ?? null;
+    const oldUrl = (currentProfile as Record<string, string | null> | null)?.[profileField] ?? null;
 
     // Update the profile field
     const { data: updatedProfile, error: updateError } = await supabase

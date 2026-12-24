@@ -218,7 +218,11 @@ export class CoinService {
       throw new Error("Failed to post ledger entry");
     }
 
-    const result = data as { posted: boolean; reason?: string; transaction?: Record<string, unknown> };
+    const result = data as {
+      posted: boolean;
+      reason?: string;
+      transaction?: Record<string, unknown>;
+    };
     if (result.posted && result.transaction) {
       return { posted: true, transaction: mapTransaction(result.transaction) };
     }

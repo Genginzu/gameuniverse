@@ -33,7 +33,9 @@ export function websiteIcon(typeId: number | null): string {
 export const WEBSITE_TYPE_IDS = Object.keys(WEBSITE_ICONS).map(Number);
 
 /** Display order: official site first, then stores, then communities. */
-const WEBSITE_ORDER = [1, 13, 16, 17, 15, 22, 23, 24, 10, 11, 12, 25, 26, 3, 2, 18, 14, 9, 6, 5, 19, 4, 8];
+const WEBSITE_ORDER = [
+  1, 13, 16, 17, 15, 22, 23, 24, 10, 11, 12, 25, 26, 3, 2, 18, 14, 9, 6, 5, 19, 4, 8,
+];
 
 export function websiteRank(typeId: number | null): number {
   const index = typeId === null ? -1 : WEBSITE_ORDER.indexOf(typeId);

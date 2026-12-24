@@ -4,23 +4,23 @@ Sauvegarde complète et rejouable du projet Supabase hébergé.
 
 ## Ce qui est exporté
 
-| Volet            | Couvert par                         | Fichier      |
-| ---------------- | ----------------------------------- | ------------ |
-| Rôles cluster    | `supabase db dump --role-only`      | `roles.sql`  |
-| Schéma (DDL)     | `supabase db dump`                  | `schema.sql` |
-| Données (COPY)   | `supabase db dump --data-only`      | `data.sql`   |
-| Fichiers Storage | `supabase storage cp -r`            | `storage/<bucket>/` |
-| Edge functions   | déjà dans le repo                   | `supabase/functions/` |
-| Config projet    | déjà dans le repo                   | `supabase/config.toml` |
-| Migrations       | déjà dans le repo                   | `supabase/migrations/` |
+| Volet            | Couvert par                    | Fichier                |
+| ---------------- | ------------------------------ | ---------------------- |
+| Rôles cluster    | `supabase db dump --role-only` | `roles.sql`            |
+| Schéma (DDL)     | `supabase db dump`             | `schema.sql`           |
+| Données (COPY)   | `supabase db dump --data-only` | `data.sql`             |
+| Fichiers Storage | `supabase storage cp -r`       | `storage/<bucket>/`    |
+| Edge functions   | déjà dans le repo              | `supabase/functions/`  |
+| Config projet    | déjà dans le repo              | `supabase/config.toml` |
+| Migrations       | déjà dans le repo              | `supabase/migrations/` |
 
 > Le CLI exécute `pg_dump` dans Docker : aucune installation Postgres locale
 > n'est nécessaire.
 
 ## Ce qui n'est PAS exporté
 
-- **Secrets des edge functions** et variables d'environnement du projet
-  (à re-saisir dans le nouveau projet).
+- **Secrets des edge functions** et variables d'environnement du projet (à
+  re-saisir dans le nouveau projet).
 - **Config Auth avancée** côté dashboard (providers OAuth, templates email) —
   déjà partiellement dans `config.toml`, mais les secrets sont à re-saisir.
 
@@ -69,12 +69,12 @@ Le script enchaîne :
 
 ### Pourquoi cette gymnastique sur les triggers
 
-- Supabase interdit `SET session_replication_role = replica` (rôle non
-  superuser → `permission denied`). On désactive donc les triggers `USER`
-  table par table (autorisé au propriétaire).
+- Supabase interdit `SET session_replication_role = replica` (rôle non superuser
+  → `permission denied`). On désactive donc les triggers `USER` table par table
+  (autorisé au propriétaire).
 - Sinon, à l'import, des triggers `AFTER INSERT` se déclencheraient : appels
-  HTTP vers des edge functions (`igdb_webhook_event_to_processor`), compteurs
-  de popularité faussés, double-insertion dans `profiles` via le trigger auth.
+  HTTP vers des edge functions (`igdb_webhook_event_to_processor`), compteurs de
+  popularité faussés, double-insertion dans `profiles` via le trigger auth.
 
 ### Restauration manuelle (sans le script)
 

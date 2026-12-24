@@ -9,12 +9,26 @@ vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 
 vi.mock("@/components/games/GameCard", () => ({
   GameCard: ({ game, quickAdd }: { game: { title: string }; quickAdd?: boolean }) =>
-    React.createElement("div", { "data-testid": "game-card", "data-quick-add": String(quickAdd) }, game.title),
+    React.createElement(
+      "div",
+      { "data-testid": "game-card", "data-quick-add": String(quickAdd) },
+      game.title
+    ),
 }));
 
 vi.mock("@/components/providers/LibraryStatusProvider", () => ({
-  LibraryStatusProvider: ({ gameIds, children }: { gameIds: string[]; children: React.ReactNode }) =>
-    React.createElement("div", { "data-testid": "status-provider", "data-ids": gameIds.join(",") }, children),
+  LibraryStatusProvider: ({
+    gameIds,
+    children,
+  }: {
+    gameIds: string[];
+    children: React.ReactNode;
+  }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "status-provider", "data-ids": gameIds.join(",") },
+      children
+    ),
 }));
 
 const GAME = {

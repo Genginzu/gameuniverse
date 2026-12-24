@@ -24,9 +24,8 @@ function buildChain(table: string, result: { data: unknown; error: unknown }) {
     lastChain.filters.push({ op: "eq", col, value });
     return proxy;
   };
-  proxy.then = (
-    onFulfilled: (v: { data: unknown; error: unknown }) => unknown
-  ) => Promise.resolve(result).then(onFulfilled);
+  proxy.then = (onFulfilled: (v: { data: unknown; error: unknown }) => unknown) =>
+    Promise.resolve(result).then(onFulfilled);
 
   return proxy;
 }
@@ -52,7 +51,12 @@ function makeLiveMatchRow(overrides: Record<string, unknown> = {}) {
     ],
     esport_tournaments: { name: "Worlds", league_name: "Worlds Championship" },
     opponent1: { id: "uuid-team-100", name: "T1", image_url: "https://t1.png", pandascore_id: 100 },
-    opponent2: { id: "uuid-team-200", name: "Gen.G", image_url: "https://geng.png", pandascore_id: 200 },
+    opponent2: {
+      id: "uuid-team-200",
+      name: "Gen.G",
+      image_url: "https://geng.png",
+      pandascore_id: 200,
+    },
     ...overrides,
   };
 }
@@ -133,9 +137,7 @@ describe("esportLiveService (DB-backed)", () => {
   });
 
   it("filters by status='running' on the query", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_matches", { data: [], error: null })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_matches", { data: [], error: null }));
     const { getLiveMatches } = await loadService();
     await getLiveMatches();
     expect(
@@ -156,9 +158,7 @@ describe("esportLiveService (DB-backed)", () => {
   });
 
   it("passes the game filter", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_matches", { data: [], error: null })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_matches", { data: [], error: null }));
     const { getLiveMatches } = await loadService();
     await getLiveMatches({ game: "Valorant" });
     expect(

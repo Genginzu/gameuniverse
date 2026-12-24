@@ -1,15 +1,19 @@
 # graphify reference: query, path, explain
 
-Load this when the user asks a question against an existing graph, or runs `/graphify path` or `/graphify explain`. The core's query stub points here for the full traversal flow. These flows use the `graphify query` CLI when it is available and fall back to an inline NetworkX traversal otherwise.
+Load this when the user asks a question against an existing graph, or runs
+`/graphify path` or `/graphify explain`. The core's query stub points here for
+the full traversal flow. These flows use the `graphify query` CLI when it is
+available and fall back to an inline NetworkX traversal otherwise.
 
 Two traversal modes - choose based on the question:
 
-| Mode | Flag | Best for |
-|------|------|----------|
+| Mode          | Flag     | Best for                                                           |
+| ------------- | -------- | ------------------------------------------------------------------ |
 | BFS (default) | _(none)_ | "What is X connected to?" - broad context, nearest neighbors first |
-| DFS | `--dfs` | "How does X reach Y?" - trace a specific chain or dependency path |
+| DFS           | `--dfs`  | "How does X reach Y?" - trace a specific chain or dependency path  |
 
 First check the graph exists:
+
 ```bash
 $(cat graphify-out/.graphify_python) -c "
 from pathlib import Path
@@ -18,20 +22,25 @@ if not Path('graphify-out/graph.json').exists():
     raise SystemExit(1)
 "
 ```
+
 If it fails, stop and tell the user to run `/graphify <path>` first.
 
 Prefer the CLI when it is installed:
+
 ```bash
 graphify query "QUESTION"
 # or: graphify query "QUESTION" --dfs --budget 3000
 ```
 
-If the CLI is unavailable, load `graphify-out/graph.json` and run the traversal inline:
+If the CLI is unavailable, load `graphify-out/graph.json` and run the traversal
+inline:
 
 1. Find the 1-3 nodes whose label best matches key terms in the question.
 2. Run the appropriate traversal from each starting node.
-3. Read the subgraph - node labels, edge relations, confidence tags, source locations.
-4. Answer using **only** what the graph contains. Quote `source_location` when citing a specific fact.
+3. Read the subgraph - node labels, edge relations, confidence tags, source
+   locations.
+4. Answer using **only** what the graph contains. Quote `source_location` when
+   citing a specific fact.
 5. If the graph lacks enough information, say so - do not hallucinate edges.
 
 ```bash
@@ -121,15 +130,20 @@ print(output)
 "
 ```
 
-Replace `QUESTION` with the user's actual question, `MODE` with `bfs` or `dfs`, and `BUDGET` with the token budget (default `2000`, or whatever `--budget N` specifies). Then answer based on the subgraph output above.
+Replace `QUESTION` with the user's actual question, `MODE` with `bfs` or `dfs`,
+and `BUDGET` with the token budget (default `2000`, or whatever `--budget N`
+specifies). Then answer based on the subgraph output above.
 
-After writing the answer, save it back into the graph so it improves future queries:
+After writing the answer, save it back into the graph so it improves future
+queries:
 
 ```bash
 $(cat graphify-out/.graphify_python) -m graphify save-result --question "QUESTION" --answer "ANSWER" --type query --nodes NODE1 NODE2
 ```
 
-Replace `QUESTION` with the user's verbatim question, `ANSWER` with your full answer text, and the node list with the labels you cited. This closes the feedback loop: the next `--update` will extract this Q&A as a node in the graph.
+Replace `QUESTION` with the user's verbatim question, `ANSWER` with your full
+answer text, and the node list with the labels you cited. This closes the
+feedback loop: the next `--update` will extract this Q&A as a node in the graph.
 
 ---
 
@@ -185,7 +199,8 @@ except nx.NodeNotFound as e:
 "
 ```
 
-Replace `NODE_A` and `NODE_B` with the actual concept names from the user. Then explain the path in plain language - what each hop means, why it's significant.
+Replace `NODE_A` and `NODE_B` with the actual concept names from the user. Then
+explain the path in plain language - what each hop means, why it's significant.
 
 After writing the explanation, save it back:
 
@@ -240,7 +255,9 @@ for neighbor in G.neighbors(nid):
 "
 ```
 
-Replace `NODE_NAME` with the concept the user asked about. Then write a 3-5 sentence explanation of what this node is, what it connects to, and why those connections are significant. Use the source locations as citations.
+Replace `NODE_NAME` with the concept the user asked about. Then write a 3-5
+sentence explanation of what this node is, what it connects to, and why those
+connections are significant. Use the source locations as citations.
 
 After writing the explanation, save it back:
 

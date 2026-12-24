@@ -53,9 +53,19 @@ describe("full-sync page source", () => {
     client.getPlayers.mockResolvedValue([player(1, 10), player(2, 20)]);
     const fake = createFakeEsportDb({ ids: IDS });
 
-    const result = await processEntityPage(supabaseWith(fake), "players", 3, "LoL", new SyncErrorCollector());
+    const result = await processEntityPage(
+      supabaseWith(fake),
+      "players",
+      3,
+      "LoL",
+      new SyncErrorCollector()
+    );
 
-    expect(client.getPlayers).toHaveBeenCalledWith({ page: 3, per_page: 100, "filter[videogame_title]": "LoL" });
+    expect(client.getPlayers).toHaveBeenCalledWith({
+      page: 3,
+      per_page: 100,
+      "filter[videogame_title]": "LoL",
+    });
     expect(result).toEqual({ pageItems: 2, failure: null, synced: 2, errors: 0 });
     expect(callbacks.reconcilePlayerTeamHistory).toHaveBeenCalledWith([
       { playerLocalId: "player-uuid-1", newTeamLocalId: "team-uuid-10" },
@@ -70,7 +80,10 @@ describe("full-sync page source", () => {
     await processEntityPage(supabaseWith(fake), "matches_past", 1, null, new SyncErrorCollector());
 
     expect(callbacks.resolvePredictionsForMatch).toHaveBeenCalledWith(7, 10);
-    expect(fake.rowsFor("esport_matches")[0]).toMatchObject({ pandascore_id: 7, winner_id: "team-uuid-10" });
+    expect(fake.rowsFor("esport_matches")[0]).toMatchObject({
+      pandascore_id: 7,
+      winner_id: "team-uuid-10",
+    });
   });
 
   it("flags a failed fetch without touching the database", async () => {
@@ -92,7 +105,13 @@ describe("full-sync page source", () => {
       errors.add({ type: "team", id: i, phase: "upsert", error: "boom" });
     }
 
-    const result = await processEntityPage(supabaseWith(createFakeEsportDb()), "teams", 9, null, errors);
+    const result = await processEntityPage(
+      supabaseWith(createFakeEsportDb()),
+      "teams",
+      9,
+      null,
+      errors
+    );
 
     expect(result.failure).toBe("rate_limited");
     expect(errors.droppedCount).toBe(6);
@@ -118,8 +137,12 @@ describe("incremental id source", () => {
   });
 
   it("settles predictions for finished matches and records callback failures", async () => {
-    client.getMatchById.mockImplementation(async (id: number) => match(id, { status: "finished", winner_id: 20 }));
-    callbacks.resolvePredictionsForMatch.mockRejectedValue(new Error("/api/internal responded 500"));
+    client.getMatchById.mockImplementation(async (id: number) =>
+      match(id, { status: "finished", winner_id: 20 })
+    );
+    callbacks.resolvePredictionsForMatch.mockRejectedValue(
+      new Error("/api/internal responded 500")
+    );
     const fake = createFakeEsportDb({ ids: IDS });
     const errors = new SyncErrorCollector();
 
@@ -135,7 +158,9 @@ describe("incremental id source", () => {
   it("returns early for an empty id list", async () => {
     const fake = createFakeEsportDb();
 
-    await expect(syncPlayersByIds(supabaseWith(fake), [], new SyncErrorCollector())).resolves.toEqual({
+    await expect(
+      syncPlayersByIds(supabaseWith(fake), [], new SyncErrorCollector())
+    ).resolves.toEqual({
       synced: 0,
       errors: 0,
     });

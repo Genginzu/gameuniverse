@@ -31,22 +31,22 @@ export function MultiplayerCard({ modes }: MultiplayerCardProps) {
 
   return (
     <SpotlightCard className="p-5 md:p-6">
-      <h3 className="mb-4 font-display text-lg">{t("multiplayer")}</h3>
-      <ul className="grid grid-cols-1 gap-3 xs:grid-cols-2">
+      <h3 className="font-display mb-4 text-lg">{t("multiplayer")}</h3>
+      <ul className="xs:grid-cols-2 grid grid-cols-1 gap-3">
         {capabilities.map((capability) => (
           <li
             key={capability.key}
-            className="flex items-center gap-3 rounded-md border border-editorial-line bg-white/[0.03] px-4 py-3"
+            className="border-editorial-line flex items-center gap-3 rounded-md border bg-white/[0.03] px-4 py-3"
           >
             <Icon
               icon={CAPABILITY_ICONS[capability.key]}
-              className="size-5 shrink-0 text-editorial-accent"
+              className="text-editorial-accent size-5 shrink-0"
               aria-hidden
             />
             <span className="min-w-0 text-sm">
               {t(`capabilities.${capability.key}`)}
               {capability.players !== null && (
-                <span className="block text-editorial-muted">
+                <span className="text-editorial-muted block">
                   {t("upToPlayers", { count: capability.players })}
                 </span>
               )}
@@ -55,7 +55,7 @@ export function MultiplayerCard({ modes }: MultiplayerCardProps) {
         ))}
       </ul>
       {platforms.length > 0 && (
-        <p className="mt-4 text-sm text-editorial-muted">
+        <p className="text-editorial-muted mt-4 text-sm">
           {t("multiplayerPlatforms", { platforms: platforms.join(", ") })}
         </p>
       )}

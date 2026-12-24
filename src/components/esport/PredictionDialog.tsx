@@ -38,7 +38,12 @@ interface PredictionDialogProps {
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
-export function PredictionDialog({ open, onOpenChange, tournamentId, tournamentName }: PredictionDialogProps) {
+export function PredictionDialog({
+  open,
+  onOpenChange,
+  tournamentId,
+  tournamentName,
+}: PredictionDialogProps) {
   const t = useTranslations("esport.calendar.prediction");
   const { wallet, mutate: mutateWallet } = useWallet();
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
@@ -104,7 +109,13 @@ export function PredictionDialog({ open, onOpenChange, tournamentId, tournamentN
   const balance = wallet?.balance ?? 0;
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) resetState(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        onOpenChange(v);
+        if (!v) resetState();
+      }}
+    >
       <DialogContent className="editorial-esport border-editorial-line bg-editorial-2 max-h-[90vh] w-[95vw] overflow-y-auto text-white sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
@@ -124,12 +135,18 @@ export function PredictionDialog({ open, onOpenChange, tournamentId, tournamentN
           isLoading ? (
             <div className="space-y-2">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="border-editorial-line h-16 w-full animate-pulse rounded-xl border bg-white/[0.06]" />
+                <div
+                  key={i}
+                  className="border-editorial-line h-16 w-full animate-pulse rounded-xl border bg-white/[0.06]"
+                />
               ))}
             </div>
           ) : matches.length === 0 ? (
             <div className="py-8 text-center">
-              <Icon icon="mdi:calendar-blank" className="text-editorial-muted mx-auto mb-2 size-10" />
+              <Icon
+                icon="mdi:calendar-blank"
+                className="text-editorial-muted mx-auto mb-2 size-10"
+              />
               <p className="text-editorial-muted text-sm">{t("noMatches")}</p>
             </div>
           ) : (
@@ -148,7 +165,12 @@ export function PredictionDialog({ open, onOpenChange, tournamentId, tournamentN
                     </p>
                     {match.beginAt && (
                       <p className="text-editorial-muted text-xs">
-                        {new Date(match.beginAt).toLocaleDateString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                        {new Date(match.beginAt).toLocaleDateString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </p>
                     )}
                   </div>
@@ -160,7 +182,14 @@ export function PredictionDialog({ open, onOpenChange, tournamentId, tournamentN
         ) : (
           /* Step 2: Choose winner + amount */
           <div className="space-y-4">
-            <button type="button" onClick={() => { setSelectedMatch(null); setSelectedWinner(null); }} className="text-editorial-muted hover:text-white flex items-center gap-1 text-sm transition-colors">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMatch(null);
+                setSelectedWinner(null);
+              }}
+              className="text-editorial-muted flex items-center gap-1 text-sm transition-colors hover:text-white"
+            >
               <Icon icon="mdi:arrow-left" className="size-4" />
               {t("back")}
             </button>
@@ -179,7 +208,11 @@ export function PredictionDialog({ open, onOpenChange, tournamentId, tournamentN
                   }`}
                 >
                   {opp.imageUrl ? (
-                    <img src={opp.imageUrl} alt={opp.name} className="size-10 rounded-full object-cover" />
+                    <img
+                      src={opp.imageUrl}
+                      alt={opp.name}
+                      className="size-10 rounded-full object-cover"
+                    />
                   ) : (
                     <div className="flex size-10 items-center justify-center rounded-full bg-white/10">
                       <Icon icon="mdi:account-group" className="text-editorial-muted size-5" />
@@ -192,7 +225,10 @@ export function PredictionDialog({ open, onOpenChange, tournamentId, tournamentN
 
             <div>
               <label className="mb-1 block text-sm font-medium text-white/85">
-                {t("amount")} <span className="text-editorial-muted text-xs">({t("balanceLabel")}: {balance})</span>
+                {t("amount")}{" "}
+                <span className="text-editorial-muted text-xs">
+                  ({t("balanceLabel")}: {balance})
+                </span>
               </label>
               <input
                 type="number"

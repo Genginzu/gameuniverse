@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  computeSuggestionScore,
-  rankSuggestions,
-} from "@/lib/services/backlog/suggestNext";
+import { computeSuggestionScore, rankSuggestions } from "@/lib/services/backlog/suggestNext";
 import type { BacklogGame } from "@/types/backlog";
 
 function makeGame(overrides: Partial<BacklogGame> = {}): BacklogGame {

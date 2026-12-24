@@ -83,7 +83,7 @@ function SubscriptionCard({
   return (
     <Link
       href={`/players/${profile.id}`}
-      className="border-editorial-line bg-editorial-3 group flex items-center gap-3 rounded-md border p-3 text-white transition hover:border-editorial-accent/55"
+      className="border-editorial-line bg-editorial-3 group hover:border-editorial-accent/55 flex items-center gap-3 rounded-md border p-3 text-white transition"
     >
       <div className="bg-editorial-accent/[0.18] text-editorial-accent relative size-10 flex-shrink-0 overflow-hidden rounded-full">
         {profile.avatarUrl ? (

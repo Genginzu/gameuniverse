@@ -20,7 +20,12 @@ describe("createSupabaseSessionStore", () => {
 
     expect(claimed).toBe(true);
     expect(db.callsFor("coaching_sessions", "update")[0]).toEqual([
-      { status: "cancelled", payment_status: "refund_pending", refund_amount: 20, cancelled_by: "u1" },
+      {
+        status: "cancelled",
+        payment_status: "refund_pending",
+        refund_amount: 20,
+        cancelled_by: "u1",
+      },
     ]);
     expect(db.callsFor("coaching_sessions", "eq")).toEqual([
       ["id", "s1"],
@@ -32,14 +37,22 @@ describe("createSupabaseSessionStore", () => {
   it("reports a lost claim when no row matched", async () => {
     db.enqueue("coaching_sessions", { data: null });
     expect(
-      await store.claim("s1", { status: "confirmed", paymentStatus: "pending" }, { paymentStatus: "paid" })
+      await store.claim(
+        "s1",
+        { status: "confirmed", paymentStatus: "pending" },
+        { paymentStatus: "paid" }
+      )
     ).toBe(false);
   });
 
   it("throws on a database error instead of reporting a lost claim", async () => {
     db.enqueue("coaching_sessions", { error: { message: "boom" } });
     await expect(
-      store.claim("s1", { status: "confirmed", paymentStatus: "pending" }, { paymentStatus: "paid" })
+      store.claim(
+        "s1",
+        { status: "confirmed", paymentStatus: "pending" },
+        { paymentStatus: "paid" }
+      )
     ).rejects.toThrow("boom");
   });
 

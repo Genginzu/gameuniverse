@@ -89,9 +89,7 @@ test.describe("Esport — calendar, live, teams, players, results", () => {
       await page.waitForLoadState("domcontentloaded");
 
       const url = page.url();
-      expect(
-        url.includes("/esport/predictions") || url.includes("/auth")
-      ).toBeTruthy();
+      expect(url.includes("/esport/predictions") || url.includes("/auth")).toBeTruthy();
     });
   });
 
@@ -101,9 +99,7 @@ test.describe("Esport — calendar, live, teams, players, results", () => {
       await page.waitForLoadState("domcontentloaded");
 
       const url = page.url();
-      expect(
-        url.includes("/esport/fantasy") || url.includes("/auth")
-      ).toBeTruthy();
+      expect(url.includes("/esport/fantasy") || url.includes("/auth")).toBeTruthy();
     });
   });
 });

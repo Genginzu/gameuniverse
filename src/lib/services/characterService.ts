@@ -79,8 +79,7 @@ export class CharacterService {
   ): Promise<CharactersResponse> {
     const response = await characterServiceInstance.fetchList(options as CharacterFetchOptions);
     const rawResponse = response as unknown as
-      | CharactersResponse
-      | PaginatedResponse<CharacterSummary>;
+      CharactersResponse | PaginatedResponse<CharacterSummary>;
 
     if ("characters" in rawResponse) {
       return rawResponse;

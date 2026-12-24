@@ -4,10 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { translateBodySchema } from "@/lib/validations/admin-translation";
 import { getSourceText, upsertTranslation } from "@/lib/services/translationService";
-import {
-  TRANSLATION_TIMEOUT_MESSAGE,
-  translateFields,
-} from "@/lib/services/aiTranslateService";
+import { TRANSLATION_TIMEOUT_MESSAGE, translateFields } from "@/lib/services/aiTranslateService";
 import { getTranslationModel } from "@/lib/services/translationAiSettingsService";
 import { ENTITY_TABLE_MAP } from "@/types/admin-translations";
 import { logger } from "@/lib/logger";

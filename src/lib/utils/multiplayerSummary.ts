@@ -30,7 +30,11 @@ export function summarizeMultiplayer(modes: GameMultiplayerMode[]): {
 } {
   const any = (pick: (mode: GameMultiplayerMode) => boolean) => modes.some(pick);
   const capabilities: MultiplayerCapability[] = [];
-  const add = (key: MultiplayerCapability["key"], enabled: boolean, players: number | null = null) => {
+  const add = (
+    key: MultiplayerCapability["key"],
+    enabled: boolean,
+    players: number | null = null
+  ) => {
     if (enabled) capabilities.push({ key, players });
   };
 
@@ -43,14 +47,31 @@ export function summarizeMultiplayer(modes: GameMultiplayerMode[]): {
   add("onlineCoop", any((mode) => mode.onlineCoop) || onlineCoopMax !== null, onlineCoopMax);
   add("offlineMax", offlineMax !== null, offlineMax);
   add("offlineCoop", any((mode) => mode.offlineCoop) || offlineCoopMax !== null, offlineCoopMax);
-  add("splitscreen", any((mode) => mode.splitscreen));
-  add("splitscreenOnline", any((mode) => mode.splitscreenOnline));
-  add("lanCoop", any((mode) => mode.lanCoop));
-  add("campaignCoop", any((mode) => mode.campaignCoop));
-  add("dropIn", any((mode) => mode.dropIn));
+  add(
+    "splitscreen",
+    any((mode) => mode.splitscreen)
+  );
+  add(
+    "splitscreenOnline",
+    any((mode) => mode.splitscreenOnline)
+  );
+  add(
+    "lanCoop",
+    any((mode) => mode.lanCoop)
+  );
+  add(
+    "campaignCoop",
+    any((mode) => mode.campaignCoop)
+  );
+  add(
+    "dropIn",
+    any((mode) => mode.dropIn)
+  );
 
   const platforms = [
-    ...new Set(modes.map((mode) => mode.platformName).filter((name): name is string => Boolean(name))),
+    ...new Set(
+      modes.map((mode) => mode.platformName).filter((name): name is string => Boolean(name))
+    ),
   ].sort((a, b) => a.localeCompare(b));
 
   return { capabilities, platforms };

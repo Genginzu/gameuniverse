@@ -75,9 +75,7 @@ describe("HeaderLanguageSwitcher", () => {
 
     it("uses an aria-label that includes the current language name", () => {
       render(<HeaderLanguageSwitcher />);
-      expect(
-        screen.getByRole("button", { name: "Current language: French" })
-      ).toBeDefined();
+      expect(screen.getByRole("button", { name: "Current language: French" })).toBeDefined();
     });
 
     it("has aria-haspopup=listbox and aria-expanded=false initially", () => {
@@ -200,16 +198,22 @@ describe("HeaderLanguageSwitcher", () => {
 
       // After open, French is highlighted (current locale, index 0)
       fireEvent.keyDown(list, { key: "ArrowDown" });
-      let highlighted = screen.getAllByRole("option").find((o) => o.className.includes("is-highlighted"));
+      let highlighted = screen
+        .getAllByRole("option")
+        .find((o) => o.className.includes("is-highlighted"));
       expect(highlighted?.getAttribute("data-locale")).toBe("en");
 
       // Wrap-around to French
       fireEvent.keyDown(list, { key: "ArrowDown" });
-      highlighted = screen.getAllByRole("option").find((o) => o.className.includes("is-highlighted"));
+      highlighted = screen
+        .getAllByRole("option")
+        .find((o) => o.className.includes("is-highlighted"));
       expect(highlighted?.getAttribute("data-locale")).toBe("fr");
 
       fireEvent.keyDown(list, { key: "ArrowUp" });
-      highlighted = screen.getAllByRole("option").find((o) => o.className.includes("is-highlighted"));
+      highlighted = screen
+        .getAllByRole("option")
+        .find((o) => o.className.includes("is-highlighted"));
       expect(highlighted?.getAttribute("data-locale")).toBe("en");
     });
 

@@ -149,7 +149,10 @@ function TeamDetailSkeleton() {
       <div className="mb-4 h-6 w-32 animate-pulse rounded bg-white/[0.06]" />
       <div className="xs:grid-cols-2 grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="border-editorial-line bg-editorial-2 flex items-center gap-3 rounded-xl border p-4">
+          <div
+            key={i}
+            className="border-editorial-line bg-editorial-2 flex items-center gap-3 rounded-xl border p-4"
+          >
             <div className="h-10 w-10 animate-pulse rounded-full bg-white/[0.06]" />
             <div>
               <div className="mb-1 h-4 w-20 animate-pulse rounded bg-white/[0.06]" />

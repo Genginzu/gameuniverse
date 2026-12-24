@@ -12,10 +12,12 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
 
   const supabase = await createRouteHandlerClient();
 
-  let query = untypedTable(supabase, "player_wallets")
-    .select("player_id, balance, total_earned, total_spent, profiles!inner(username, avatar_url)", {
+  let query = untypedTable(supabase, "player_wallets").select(
+    "player_id, balance, total_earned, total_spent, profiles!inner(username, avatar_url)",
+    {
       count: "exact",
-    });
+    }
+  );
 
   if (search) {
     query = query.ilike("profiles.username", `%${search}%`);
@@ -29,17 +31,19 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
     return NextResponse.json({ error: "Failed to fetch wallets" }, { status: 500 });
   }
 
-  const wallets = ((data ?? []) as Record<string, unknown>[]).map((row: Record<string, unknown>) => {
-    const profile = row.profiles as Record<string, unknown> | null;
-    return {
-      playerId: row.player_id,
-      balance: row.balance,
-      totalEarned: row.total_earned,
-      totalSpent: row.total_spent,
-      username: profile?.username ?? null,
-      avatarUrl: profile?.avatar_url ?? null,
-    };
-  });
+  const wallets = ((data ?? []) as Record<string, unknown>[]).map(
+    (row: Record<string, unknown>) => {
+      const profile = row.profiles as Record<string, unknown> | null;
+      return {
+        playerId: row.player_id,
+        balance: row.balance,
+        totalEarned: row.total_earned,
+        totalSpent: row.total_spent,
+        username: profile?.username ?? null,
+        avatarUrl: profile?.avatar_url ?? null,
+      };
+    }
+  );
 
   return NextResponse.json({ wallets, total: count ?? 0 });
 });

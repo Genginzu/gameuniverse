@@ -5,7 +5,11 @@ import type { GameColors } from "@/lib/utils/game-utils";
 import { Icon } from "@iconify/react";
 import { GameColorPreviewHeroInfo } from "./GameColorPreviewHeroInfo";
 
-interface PreviewPriceBadge { storeName: string; price: string; platform: string; }
+interface PreviewPriceBadge {
+  storeName: string;
+  price: string;
+  platform: string;
+}
 
 interface PreviewHeroProps {
   colors: GameColors;
@@ -38,7 +42,16 @@ export function GameColorPreviewHero({
     <div className="relative overflow-hidden" style={{ minHeight: 220 }}>
       {backgroundUrl && (
         <div className="absolute inset-0 z-0">
-          <AppImage src={backgroundUrl} alt="" fill unoptimized className="object-cover object-center" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+          <AppImage
+            src={backgroundUrl}
+            alt=""
+            fill
+            unoptimized
+            className="object-cover object-center"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = "none";
+            }}
+          />
         </div>
       )}
       <div
@@ -58,7 +71,16 @@ export function GameColorPreviewHero({
         <div className="shrink-0">
           {coverUrl ? (
             <div className="relative aspect-3/4 w-24 overflow-hidden rounded-lg border border-slate-700 bg-slate-800/80">
-              <AppImage src={coverUrl} alt="" fill unoptimized className="object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
+              <AppImage
+                src={coverUrl}
+                alt=""
+                fill
+                unoptimized
+                className="object-cover"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = "none";
+                }}
+              />
             </div>
           ) : (
             <div className="flex aspect-3/4 w-24 items-center justify-center rounded-lg border border-dashed border-slate-600 bg-slate-800/50">

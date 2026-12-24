@@ -100,7 +100,7 @@ export function player(id: number, teamId: number | null): PandaScorePlayer {
 
 export function match(
   id: number,
-  overrides: Partial<PandaScoreMatch> & { teamIds?: [number, number] } = {},
+  overrides: Partial<PandaScoreMatch> & { teamIds?: [number, number] } = {}
 ): PandaScoreMatch {
   const [teamA, teamB] = overrides.teamIds ?? [10, 20];
   return {

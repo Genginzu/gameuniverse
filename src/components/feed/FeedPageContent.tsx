@@ -13,9 +13,7 @@ interface FeedPageContentProps {
   locale: string;
 }
 
-export const FeedPageContent = memo(function FeedPageContent({
-  locale,
-}: FeedPageContentProps) {
+export const FeedPageContent = memo(function FeedPageContent({ locale }: FeedPageContentProps) {
   const t = useTranslations("feedPage");
   const {
     events,
@@ -53,29 +51,16 @@ export const FeedPageContent = memo(function FeedPageContent({
     <section className="w-full">
       <EditorialContainer>
         <header className="mb-6">
-          <h1 className="text-2xl font-bold text-white">
-            {t("title")}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--editorial-muted)]">
-            {t("subtitle")}
-          </p>
+          <h1 className="text-2xl font-bold text-white">{t("title")}</h1>
+          <p className="mt-1 text-sm text-[var(--editorial-muted)]">{t("subtitle")}</p>
         </header>
 
         <FeedFilters activeFilter={activeFilter} onFilterChange={setFilter} />
 
-        <div
-          className="editorial-activity"
-          role="feed"
-          aria-busy={isBusy}
-          aria-label={t("title")}
-        >
+        <div className="editorial-activity" role="feed" aria-busy={isBusy} aria-label={t("title")}>
           {isLoading && <FeedSkeleton />}
 
-          {!isLoading && error && (
-            <p className="py-8 text-center text-sm text-red-400">
-              {error}
-            </p>
-          )}
+          {!isLoading && error && <p className="py-8 text-center text-sm text-red-400">{error}</p>}
 
           {!isLoading && !error && events.length === 0 && (
             <FeedEmpty hasFilter={activeFilter !== "all"} />
@@ -126,9 +111,7 @@ function FeedEmpty({ hasFilter }: { hasFilter: boolean }) {
           aria-hidden="true"
         />
       </div>
-      <p className="editorial-activity-empty-text">
-        {hasFilter ? t("emptyFiltered") : t("empty")}
-      </p>
+      <p className="editorial-activity-empty-text">{hasFilter ? t("emptyFiltered") : t("empty")}</p>
     </div>
   );
 }

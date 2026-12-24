@@ -8,7 +8,6 @@ import { useBulkImport, type BulkImportField } from "@/hooks/useBulkImport";
 import { BulkImportGameList } from "@/components/admin/bulk-import/BulkImportGameList";
 import { isBulkFieldAlias } from "@/lib/services/igdb-fields/registry";
 
-
 export default function BulkImportFieldPage() {
   const params = useParams();
   const field = params.field as string;

@@ -49,11 +49,7 @@ export function useGroupInvitations(slug: string, enabled: boolean): UseGroupInv
   return {
     invitations: data?.invitations ?? [],
     isLoading,
-    error: error
-      ? error instanceof Error
-        ? error.message
-        : "Failed to fetch invitations"
-      : null,
+    error: error ? (error instanceof Error ? error.message : "Failed to fetch invitations") : null,
     isInviting,
     inviteError,
     invite,

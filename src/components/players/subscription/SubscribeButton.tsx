@@ -10,7 +10,6 @@ import { useSubscriptionRelationship } from "@/hooks/useSubscriptionRelationship
 const EDITORIAL_OUTLINE =
   "rounded-md border-editorial-line bg-editorial-3 text-white hover:bg-editorial-3 hover:border-editorial-accent/55 hover:text-editorial-accent";
 
-
 interface SubscribeButtonProps {
   targetId: string;
   isAuthenticated: boolean;

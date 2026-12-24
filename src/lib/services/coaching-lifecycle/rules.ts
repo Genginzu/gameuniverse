@@ -21,8 +21,18 @@ interface TransitionRule {
 }
 
 export const TRANSITIONS: Record<SessionAction, TransitionRule> = {
-  confirm: { from: ["requested"], to: "confirmed", roles: ["coach"], notification: "coaching_confirmed" },
-  decline: { from: ["requested"], to: "cancelled", roles: ["coach"], notification: "coaching_declined" },
+  confirm: {
+    from: ["requested"],
+    to: "confirmed",
+    roles: ["coach"],
+    notification: "coaching_confirmed",
+  },
+  decline: {
+    from: ["requested"],
+    to: "cancelled",
+    roles: ["coach"],
+    notification: "coaching_declined",
+  },
   start: {
     from: ["confirmed"],
     to: "in_progress",
@@ -30,7 +40,12 @@ export const TRANSITIONS: Record<SessionAction, TransitionRule> = {
     payment: ["paid"],
     notification: "coaching_started",
   },
-  complete: { from: ["in_progress"], to: "completed", roles: ["coach"], notification: "coaching_completed" },
+  complete: {
+    from: ["in_progress"],
+    to: "completed",
+    roles: ["coach"],
+    notification: "coaching_completed",
+  },
   cancel: {
     from: ["requested", "confirmed"],
     to: "cancelled",

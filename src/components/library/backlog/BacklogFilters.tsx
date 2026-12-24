@@ -38,7 +38,7 @@ export function BacklogFilters({
   return (
     <div className="border-editorial-line bg-editorial-2 flex flex-col gap-4 rounded-2xl border p-5">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
+        <h3 className="text-sm font-semibold tracking-wide text-white uppercase">
           {t("filters.title")}
         </h3>
         {hasActiveFilters && (
@@ -119,7 +119,7 @@ export function BacklogFilters({
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-editorial-muted text-xs uppercase tracking-wide">{label}</span>
+      <span className="text-editorial-muted text-xs tracking-wide uppercase">{label}</span>
       <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
@@ -140,9 +140,7 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={`min-h-9 rounded-full px-3 text-sm transition-colors ${
-        active
-          ? "btn-filled"
-          : "border-editorial-line text-editorial-muted hover:text-white border"
+        active ? "btn-filled" : "border-editorial-line text-editorial-muted border hover:text-white"
       }`}
     >
       {children}

@@ -43,8 +43,14 @@ export function PlayerCollectionDetailView({
   const tActions = useTranslations("collections.actions");
 
   const { collection, stats, isLoading, error, notFound } = useCollectionDetail(playerId, slug);
-  const { updateCollection, deleteCollection, toggleVisibility, addItem, removeItem, updateItemNote } =
-    useCollectionMutations({ playerId });
+  const {
+    updateCollection,
+    deleteCollection,
+    toggleVisibility,
+    addItem,
+    removeItem,
+    updateItemNote,
+  } = useCollectionMutations({ playerId });
 
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddGameDialog, setShowAddGameDialog] = useState(false);
@@ -183,7 +189,7 @@ export function PlayerCollectionDetailView({
 
       <section>
         <KickerLabel>{t("gamesKicker")}</KickerLabel>
-        <h2 className="mt-2 mb-6 font-display text-2xl font-bold tracking-tight text-white">
+        <h2 className="font-display mt-2 mb-6 text-2xl font-bold tracking-tight text-white">
           {t("gamesTitle")}
         </h2>
 

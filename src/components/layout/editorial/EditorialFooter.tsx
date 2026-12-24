@@ -46,7 +46,7 @@ export function EditorialFooter() {
   return (
     <footer
       data-testid="editorial-footer"
-      className="border-t border-editorial-line bg-editorial-2 text-editorial-muted"
+      className="border-editorial-line bg-editorial-2 text-editorial-muted border-t"
     >
       <div className="mx-auto w-full max-w-7xl px-6 py-12 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -54,14 +54,14 @@ export function EditorialFooter() {
           <div className="sm:col-span-2">
             <Link
               href="/"
-              className="inline-flex min-h-[44px] items-center gap-2.5 text-white transition-colors hover:text-editorial-accent"
+              className="hover:text-editorial-accent inline-flex min-h-[44px] items-center gap-2.5 text-white transition-colors"
             >
               <Icon icon="fa:gamepad" className="size-5" aria-hidden />
               <span className="font-display text-lg font-semibold tracking-widest uppercase">
                 Gamers Universe
               </span>
             </Link>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-editorial-muted">
+            <p className="text-editorial-muted mt-3 max-w-sm text-sm leading-relaxed">
               {t("tagline")}
             </p>
           </div>
@@ -73,37 +73,53 @@ export function EditorialFooter() {
         {/* Legal links row — present on every public page */}
         <nav
           aria-label={t("legal")}
-          className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-editorial-line pt-6 text-xs"
+          className="border-editorial-line mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-6 text-xs"
         >
-          <Link href="/mentions-legales" className="text-editorial-muted transition-colors hover:text-editorial-accent">
+          <Link
+            href="/mentions-legales"
+            className="text-editorial-muted hover:text-editorial-accent transition-colors"
+          >
             {t("mentionsLegales")}
           </Link>
-          <Link href="/confidentialite" className="text-editorial-muted transition-colors hover:text-editorial-accent">
+          <Link
+            href="/confidentialite"
+            className="text-editorial-muted hover:text-editorial-accent transition-colors"
+          >
             {t("confidentialite")}
           </Link>
-          <Link href="/cookies" className="text-editorial-muted transition-colors hover:text-editorial-accent">
+          <Link
+            href="/cookies"
+            className="text-editorial-muted hover:text-editorial-accent transition-colors"
+          >
             {t("cookies")}
           </Link>
-          <Link href="/cgv" className="text-editorial-muted transition-colors hover:text-editorial-accent">
+          <Link
+            href="/cgv"
+            className="text-editorial-muted hover:text-editorial-accent transition-colors"
+          >
             {t("cgv")}
           </Link>
-          <Link href="/cgu" className="text-editorial-muted transition-colors hover:text-editorial-accent">
+          <Link
+            href="/cgu"
+            className="text-editorial-muted hover:text-editorial-accent transition-colors"
+          >
             {t("cgu")}
           </Link>
-          <Link href="/cgv#mediation" className="text-editorial-muted transition-colors hover:text-editorial-accent">
+          <Link
+            href="/cgv#mediation"
+            className="text-editorial-muted hover:text-editorial-accent transition-colors"
+          >
             {t("mediation")}
           </Link>
-          <ManageCookiesButton className="text-editorial-muted transition-colors hover:text-editorial-accent" />
+          <ManageCookiesButton className="text-editorial-muted hover:text-editorial-accent transition-colors" />
         </nav>
 
         {/* Bottom bar */}
-        <div className="mt-6 flex flex-col items-center gap-3 border-t border-editorial-line pt-6 sm:flex-row sm:justify-between">
-          <p className="text-xs text-editorial-muted">
-            {t("copyright", { year: currentYear })}
-          </p>
-          <p className="flex items-center gap-1 text-xs text-editorial-muted">
+        <div className="border-editorial-line mt-6 flex flex-col items-center gap-3 border-t pt-6 sm:flex-row sm:justify-between">
+          <p className="text-editorial-muted text-xs">{t("copyright", { year: currentYear })}</p>
+          <p className="text-editorial-muted flex items-center gap-1 text-xs">
             {t("madeWith")}
-            <Icon icon="fa:heart" className="size-3 text-editorial-accent" aria-hidden />
+            <Icon icon="fa:heart" className="text-editorial-accent size-3" aria-hidden />
             {t("forGamers")}
           </p>
         </div>
@@ -131,7 +147,7 @@ function FooterLinkGroup({
           <li key={href}>
             <Link
               href={href}
-              className="group inline-flex min-h-[44px] items-center gap-2 text-sm text-editorial-muted transition-colors hover:text-editorial-accent"
+              className="group text-editorial-muted hover:text-editorial-accent inline-flex min-h-[44px] items-center gap-2 text-sm transition-colors"
             >
               <Icon icon={icon} className="size-3.5" aria-hidden />
               {tNav(labelKey)}

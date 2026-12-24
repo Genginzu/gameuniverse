@@ -31,7 +31,7 @@ export function CharacterPortrait({ src, alt }: CharacterPortraitProps) {
       alt={alt}
       width={360}
       height={480}
-      className={`${fitClass} rounded-3xl [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,#000_15%,#000_85%,transparent),linear-gradient(to_right,transparent,#000_15%,#000_85%,transparent)]`}
+      className={`${fitClass} rounded-3xl [mask-image:linear-gradient(to_bottom,transparent,#000_15%,#000_85%,transparent),linear-gradient(to_right,transparent,#000_15%,#000_85%,transparent)] [mask-composite:intersect]`}
       sizes="(max-width: 768px) 375px, 450px"
       priority
       onLoad={(event) => {

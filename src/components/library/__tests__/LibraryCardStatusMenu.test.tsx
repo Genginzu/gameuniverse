@@ -54,7 +54,9 @@ describe("LibraryCardStatusMenu", () => {
     fireEvent.click(await screen.findByRole("button", { name: "cardTriggerLabel:owned" }));
     fireEvent.click(screen.getByRole("menuitemradio", { name: "playing" }));
 
-    expect(await screen.findByRole("button", { name: "cardTriggerLabel:playing" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "cardTriggerLabel:playing" })
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(mockFetch).toHaveBeenCalledWith("/api/library/g1", {
         method: "PATCH",
@@ -103,7 +105,8 @@ describe("LibraryCardStatusMenu", () => {
           jsonResponse({
             averages: { hastily: null, normally: null, completely: null },
             count: 0,
-            userPlaytime: init?.method === "POST" ? { hastily: null, normally: 20, completely: null } : null,
+            userPlaytime:
+              init?.method === "POST" ? { hastily: null, normally: 20, completely: null } : null,
             contributors: [],
           })
         );
@@ -124,7 +127,11 @@ describe("LibraryCardStatusMenu", () => {
     expect(mockFetch).toHaveBeenCalledWith("/api/games/hades/playtime", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ playTimeHastily: null, playTimeNormally: 20, playTimeCompletely: null }),
+      body: JSON.stringify({
+        playTimeHastily: null,
+        playTimeNormally: 20,
+        playTimeCompletely: null,
+      }),
     });
   });
 

@@ -1,9 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  createTranslator,
-  type AbstractIntlMessages,
-  type RichTranslationValues,
-} from "next-intl";
+import { createTranslator, type AbstractIntlMessages, type RichTranslationValues } from "next-intl";
 
 /**
  * Legal page texts live in `src/messages/legal/<locale>.json`, outside the

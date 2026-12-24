@@ -1,13 +1,13 @@
 # Webhooks IGDB
 
-Système de réception et traitement des webhooks IGDB pour maintenir les
-données du site synchronisées avec la base IGDB.
+Système de réception et traitement des webhooks IGDB pour maintenir les données
+du site synchronisées avec la base IGDB.
 
 ## Architecture
 
-L'ensemble du flux webhook est hébergé sur **Supabase Edge Functions** ;
-Vercel ne reçoit plus aucun trafic webhook. Cela évite la consommation
-massive de l'enveloppe Vercel par les ~7 000 events IGDB quotidiens.
+L'ensemble du flux webhook est hébergé sur **Supabase Edge Functions** ; Vercel
+ne reçoit plus aucun trafic webhook. Cela évite la consommation massive de
+l'enveloppe Vercel par les ~7 000 events IGDB quotidiens.
 
 ```
                  IGDB
@@ -42,21 +42,22 @@ massive de l'enveloppe Vercel par les ~7 000 events IGDB quotidiens.
 ```
 
 L'admin Vercel garde uniquement :
+
 - l'UI de consultation des events et registrations
 - les routes API admin (listing, diff, apply manuel)
 - la route registrations qui CRUD côté IGDB
 
-L'**apply manuel** (depuis la page admin diff) délègue désormais à la
-fonction `igdb-processor` avec `force=true` au lieu d'exécuter le
-diff applier localement.
+L'**apply manuel** (depuis la page admin diff) délègue désormais à la fonction
+`igdb-processor` avec `force=true` au lieu d'exécuter le diff applier
+localement.
 
 ## Comportement par type d'événement
 
-| Événement                      | Games                                        | Characters     | Popularity primitives |
-| ------------------------------ | -------------------------------------------- | -------------- | --------------------- |
-| `create`                       | Auto-import via GameImportService            | Log uniquement | Refresh popularity    |
-| `update`                       | Diff applier (respect des overrides admin)   | Log uniquement | Refresh popularity    |
-| `delete`                       | Cascade delete                               | Log uniquement | Refresh popularity    |
+| Événement | Games                                      | Characters     | Popularity primitives |
+| --------- | ------------------------------------------ | -------------- | --------------------- |
+| `create`  | Auto-import via GameImportService          | Log uniquement | Refresh popularity    |
+| `update`  | Diff applier (respect des overrides admin) | Log uniquement | Refresh popularity    |
+| `delete`  | Cascade delete                             | Log uniquement | Refresh popularity    |
 
 ## Structure du code
 
@@ -124,19 +125,19 @@ copie portée en Deno qui vit en parallèle. Les anciens `igdbWebhookService` et
 
 ## Différences entre la version Edge et la version Vercel
 
-| Comportement                  | Vercel (avant)              | Edge Function (après)       |
-| ----------------------------- | --------------------------- | --------------------------- |
-| Réception webhook IGDB        | `/api/webhooks/igdb`        | `/functions/v1/igdb-webhook` |
-| Insertion + traitement        | Synchrone dans la même req. | Insert puis Database Webhook|
-| Couleurs des covers (Jimp)    | Extraites à l'import        | **Non** (best-effort skip)  |
-| Retour `GameDetails` complet  | Oui (refetch via API)       | Non (juste {gameId, slug})  |
-| Apply manuel admin            | Code local                  | Délègue à `igdb-processor`  |
+| Comportement                 | Vercel (avant)              | Edge Function (après)        |
+| ---------------------------- | --------------------------- | ---------------------------- |
+| Réception webhook IGDB       | `/api/webhooks/igdb`        | `/functions/v1/igdb-webhook` |
+| Insertion + traitement       | Synchrone dans la même req. | Insert puis Database Webhook |
+| Couleurs des covers (Jimp)   | Extraites à l'import        | **Non** (best-effort skip)   |
+| Retour `GameDetails` complet | Oui (refetch via API)       | Non (juste {gameId, slug})   |
+| Apply manuel admin           | Code local                  | Délègue à `igdb-processor`   |
 
-Les couleurs (`background_color`, `accent_color`, `label_color`,
-`text_color`) sont volontairement non extraites côté Edge Function pour
-éviter de charger Jimp (lib lourde) à chaque cold start. Les jeux
-auto-importés via webhook ont ces colonnes à `null` ; un admin peut les
-regénérer plus tard via les outils de bulk-import côté Vercel.
+Les couleurs (`background_color`, `accent_color`, `label_color`, `text_color`)
+sont volontairement non extraites côté Edge Function pour éviter de charger Jimp
+(lib lourde) à chaque cold start. Les jeux auto-importés via webhook ont ces
+colonnes à `null` ; un admin peut les regénérer plus tard via les outils de
+bulk-import côté Vercel.
 
 ## Configuration
 
@@ -171,16 +172,16 @@ supabase secrets set IGDB_CLIENT_SECRET=...
 ### Configuration du Database Webhook (déclenchement du processor)
 
 Le déclenchement de `igdb-processor` à chaque INSERT/UPDATE dans
-`igdb_webhook_events` se fait via les **Database Webhooks** intégrés à
-Supabase, configurés depuis le dashboard.
+`igdb_webhook_events` se fait via les **Database Webhooks** intégrés à Supabase,
+configurés depuis le dashboard.
 
 > ℹ️ L'approche initiale était un trigger Postgres custom appelant
-> `pg_net.http_post(...)` avec la service role key stockée dans des
-> GUCs `app.settings.*`. Cette approche **ne fonctionne pas sur Supabase
-> managed** car la commande `ALTER DATABASE postgres SET app.settings.*`
-> requiert des droits superuser que Supabase n'expose pas (erreur
-> `42501: permission denied`). Les Database Webhooks UI résolvent cela
-> en utilisant le service role en interne.
+> `pg_net.http_post(...)` avec la service role key stockée dans des GUCs
+> `app.settings.*`. Cette approche **ne fonctionne pas sur Supabase managed**
+> car la commande `ALTER DATABASE postgres SET app.settings.*` requiert des
+> droits superuser que Supabase n'expose pas (erreur
+> `42501: permission denied`). Les Database Webhooks UI résolvent cela en
+> utilisant le service role en interne.
 
 **Procédure** (à faire **après** le déploiement des Edge Functions, sinon
 `igdb-processor` n'apparaîtra pas dans la liste de fonctions) :
@@ -190,16 +191,15 @@ Supabase, configurés depuis le dashboard.
    - **Name** : `igdb_webhook_event_to_processor`
    - **Table** : `public.igdb_webhook_events`
    - **Events** : ☑ Insert ☑ Update
-   - **Type** : *Supabase Edge Functions*
+   - **Type** : _Supabase Edge Functions_
    - **Edge Function** : `igdb-processor`
    - **HTTP Method** : POST
    - **HTTP Headers** : `Content-Type: application/json`
 3. Sauvegarder.
 
-Le webhook s'exécute sur **tous** les inserts/updates de la table.
-Le filtrage `status='received'` est fait dans le code du processor :
-si l'event a déjà été processé ou est en `failed`, le router le détecte
-et ne fait rien.
+Le webhook s'exécute sur **tous** les inserts/updates de la table. Le filtrage
+`status='received'` est fait dans le code du processor : si l'event a déjà été
+processé ou est en `failed`, le router le détecte et ne fait rien.
 
 Le body envoyé par le Database Webhook Supabase a la forme :
 
@@ -275,14 +275,13 @@ Inchangée par rapport à l'ancienne architecture :
 
 ## Interface admin
 
-Accessible via **Admin > IGDB > Webhooks**, inchangée par rapport à
-l'ancienne architecture. Trois onglets :
+Accessible via **Admin > IGDB > Webhooks**, inchangée par rapport à l'ancienne
+architecture. Trois onglets :
 
 1. **Événements Jeux** — historique filtrable des events sur les jeux
 2. **Événements Personnages** — idem pour les personnages
-3. **Gestion des webhooks** — enregistrer/supprimer des webhooks auprès
-   d'IGDB ; les nouvelles registrations pointent automatiquement vers
-   l'Edge Function
+3. **Gestion des webhooks** — enregistrer/supprimer des webhooks auprès d'IGDB ;
+   les nouvelles registrations pointent automatiquement vers l'Edge Function
 
 Les événements se rafraîchissent toutes les 30 secondes (SWR).
 
@@ -291,6 +290,7 @@ Les événements se rafraîchissent toutes les 30 secondes (SWR).
 ### Aucun event ne se traite (status reste à `received`)
 
 Vérifier que :
+
 - Le Database Webhook est bien configuré dans **Database → Webhooks**
 - L'Edge Function `igdb-processor` est déployée et accessible
 - Les logs du Database Webhook (Database → Webhooks → cliquer sur le hook)
@@ -298,22 +298,23 @@ Vérifier que :
 
 ### IGDB renvoie 401 lors de l'enregistrement d'un webhook
 
-Vérifier `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` côté Vercel et que le
-token Twitch n'est pas en cache stale (la route `POST registrations`
-appelle `IGDBService.clearTokenCache()` avant l'enregistrement).
+Vérifier `IGDB_CLIENT_ID` / `IGDB_CLIENT_SECRET` côté Vercel et que le token
+Twitch n'est pas en cache stale (la route `POST registrations` appelle
+`IGDBService.clearTokenCache()` avant l'enregistrement).
 
 ### Un event reste en `failed`
 
 Consulter le `error_message` dans la table. Causes fréquentes :
+
 - IGDB renvoie un payload incomplet (sub-entity non expandée) → réessayer
 - Conflit FK (genre/company/platform supprimés en local) → corriger en DB
 - L'admin peut relancer via la page diff (force=true)
 
 ### Erreur `42501: permission denied to set parameter "app.settings.*"`
 
-C'est l'erreur qui a fait basculer du trigger Postgres custom vers les
-Database Webhooks UI. Si tu rencontres cette erreur, c'est que tu
-essaies d'appliquer une vieille version de la migration
-`20260508000002_igdb_webhook_processor_trigger.sql`. La version
-actuelle de cette migration est un simple cleanup (DROP IF EXISTS) qui
-n'a pas besoin de droits superuser.
+C'est l'erreur qui a fait basculer du trigger Postgres custom vers les Database
+Webhooks UI. Si tu rencontres cette erreur, c'est que tu essaies d'appliquer une
+vieille version de la migration
+`20260508000002_igdb_webhook_processor_trigger.sql`. La version actuelle de
+cette migration est un simple cleanup (DROP IF EXISTS) qui n'a pas besoin de
+droits superuser.

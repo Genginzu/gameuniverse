@@ -54,10 +54,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function request<T>(
-  path: string,
-  params?: PandaScoreListParams,
-): Promise<T> {
+async function request<T>(path: string, params?: PandaScoreListParams): Promise<T> {
   const url = buildUrl(path, params);
   const headers = {
     Authorization: `Bearer ${getApiKey()}`,
@@ -90,16 +87,9 @@ async function request<T>(
 
     if (response.ok) return response.json() as Promise<T>;
 
-    if (
-      (response.status === 429 || response.status === 500) &&
-      attempt < RETRY_DELAYS.length
-    ) {
-      const retryAfter =
-        parseInt(response.headers.get("retry-after") ?? "0", 10) * 1000;
-      const delay =
-        response.status === 429 && retryAfter > 0
-          ? retryAfter
-          : RETRY_DELAYS[attempt];
+    if ((response.status === 429 || response.status === 500) && attempt < RETRY_DELAYS.length) {
+      const retryAfter = parseInt(response.headers.get("retry-after") ?? "0", 10) * 1000;
+      const delay = response.status === 429 && retryAfter > 0 ? retryAfter : RETRY_DELAYS[attempt];
       logger.warn("PandaScore retry", {
         status: response.status,
         path,

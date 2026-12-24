@@ -38,9 +38,7 @@ interface MembershipRow {
  *
  * @param pandascoreId Player's PandaScore numeric ID.
  */
-export async function getPlayerTeamHistory(
-  pandascoreId: number
-): Promise<PlayerTeamMembership[]> {
+export async function getPlayerTeamHistory(pandascoreId: number): Promise<PlayerTeamMembership[]> {
   const cacheKey = `esport-player-team-history:${pandascoreId}`;
   const cached = cache.get<PlayerTeamMembership[]>(cacheKey);
   if (cached) return cached;

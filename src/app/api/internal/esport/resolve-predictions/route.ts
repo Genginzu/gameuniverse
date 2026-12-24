@@ -34,27 +34,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  if (
-    typeof body.matchPandaId !== "number" ||
-    typeof body.winnerPandaId !== "number"
-  ) {
+  if (typeof body.matchPandaId !== "number" || typeof body.winnerPandaId !== "number") {
     return NextResponse.json(
       { error: "Invalid body: matchPandaId and winnerPandaId required" },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
   try {
-    const resolved = await resolvePredictionsForMatch(
-      body.matchPandaId,
-      body.winnerPandaId,
-    );
+    const resolved = await resolvePredictionsForMatch(body.matchPandaId, body.winnerPandaId);
     return NextResponse.json({ ok: true, resolved });
   } catch (error) {
     logger.error("resolve-predictions callback failed", { error });
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Unknown error" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

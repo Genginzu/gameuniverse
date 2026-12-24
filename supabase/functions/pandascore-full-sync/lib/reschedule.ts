@@ -14,9 +14,7 @@
 
 import { logger } from "../../_shared/logger.ts";
 
-declare const EdgeRuntime:
-  | { waitUntil(promise: Promise<unknown>): void }
-  | undefined;
+declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
 function getSelfUrl(): string | null {
   const supabaseUrl = Deno.env.get("SUPABASE_URL");

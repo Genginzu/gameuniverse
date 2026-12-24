@@ -23,7 +23,11 @@ interface SlugFilter {
 }
 
 const THEMES: SlugFilter = { refTable: "themes", linkTable: "game_themes", fkColumn: "theme_id" };
-const GAME_MODES: SlugFilter = { refTable: "game_modes", linkTable: "game_game_modes", fkColumn: "game_mode_id" };
+const GAME_MODES: SlugFilter = {
+  refTable: "game_modes",
+  linkTable: "game_game_modes",
+  fkColumn: "game_mode_id",
+};
 const PERSPECTIVES: SlugFilter = {
   refTable: "player_perspectives",
   linkTable: "game_player_perspectives",
@@ -41,8 +45,9 @@ const FRANCHISES: SlugFilter = {
 };
 const SERIES: SlugFilter = { refTable: "series", linkTable: "game_series", fkColumn: "series_id" };
 
-const unique = (ids: Array<string | null | undefined>) =>
-  [...new Set(ids.filter((id): id is string => typeof id === "string"))];
+const unique = (ids: Array<string | null | undefined>) => [
+  ...new Set(ids.filter((id): id is string => typeof id === "string")),
+];
 
 function narrow(current: string[] | null, next: string[]): string[] {
   if (current === null) return next;
@@ -63,7 +68,9 @@ async function gameIdsLinkedTo(supabase: SupabaseClient, filter: SlugFilter, ref
 
 /** Games linked to any reference row (theme, engine…) whose slug is listed. */
 async function gameIdsForSlugs(supabase: SupabaseClient, filter: SlugFilter, slugs: string[]) {
-  const { data, error } = await untypedTable(supabase, filter.refTable).select("id").in("slug", slugs);
+  const { data, error } = await untypedTable(supabase, filter.refTable)
+    .select("id")
+    .in("slug", slugs);
   if (error) throw new Error(`${filter.refTable}: ${error.message}`);
   const refIds = unique(((data ?? []) as Array<{ id?: string }>).map((row) => row.id));
   return gameIdsLinkedTo(supabase, filter, refIds);
@@ -105,7 +112,10 @@ async function searchGameIds(supabase: SupabaseClient, search: string) {
 }
 
 async function platformGameIds(supabase: SupabaseClient, platforms: string[]) {
-  const { data: platformRows } = await supabase.from("platforms").select("id").in("slug", platforms);
+  const { data: platformRows } = await supabase
+    .from("platforms")
+    .select("id")
+    .in("slug", platforms);
   // Unknown platform slugs are ignored rather than emptying the listing.
   if (!platformRows || platformRows.length === 0) return null;
   const { data: gpRows } = await supabase
@@ -125,7 +135,10 @@ async function genreGameIds(supabase: SupabaseClient, genres: string[]) {
     .in("name", genres);
   const genreIds = unique((genreRows ?? []).map((g) => g.genre_id));
   if (genreIds.length === 0) return [];
-  const { data: ggRows } = await supabase.from("game_genres").select("game_id").in("genre_id", genreIds);
+  const { data: ggRows } = await supabase
+    .from("game_genres")
+    .select("game_id")
+    .in("genre_id", genreIds);
   return unique(ggRows?.map((r: { game_id: string }) => r.game_id) ?? []);
 }
 

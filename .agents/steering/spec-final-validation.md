@@ -16,8 +16,8 @@ validation complète de l'application.
 
 ### 1. Suppression des tests obsolètes
 
-Avant d'exécuter les tests, **identifier et supprimer** les anciens tests qui
-ne servent plus :
+Avant d'exécuter les tests, **identifier et supprimer** les anciens tests qui ne
+servent plus :
 
 - Tests dont le fichier source a été supprimé ou déplacé
 - Tests qui couvrent du code retiré pendant la spec
@@ -96,8 +96,7 @@ Ajouter ces tâches à la fin du fichier `tasks.md` :
 - [ ] Identifier les fichiers source modifiés/supprimés par la spec
 - [ ] Supprimer les fichiers de test correspondants devenus inutiles
       (`test/unit/...`, `test/integration/...`, `test/scripts/...`)
-- [ ] Supprimer les `it()` / `describe()` individuels qui ciblent du code
-      retiré
+- [ ] Supprimer les `it()` / `describe()` individuels qui ciblent du code retiré
 - [ ] Supprimer les mocks/fixtures orphelins
 - [ ] Vérifier qu'aucun import cassé ne reste
 

@@ -14,7 +14,7 @@ import type { WebhookEventStatus } from "../../_shared/igdb-types.ts";
 export async function updateEventStatus(
   eventId: string,
   status: WebhookEventStatus,
-  errorMessage?: string,
+  errorMessage?: string
 ): Promise<void> {
   const supabase = getSupabaseAdmin();
   const update: Record<string, unknown> = { status };
@@ -31,15 +31,10 @@ export async function updateEventStatus(
 
 export async function linkEventToGameId(eventId: string, gameId: string): Promise<void> {
   const supabase = getSupabaseAdmin();
-  await untypedTable(supabase, "igdb_webhook_events")
-    .update({ game_id: gameId })
-    .eq("id", eventId);
+  await untypedTable(supabase, "igdb_webhook_events").update({ game_id: gameId }).eq("id", eventId);
 }
 
-export async function linkEventToCharacterId(
-  eventId: string,
-  characterId: string,
-): Promise<void> {
+export async function linkEventToCharacterId(eventId: string, characterId: string): Promise<void> {
   const supabase = getSupabaseAdmin();
   await untypedTable(supabase, "igdb_webhook_events")
     .update({ character_id: characterId })

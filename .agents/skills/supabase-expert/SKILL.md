@@ -3,8 +3,8 @@ name: supabase-expert
 description:
   Supabase patterns for this project — three distinct clients (browser, server,
   admin/service-role), SWR→API-route→Supabase data flow, RLS-aware migrations,
-  RPC calls with `p_` prefix, and auth via `defineRoute`. Activate when
-  working on `src/lib/supabase*.ts`, `src/app/api/**`, `supabase/migrations/**`,
+  RPC calls with `p_` prefix, and auth via `defineRoute`. Activate when working
+  on `src/lib/supabase*.ts`, `src/app/api/**`, `supabase/migrations/**`,
   database types, auth, or RLS.
 ---
 
@@ -79,8 +79,10 @@ Parameters must be prefixed `p_`.
 - `IF NOT EXISTS` / `IF EXISTS` for idempotence
 - `COMMENT ON TABLE/COLUMN` for documentation
 - RLS enabled on every table
-- Policies scoped to the owner / role; no `USING (true)` on writes, never read `user_metadata`
-- No automatic grants since `20261018000017`: `GRANT` client access explicitly (see `.agents/steering/database.md`)
+- Policies scoped to the owner / role; no `USING (true)` on writes, never read
+  `user_metadata`
+- No automatic grants since `20261018000017`: `GRANT` client access explicitly
+  (see `.agents/steering/database.md`)
 - UUID PK with `gen_random_uuid()`
 - `created_at` / `updated_at` with `DEFAULT NOW()`
 - **Never** put migration SQL in `scripts/` or `src/`. See

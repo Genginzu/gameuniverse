@@ -14,7 +14,6 @@ import type { LibraryStatusResponse, QuickAction, QuickAddCallbacks } from "@/ty
 // Seeded in batch by LibraryStatusProvider and revalidated after each toggle.
 const STATUS_OPTIONS = { revalidateIfStale: false, revalidateOnFocus: false };
 
-
 /**
  * Quick "library" and "wishlist" toggles of a game card. A game is either
  * owned (in the library), wished, or neither: each button moves it between
@@ -44,7 +43,12 @@ export function useQuickAddToLibrary(
 
   // `adds`: the action puts the game in `action`'s list (vs taking it out).
   const run = useCallback(
-    async (action: QuickAction, adds: boolean, request: () => Promise<unknown>, errorKey: string) => {
+    async (
+      action: QuickAction,
+      adds: boolean,
+      request: () => Promise<unknown>,
+      errorKey: string
+    ) => {
       setPending(action);
       if (adds) onAdd?.(action);
       try {

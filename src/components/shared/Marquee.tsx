@@ -17,19 +17,12 @@ interface MarqueeProps {
   gapClassName?: string;
 }
 
-export function Marquee({
-  children,
-  className = "",
-  gapClassName = "gap-16",
-}: MarqueeProps) {
+export function Marquee({ children, className = "", gapClassName = "gap-16" }: MarqueeProps) {
   return (
     <div className={`overflow-hidden ${className}`.trim()}>
       <div className="marquee">
         <div className={`flex shrink-0 items-center ${gapClassName}`.trim()}>{children}</div>
-        <div
-          aria-hidden
-          className={`flex shrink-0 items-center ${gapClassName}`.trim()}
-        >
+        <div aria-hidden className={`flex shrink-0 items-center ${gapClassName}`.trim()}>
           {children}
         </div>
       </div>

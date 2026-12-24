@@ -13,7 +13,10 @@ const inputClass =
   "focus:border-primary focus:ring-primary min-h-11 w-full rounded-lg border border-gray-200 bg-white/60 px-3 text-base text-gray-900 focus:ring-1 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800/60 dark:text-white";
 
 /** Official site, stores and community links of a game (IGDB `websites`). */
-export function WebsitesEditor({ form, isIgdbField }: Pick<GameFormTabProps, "form" | "isIgdbField">) {
+export function WebsitesEditor({
+  form,
+  isIgdbField,
+}: Pick<GameFormTabProps, "form" | "isIgdbField">) {
   const t = useTranslations("admin.games.form.metadata");
   const tLabels = useTranslations("igdbMetadata");
   const { fields, append, remove } = useFieldArray({ control: form.control, name: "websites" });
@@ -24,7 +27,9 @@ export function WebsitesEditor({ form, isIgdbField }: Pick<GameFormTabProps, "fo
       <legend className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-200">
         {t("websitesTitle")}
         <span className="font-normal text-gray-400">({fields.length})</span>
-        {isIgdbField && <IgdbFieldIndicator fieldName="websites" isIgdbField={isIgdbField("websites")} />}
+        {isIgdbField && (
+          <IgdbFieldIndicator fieldName="websites" isIgdbField={isIgdbField("websites")} />
+        )}
       </legend>
       <ul className="space-y-3">
         {fields.map((field, index) => {
@@ -35,7 +40,11 @@ export function WebsitesEditor({ form, isIgdbField }: Pick<GameFormTabProps, "fo
               className="grid grid-cols-1 gap-2 rounded-xl border border-gray-200/60 bg-white/40 p-3 backdrop-blur-xl md:grid-cols-[12rem_1fr_auto_auto] md:items-center dark:border-gray-700/50 dark:bg-gray-800/40"
             >
               <div className="flex items-center gap-2">
-                <Icon icon={websiteIcon(typeId ?? null)} className="h-5 w-5 shrink-0 text-gray-400" aria-hidden />
+                <Icon
+                  icon={websiteIcon(typeId ?? null)}
+                  className="h-5 w-5 shrink-0 text-gray-400"
+                  aria-hidden
+                />
                 <select
                   {...form.register(`websites.${index}.type_id`, {
                     setValueAs: (value) => (value === "" || value === null ? null : Number(value)),
@@ -64,7 +73,11 @@ export function WebsitesEditor({ form, isIgdbField }: Pick<GameFormTabProps, "fo
                 )}
               </div>
               <label className="flex min-h-11 items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
-                <input type="checkbox" {...form.register(`websites.${index}.trusted`)} className="h-4 w-4" />
+                <input
+                  type="checkbox"
+                  {...form.register(`websites.${index}.trusted`)}
+                  className="h-4 w-4"
+                />
                 {t("websiteTrusted")}
               </label>
               <button

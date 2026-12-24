@@ -249,7 +249,10 @@ function PlatformsSkeleton() {
   return (
     <div className="space-y-2">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="border-editorial-line h-14 animate-pulse rounded-md border bg-white/[0.06]" />
+        <div
+          key={i}
+          className="border-editorial-line h-14 animate-pulse rounded-md border bg-white/[0.06]"
+        />
       ))}
     </div>
   );

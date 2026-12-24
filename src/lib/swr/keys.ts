@@ -16,7 +16,8 @@ export const LIBRARY_RELATED_KEYS: KeyFilter[] = [
   keyStartsWith(`${LIBRARY_LIST_KEY}?`),
   keyEquals(LIBRARY_STATS_KEY),
   keyEquals(BACKLOG_KEY),
-  (key) => typeof key === "string" && key.startsWith("/api/games?") && key.includes("inLibrary=true"),
+  (key) =>
+    typeof key === "string" && key.startsWith("/api/games?") && key.includes("inLibrary=true"),
   // Library games are excluded from recommendations and weight the profile.
   keyStartsWith("/api/recommendations/personal"),
 ];
@@ -34,7 +35,8 @@ export function gameRecommendationsKey(slug: string, locale: string): string {
 /** Keys made stale when a recommendation is dismissed or restored. */
 export const RECOMMENDATION_RELATED_KEYS: KeyFilter[] = [
   keyStartsWith("/api/recommendations/personal"),
-  (key) => typeof key === "string" && key.startsWith("/api/games/") && key.includes("/recommendations"),
+  (key) =>
+    typeof key === "string" && key.startsWith("/api/games/") && key.includes("/recommendations"),
 ];
 
 // Character favorites -----------------------------------------------------

@@ -34,7 +34,9 @@ export function GroupInvitationsList({ invitations }: GroupInvitationsListProps)
             <Icon icon="lucide:mail" className="text-editorial-muted h-4 w-4" aria-hidden="true" />
             <div>
               <p className="text-sm font-medium text-white">
-                {invitation.invitedPlayer?.username ?? invitation.invitedEmail ?? t("unknownTarget")}
+                {invitation.invitedPlayer?.username ??
+                  invitation.invitedEmail ??
+                  t("unknownTarget")}
               </p>
               <p className="text-editorial-muted text-xs">
                 {new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(

@@ -28,8 +28,18 @@ export function EsportPlayersList() {
 
   return (
     <div className="space-y-4">
-      <AdminSearchBar currentSearch={search} onSearch={(q) => { setSearch(q); setPage(1); }} placeholder={t("players.searchPlaceholder")} buttonLabel={t("search")} />
-      <p className="text-sm text-gray-500 dark:text-gray-400">{t("totalCount", { count: total })}</p>
+      <AdminSearchBar
+        currentSearch={search}
+        onSearch={(q) => {
+          setSearch(q);
+          setPage(1);
+        }}
+        placeholder={t("players.searchPlaceholder")}
+        buttonLabel={t("search")}
+      />
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        {t("totalCount", { count: total })}
+      </p>
 
       {items.length === 0 ? (
         <div className="glass-card flex flex-col items-center justify-center rounded-2xl p-8 text-center">
@@ -42,13 +52,32 @@ export function EsportPlayersList() {
             {items.map((player) => (
               <div key={player.id} className="glass-card flex items-center gap-3 rounded-2xl p-3">
                 <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
-                  {player.image_url ? <img src={player.image_url} alt={player.name} className="size-full object-cover" /> : <div className="flex size-full items-center justify-center"><Icon icon="mdi:account" className="size-4 text-gray-400" /></div>}
+                  {player.image_url ? (
+                    <img
+                      src={player.image_url}
+                      alt={player.name}
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-full items-center justify-center">
+                      <Icon icon="mdi:account" className="size-4 text-gray-400" />
+                    </div>
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-gray-900 dark:text-white">{player.name}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{player.role ?? "—"} · {player.team_name ?? "—"} · {player.game}</p>
+                  <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                    {player.name}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {player.role ?? "—"} · {player.team_name ?? "—"} · {player.game}
+                  </p>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => handleDelete(player.id, player.name)} className="shrink-0 text-red-500">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleDelete(player.id, player.name)}
+                  className="shrink-0 text-red-500"
+                >
                   <Icon icon="mdi:delete" className="size-4" />
                 </Button>
               </div>
@@ -59,9 +88,16 @@ export function EsportPlayersList() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
                 <tr>
-                  {(["name", "role", "team", "nationality", "game", "actions"] as const).map((col) => (
-                    <th key={col} className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300">{t(`players.${col}`)}</th>
-                  ))}
+                  {(["name", "role", "team", "nationality", "game", "actions"] as const).map(
+                    (col) => (
+                      <th
+                        key={col}
+                        className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                      >
+                        {t(`players.${col}`)}
+                      </th>
+                    )
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
@@ -70,17 +106,36 @@ export function EsportPlayersList() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="size-8 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
-                          {player.image_url ? <img src={player.image_url} alt="" className="size-full object-cover" /> : <div className="flex size-full items-center justify-center"><Icon icon="mdi:account" className="size-3 text-gray-400" /></div>}
+                          {player.image_url ? (
+                            <img src={player.image_url} alt="" className="size-full object-cover" />
+                          ) : (
+                            <div className="flex size-full items-center justify-center">
+                              <Icon icon="mdi:account" className="size-3 text-gray-400" />
+                            </div>
+                          )}
                         </div>
-                        <span className="font-medium text-gray-900 dark:text-white">{player.name}</span>
+                        <span className="font-medium text-gray-900 dark:text-white">
+                          {player.name}
+                        </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{player.role ?? "—"}</td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{player.team_name ?? "—"}</td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{player.nationality ?? "—"}</td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                      {player.role ?? "—"}
+                    </td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                      {player.team_name ?? "—"}
+                    </td>
+                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                      {player.nationality ?? "—"}
+                    </td>
                     <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{player.game}</td>
                     <td className="px-4 py-3">
-                      <Button variant="ghost" size="sm" onClick={() => handleDelete(player.id, player.name)} className="text-red-600 hover:text-red-700 dark:text-red-400">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(player.id, player.name)}
+                        className="text-red-600 hover:text-red-700 dark:text-red-400"
+                      >
                         <Icon icon="mdi:delete" className="size-4" />
                       </Button>
                     </td>
@@ -90,7 +145,14 @@ export function EsportPlayersList() {
             </table>
           </div>
 
-          {totalPages > 1 && <Pagination currentPage={page} totalPages={totalPages} totalCount={total} onPageChange={setPage} />}
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              totalCount={total}
+              onPageChange={setPage}
+            />
+          )}
         </>
       )}
     </div>

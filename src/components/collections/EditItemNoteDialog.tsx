@@ -55,7 +55,7 @@ export function EditItemNoteDialog({ item, isSaving, onClose, onSave }: EditItem
             onChange={(e) => setNote(e.target.value)}
             maxLength={NOTE_MAX_LENGTH}
             rows={3}
-            className="border-editorial-line bg-editorial-3 resize-none text-white placeholder:text-editorial-muted focus-visible:outline-none! focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted resize-none text-white focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none!"
           />
           <p className="text-editorial-muted mt-1 text-xs">
             {note.length}/{NOTE_MAX_LENGTH}

@@ -29,7 +29,9 @@ export async function generateMetadata({ params }: FranchisePageProps): Promise<
   if (!franchise) return { title: t("title") };
   return {
     title: t("detailTitle", { name: franchise.name }),
-    description: franchise.description ?? t("detailDescription", { name: franchise.name, count: franchise.games.length }),
+    description:
+      franchise.description ??
+      t("detailDescription", { name: franchise.name, count: franchise.games.length }),
     alternates: { languages: { fr: `/fr/franchises/${slug}`, en: `/en/franchises/${slug}` } },
     openGraph: franchise.coverImage ? { images: [franchise.coverImage] } : undefined,
   };

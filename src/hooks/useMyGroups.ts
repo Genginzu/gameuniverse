@@ -21,9 +21,7 @@ interface UseMyGroupsReturn {
 export function useMyGroups(): UseMyGroupsReturn {
   const { user } = useAuth();
 
-  const { data, error, isLoading } = useSWR<MyGroupsResponse>(
-    user ? "/api/groups/mine" : null
-  );
+  const { data, error, isLoading } = useSWR<MyGroupsResponse>(user ? "/api/groups/mine" : null);
 
   return {
     groups: data?.groups ?? [],

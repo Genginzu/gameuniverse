@@ -1,10 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
-import type {
-  LibrarySyncJob,
-  LibrarySyncPhase,
-  LibrarySyncProgress,
-} from "@/types/library-sync";
+import type { LibrarySyncJob, LibrarySyncPhase, LibrarySyncProgress } from "@/types/library-sync";
 
 /**
  * Persistence helpers for background library-sync jobs.
@@ -254,7 +250,6 @@ export async function getLatestJobsByPlatform(
   }
   return Array.from(latest.values());
 }
-
 
 /**
  * Stamp `player_linked_platforms.last_library_sync_at` when a job ends (any

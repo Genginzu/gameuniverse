@@ -22,7 +22,9 @@ describe("AUTH_HINT_SCRIPT", () => {
     const attributes = new Map<string, string>();
     const fakeDocument = {
       cookie,
-      documentElement: { setAttribute: (name: string, value: string) => attributes.set(name, value) },
+      documentElement: {
+        setAttribute: (name: string, value: string) => attributes.set(name, value),
+      },
     };
     new Function("document", AUTH_HINT_SCRIPT)(fakeDocument);
     return attributes;

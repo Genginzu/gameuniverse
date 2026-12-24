@@ -144,7 +144,6 @@ describe("Comments API — POST /api/comments", () => {
   });
 
   test("returns 400 if content validation fails (Req 2.1)", async () => {
-
     const res = await POST(
       makeRequest("http://localhost/api/comments", {
         method: "POST",
@@ -158,7 +157,6 @@ describe("Comments API — POST /api/comments", () => {
   });
 
   test("returns 400 if characterId is missing", async () => {
-
     const res = await POST(
       makeRequest("http://localhost/api/comments", {
         method: "POST",
@@ -172,7 +170,6 @@ describe("Comments API — POST /api/comments", () => {
   });
 
   test("returns 409 if user already commented on this character (Req 1.3)", async () => {
-
     mockSupabaseFrom = vi.fn((table: string) => {
       if (table === "characters") {
         return {
@@ -209,7 +206,6 @@ describe("Comments API — POST /api/comments", () => {
   });
 
   test("creates comment successfully (Req 1.2)", async () => {
-
     const insertedComment = {
       id: "new-comment",
       user_id: "user-1",
@@ -273,7 +269,6 @@ describe("Comments API — PUT /api/comments", () => {
   });
 
   test("returns 400 if content validation fails", async () => {
-
     const res = await PUT(
       makeRequest("http://localhost/api/comments", {
         method: "PUT",
@@ -287,7 +282,6 @@ describe("Comments API — PUT /api/comments", () => {
   });
 
   test("returns 400 if characterId is missing", async () => {
-
     const res = await PUT(
       makeRequest("http://localhost/api/comments", {
         method: "PUT",
@@ -301,7 +295,6 @@ describe("Comments API — PUT /api/comments", () => {
   });
 
   test("updates comment successfully", async () => {
-
     const updatedComment = {
       id: "c1",
       user_id: "user-1",

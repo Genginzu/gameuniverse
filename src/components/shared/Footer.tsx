@@ -55,19 +55,34 @@ export default function Footer() {
           aria-label={t("legal")}
           className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-6 text-xs"
         >
-          <Link href="/mentions-legales" className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400">
+          <Link
+            href="/mentions-legales"
+            className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400"
+          >
             {t("mentionsLegales")}
           </Link>
-          <Link href="/confidentialite" className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400">
+          <Link
+            href="/confidentialite"
+            className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400"
+          >
             {t("confidentialite")}
           </Link>
-          <Link href="/cookies" className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400">
+          <Link
+            href="/cookies"
+            className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400"
+          >
             {t("cookies")}
           </Link>
-          <Link href="/cgv" className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400">
+          <Link
+            href="/cgv"
+            className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400"
+          >
             {t("cgv")}
           </Link>
-          <Link href="/cgu" className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400">
+          <Link
+            href="/cgu"
+            className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400"
+          >
             {t("cgu")}
           </Link>
           <ManageCookiesButton className="hover:text-neon-primary text-gray-500 transition-colors dark:text-gray-400" />

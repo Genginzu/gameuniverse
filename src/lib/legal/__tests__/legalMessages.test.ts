@@ -13,7 +13,7 @@ const BLOCK_PREFIXES = ["h2", "h3", "p", "ul", "table"];
 function flattenKeys(node: unknown, prefix = ""): string[] {
   if (typeof node !== "object" || node === null) return [prefix];
   return Object.entries(node).flatMap(([key, value]) =>
-    flattenKeys(value, prefix ? `${prefix}.${key}` : key),
+    flattenKeys(value, prefix ? `${prefix}.${key}` : key)
   );
 }
 
@@ -40,7 +40,10 @@ describe("legal messages", () => {
     }
   });
 
-  it.each([["fr", fr], ["en", en]] as const)("every %s message formats with the shared tags", (locale, messages) => {
+  it.each([
+    ["fr", fr],
+    ["en", en],
+  ] as const)("every %s message formats with the shared tags", (locale, messages) => {
     const errors: string[] = [];
     const t = createTranslator({
       locale,

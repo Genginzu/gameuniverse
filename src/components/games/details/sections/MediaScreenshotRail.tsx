@@ -36,7 +36,7 @@ export function MediaScreenshotRail({
     <ul
       ref={railRef}
       aria-label={t("moreScreenshots")}
-      className="editorial-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 pointer-fine:snap-none md:-mx-8 md:px-8 lg:mx-0 lg:px-0"
+      className="editorial-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:-mx-8 md:px-8 lg:mx-0 lg:px-0 pointer-fine:snap-none"
     >
       {screenshots.map((shot, offset) => {
         const viewerIndex = startIndex + offset;

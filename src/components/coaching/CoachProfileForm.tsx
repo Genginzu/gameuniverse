@@ -98,17 +98,19 @@ export function CoachProfileForm() {
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             rows={4}
-            className="border-editorial-line bg-editorial-3 w-full rounded-lg border p-3 text-base text-white placeholder:text-editorial-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
+            className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted w-full rounded-lg border p-3 text-base text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
             placeholder={t("bioPlaceholder")}
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-white">{t("experienceLabel")}</label>
+          <label className="mb-1 block text-sm font-medium text-white">
+            {t("experienceLabel")}
+          </label>
           <textarea
             value={experience}
             onChange={(e) => setExperience(e.target.value)}
             rows={3}
-            className="border-editorial-line bg-editorial-3 w-full rounded-lg border p-3 text-base text-white placeholder:text-editorial-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
+            className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted w-full rounded-lg border p-3 text-base text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
             placeholder={t("experiencePlaceholder")}
           />
         </div>

@@ -21,18 +21,27 @@ describe("Migration 20261023000002 - coaching refund_pending", () => {
 
   it("lets a coach start only a paid session", () => {
     expect(sql).not.toContain("('confirmed', 'in_progress')");
-    expect(sql).toMatch(/OLD\.status = 'confirmed' AND NEW\.status = 'in_progress'\s+AND OLD\.payment_status = 'paid'/);
+    expect(sql).toMatch(
+      /OLD\.status = 'confirmed' AND NEW\.status = 'in_progress'\s+AND OLD\.payment_status = 'paid'/
+    );
   });
 
   it("keeps payment columns server-only and the function non-callable by clients", () => {
     expect(sql).toContain("NEW.payment_status IS DISTINCT FROM OLD.payment_status");
-    expect(sql).toContain("REVOKE EXECUTE ON FUNCTION public.enforce_coaching_session_write() FROM PUBLIC, anon, authenticated");
+    expect(sql).toContain(
+      "REVOKE EXECUTE ON FUNCTION public.enforce_coaching_session_write() FROM PUBLIC, anon, authenticated"
+    );
   });
 });
 
 describe("Migration 20261023000003 - purge keeps refund_pending sessions", () => {
   const purgeSql = readFileSync(
-    join(process.cwd(), "supabase", "migrations", "20261023000003_purge_keeps_refund_pending_sessions.sql"),
+    join(
+      process.cwd(),
+      "supabase",
+      "migrations",
+      "20261023000003_purge_keeps_refund_pending_sessions.sql"
+    ),
     "utf8"
   );
 

@@ -26,7 +26,12 @@ export function TranslationAiSettingsPanel() {
 
   const groups = useMemo(() => groupByProvider(settings?.models ?? []), [settings?.models]);
   const price = useMemo(
-    () => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 3 }),
+    () =>
+      new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 3,
+      }),
     [locale]
   );
   const money = useMemo(

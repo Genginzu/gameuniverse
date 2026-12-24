@@ -26,10 +26,7 @@ export function MarqueeSection() {
   const t = useTranslations("landing.marquee");
 
   return (
-    <Marquee
-      className="border-editorial-line bg-editorial-bg border-y py-5"
-      gapClassName="gap-12"
-    >
+    <Marquee className="border-editorial-line bg-editorial-bg border-y py-5" gapClassName="gap-12">
       {MARQUEE_KEYS.map((key, idx) => (
         <Fragment key={key}>
           <span className="font-display text-[clamp(1.25rem,3vw,1.75rem)] font-semibold tracking-tight text-white uppercase">

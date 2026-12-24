@@ -37,14 +37,12 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   const supabase = await createRouteHandlerClient();
   const offset = (page - 1) * limit;
 
-  let query = supabase
-    .from("communities" as UntypedFrom)
-    .select(
-      `id, name, slug, visibility, created_at, owner_id,
+  let query = supabase.from("communities" as UntypedFrom).select(
+    `id, name, slug, visibility, created_at, owner_id,
          community_members(id),
          owner:profiles!communities_owner_id_fkey(username)`,
-      { count: "exact" }
-    );
+    { count: "exact" }
+  );
 
   if (search?.trim()) {
     query = query.ilike("name", `%${search.trim()}%`);

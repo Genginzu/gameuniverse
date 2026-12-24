@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
-import {
-  computeAverageRating,
-  sortReviewsByHelpfulVotes,
-} from "@/app/api/reviews/route";
+import { computeAverageRating, sortReviewsByHelpfulVotes } from "@/app/api/reviews/route";
 
 // --- Generators ---
 

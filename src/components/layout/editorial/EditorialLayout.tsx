@@ -82,11 +82,7 @@ export function EditorialLayout({
 
           {/* Sub-sidebar — caché sous lg */}
           <div className="editorial-layout-sub-sidebar">
-            <EditorialSubSidebar
-              spaceKey={openSpace}
-              onClose={closeSpace}
-              insideRefs={[railRef]}
-            />
+            <EditorialSubSidebar spaceKey={openSpace} onClose={closeSpace} insideRefs={[railRef]} />
           </div>
 
           {/* Colonne de contenu : main + footer empilés, décalés du rail/sidebar */}

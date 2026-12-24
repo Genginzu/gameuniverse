@@ -68,8 +68,7 @@ export interface AdminGrant {
 export type LedgerRefusal = "duplicate" | "insufficient_balance";
 
 export type LedgerPostResult =
-  | { posted: true; transaction: CoinTransaction }
-  | { posted: false; reason: LedgerRefusal };
+  { posted: true; transaction: CoinTransaction } | { posted: false; reason: LedgerRefusal };
 
 export interface WalletResponse {
   wallet: PlayerWallet;

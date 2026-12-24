@@ -30,7 +30,10 @@ test.describe("Trending & Upcoming pages", () => {
         .catch(() => false);
       const hasContent =
         (await cards.count()) > 0 ||
-        (await emptyState.first().isVisible().catch(() => false)) ||
+        (await emptyState
+          .first()
+          .isVisible()
+          .catch(() => false)) ||
         pageRendered;
       expect(hasContent).toBeTruthy();
     });
@@ -40,7 +43,10 @@ test.describe("Trending & Upcoming pages", () => {
       await page.waitForLoadState("domcontentloaded");
 
       const gameLinks = page.locator('a[href*="/games/"]');
-      await gameLinks.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+      await gameLinks
+        .first()
+        .waitFor({ state: "visible", timeout: 10_000 })
+        .catch(() => {});
       const count = await gameLinks.count();
       if (count > 0) {
         await gameLinks.first().click();
@@ -78,7 +84,10 @@ test.describe("Trending & Upcoming pages", () => {
         .catch(() => false);
       const hasContent =
         (await cards.count()) > 0 ||
-        (await emptyState.first().isVisible().catch(() => false)) ||
+        (await emptyState
+          .first()
+          .isVisible()
+          .catch(() => false)) ||
         pageRendered;
       expect(hasContent).toBeTruthy();
     });

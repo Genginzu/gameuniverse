@@ -21,11 +21,7 @@ vi.mock("@/lib/logger", () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-const {
-  GET,
-  PUT,
-  DELETE: DEL,
-} = await import("@/app/api/admin/achievements/[id]/route");
+const { GET, PUT, DELETE: DEL } = await import("@/app/api/admin/achievements/[id]/route");
 
 const URL = "http://localhost/api/admin/achievements";
 const ID = "11111111-2222-3333-4444-555555555555";

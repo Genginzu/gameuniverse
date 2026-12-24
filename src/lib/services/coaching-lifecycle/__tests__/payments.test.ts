@@ -99,7 +99,15 @@ describe("cancelling a paid session", () => {
   it("never refunds more than the amount paid, whatever the coach policy says", async () => {
     const { deps, gateway } = createLifecycleHarness(
       [aSession({ status: "confirmed", paymentStatus: "paid", scheduledAt: hoursFromNow(10) })],
-      { policies: { "coach-profile": { free_until_hours: 24, partial_refund_percentage: 500, no_refund_after_hours: 2 } } }
+      {
+        policies: {
+          "coach-profile": {
+            free_until_hours: 24,
+            partial_refund_percentage: 500,
+            no_refund_after_hours: 2,
+          },
+        },
+      }
     );
     await createCoachingLifecycle(deps).applyAction(cancel);
     expect(gateway.refunds[0]?.amountCents).toBe(4000);
@@ -113,7 +121,10 @@ describe("cancelling a paid session", () => {
     const lifecycle = createCoachingLifecycle(deps);
     let webhook: Promise<unknown> | null = null;
     gateway.control.duringRefund = () =>
-      (webhook = lifecycle.recordExternalRefund({ paymentIntentId: "pi_1", amountRefundedCents: 4000 }));
+      (webhook = lifecycle.recordExternalRefund({
+        paymentIntentId: "pi_1",
+        amountRefundedCents: 4000,
+      }));
 
     const result = await lifecycle.applyAction(cancel);
 

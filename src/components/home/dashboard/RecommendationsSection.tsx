@@ -53,9 +53,7 @@ export function RecommendationsSection() {
       kicker={t("kicker")}
       title={t("title")}
       action={
-        canRecompute && (
-          <RecomputeButton label={t("recompute")} busy={isBusy} onClick={recompute} />
-        )
+        canRecompute && <RecomputeButton label={t("recompute")} busy={isBusy} onClick={recompute} />
       }
     >
       {isBusy && <HomeLoadingNotice message={t("loading")} slowMessage={t("loadingSlow")} />}

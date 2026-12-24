@@ -77,7 +77,10 @@ export async function getRecommendationsForGame(
 }
 
 /** Number of games in the user's library (shown as "based on N games"). */
-export async function countLibraryGames(supabase: RecommendationClient, userId: string): Promise<number> {
+export async function countLibraryGames(
+  supabase: RecommendationClient,
+  userId: string
+): Promise<number> {
   const { count, error } = await supabase
     .from("user_library")
     .select("game_id", { count: "exact", head: true })

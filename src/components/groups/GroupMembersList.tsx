@@ -29,7 +29,8 @@ export function GroupMembersList({
   return (
     <ul className="flex flex-col gap-2">
       {members.map((member) => {
-        const canModify = canManage && member.role !== "owner" && member.playerId !== currentPlayerId;
+        const canModify =
+          canManage && member.role !== "owner" && member.playerId !== currentPlayerId;
         return (
           <li
             key={member.id}
@@ -51,7 +52,7 @@ export function GroupMembersList({
                 <p className="text-sm font-medium text-white">
                   {member.player.username ?? t("unknownPlayer")}
                 </p>
-                <p className="text-editorial-muted text-xs uppercase tracking-wide">
+                <p className="text-editorial-muted text-xs tracking-wide uppercase">
                   {t(`roles.${member.role}`)}
                 </p>
               </div>
@@ -61,7 +62,9 @@ export function GroupMembersList({
               <div className="flex items-center gap-2">
                 <select
                   value={member.role}
-                  onChange={(e) => onUpdateRole?.(member.playerId, e.target.value as GroupMemberRole)}
+                  onChange={(e) =>
+                    onUpdateRole?.(member.playerId, e.target.value as GroupMemberRole)
+                  }
                   aria-label={t("changeRole")}
                   className="border-editorial-line bg-editorial-3 rounded-lg border px-2 py-1 text-xs text-white"
                 >

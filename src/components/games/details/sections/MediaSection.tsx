@@ -95,7 +95,10 @@ export function MediaSection({ game }: MediaSectionProps) {
               key={shot.id}
               type="button"
               onClick={() => setViewerIndex(index)}
-              aria-label={tEd("mediaViewer.openImage", { index: index + 1, total: screenshots.length })}
+              aria-label={tEd("mediaViewer.openImage", {
+                index: index + 1,
+                total: screenshots.length,
+              })}
               className={`editorial-game-detail-media-tile block w-full cursor-zoom-in ${
                 index === 0 ? "editorial-game-detail-media-tile--featured" : ""
               }`}

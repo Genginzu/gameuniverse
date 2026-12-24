@@ -20,7 +20,10 @@ vi.mock("@/lib/logger", () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-import { placePrediction, resolvePredictionsForMatch } from "@/lib/services/esportPredictionService";
+import {
+  placePrediction,
+  resolvePredictionsForMatch,
+} from "@/lib/services/esportPredictionService";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -92,8 +95,6 @@ describe("resolvePredictionsForMatch", () => {
   it("throws when the settlement fails so the caller records the failure", async () => {
     mockRpc.mockResolvedValue({ data: null, error: { message: "boom" } });
 
-    await expect(resolvePredictionsForMatch(42, 7)).rejects.toThrow(
-      "Failed to settle predictions"
-    );
+    await expect(resolvePredictionsForMatch(42, 7)).rejects.toThrow("Failed to settle predictions");
   });
 });

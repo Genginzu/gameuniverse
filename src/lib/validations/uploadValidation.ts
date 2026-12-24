@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import {
-  ALLOWED_MIME_TYPES,
-  MAX_FILE_SIZE_BYTES,
-  type AllowedMimeType,
-} from "@/types/upload";
+import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES, type AllowedMimeType } from "@/types/upload";
 
 export const uploadRequestSchema = z.object({
   context: z.enum(["avatars", "banners", "post-images", "group-images", "community-images"]),

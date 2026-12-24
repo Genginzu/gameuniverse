@@ -33,8 +33,8 @@ import { renderHook } from "@testing-library/react";
 ## Structure des tests
 
 Les tests unitaires sont **co-localisés** dans `src/**/__tests__/` à côté du
-code source (`foo.ts` → `__tests__/foo.test.ts`). Les tests d'intégration et
-E2E restent centralisés dans `test/`.
+code source (`foo.ts` → `__tests__/foo.test.ts`). Les tests d'intégration et E2E
+restent centralisés dans `test/`.
 
 ```
 src/
@@ -64,9 +64,9 @@ test/
   (environnement jsdom)
 - ✅ Tout test qui fait un rendu React ou utilise `renderHook` **doit** être en
   `.test.tsx` : l'extension sélectionne le projet Vitest (`dom` vs `node`)
-- ❌ Ne **jamais** réimplémenter la logique de production dans un test
-  (« simulated handlers », copies de helpers) : importer le vrai code, ou
-  extraire le helper dans `src/lib/utils/` pour le partager
+- ❌ Ne **jamais** réimplémenter la logique de production dans un test («
+  simulated handlers », copies de helpers) : importer le vrai code, ou extraire
+  le helper dans `src/lib/utils/` pour le partager
 - Tests property-based : `*.property.test.ts`
 
 ## Chemins d'import
@@ -95,16 +95,15 @@ modifiés.
 
 | Fichier source modifié              | Tests à lancer                                              |
 | ----------------------------------- | ----------------------------------------------------------- |
-| `src/components/games/GameCard.tsx` | `bunx vitest run src/components/games/__tests__/`          |
-| `src/hooks/useGameForm.ts`          | `bunx vitest run src/hooks/__tests__/useGameForm.test.ts`  |
-| `src/lib/services/playerService.ts` | `bunx vitest run src/lib/services/__tests__/playerService*`|
-| `src/lib/utils/slug-utils.ts`       | `bunx vitest run src/lib/utils/__tests__/slug*`            |
-| `src/app/api/admin/games/route.ts`  | `bunx vitest run src/app/api/admin/__tests__/`             |
+| `src/components/games/GameCard.tsx` | `bunx vitest run src/components/games/__tests__/`           |
+| `src/hooks/useGameForm.ts`          | `bunx vitest run src/hooks/__tests__/useGameForm.test.ts`   |
+| `src/lib/services/playerService.ts` | `bunx vitest run src/lib/services/__tests__/playerService*` |
+| `src/lib/utils/slug-utils.ts`       | `bunx vitest run src/lib/utils/__tests__/slug*`             |
+| `src/app/api/admin/games/route.ts`  | `bunx vitest run src/app/api/admin/__tests__/`              |
 
 #### Règles d'exécution
 
-- ✅ Lancer `bunx vitest run src/<domain>/__tests__/` pour les
-  fichiers modifiés
+- ✅ Lancer `bunx vitest run src/<domain>/__tests__/` pour les fichiers modifiés
 - ✅ Si plusieurs domaines sont touchés, lancer plusieurs commandes ciblées
 - ✅ Utiliser `bunx vitest run src/` (tous les tests co-localisés) uniquement si
   les modifications sont transversales (ex : utilitaire partagé, type global)
@@ -133,24 +132,23 @@ bun run test:ui
 
 ### Supprimer les tests obsolètes
 
-Avant d'exécuter les tests, **toujours** vérifier et supprimer les anciens
-tests qui ne correspondent plus à du code existant. Un test obsolète est :
+Avant d'exécuter les tests, **toujours** vérifier et supprimer les anciens tests
+qui ne correspondent plus à du code existant. Un test obsolète est :
 
 - ❌ Un test qui cible un fichier source supprimé ou déplacé
 - ❌ Un test qui couvre une fonction/méthode/composant supprimé
-- ❌ Un test qui valide un comportement abandonné (feature retirée, API
-  changée)
-- ❌ Un test commenté ou systématiquement skip (`it.skip`, `describe.skip`)
-  sans raison documentée
+- ❌ Un test qui valide un comportement abandonné (feature retirée, API changée)
+- ❌ Un test commenté ou systématiquement skip (`it.skip`, `describe.skip`) sans
+  raison documentée
 
 ### Quand supprimer
 
-- ✅ **Avant** de lancer `bun run test:all` ou les tests ciblés au moment de
-  la validation finale
+- ✅ **Avant** de lancer `bun run test:all` ou les tests ciblés au moment de la
+  validation finale
 - ✅ Lors d'un refactoring : si le code source est supprimé/renommé, le test
   associé doit être supprimé/renommé en même temps
-- ✅ Lors d'une suppression de feature : retirer les tests de la feature
-  retirée dans le même commit que la feature
+- ✅ Lors d'une suppression de feature : retirer les tests de la feature retirée
+  dans le même commit que la feature
 
 ### Procédure
 
@@ -167,12 +165,12 @@ tests qui ne correspondent plus à du code existant. Un test obsolète est :
 
 ### Règles
 
-- ✅ Ne **jamais** laisser un test qui ne compile pas ou qui échoue parce que
-  le code testé n'existe plus — supprimer le test
-- ✅ Ne **jamais** « commenter » un test pour le faire passer — le supprimer
-  ou le corriger
-- ❌ Ne **jamais** garder un `it.skip` sans commentaire expliquant la raison
-  et un TODO daté pour le réactiver
+- ✅ Ne **jamais** laisser un test qui ne compile pas ou qui échoue parce que le
+  code testé n'existe plus — supprimer le test
+- ✅ Ne **jamais** « commenter » un test pour le faire passer — le supprimer ou
+  le corriger
+- ❌ Ne **jamais** garder un `it.skip` sans commentaire expliquant la raison et
+  un TODO daté pour le réactiver
 - ❌ Ne **jamais** push des tests qui référencent des chemins ou symboles
   inexistants
 
@@ -181,6 +179,7 @@ tests qui ne correspondent plus à du code existant. Un test obsolète est :
 - ❌ Importer depuis `bun:test`
 - ❌ Utiliser `mock()` ou `spyOn()` de `bun:test`
 - ❌ Utiliser `mock.module()` — utiliser `vi.mock()` à la place
-- ❌ Créer des tests en dehors de `src/**/__tests__/` (unit) ou `test/` (integration/e2e)
+- ❌ Créer des tests en dehors de `src/**/__tests__/` (unit) ou `test/`
+  (integration/e2e)
 - ❌ Utiliser l'extension `.vitest.ts` / `.vitest.tsx`
 - ❌ Ajouter des redirections aux commandes de test

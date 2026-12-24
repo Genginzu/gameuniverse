@@ -43,7 +43,11 @@ async function post(playerId: string, amount: number, ledgerKey: string): Promis
 }
 
 async function balanceOf(playerId: string): Promise<number> {
-  const { data } = await db.from("player_wallets").select("balance").eq("player_id", playerId).single();
+  const { data } = await db
+    .from("player_wallets")
+    .select("balance")
+    .eq("player_id", playerId)
+    .single();
   return (data?.balance as number) ?? 0;
 }
 

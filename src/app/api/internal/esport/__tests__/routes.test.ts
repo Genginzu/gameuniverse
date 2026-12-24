@@ -45,11 +45,17 @@ describe("POST /api/internal/esport/reconcile-history", () => {
 
   it("returns 500 when the callback secret is not configured", async () => {
     delete process.env.EDGE_CALLBACK_SECRET;
-    expect((await reconcileHistory(request("reconcile-history", body, "edge-secret"))).status).toBe(500);
+    expect((await reconcileHistory(request("reconcile-history", body, "edge-secret"))).status).toBe(
+      500
+    );
   });
 
   it("reconciles when the secret matches", async () => {
-    vi.mocked(reconcilePlayerTeamHistory).mockResolvedValue({ opened: 1, closed: 0, errors: 0 } as never);
+    vi.mocked(reconcilePlayerTeamHistory).mockResolvedValue({
+      opened: 1,
+      closed: 0,
+      errors: 0,
+    } as never);
     const res = await reconcileHistory(request("reconcile-history", body, "edge-secret"));
     expect(res.status).toBe(200);
     expect(reconcilePlayerTeamHistory).toHaveBeenCalledWith(body.inputs);
@@ -61,7 +67,9 @@ describe("POST /api/internal/esport/resolve-predictions", () => {
 
   it("returns 401 without a valid callback secret", async () => {
     expect((await resolvePredictions(request("resolve-predictions", body))).status).toBe(401);
-    expect((await resolvePredictions(request("resolve-predictions", body, "wrong"))).status).toBe(401);
+    expect((await resolvePredictions(request("resolve-predictions", body, "wrong"))).status).toBe(
+      401
+    );
     expect(resolvePredictionsForMatch).not.toHaveBeenCalled();
   });
 

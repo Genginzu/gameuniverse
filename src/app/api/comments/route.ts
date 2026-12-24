@@ -132,9 +132,7 @@ export const GET = defineRoute({ auth: "optional" }, async ({ request, user }) =
 
   // Check if current user has already commented
   const userHasCommented = user ? comments.some((c) => c.userId === user.id) : false;
-  const userComment = user
-    ? (comments.find((c) => c.userId === user.id) ?? undefined)
-    : undefined;
+  const userComment = user ? (comments.find((c) => c.userId === user.id) ?? undefined) : undefined;
 
   const response: CommentsResponse = {
     comments: sortCommentsByDateDesc(comments),

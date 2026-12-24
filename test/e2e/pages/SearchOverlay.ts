@@ -21,7 +21,9 @@ export class SearchOverlay extends BasePage {
 
   get emptyState(): Locator {
     return this.page
-      .locator('[data-testid="search-overlay"] [class*="empty"], [data-testid="search-overlay"] [data-testid*="empty"]')
+      .locator(
+        '[data-testid="search-overlay"] [class*="empty"], [data-testid="search-overlay"] [data-testid*="empty"]'
+      )
       .first();
   }
 

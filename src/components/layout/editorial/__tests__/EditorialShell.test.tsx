@@ -27,11 +27,7 @@ vi.mock("@/components/layout/editorial/EditorialLayout", () => ({
         className,
       },
       header
-        ? React.createElement(
-            "header",
-            { "data-testid": "editorial-layout-header" },
-            header
-          )
+        ? React.createElement("header", { "data-testid": "editorial-layout-header" }, header)
         : null,
       React.createElement("main", { "data-testid": "editorial-layout-main" }, children)
     ),
@@ -50,21 +46,9 @@ vi.mock("@/components/layout/editorial/EditorialMegaMenu", () => ({
     React.createElement(
       "nav",
       { "data-testid": "editorial-mega-menu" },
-      React.createElement(
-        "div",
-        { "data-testid": "mega-menu-search-slot" },
-        searchSlot
-      ),
-      React.createElement(
-        "div",
-        { "data-testid": "mega-menu-language-slot" },
-        languageSlot
-      ),
-      React.createElement(
-        "div",
-        { "data-testid": "mega-menu-user-slot" },
-        userSlot
-      )
+      React.createElement("div", { "data-testid": "mega-menu-search-slot" }, searchSlot),
+      React.createElement("div", { "data-testid": "mega-menu-language-slot" }, languageSlot),
+      React.createElement("div", { "data-testid": "mega-menu-user-slot" }, userSlot)
     ),
 }));
 
@@ -79,20 +63,12 @@ vi.mock("@/components/layout/editorial/HeaderSearchTrigger", () => ({
 
 vi.mock("@/components/layout/editorial/HeaderLanguageSwitcher", () => ({
   HeaderLanguageSwitcher: () =>
-    React.createElement(
-      "div",
-      { "data-testid": "header-language-switcher" },
-      "FR"
-    ),
+    React.createElement("div", { "data-testid": "header-language-switcher" }, "FR"),
 }));
 
 vi.mock("@/components/layout/editorial/HeaderUserDropdown", () => ({
   HeaderUserDropdown: () =>
-    React.createElement(
-      "div",
-      { "data-testid": "header-user-dropdown" },
-      "User"
-    ),
+    React.createElement("div", { "data-testid": "header-user-dropdown" }, "User"),
 }));
 
 vi.mock("@/components/layout/editorial/search/SearchOverlay", () => ({
@@ -162,9 +138,7 @@ describe("EditorialShell", () => {
         .contains(screen.getByTestId("header-language-switcher"))
     ).toBe(true);
     expect(
-      screen
-        .getByTestId("mega-menu-user-slot")
-        .contains(screen.getByTestId("header-user-dropdown"))
+      screen.getByTestId("mega-menu-user-slot").contains(screen.getByTestId("header-user-dropdown"))
     ).toBe(true);
   });
 

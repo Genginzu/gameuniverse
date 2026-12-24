@@ -106,12 +106,12 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
         title={t("signup.emailSentTitle")}
         description={t("signup.emailSentDescription")}
       >
-        <div className="rounded-xl border border-editorial-line bg-editorial-3 p-4 text-center">
-          <p className="text-sm text-editorial-muted">{t("signup.emailSentTo")}</p>
+        <div className="border-editorial-line bg-editorial-3 rounded-xl border p-4 text-center">
+          <p className="text-editorial-muted text-sm">{t("signup.emailSentTo")}</p>
           <p className="mt-1 font-semibold text-white">{formData.email}</p>
         </div>
-        <p className="text-center text-sm text-editorial-muted">{t("signup.checkSpam")}</p>
-        <div className="border-t border-editorial-line pt-4 text-center text-sm text-editorial-muted">
+        <p className="text-editorial-muted text-center text-sm">{t("signup.checkSpam")}</p>
+        <div className="border-editorial-line text-editorial-muted border-t pt-4 text-center text-sm">
           {t("signup.alreadyConfirmed")}{" "}
           <button
             type="button"
@@ -179,7 +179,7 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
             {mode === "signin" && (
               <Link
                 href="/auth/forgot-password"
-                className="inline-flex min-h-[44px] items-center text-xs text-editorial-muted transition-colors hover:text-white"
+                className="text-editorial-muted inline-flex min-h-[44px] items-center text-xs transition-colors hover:text-white"
               >
                 {t("forgotPassword.forgotPasswordLink")}
               </Link>
@@ -209,7 +209,7 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
         )}
 
         {userAlreadyExists && mode === "signin" && (
-          <Alert className="rounded-xl border-palette-secondary-500/30 bg-palette-secondary-500/10">
+          <Alert className="border-palette-secondary-500/30 bg-palette-secondary-500/10 rounded-xl">
             <AlertDescription className="text-palette-secondary-300">
               {t("signup.userAlreadyExists")}
             </AlertDescription>
@@ -218,7 +218,7 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
 
         {mode === "signup" && (
           <div className="space-y-2">
-            <label className="flex cursor-pointer items-start gap-3 text-sm text-editorial-muted">
+            <label className="text-editorial-muted flex cursor-pointer items-start gap-3 text-sm">
               <input
                 type="checkbox"
                 name="consent"
@@ -226,7 +226,7 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
                 onChange={(e) => setConsentAccepted(e.target.checked)}
                 required
                 disabled={isSubmitting}
-                className="mt-1 size-4 shrink-0 rounded border-editorial-line bg-editorial-3 accent-editorial-accent"
+                className="border-editorial-line bg-editorial-3 accent-editorial-accent mt-1 size-4 shrink-0 rounded"
               />
               <span>
                 {tConsent.rich("label", {
@@ -246,7 +246,11 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
           </div>
         )}
 
-        <Button type="submit" className={AUTH_PRIMARY_BTN_CLASS} disabled={!isFormValid() || isSubmitting}>
+        <Button
+          type="submit"
+          className={AUTH_PRIMARY_BTN_CLASS}
+          disabled={!isFormValid() || isSubmitting}
+        >
           {isSubmitting && <LoadingSpinner size="sm" className="mr-2" />}
           {isSubmitting
             ? t("form.submitting")
@@ -256,7 +260,7 @@ export function AuthForm({ mode, onModeChange }: AuthFormProps) {
         </Button>
       </form>
 
-      <div className="border-t border-editorial-line pt-4 text-center text-sm text-editorial-muted">
+      <div className="border-editorial-line text-editorial-muted border-t pt-4 text-center text-sm">
         {mode === "signin" ? t("signin.switchText") : t("signup.switchText")}{" "}
         <button
           type="button"

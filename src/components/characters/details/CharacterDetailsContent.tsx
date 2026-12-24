@@ -61,9 +61,7 @@ export function CharacterDetailsContent({ character, locale }: CharacterDetailsC
                 primaryGame={primaryGame}
               />
             )}
-            {activeTab === "games" && (
-              <CharacterGamesTab games={character.games} locale={locale} />
-            )}
+            {activeTab === "games" && <CharacterGamesTab games={character.games} locale={locale} />}
             {activeTab === "media" && (
               <CharacterMediaTab media={character.media} characterName={character.name} />
             )}

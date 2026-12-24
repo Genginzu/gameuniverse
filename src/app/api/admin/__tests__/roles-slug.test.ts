@@ -15,11 +15,7 @@ vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
 
-const {
-  GET,
-  PUT,
-  DELETE: DELETE_HANDLER,
-} = await import("@/app/api/admin/roles/[slug]/route");
+const { GET, PUT, DELETE: DELETE_HANDLER } = await import("@/app/api/admin/roles/[slug]/route");
 
 function makeRequest(url: string, init?: RequestInit) {
   return new Request(url, init) as any;

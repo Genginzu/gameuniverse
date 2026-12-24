@@ -58,7 +58,7 @@ function SuggestionsSeparator({ label }: { label: string }) {
       className="text-editorial-accent flex shrink-0 flex-col items-center gap-3 py-2"
     >
       <span className="border-editorial-accent/50 w-px flex-1 border-l border-dashed" aria-hidden />
-      <span className="font-mono text-[0.7rem] font-semibold tracking-[0.18em] uppercase [writing-mode:vertical-rl] rotate-180">
+      <span className="rotate-180 font-mono text-[0.7rem] font-semibold tracking-[0.18em] uppercase [writing-mode:vertical-rl]">
         {label}
       </span>
       <span className="border-editorial-accent/50 w-px flex-1 border-l border-dashed" aria-hidden />
@@ -122,6 +122,8 @@ export function HomeGameRail({
 
   if (!quickAdd) return rail;
   return (
-    <LibraryStatusProvider gameIds={allItems.map(({ game }) => game.id)}>{rail}</LibraryStatusProvider>
+    <LibraryStatusProvider gameIds={allItems.map(({ game }) => game.id)}>
+      {rail}
+    </LibraryStatusProvider>
   );
 }

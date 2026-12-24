@@ -34,7 +34,7 @@ export function CookieConsentBanner({ managerOpen, onCloseManager }: CookieConse
         aria-label={t("manageTitle")}
         className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4"
       >
-        <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-editorial-line bg-editorial-2 p-6 text-editorial-muted sm:rounded-2xl">
+        <div className="border-editorial-line bg-editorial-2 text-editorial-muted max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border p-6 sm:rounded-2xl">
           <h2 className="font-display text-lg font-semibold text-white">{t("manageTitle")}</h2>
 
           <div className="mt-4 space-y-3">
@@ -69,22 +69,18 @@ export function CookieConsentBanner({ managerOpen, onCloseManager }: CookieConse
             <button
               type="button"
               onClick={rejectAll}
-              className={`${EQUAL_BTN} border border-editorial-line bg-editorial-3 text-white hover:border-editorial-accent`}
+              className={`${EQUAL_BTN} border-editorial-line bg-editorial-3 hover:border-editorial-accent border text-white`}
             >
               {t("rejectAll")}
             </button>
             <button
               type="button"
               onClick={() => save(draft)}
-              className={`${EQUAL_BTN} border border-editorial-line bg-editorial-3 text-white hover:border-editorial-accent`}
+              className={`${EQUAL_BTN} border-editorial-line bg-editorial-3 hover:border-editorial-accent border text-white`}
             >
               {t("save")}
             </button>
-            <button
-              type="button"
-              onClick={acceptAll}
-              className={`${EQUAL_BTN} ${FILLED_BTN}`}
-            >
+            <button type="button" onClick={acceptAll} className={`${EQUAL_BTN} ${FILLED_BTN}`}>
               {t("acceptAll")}
             </button>
           </div>
@@ -93,7 +89,7 @@ export function CookieConsentBanner({ managerOpen, onCloseManager }: CookieConse
             <button
               type="button"
               onClick={onCloseManager}
-              className="mt-3 min-h-[44px] w-full text-sm text-editorial-muted underline hover:text-white"
+              className="text-editorial-muted mt-3 min-h-[44px] w-full text-sm underline hover:text-white"
             >
               {t("close")}
             </button>
@@ -107,10 +103,10 @@ export function CookieConsentBanner({ managerOpen, onCloseManager }: CookieConse
     <div
       role="dialog"
       aria-label={t("title")}
-      className="fixed inset-x-0 bottom-0 z-[100] border-t border-editorial-line bg-editorial-2/95 p-4 backdrop-blur-sm sm:p-6"
+      className="border-editorial-line bg-editorial-2/95 fixed inset-x-0 bottom-0 z-[100] border-t p-4 backdrop-blur-sm sm:p-6"
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="text-sm text-editorial-muted">
+        <div className="text-editorial-muted text-sm">
           <p className="font-display font-semibold text-white">{t("title")}</p>
           <p className="mt-1 leading-relaxed">
             {t("description")}{" "}
@@ -120,16 +116,24 @@ export function CookieConsentBanner({ managerOpen, onCloseManager }: CookieConse
           </p>
         </div>
         <div className="flex w-full shrink-0 flex-col gap-2 sm:flex-row lg:w-auto">
-          <button type="button" onClick={rejectAll} className={`${EQUAL_BTN} border border-editorial-line bg-editorial-3 text-white hover:border-editorial-accent lg:w-40`}>
+          <button
+            type="button"
+            onClick={rejectAll}
+            className={`${EQUAL_BTN} border-editorial-line bg-editorial-3 hover:border-editorial-accent border text-white lg:w-40`}
+          >
             {t("rejectAll")}
           </button>
-          <button type="button" onClick={acceptAll} className={`${EQUAL_BTN} ${FILLED_BTN} lg:w-40`}>
+          <button
+            type="button"
+            onClick={acceptAll}
+            className={`${EQUAL_BTN} ${FILLED_BTN} lg:w-40`}
+          >
             {t("acceptAll")}
           </button>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("gu:open-cookie-preferences"))}
-            className={`${EQUAL_BTN} border border-editorial-line bg-transparent text-white hover:border-editorial-accent lg:w-40`}
+            className={`${EQUAL_BTN} border-editorial-line hover:border-editorial-accent border bg-transparent text-white lg:w-40`}
           >
             {t("customize")}
           </button>
@@ -155,13 +159,13 @@ function PreferenceRow({
   onChange?: (value: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 rounded-lg border border-editorial-line bg-editorial-3 p-3">
+    <div className="border-editorial-line bg-editorial-3 flex items-start justify-between gap-4 rounded-lg border p-3">
       <div>
         <p className="font-semibold text-white">{title}</p>
-        <p className="mt-1 text-xs leading-relaxed text-editorial-muted">{description}</p>
+        <p className="text-editorial-muted mt-1 text-xs leading-relaxed">{description}</p>
       </div>
       {badge ? (
-        <span className="shrink-0 text-xs font-medium text-editorial-accent">{badge}</span>
+        <span className="text-editorial-accent shrink-0 text-xs font-medium">{badge}</span>
       ) : (
         <label className="relative inline-flex shrink-0 cursor-pointer items-center">
           <input
@@ -171,8 +175,8 @@ function PreferenceRow({
             disabled={disabled}
             onChange={(e) => onChange?.(e.target.checked)}
           />
-          <span className="h-6 w-11 rounded-full bg-editorial-line transition-colors peer-checked:bg-editorial-accent" />
-          <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
+          <span className="bg-editorial-line peer-checked:bg-editorial-accent h-6 w-11 rounded-full transition-colors" />
+          <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
         </label>
       )}
     </div>

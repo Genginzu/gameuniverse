@@ -76,22 +76,22 @@ export function ForgotPasswordForm() {
         description={t("successSubtitle")}
       >
         <div className="space-y-1 text-center">
-          <p className="text-sm text-editorial-muted">{t("successSentTo")}</p>
+          <p className="text-editorial-muted text-sm">{t("successSentTo")}</p>
           <p className="font-semibold text-white">{email}</p>
         </div>
-        <div className="rounded-xl border border-editorial-line bg-editorial-3 p-4">
+        <div className="border-editorial-line bg-editorial-3 rounded-xl border p-4">
           <h4 className="mb-2 font-semibold text-white">{t("successStepsTitle")}</h4>
-          <ol className="list-inside list-decimal space-y-1 text-sm text-editorial-muted">
+          <ol className="text-editorial-muted list-inside list-decimal space-y-1 text-sm">
             <li>{t("successStep1")}</li>
             <li>{t("successStep2")}</li>
             <li>{t("successStep3")}</li>
           </ol>
         </div>
-        <p className="text-center text-sm text-editorial-muted">
+        <p className="text-editorial-muted text-center text-sm">
           {t("successNotReceived")}{" "}
-          <span className="font-semibold text-editorial-accent">{t("successSpam")}</span>
+          <span className="text-editorial-accent font-semibold">{t("successSpam")}</span>
         </p>
-        <div className="border-t border-editorial-line pt-4">
+        <div className="border-editorial-line border-t pt-4">
           <Button asChild variant="outline" className={AUTH_SECONDARY_BTN_CLASS}>
             <Link href="/auth">
               <Icon icon="lucide:arrow-left" className="mr-2 size-4" />
@@ -104,11 +104,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <AuthCard
-      icon="lucide:mail"
-      title={t("title")}
-      description={t("description")}
-    >
+    <AuthCard icon="lucide:mail" title={t("title")} description={t("description")}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
         {error && (
           <Alert
@@ -145,7 +141,7 @@ export function ForgotPasswordForm() {
           )}
         </Button>
       </form>
-      <div className="flex flex-col items-center gap-1 border-t border-editorial-line pt-4 text-center text-sm text-editorial-muted">
+      <div className="border-editorial-line text-editorial-muted flex flex-col items-center gap-1 border-t pt-4 text-center text-sm">
         <span>{t("rememberPassword")}</span>
         <Link href="/auth" className={`inline-flex min-h-11 items-center ${AUTH_LINK_CLASS}`}>
           {t("backToLogin")}

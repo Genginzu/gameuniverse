@@ -83,7 +83,11 @@ function mergeFranchises(game: Pick<IGDBGame, "franchise" | "franchises">): Name
 function websitesOf(game: IGDBGame): NonNullable<GameMetadata["websites"]> {
   return (game.websites ?? [])
     .filter((site): site is IGDBWebsite => typeof site === "object" && Boolean(site.url))
-    .map((site) => ({ url: site.url as string, type: site.type ?? null, trusted: Boolean(site.trusted) }));
+    .map((site) => ({
+      url: site.url as string,
+      type: site.type ?? null,
+      trusted: Boolean(site.trusted),
+    }));
 }
 
 function multiplayerModesOf(game: IGDBGame): IGDBMultiplayerMode[] {
@@ -97,7 +101,10 @@ const PICKERS: Record<MetadataField, (game: IGDBGame) => GameMetadata> = {
   game_modes: (game) => ({ game_modes: game.game_modes ?? [] }),
   player_perspectives: (game) => ({ player_perspectives: game.player_perspectives ?? [] }),
   multiplayer_modes: (game) => ({ multiplayer_modes: multiplayerModesOf(game) }),
-  franchises: (game) => ({ franchises: mergeFranchises(game), collections: game.collections ?? [] }),
+  franchises: (game) => ({
+    franchises: mergeFranchises(game),
+    collections: game.collections ?? [],
+  }),
   keywords: (game) => ({ keywords: game.keywords ?? [] }),
   game_engines: (game) => ({ game_engines: game.game_engines ?? [] }),
   websites: (game) => ({ websites: websitesOf(game) }),

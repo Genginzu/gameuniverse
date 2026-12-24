@@ -65,16 +65,14 @@ async function callVercel(path: string, body: unknown): Promise<void> {
   }
 }
 
-export async function reconcilePlayerTeamHistory(
-  inputs: PlayerTeamHistoryInput[],
-): Promise<void> {
+export async function reconcilePlayerTeamHistory(inputs: PlayerTeamHistoryInput[]): Promise<void> {
   if (inputs.length === 0) return;
   await callVercel("/api/internal/esport/reconcile-history", { inputs });
 }
 
 export async function resolvePredictionsForMatch(
   matchPandaId: number,
-  winnerPandaId: number,
+  winnerPandaId: number
 ): Promise<void> {
   await callVercel("/api/internal/esport/resolve-predictions", {
     matchPandaId,

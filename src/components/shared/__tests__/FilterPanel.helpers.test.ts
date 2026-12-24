@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { countActiveFilters } from "@/lib/utils/filter-utils";
 
 describe("FilterPanel Helper Functions", () => {
-
   describe("countActiveFilters", () => {
     describe("empty states", () => {
       it("returns 0 for empty object", () => {

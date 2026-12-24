@@ -56,7 +56,7 @@ function isAllowedCoverUrl(coverUrl: string): boolean {
 export async function extractColorsFromCover(
   coverUrl: string,
   _verbose: boolean = false,
-  variantIndex: number = 0,
+  variantIndex: number = 0
 ): Promise<ExtractedGameColors | null> {
   try {
     const largeUrl = upgradeImageUrl(coverUrl);

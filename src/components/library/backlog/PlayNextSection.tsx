@@ -39,7 +39,7 @@ export function PlayNextSection({
       {/* Context controls */}
       <div className="mb-6 flex flex-wrap items-start gap-4">
         <label className="flex flex-col gap-1">
-          <span className="text-editorial-muted text-xs uppercase tracking-wide">
+          <span className="text-editorial-muted text-xs tracking-wide uppercase">
             {t("playNext.availableTime")}
           </span>
           <input
@@ -55,12 +55,12 @@ export function PlayNextSection({
               });
             }}
             placeholder={t("playNext.availableTimePlaceholder")}
-            className="border-editorial-line bg-editorial-1 h-11 w-28 rounded-lg border px-3 text-base text-white [appearance:textfield] [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
+            className="border-editorial-line bg-editorial-1 h-11 w-28 [appearance:textfield] rounded-lg border px-3 text-base text-white [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
           />
         </label>
 
         <div className="flex flex-col gap-1">
-          <span className="text-editorial-muted text-xs uppercase tracking-wide">
+          <span className="text-editorial-muted text-xs tracking-wide uppercase">
             {t("playNext.mood")}
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -72,7 +72,7 @@ export function PlayNextSection({
                 className={`inline-flex h-11 items-center rounded-lg px-3 text-sm transition-colors ${
                   (context.mood ?? "any") === mood
                     ? "btn-filled"
-                    : "border-editorial-line text-editorial-muted hover:text-white border"
+                    : "border-editorial-line text-editorial-muted border hover:text-white"
                 }`}
               >
                 {t(`playNext.moods.${mood}`)}
@@ -123,7 +123,7 @@ export function PlayNextSection({
                 <Link
                   key={alt.game.id}
                   href={`/games/${alt.game.slug}`}
-                  className="border-editorial-line text-editorial-muted hover:text-white rounded-full border px-3 py-1.5 text-sm"
+                  className="border-editorial-line text-editorial-muted rounded-full border px-3 py-1.5 text-sm hover:text-white"
                 >
                   {alt.game.title}
                 </Link>

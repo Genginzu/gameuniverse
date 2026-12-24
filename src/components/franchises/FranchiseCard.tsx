@@ -36,7 +36,9 @@ export function FranchiseCard({ franchise }: { franchise: FranchiseSummary }) {
         <h2 className="font-display line-clamp-2 text-lg leading-tight font-semibold text-white">
           {franchise.name}
         </h2>
-        <p className="text-editorial-muted mt-1 text-sm">{t("gameCount", { count: franchise.gameCount })}</p>
+        <p className="text-editorial-muted mt-1 text-sm">
+          {t("gameCount", { count: franchise.gameCount })}
+        </p>
       </div>
     </Link>
   );

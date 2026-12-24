@@ -101,7 +101,6 @@ describe("/api/upload/confirm POST", () => {
   });
 
   it("should return 400 for invalid context", async () => {
-
     const request = createConfirmRequest({
       context: "invalid",
       publicUrl: validPublicUrl,
@@ -112,7 +111,6 @@ describe("/api/upload/confirm POST", () => {
   });
 
   it("should return 400 for missing publicUrl", async () => {
-
     const request = createConfirmRequest({ context: "avatars" });
     const response = await POST(request);
 
@@ -120,7 +118,6 @@ describe("/api/upload/confirm POST", () => {
   });
 
   it("should return 400 for invalid publicUrl (not a Supabase Storage URL)", async () => {
-
     const request = createConfirmRequest({
       context: "avatars",
       publicUrl: "https://example.com/not-a-storage-url",
@@ -148,7 +145,6 @@ describe("/api/upload/confirm POST", () => {
       "https://test-project.supabase.co/storage/v1/object/public/avatars/user-uuid-123/../victim-uuid/a.webp",
     ],
   ])("should return 400 and touch nothing for %s", async (_label, publicUrl) => {
-
     const response = await POST(createConfirmRequest({ context: "avatars", publicUrl }));
 
     expect(response.status).toBe(400);

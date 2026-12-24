@@ -180,9 +180,7 @@ export async function GET(request: NextRequest) {
     if (status) libraryQuery = libraryQuery.eq("status", status);
 
     const orderedQuery = libraryQuery.order("added_at", { ascending: false });
-    const { data: libraryGames, error } = await (limit
-      ? orderedQuery.limit(limit)
-      : orderedQuery);
+    const { data: libraryGames, error } = await (limit ? orderedQuery.limit(limit) : orderedQuery);
 
     if (error) {
       // PGRST205 = table not found (migration not applied yet)

@@ -60,7 +60,9 @@ export function SessionDailyChart({ days }: SessionDailyChartProps) {
           <BarChart data={days}>
             <XAxis
               dataKey="date"
-              tickFormatter={(date: string) => formatDay(date, locale, { day: "numeric", month: "short" })}
+              tickFormatter={(date: string) =>
+                formatDay(date, locale, { day: "numeric", month: "short" })
+              }
               tick={{ fontSize: 11 }}
               minTickGap={16}
               className="text-gray-600 dark:text-slate-400"

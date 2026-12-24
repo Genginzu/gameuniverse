@@ -57,13 +57,9 @@ describe("FriendsFeedService", () => {
     });
 
     it("should throw with status text when no error field in body", async () => {
-      mockFetch.mockResolvedValue(
-        new Response("{}", { status: 500, statusText: "Server Error" })
-      );
+      mockFetch.mockResolvedValue(new Response("{}", { status: 500, statusText: "Server Error" }));
 
-      await expect(FriendsFeedService.fetchFeed()).rejects.toThrow(
-        "Failed to fetch feed: 500"
-      );
+      await expect(FriendsFeedService.fetchFeed()).rejects.toThrow("Failed to fetch feed: 500");
     });
   });
 

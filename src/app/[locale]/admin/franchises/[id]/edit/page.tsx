@@ -27,10 +27,14 @@ function EditFranchiseForm({ franchise }: { franchise: AdminFranchise }) {
     slug: franchise.slug,
     translations: franchise.translations,
   };
-  const { form, submit, isSubmitting, supportedLanguages } = useAdminEntityForm(franchiseForm, "edit", {
-    initialData,
-    id: franchise.id,
-  });
+  const { form, submit, isSubmitting, supportedLanguages } = useAdminEntityForm(
+    franchiseForm,
+    "edit",
+    {
+      initialData,
+      id: franchise.id,
+    }
+  );
 
   const handleSubmit = useCallback(
     async (data: FranchiseFormData) => {
@@ -72,11 +76,18 @@ export default function EditFranchisePage() {
 
   return (
     <div className="p-4 lg:p-6">
-      <Button variant="ghost" size="sm" className="mb-2 min-h-11" onClick={() => router.push("/admin/franchises")}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="mb-2 min-h-11"
+        onClick={() => router.push("/admin/franchises")}
+      >
         <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
         {t("form.backToList")}
       </Button>
-      <h1 className="neon-text mb-6 text-2xl font-bold text-gray-900 dark:text-white">{t("editPage.title")}</h1>
+      <h1 className="neon-text mb-6 text-2xl font-bold text-gray-900 dark:text-white">
+        {t("editPage.title")}
+      </h1>
       {isLoading ? (
         <div className="flex items-center gap-3 py-12">
           <LoadingSpinner size="lg" />

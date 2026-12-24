@@ -48,7 +48,10 @@ async function recordCheckout(
   await lifecycle.recordPayment(report);
 }
 
-async function recordChargeRefund(lifecycle: CoachingLifecycle, charge: Stripe.Charge): Promise<void> {
+async function recordChargeRefund(
+  lifecycle: CoachingLifecycle,
+  charge: Stripe.Charge
+): Promise<void> {
   const paymentIntentId =
     typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
   if (!paymentIntentId) return;

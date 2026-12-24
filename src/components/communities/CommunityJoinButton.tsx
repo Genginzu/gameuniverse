@@ -44,12 +44,7 @@ export function CommunityJoinButton({
   }
 
   return (
-    <Button
-      variant="outline"
-      className={EDITORIAL_OUTLINE}
-      onClick={onLeave}
-      disabled={isLeaving}
-    >
+    <Button variant="outline" className={EDITORIAL_OUTLINE} onClick={onLeave} disabled={isLeaving}>
       {isLeaving ? (
         <Icon icon="lucide:loader-2" className="animate-spin" />
       ) : (

@@ -80,7 +80,11 @@ describe("GET /api/admin/translations/ai-settings", () => {
     mockGetCredits.mockRejectedValue(new Error("no key"));
     const res = await GET(req());
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ model: "deepseek/deepseek-v3.1", models: [], credits: null });
+    expect(await res.json()).toEqual({
+      model: "deepseek/deepseek-v3.1",
+      models: [],
+      credits: null,
+    });
   });
 });
 

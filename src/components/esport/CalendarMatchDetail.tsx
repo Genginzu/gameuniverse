@@ -217,13 +217,7 @@ export function CalendarMatchDetail({ match, open, onOpenChange }: CalendarMatch
   );
 }
 
-function TeamDisplay({
-  team,
-  score,
-}: {
-  team: MatchTeam | null;
-  score: number | null;
-}) {
+function TeamDisplay({ team, score }: { team: MatchTeam | null; score: number | null }) {
   if (!team) {
     return <span className="text-editorial-muted text-sm">TBD</span>;
   }

@@ -15,7 +15,13 @@ describe("persistJobProgress", () => {
     errors.add({ type: "team", id: 1, phase: "upsert", error: "boom" });
     const cursor = ensureCursor({ teams: { page: 4, done: false } });
 
-    await persistJobProgress(client, { jobId: "job-1", cursor, syncedDelta: 300, errorsDelta: 1, errors });
+    await persistJobProgress(client, {
+      jobId: "job-1",
+      cursor,
+      syncedDelta: 300,
+      errorsDelta: 1,
+      errors,
+    });
 
     expect(rpc).toHaveBeenCalledWith("increment_pandascore_job_progress", {
       p_job_id: "job-1",
@@ -36,7 +42,7 @@ describe("persistJobProgress", () => {
         syncedDelta: 0,
         errorsDelta: 0,
         errors: new SyncErrorCollector(),
-      }),
+      })
     ).rejects.toThrow("function does not exist");
   });
 });

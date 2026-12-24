@@ -154,7 +154,6 @@ describe("PATCH /api/library/backlog/reorder", () => {
   });
 
   it("rejects an invalid body", async () => {
-
     const response = await reorder(makeReorderRequest({ orderedGameIds: ["not-a-uuid"] }));
     expect(response.status).toBe(400);
   });
@@ -162,10 +161,7 @@ describe("PATCH /api/library/backlog/reorder", () => {
   it("persists the order via the RPC", async () => {
     mockRpc.mockResolvedValue({ error: null });
 
-    const ids = [
-      "11111111-1111-4111-8111-111111111111",
-      "22222222-2222-4222-8222-222222222222",
-    ];
+    const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"];
     const response = await reorder(makeReorderRequest({ orderedGameIds: ids }));
     const data = await response.json();
 
@@ -190,10 +186,7 @@ describe("PATCH /api/library/backlog/reorder", () => {
     };
     mockFrom.mockImplementation(() => makeUpdate());
 
-    const ids = [
-      "11111111-1111-4111-8111-111111111111",
-      "22222222-2222-4222-8222-222222222222",
-    ];
+    const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"];
     const response = await reorder(makeReorderRequest({ orderedGameIds: ids }));
     const data = await response.json();
 
@@ -201,4 +194,3 @@ describe("PATCH /api/library/backlog/reorder", () => {
     expect(data.success).toBe(true);
   });
 });
-

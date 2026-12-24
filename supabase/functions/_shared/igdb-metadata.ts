@@ -7,12 +7,7 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-import type {
-  IGDBGame,
-  IGDBMultiplayerMode,
-  IGDBNamedEntity,
-  IGDBWebsite,
-} from "./igdb-types.ts";
+import type { IGDBGame, IGDBMultiplayerMode, IGDBNamedEntity, IGDBWebsite } from "./igdb-types.ts";
 
 export const METADATA_FIELDS = [
   "themes",
@@ -78,12 +73,16 @@ function mergeFranchises(game: IGDBGame): NamedEntry[] {
 function websitesOf(game: IGDBGame) {
   return (game.websites ?? [])
     .filter((site): site is IGDBWebsite => typeof site === "object" && Boolean(site.url))
-    .map((site) => ({ url: site.url as string, type: site.type ?? null, trusted: Boolean(site.trusted) }));
+    .map((site) => ({
+      url: site.url as string,
+      type: site.type ?? null,
+      trusted: Boolean(site.trusted),
+    }));
 }
 
 function multiplayerModesOf(game: IGDBGame): IGDBMultiplayerMode[] {
   return (game.multiplayer_modes ?? []).filter(
-    (mode): mode is IGDBMultiplayerMode => typeof mode === "object",
+    (mode): mode is IGDBMultiplayerMode => typeof mode === "object"
   );
 }
 
@@ -92,7 +91,10 @@ const PICKERS: Record<MetadataField, (game: IGDBGame) => Record<string, unknown>
   game_modes: (game) => ({ game_modes: game.game_modes ?? [] }),
   player_perspectives: (game) => ({ player_perspectives: game.player_perspectives ?? [] }),
   multiplayer_modes: (game) => ({ multiplayer_modes: multiplayerModesOf(game) }),
-  franchises: (game) => ({ franchises: mergeFranchises(game), collections: game.collections ?? [] }),
+  franchises: (game) => ({
+    franchises: mergeFranchises(game),
+    collections: game.collections ?? [],
+  }),
   keywords: (game) => ({ keywords: game.keywords ?? [] }),
   game_engines: (game) => ({ game_engines: game.game_engines ?? [] }),
   websites: (game) => ({ websites: websitesOf(game) }),
@@ -106,7 +108,7 @@ const PICKERS: Record<MetadataField, (game: IGDBGame) => Record<string, unknown>
 
 export function toGameMetadata(
   game: IGDBGame,
-  fields: readonly MetadataField[] = METADATA_FIELDS,
+  fields: readonly MetadataField[] = METADATA_FIELDS
 ): Record<string, unknown> {
   return Object.assign({}, ...fields.map((field) => PICKERS[field](game)));
 }
@@ -121,7 +123,7 @@ export async function saveGameMetadata(
   supabase: SupabaseClient,
   gameId: string,
   game: IGDBGame,
-  fields: readonly MetadataField[] = METADATA_FIELDS,
+  fields: readonly MetadataField[] = METADATA_FIELDS
 ): Promise<void> {
   const { error } = await supabase.rpc("set_games_metadata", {
     p_items: [{ game_id: gameId, metadata: toGameMetadata(game, fields) }],

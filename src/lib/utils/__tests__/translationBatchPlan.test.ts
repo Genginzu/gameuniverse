@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  parseTranslationPageSize,
-  planTranslationBatches,
-} from "@/lib/utils/translationBatchPlan";
+import { parseTranslationPageSize, planTranslationBatches } from "@/lib/utils/translationBatchPlan";
 import type { TranslationMissingItem } from "@/types/admin-translations";
 
 function item(entityId: string, missingLangs: string[]): TranslationMissingItem {

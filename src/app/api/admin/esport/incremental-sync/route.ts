@@ -29,7 +29,7 @@ export const POST = defineRoute({ auth: "admin" }, async () => {
   if (!supabaseUrl || !serviceKey) {
     return NextResponse.json(
       { error: "NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not configured" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 
@@ -44,7 +44,7 @@ export const POST = defineRoute({ auth: "admin" }, async () => {
           "x-trigger": "manual",
         },
         body: "{}",
-      },
+      }
     );
 
     const text = await response.text();
@@ -58,9 +58,6 @@ export const POST = defineRoute({ auth: "admin" }, async () => {
     return NextResponse.json(body, { status: response.status });
   } catch (error) {
     logger.error("Failed to invoke pandascore-incremental Edge Function", { error });
-    return NextResponse.json(
-      { error: "Failed to invoke incremental sync" },
-      { status: 502 },
-    );
+    return NextResponse.json({ error: "Failed to invoke incremental sync" }, { status: 502 });
   }
 });
