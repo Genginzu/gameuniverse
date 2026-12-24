@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { CommunityService, buildCommunitiesUrl } from "@/lib/services/communityService";
-import type { CommunityDetail, CommunityListResponse, CommunityMember, CommunityPost } from "@/types/community";
+import type {
+  CommunityDetail,
+  CommunityListResponse,
+  CommunityMember,
+  CommunityPost,
+} from "@/types/community";
 
 const mockFetch = vi.fn<(input: string | URL | Request, init?: RequestInit) => Promise<Response>>();
 

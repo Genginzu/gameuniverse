@@ -85,7 +85,8 @@ async function franchiseDescription(supabase: Client, franchiseId: string, local
     .select("language_code, description")
     .eq("franchise_id", franchiseId);
   const rows = (data ?? []) as Array<{ language_code: string; description: string | null }>;
-  const pick = rows.find((row) => row.language_code === locale) ?? rows.find((row) => row.description);
+  const pick =
+    rows.find((row) => row.language_code === locale) ?? rows.find((row) => row.description);
   return pick?.description?.trim() || null;
 }
 

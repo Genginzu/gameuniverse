@@ -18,7 +18,9 @@ export function PendingInvitationsSection({ invitations }: PendingInvitationsSec
 
   return (
     <div className="mb-10">
-      <KickerLabel className="mb-4">{t("pendingKicker", { count: invitations.length })}</KickerLabel>
+      <KickerLabel className="mb-4">
+        {t("pendingKicker", { count: invitations.length })}
+      </KickerLabel>
       <ul className="flex flex-col gap-3">
         {invitations.map((invitation) => (
           <InvitationRow key={invitation.id} invitation={invitation} />

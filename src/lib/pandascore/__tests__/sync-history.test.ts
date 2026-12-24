@@ -88,7 +88,10 @@ describe("toSyncHistoryEntry", () => {
   });
 
   it("falls back to created_at for an unclaimed job", () => {
-    const entry = toSyncHistoryEntry({ source: "job", row: jobRow({ started_at: null, completed_at: null }) });
+    const entry = toSyncHistoryEntry({
+      source: "job",
+      row: jobRow({ started_at: null, completed_at: null }),
+    });
 
     expect(entry.started_at).toBe("2026-10-18T08:59:59.000Z");
     expect(entry.duration_ms).toBeNull();

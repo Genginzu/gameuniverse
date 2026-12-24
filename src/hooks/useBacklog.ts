@@ -58,12 +58,7 @@ function applyFilters(games: BacklogGame[], filters: BacklogFilters): BacklogGam
 export function useBacklog() {
   const { user } = useAuth();
 
-  const {
-    data,
-    error,
-    isLoading,
-    mutate,
-  } = useSWR<BacklogResponse>(user ? BACKLOG_KEY : null, {
+  const { data, error, isLoading, mutate } = useSWR<BacklogResponse>(user ? BACKLOG_KEY : null, {
     onError: () => {},
   });
 
@@ -107,8 +102,7 @@ export function useBacklog() {
   }, [games]);
 
   const { trigger: reorderTrigger } = useOptimisticMutation<string[]>({
-    request: (orderedGameIds) =>
-      jsonRequest(`${BACKLOG_KEY}/reorder`, "PATCH", { orderedGameIds }),
+    request: (orderedGameIds) => jsonRequest(`${BACKLOG_KEY}/reorder`, "PATCH", { orderedGameIds }),
     affects: (orderedGameIds) => [
       affect<BacklogResponse>(BACKLOG_KEY, backlogReorderUpdater(orderedGameIds)),
     ],
@@ -118,7 +112,8 @@ export function useBacklog() {
     gameId: string;
     priority: BacklogPriority;
   }>({
-    request: ({ gameId, priority }) => jsonRequest(`${BACKLOG_KEY}/${gameId}`, "PATCH", { priority }),
+    request: ({ gameId, priority }) =>
+      jsonRequest(`${BACKLOG_KEY}/${gameId}`, "PATCH", { priority }),
     affects: ({ gameId, priority }) => [
       affect<BacklogResponse>(BACKLOG_KEY, backlogPriorityUpdater(gameId, priority)),
     ],

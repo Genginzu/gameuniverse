@@ -7,7 +7,10 @@ export function TabSkeleton() {
   return (
     <div className="space-y-4">
       {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="border-editorial-line bg-editorial-3 animate-pulse rounded-lg border p-5">
+        <div
+          key={i}
+          className="border-editorial-line bg-editorial-3 animate-pulse rounded-lg border p-5"
+        >
           <div className="mb-4 flex gap-4">
             <div className="h-20 w-14 rounded-lg bg-white/10" />
             <div className="flex-1 space-y-2">

@@ -4,7 +4,12 @@ const mockRpc = vi.fn();
 vi.mock("@/lib/supabase-admin", () => ({ getSupabaseAdmin: () => ({ rpc: mockRpc }) }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
 
-import { clientIp, enforceRateLimit, rateLimitKey, RATE_LIMITS } from "@/lib/services/rateLimitService";
+import {
+  clientIp,
+  enforceRateLimit,
+  rateLimitKey,
+  RATE_LIMITS,
+} from "@/lib/services/rateLimitService";
 
 const req = (headers: Record<string, string>) => new Request("http://localhost/api/x", { headers });
 
@@ -13,9 +18,9 @@ describe("rateLimitService", () => {
 
   it("keys signed-in callers by user id and anonymous callers by first forwarded IP", () => {
     expect(rateLimitKey("review", { userId: "u1" })).toBe("review:user:u1");
-    expect(rateLimitKey("search", { request: req({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }) })).toBe(
-      "search:ip:203.0.113.7"
-    );
+    expect(
+      rateLimitKey("search", { request: req({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }) })
+    ).toBe("search:ip:203.0.113.7");
     expect(clientIp(req({ "x-real-ip": "198.51.100.2" }))).toBe("198.51.100.2");
   });
 

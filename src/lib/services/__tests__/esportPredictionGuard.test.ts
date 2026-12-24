@@ -52,7 +52,15 @@ describe("assertBettable", () => {
 
   it("rejects a match without two confirmed opponents", () => {
     expect(() =>
-      assertBettable(match({ opponents: [{ type: "Team", opponent: { id: 7, name: "Team A" } }] as PandaScoreMatch["opponents"] }), 7, NOW)
+      assertBettable(
+        match({
+          opponents: [
+            { type: "Team", opponent: { id: 7, name: "Team A" } },
+          ] as PandaScoreMatch["opponents"],
+        }),
+        7,
+        NOW
+      )
     ).toThrow(PredictionRejectedError);
   });
 });

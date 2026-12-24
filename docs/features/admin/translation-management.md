@@ -4,10 +4,10 @@
 
 Page d'administration permettant de visualiser l'état des traductions pour les
 10 types d'entités du site Game Universe, de déclencher des traductions
-automatiques via Vercel AI Gateway (modèle choisi dans l'admin, DeepSeek V3.1 par
-défaut), et de sauvegarder les
-résultats en base de données. Le système supporte la traduction bidirectionnelle
-entre toutes les langues configurées (actuellement fr/en).
+automatiques via Vercel AI Gateway (modèle choisi dans l'admin, DeepSeek V3.1
+par défaut), et de sauvegarder les résultats en base de données. Le système
+supporte la traduction bidirectionnelle entre toutes les langues configurées
+(actuellement fr/en).
 
 ### Fonctionnalités
 
@@ -26,20 +26,21 @@ entre toutes les langues configurées (actuellement fr/en).
   automatiquement une entité
 - **Traduction avec relecture** : bouton "Traduire et relire" pour générer la
   traduction, la relire/modifier dans une modale, puis sauvegarder
-- **Traduction par lot** : cocher des fiches puis « Traduire la sélection ».
-  Les fiches partent une par une (requêtes de 5 vers `translate-batch`), avec
+- **Traduction par lot** : cocher des fiches puis « Traduire la sélection ». Les
+  fiches partent une par une (requêtes de 5 vers `translate-batch`), avec
   progression en temps réel (streaming NDJSON)
 - **Annulation** : possibilité d'annuler un traitement par lot en cours (les
   traductions déjà sauvegardées sont conservées)
-- **Onglets « À traduire » / « Traduits »** : en cliquant sur une carte, la liste
-  s'ouvre sur l'onglet « À traduire » (entités avec au moins une langue
+- **Onglets « À traduire » / « Traduits »** : en cliquant sur une carte, la
+  liste s'ouvre sur l'onglet « À traduire » (entités avec au moins une langue
   incomplète). L'onglet « Traduits » (`?status=complete`) liste les entités
   complètes dans toutes les langues, avec un bouton **Modifier** qui ouvre
   l'éditeur de l'entité pour corriger une traduction existante
 - **Recherche et pagination** : recherche sur l'identifiant (slug, code) et sur
   le texte de toutes les langues (titre, nom...) ; 20, 40, 60, 80 ou 100
   éléments par page (`?limit=`)
-- **Protection admin** : toutes les routes protégées par `defineRoute({ auth: "admin" })`
+- **Protection admin** : toutes les routes protégées par
+  `defineRoute({ auth: "admin" })`
 - **Internationalisation** : namespace `admin.translations` avec clés FR/EN
 
 ### Types d'entités supportés
@@ -62,22 +63,22 @@ sélecteur de langue cible.
 
 ### Endpoints API
 
-| Méthode | Route                                     | Description                                         |
-| ------- | ----------------------------------------- | --------------------------------------------------- |
-| GET     | `/api/admin/translations/stats`           | Statistiques de couverture par type et langue       |
-| GET     | `/api/admin/translations/ai-settings`     | Modèle courant, modèles disponibles et crédits      |
-| PUT     | `/api/admin/translations/ai-settings`     | Change le modèle de traduction (`{ model }`)        |
+| Méthode | Route                                     | Description                                                           |
+| ------- | ----------------------------------------- | --------------------------------------------------------------------- |
+| GET     | `/api/admin/translations/stats`           | Statistiques de couverture par type et langue                         |
+| GET     | `/api/admin/translations/ai-settings`     | Modèle courant, modèles disponibles et crédits                        |
+| PUT     | `/api/admin/translations/ai-settings`     | Change le modèle de traduction (`{ model }`)                          |
 | GET     | `/api/admin/translations/missing`         | Liste paginée par statut (`status=missing` par défaut, ou `complete`) |
-| POST    | `/api/admin/translations/translate`       | Traduction individuelle (option `saveToDb`)         |
-| POST    | `/api/admin/translations/translate-batch` | Traduction par lot en streaming NDJSON              |
-| PUT     | `/api/admin/translations/save`            | Sauvegarde manuelle d'une traduction éditée         |
+| POST    | `/api/admin/translations/translate`       | Traduction individuelle (option `saveToDb`)                           |
+| POST    | `/api/admin/translations/translate-batch` | Traduction par lot en streaming NDJSON                                |
+| PUT     | `/api/admin/translations/save`            | Sauvegarde manuelle d'une traduction éditée                           |
 
 ## Prérequis
 
 ### Variable d'environnement
 
-| Variable                    | Description                                        |
-| --------------------------- | -------------------------------------------------- |
+| Variable             | Description                                              |
+| -------------------- | -------------------------------------------------------- |
 | `AI_GATEWAY_API_KEY` | Clé API Vercel AI Gateway (traduction, modèles, crédits) |
 
 Si la variable n'est pas définie, le service de traduction retourne une erreur
@@ -140,26 +141,26 @@ Clés sous le namespace `admin.translations` dans `src/messages/fr.json` et
 
 ### API Routes (`src/app/api/admin/translations/`)
 
-| Fichier                    | Rôle                                     |
-| -------------------------- | ---------------------------------------- |
-| `stats/route.ts`           | GET statistiques par type et langue      |
+| Fichier                    | Rôle                                                          |
+| -------------------------- | ------------------------------------------------------------- |
+| `stats/route.ts`           | GET statistiques par type et langue                           |
 | `missing/route.ts`         | GET liste paginée par statut (RPC `get_translation_entities`) |
-| `translate/route.ts`       | POST traduction individuelle             |
-| `translate-batch/route.ts` | POST traduction par lot (NDJSON)         |
-| `save/route.ts`            | PUT sauvegarde manuelle                  |
+| `translate/route.ts`       | POST traduction individuelle                                  |
+| `translate-batch/route.ts` | POST traduction par lot (NDJSON)                              |
+| `save/route.ts`            | PUT sauvegarde manuelle                                       |
 
 ### Composants UI (`src/components/admin/translations/`)
 
-| Fichier                        | Rôle                                     |
-| ------------------------------ | ---------------------------------------- |
-| `TranslationDashboard.tsx`     | Orchestrateur principal du dashboard     |
-| `TranslationProgressBar.tsx`   | Barre de progression globale             |
-| `TranslationTable.tsx`         | Tableau paginé et filtrable (2 modes)    |
-| `TranslationTableRow.tsx`      | Ligne « À traduire » avec actions        |
-| `TranslationCompleteRow.tsx`   | Ligne « Traduits » avec bouton Modifier  |
-| `TranslationStatusTabs.tsx`    | Onglets À traduire / Traduits            |
-| `TranslationReviewModal.tsx`   | Modale de relecture/édition              |
-| `TranslationBatchProgress.tsx` | Barre de progression du lot              |
+| Fichier                        | Rôle                                    |
+| ------------------------------ | --------------------------------------- |
+| `TranslationDashboard.tsx`     | Orchestrateur principal du dashboard    |
+| `TranslationProgressBar.tsx`   | Barre de progression globale            |
+| `TranslationTable.tsx`         | Tableau paginé et filtrable (2 modes)   |
+| `TranslationTableRow.tsx`      | Ligne « À traduire » avec actions       |
+| `TranslationCompleteRow.tsx`   | Ligne « Traduits » avec bouton Modifier |
+| `TranslationStatusTabs.tsx`    | Onglets À traduire / Traduits           |
+| `TranslationReviewModal.tsx`   | Modale de relecture/édition             |
+| `TranslationBatchProgress.tsx` | Barre de progression du lot             |
 
 ### Hooks (`src/hooks/`)
 
@@ -169,11 +170,11 @@ Clés sous le namespace `admin.translations` dans `src/messages/fr.json` et
 
 ### Services (`src/lib/services/`)
 
-| Fichier                 | Rôle                                       |
-| ----------------------- | ------------------------------------------ |
-| `translationService.ts`            | Requêtes Supabase (missing, stats, upsert)        |
-| `aiTranslateService.ts`            | Appel Vercel AI Gateway via Vercel AI SDK         |
-| `translationAiSettingsService.ts`  | Modèle choisi, liste des modèles, crédits gateway |
+| Fichier                           | Rôle                                              |
+| --------------------------------- | ------------------------------------------------- |
+| `translationService.ts`           | Requêtes Supabase (missing, stats, upsert)        |
+| `aiTranslateService.ts`           | Appel Vercel AI Gateway via Vercel AI SDK         |
+| `translationAiSettingsService.ts` | Modèle choisi, liste des modèles, crédits gateway |
 
 ### Autres fichiers
 

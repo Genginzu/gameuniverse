@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
-import {
-  playerPlaytimeSchema,
-  type PlayerPlaytimeInput,
-} from "@/lib/validations/player-playtime";
+import { playerPlaytimeSchema, type PlayerPlaytimeInput } from "@/lib/validations/player-playtime";
 
 /**
  * Feature: player-playtime, Property 1: Validation schema (3-field)

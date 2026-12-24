@@ -9,7 +9,8 @@ porte toutes les optimistic mutations côté client (vocabulaire : `GLOSSARY.md`
 1. le dédoublonnage des in-flight toggles (`dedupeId`) : un second toggle de la
    même cible est ignoré tant que le premier est en vol, y compris depuis une
    autre instance du hook (registre attaché au cache SWR) ;
-2. l'affichage immédiat de la valeur prédite de chaque affected key (`affects`) ;
+2. l'affichage immédiat de la valeur prédite de chaque affected key (`affects`)
+   ;
 3. la requête (`request`), qui doit rejeter sur tout statut non 2xx ;
 4. le rollback de toutes les affected keys si la requête échoue (4xx, 5xx,
    réseau), puis le rejet de `trigger` avec l'erreur ;
@@ -31,13 +32,13 @@ const { trigger, isPending } = useOptimisticMutation<Args>({
 
 ## Organisation
 
-| Fichier                                  | Rôle                                                    |
-| ---------------------------------------- | ------------------------------------------------------- |
-| `src/lib/swr/optimistic.ts`              | Types du `spec`, filtres de clés, registre des toggles  |
-| `src/lib/swr/keys.ts`                    | Clés SWR et related keys par domaine                    |
+| Fichier                                  | Rôle                                                       |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `src/lib/swr/optimistic.ts`              | Types du `spec`, filtres de clés, registre des toggles     |
+| `src/lib/swr/keys.ts`                    | Clés SWR et related keys par domaine                       |
 | `src/lib/swr/updaters/*.ts`              | Updaters purs (favori, bibliothèque, backlog, collections) |
-| `src/lib/swr/collectionMutationSpecs.ts` | Specs des mutations de collections                      |
-| `src/lib/utils/json-request.ts`          | Requête JSON qui rejette sur statut non 2xx             |
+| `src/lib/swr/collectionMutationSpecs.ts` | Specs des mutations de collections                         |
+| `src/lib/utils/json-request.ts`          | Requête JSON qui rejette sur statut non 2xx                |
 
 ## Utilisateurs
 

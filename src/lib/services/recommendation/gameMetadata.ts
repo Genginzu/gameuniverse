@@ -14,7 +14,11 @@ interface GameRow {
   slug: string;
   cover_image_url: string | null;
   metascore: number | null;
-  game_companies: Array<{ role: string; is_primary: boolean; companies: { name: string } | null }> | null;
+  game_companies: Array<{
+    role: string;
+    is_primary: boolean;
+    companies: { name: string } | null;
+  }> | null;
 }
 
 interface GenreRow {
@@ -32,10 +36,15 @@ function pickDeveloper(companies: GameRow["game_companies"]): string {
   return primary?.companies?.name ?? "";
 }
 
-function localised<T extends { language_code: string }>(rows: T[] | null, locale: string): T | undefined {
-  return rows?.find((row) => row.language_code === locale)
-    ?? rows?.find((row) => row.language_code === "en")
-    ?? rows?.[0];
+function localised<T extends { language_code: string }>(
+  rows: T[] | null,
+  locale: string
+): T | undefined {
+  return (
+    rows?.find((row) => row.language_code === locale) ??
+    rows?.find((row) => row.language_code === "en") ??
+    rows?.[0]
+  );
 }
 
 async function fetchTitles(
@@ -53,7 +62,10 @@ async function fetchTitles(
   const rows = (data ?? []) as Array<{ game_id: string; title: string; language_code: string }>;
   const titles = new Map<string, string>();
   for (const gameId of gameIds) {
-    const title = localised(rows.filter((row) => row.game_id === gameId), locale)?.title;
+    const title = localised(
+      rows.filter((row) => row.game_id === gameId),
+      locale
+    )?.title;
     if (title) titles.set(gameId, title);
   }
   return titles;
@@ -90,7 +102,9 @@ export async function fetchGameMetadata(
   const [gamesResult, titles, genres] = await Promise.all([
     supabase
       .from("games")
-      .select("id, slug, cover_image_url, metascore, game_companies(role, is_primary, companies(name))")
+      .select(
+        "id, slug, cover_image_url, metascore, game_companies(role, is_primary, companies(name))"
+      )
       .in("id", ids),
     fetchTitles(supabase, ids, locale),
     fetchGenres(supabase, ids, locale),

@@ -38,7 +38,7 @@ export function AuthCard({
   children,
 }: AuthCardProps) {
   return (
-    <div className="w-full rounded-2xl border border-editorial-line bg-editorial-2 p-6 shadow-2xl shadow-black/40 sm:p-8">
+    <div className="border-editorial-line bg-editorial-2 w-full rounded-2xl border p-6 shadow-2xl shadow-black/40 sm:p-8">
       <div className="space-y-6">
         <div className="space-y-4 text-center">
           {icon && (
@@ -51,7 +51,7 @@ export function AuthCard({
           <div className="space-y-2">
             <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">{title}</h1>
             {description && (
-              <p className="text-sm text-editorial-muted sm:text-base">{description}</p>
+              <p className="text-editorial-muted text-sm sm:text-base">{description}</p>
             )}
           </div>
         </div>

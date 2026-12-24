@@ -156,8 +156,8 @@ jobs. Rotation : les comptes sont triés par
 `player_linked_platforms.last_library_sync_at` (NULLs en premier, puis `id`),
 colonne horodatée par le service role à la fin de chaque job (succès ou échec,
 pas pendant une continuation). Les comptes jamais synchronisés passent donc en
-premier, puis les moins récemment synchronisés. Colonne serveur uniquement :
-non sélectionnable par `anon`/`authenticated` et figée par trigger pour eux
+premier, puis les moins récemment synchronisés. Colonne serveur uniquement : non
+sélectionnable par `anon`/`authenticated` et figée par trigger pour eux
 (migration `20261020000003`). Planifiée quotidiennement à 04h00 UTC via
 `vercel.json`.
 
@@ -227,33 +227,33 @@ toast.
 
 ### Services
 
-| Fichier                              | Rôle                                                                                                                                            |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `linkedPlatformService.ts`           | CRUD côté serveur : `getLinkedPlatforms`, `upsertManualPlatform`, `deleteLinkedPlatform`, `setPlatformVisibility`. Agrège `lastSyncedAt`.       |
-| `platformTokens.ts`                  | Chiffrement AES-256-GCM des tokens.                                                                                                             |
-| `oauthState.ts`                      | `issueOauthState` / `consumeOauthState` (cookie HttpOnly).                                                                                      |
-| `oauthReturn.ts`                     | `issueOauthReturn` / `consumeOauthReturn` (page de retour, cookie HttpOnly).                                                                    |
-| `platform-connection/`               | Module unique des 7 flux de connexion : flux commun + adaptateurs `adapters/{xbox,epic,battlenet,discord,steam,itch,psn}.ts` (voir ci-dessous). |
-| `manualPlatformValidation.ts`        | `validateManualUsername(platform, raw)` — Nintendo / GOG / passthrough.                                                                         |
-| `library-sync/`                      | Module unique : `syncPlatformLibrary(supabase, userId, platform)` + adaptateurs `adapters/{steam,xbox,playstation}.ts`, `runLibrarySyncJob`.    |
-| `igdb-external-games.ts`             | `resolveIgdbIdsByExternalUids(uids, category)` + table `EXTERNAL_GAME_CATEGORY`.                                                                |
-| `discordConnections.ts`              | `discordConnectionToPlatform`, `buildSuggestionsFromDiscord`.                                                                                   |
+| Fichier                       | Rôle                                                                                                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `linkedPlatformService.ts`    | CRUD côté serveur : `getLinkedPlatforms`, `upsertManualPlatform`, `deleteLinkedPlatform`, `setPlatformVisibility`. Agrège `lastSyncedAt`.       |
+| `platformTokens.ts`           | Chiffrement AES-256-GCM des tokens.                                                                                                             |
+| `oauthState.ts`               | `issueOauthState` / `consumeOauthState` (cookie HttpOnly).                                                                                      |
+| `oauthReturn.ts`              | `issueOauthReturn` / `consumeOauthReturn` (page de retour, cookie HttpOnly).                                                                    |
+| `platform-connection/`        | Module unique des 7 flux de connexion : flux commun + adaptateurs `adapters/{xbox,epic,battlenet,discord,steam,itch,psn}.ts` (voir ci-dessous). |
+| `manualPlatformValidation.ts` | `validateManualUsername(platform, raw)` — Nintendo / GOG / passthrough.                                                                         |
+| `library-sync/`               | Module unique : `syncPlatformLibrary(supabase, userId, platform)` + adaptateurs `adapters/{steam,xbox,playstation}.ts`, `runLibrarySyncJob`.    |
+| `igdb-external-games.ts`      | `resolveIgdbIdsByExternalUids(uids, category)` + table `EXTERNAL_GAME_CATEGORY`.                                                                |
+| `discordConnections.ts`       | `discordConnectionToPlatform`, `buildSuggestionsFromDiscord`.                                                                                   |
 
 ### API routes
 
-| Route                                       | Méthode                    | Rôle                                                                                                  |
-| ------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `/api/profile/linked-platforms`             | GET / PUT / PATCH / DELETE | Lire / sauver un pseudo manuel (validé) / toggle `is_public` / supprimer.                             |
-| `/api/profile/linked-platforms/suggestions` | GET                        | Liste les plateformes suggérées via Discord.                                                          |
-| `/api/profile/steam/sync-library`           | POST                       | Sync bibliothèque Steam (user courant).                                                               |
-| `/api/profile/xbox/sync-library`            | POST                       | Sync bibliothèque Xbox.                                                                               |
-| `/api/auth/steam` + `/callback`             | GET                        | OpenID Steam.                                                                                         |
-| `/api/auth/xbox` + `/callback`              | GET                        | OAuth Microsoft → Xbox Live.                                                                          |
-| `/api/auth/epic` + `/callback`              | GET                        | OAuth Epic Account Services.                                                                          |
-| `/api/auth/discord` + `/callback`           | GET                        | OAuth Discord (+ connections).                                                                        |
-| `/api/auth/battlenet` + `/callback`         | GET                        | OAuth Battle.net.                                                                                     |
-| `/api/auth/itch` + `/callback`              | GET + POST                 | OAuth itch.io (implicit via bootstrap HTML).                                                          |
-| `/api/auth/psn`                             | POST                       | Exchange NPSSO → tokens PSN.                                                                          |
+| Route                                       | Méthode                    | Rôle                                                                                                                                        |
+| ------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/profile/linked-platforms`             | GET / PUT / PATCH / DELETE | Lire / sauver un pseudo manuel (validé) / toggle `is_public` / supprimer.                                                                   |
+| `/api/profile/linked-platforms/suggestions` | GET                        | Liste les plateformes suggérées via Discord.                                                                                                |
+| `/api/profile/steam/sync-library`           | POST                       | Sync bibliothèque Steam (user courant).                                                                                                     |
+| `/api/profile/xbox/sync-library`            | POST                       | Sync bibliothèque Xbox.                                                                                                                     |
+| `/api/auth/steam` + `/callback`             | GET                        | OpenID Steam.                                                                                                                               |
+| `/api/auth/xbox` + `/callback`              | GET                        | OAuth Microsoft → Xbox Live.                                                                                                                |
+| `/api/auth/epic` + `/callback`              | GET                        | OAuth Epic Account Services.                                                                                                                |
+| `/api/auth/discord` + `/callback`           | GET                        | OAuth Discord (+ connections).                                                                                                              |
+| `/api/auth/battlenet` + `/callback`         | GET                        | OAuth Battle.net.                                                                                                                           |
+| `/api/auth/itch` + `/callback`              | GET + POST                 | OAuth itch.io (implicit via bootstrap HTML).                                                                                                |
+| `/api/auth/psn`                             | POST                       | Exchange NPSSO → tokens PSN.                                                                                                                |
 | `/api/cron/sync-libraries`                  | POST                       | Cron : crée un job par compte lié (rotation `last_library_sync_at` NULLs en premier, verrou job actif respecté). Protégé par `CRON_SECRET`. |
 
 ### UI

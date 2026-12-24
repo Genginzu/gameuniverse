@@ -26,7 +26,7 @@ const REASON_PRIORITY: Record<SyncFailureReason, number> = {
 };
 
 export function findIncidentFailure(
-  results: readonly IncidentFetchResult[],
+  results: readonly IncidentFetchResult[]
 ): IncidentFetchFailure | null {
   let worst: IncidentFetchFailure | null = null;
   for (const { label, failure } of results) {
@@ -40,7 +40,8 @@ export function findIncidentFailure(
 
 export function incidentFailureMessage(failure: IncidentFetchFailure): string {
   const location = `/${failure.label}`;
-  const cursorNote = "Le curseur since n'a pas été avancé : le prochain run reprendra le même delta.";
+  const cursorNote =
+    "Le curseur since n'a pas été avancé : le prochain run reprendra le même delta.";
   if (failure.reason === "rate_limited") {
     return `[rate_limited] Rate limit PandaScore atteint sur ${location}. ${cursorNote}`;
   }

@@ -8,7 +8,10 @@ import type { z } from "zod";
 
 import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
 import { untypedTable } from "@/lib/utils/untypedTable";
-import type { FranchiseFormData, franchiseQuerySchema } from "@/lib/validations/admin-franchise-form";
+import type {
+  FranchiseFormData,
+  franchiseQuerySchema,
+} from "@/lib/validations/admin-franchise-form";
 import type { AdminFranchise, AdminFranchiseListItem } from "@/types/admin-franchises";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -23,7 +26,8 @@ interface FranchiseRow {
   franchise_translations?: Array<{ language_code: string; description: string | null }>;
 }
 
-const DETAIL_COLUMNS = "id, igdb_id, slug, name, franchise_translations(language_code, description)";
+const DETAIL_COLUMNS =
+  "id, igdb_id, slug, name, franchise_translations(language_code, description)";
 
 export async function listAdminFranchises(
   supabase: Client,
@@ -62,8 +66,14 @@ function toAdminFranchise(row: FranchiseRow): AdminFranchise {
   };
 }
 
-export async function getAdminFranchise(supabase: Client, id: string): Promise<AdminFranchise | null> {
-  const { data, error } = await untypedTable(supabase, "franchises").select(DETAIL_COLUMNS).eq("id", id).maybeSingle();
+export async function getAdminFranchise(
+  supabase: Client,
+  id: string
+): Promise<AdminFranchise | null> {
+  const { data, error } = await untypedTable(supabase, "franchises")
+    .select(DETAIL_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw new Error(`franchises: ${error.message}`);
   return data ? toAdminFranchise(data as FranchiseRow) : null;
 }

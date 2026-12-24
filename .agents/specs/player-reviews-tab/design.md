@@ -145,10 +145,7 @@ du chargement des pages suivantes.
 
 /** Options de tri des avis */
 export type ReviewSortOption =
-  | "date_desc"
-  | "date_asc"
-  | "rating_desc"
-  | "rating_asc";
+  "date_desc" | "date_asc" | "rating_desc" | "rating_asc";
 
 /** Avis d'un joueur tel qu'affiché dans l'onglet */
 export interface PlayerReviewItem {

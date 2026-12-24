@@ -44,40 +44,40 @@ journalise l'erreur.
 
 ## Limites actuelles (`RATE_LIMITS`)
 
-| Action            | Limite | Fenêtre | Routes                                                          |
-| ----------------- | ------ | ------- | --------------------------------------------------------------- |
-| `review`          | 10     | 1 h     | `POST`/`PUT /api/reviews`                                       |
-| `comment`         | 30     | 10 min  | commentaires personnages, posts, matchs                         |
-| `post`            | 15     | 10 min  | posts profil, groupes, communautés                              |
-| `message`         | 60     | 1 min   | `POST /api/discussions/[id]/messages`                           |
-| `report`          | 10     | 1 h     | `POST /api/reports`                                             |
-| `upload`          | 20     | 10 min  | `POST /api/upload`                                              |
-| `friendRequest`   | 30     | 1 h     | `POST /api/players/[id]/friends`                                |
-| `invitation`      | 30     | 1 h     | `POST /api/groups/[slug]/invitations`                           |
-| `prediction`      | 30     | 10 min  | `POST /api/esport/predictions`                                  |
-| `coachingBooking` | 10     | 1 h     | `POST /api/coaching/sessions`                                   |
-| `search`          | 120    | 1 min   | `GET /api/search/global`, `GET /api/search/hybrid` (par IP)     |
-| `view`            | 60     | 10 min  | `POST /api/games/[slug]/views`, `/api/characters/[slug]/views` (par IP) |
-| `gameSession`     | 30     | 1 h     | `POST /api/players/[id]/sessions`, `POST /api/games/[slug]/playtime` |
-| `accountDeletion` | 5      | 1 h     | `POST /api/account/deletion`                                    |
-| `coachingProfile` | 30     | 10 min  | profil, disponibilités, jeux, tarifs du coach                   |
-| `coachingPayout`  | 3      | 1 h     | `POST /api/coaching/payments/payout`, `/api/coaching/stripe/connect` |
-| `groupCreate`     | 5      | 1 h     | `POST /api/groups`, `POST /api/communities` (quota commun)      |
-| `groupUpdate`     | 20     | 1 h     | `PATCH /api/groups/[slug]`, `/api/communities/[slug]`           |
-| `membership`      | 30     | 1 h     | join / leave des groupes et communautés                         |
-| `collection`      | 20     | 1 h     | création / édition de collections, suggestions acceptées        |
-| `collectionItem`  | 120    | 10 min  | ajout d'item, note d'item                                       |
-| `library`         | 120    | 10 min  | `POST /api/library`, `DELETE /api/library/[gameId]`             |
-| `favorite`        | 60     | 10 min  | favori personnage (ajout et retrait)                            |
-| `vote`            | 60     | 10 min  | `POST /api/review-votes`                                        |
-| `reaction`        | 60     | 1 min   | réactions aux commentaires de match                             |
-| `follow`          | 60     | 1 h     | `POST /api/players/[id]/subscriptions`                          |
-| `profileUpdate`   | 20     | 1 h     | `PATCH /api/profile`                                            |
-| `platformLink`    | 20     | 1 h     | `PUT /api/profile/linked-platforms`                             |
-| `fantasyTeam`     | 10     | 1 h     | `POST /api/esport/fantasy`                                      |
-| `goal`            | 30     | 1 h     | `POST /api/players/[id]/stats/dashboard/goals`                  |
-| `recommendation`  | 60     | 10 min  | `GET /api/recommendations/personal` (calcul complet du catalogue) |
-| `recommendationFeedback` | 60 | 10 min | `POST` / `DELETE /api/recommendations/dismissals`             |
+| Action                   | Limite | Fenêtre | Routes                                                                  |
+| ------------------------ | ------ | ------- | ----------------------------------------------------------------------- |
+| `review`                 | 10     | 1 h     | `POST`/`PUT /api/reviews`                                               |
+| `comment`                | 30     | 10 min  | commentaires personnages, posts, matchs                                 |
+| `post`                   | 15     | 10 min  | posts profil, groupes, communautés                                      |
+| `message`                | 60     | 1 min   | `POST /api/discussions/[id]/messages`                                   |
+| `report`                 | 10     | 1 h     | `POST /api/reports`                                                     |
+| `upload`                 | 20     | 10 min  | `POST /api/upload`                                                      |
+| `friendRequest`          | 30     | 1 h     | `POST /api/players/[id]/friends`                                        |
+| `invitation`             | 30     | 1 h     | `POST /api/groups/[slug]/invitations`                                   |
+| `prediction`             | 30     | 10 min  | `POST /api/esport/predictions`                                          |
+| `coachingBooking`        | 10     | 1 h     | `POST /api/coaching/sessions`                                           |
+| `search`                 | 120    | 1 min   | `GET /api/search/global`, `GET /api/search/hybrid` (par IP)             |
+| `view`                   | 60     | 10 min  | `POST /api/games/[slug]/views`, `/api/characters/[slug]/views` (par IP) |
+| `gameSession`            | 30     | 1 h     | `POST /api/players/[id]/sessions`, `POST /api/games/[slug]/playtime`    |
+| `accountDeletion`        | 5      | 1 h     | `POST /api/account/deletion`                                            |
+| `coachingProfile`        | 30     | 10 min  | profil, disponibilités, jeux, tarifs du coach                           |
+| `coachingPayout`         | 3      | 1 h     | `POST /api/coaching/payments/payout`, `/api/coaching/stripe/connect`    |
+| `groupCreate`            | 5      | 1 h     | `POST /api/groups`, `POST /api/communities` (quota commun)              |
+| `groupUpdate`            | 20     | 1 h     | `PATCH /api/groups/[slug]`, `/api/communities/[slug]`                   |
+| `membership`             | 30     | 1 h     | join / leave des groupes et communautés                                 |
+| `collection`             | 20     | 1 h     | création / édition de collections, suggestions acceptées                |
+| `collectionItem`         | 120    | 10 min  | ajout d'item, note d'item                                               |
+| `library`                | 120    | 10 min  | `POST /api/library`, `DELETE /api/library/[gameId]`                     |
+| `favorite`               | 60     | 10 min  | favori personnage (ajout et retrait)                                    |
+| `vote`                   | 60     | 10 min  | `POST /api/review-votes`                                                |
+| `reaction`               | 60     | 1 min   | réactions aux commentaires de match                                     |
+| `follow`                 | 60     | 1 h     | `POST /api/players/[id]/subscriptions`                                  |
+| `profileUpdate`          | 20     | 1 h     | `PATCH /api/profile`                                                    |
+| `platformLink`           | 20     | 1 h     | `PUT /api/profile/linked-platforms`                                     |
+| `fantasyTeam`            | 10     | 1 h     | `POST /api/esport/fantasy`                                              |
+| `goal`                   | 30     | 1 h     | `POST /api/players/[id]/stats/dashboard/goals`                          |
+| `recommendation`         | 60     | 10 min  | `GET /api/recommendations/personal` (calcul complet du catalogue)       |
+| `recommendationFeedback` | 60     | 10 min  | `POST` / `DELETE /api/recommendations/dismissals`                       |
 
 Les coachs utilisent aussi `review` (avis), `comment` (réponse à un avis) et
 `coachingBooking` (sessions, checkout, vérification de paiement) ;

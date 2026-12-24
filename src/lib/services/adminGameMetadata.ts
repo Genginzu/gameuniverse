@@ -71,7 +71,9 @@ export async function loadAdminGameMetadata(
       .select("url, type_id, trusted")
       .eq("game_id", gameId)
       .order("position"),
-    untypedTable(supabase, "game_multiplayer_modes").select(MULTIPLAYER_COLUMNS).eq("game_id", gameId),
+    untypedTable(supabase, "game_multiplayer_modes")
+      .select(MULTIPLAYER_COLUMNS)
+      .eq("game_id", gameId),
     untypedTable(supabase, "games")
       .select("igdb_total_rating, igdb_total_rating_count")
       .eq("id", gameId)
@@ -80,7 +82,10 @@ export async function loadAdminGameMetadata(
   for (const result of [websites, multiplayer, rating]) {
     if (result.error) throw new Error(result.error.message);
   }
-  const ratingRow = rating.data as { igdb_total_rating: number | null; igdb_total_rating_count: number | null } | null;
+  const ratingRow = rating.data as {
+    igdb_total_rating: number | null;
+    igdb_total_rating_count: number | null;
+  } | null;
   const byField = Object.fromEntries(LINKS.map((spec, index) => [spec.field, links[index]]));
 
   return {
@@ -102,9 +107,13 @@ async function replaceRows(supabase: Client, table: string, gameId: string, rows
 
 async function isAdultFromThemes(supabase: Client, themeIds: string[]): Promise<boolean> {
   if (themeIds.length === 0) return false;
-  const { data, error } = await untypedTable(supabase, "themes").select("igdb_id").in("id", themeIds);
+  const { data, error } = await untypedTable(supabase, "themes")
+    .select("igdb_id")
+    .in("id", themeIds);
   if (error) throw new Error(`themes: ${error.message}`);
-  return ((data ?? []) as Array<{ igdb_id: number }>).some((row) => row.igdb_id === EROTIC_THEME_IGDB_ID);
+  return ((data ?? []) as Array<{ igdb_id: number }>).some(
+    (row) => row.igdb_id === EROTIC_THEME_IGDB_ID
+  );
 }
 
 const toNullableNumber = (value: unknown) =>
@@ -120,14 +129,25 @@ export async function saveAdminGameMetadata(
     const rows = metadata[spec.field] as Array<Record<string, unknown>> | undefined;
     if (!rows) continue;
     const ids = [...new Set(rows.map((row) => row[spec.fk] as string))];
-    await replaceRows(supabase, spec.table, gameId, ids.map((id) => ({ game_id: gameId, [spec.fk]: id })));
+    await replaceRows(
+      supabase,
+      spec.table,
+      gameId,
+      ids.map((id) => ({ game_id: gameId, [spec.fk]: id }))
+    );
   }
 
   if (metadata.websites) {
     const seen = new Set<string>();
     const rows = metadata.websites
       .filter((site) => !seen.has(site.url) && seen.add(site.url))
-      .map((site, position) => ({ game_id: gameId, url: site.url, type_id: site.type_id, trusted: site.trusted, position }));
+      .map((site, position) => ({
+        game_id: gameId,
+        url: site.url,
+        type_id: site.type_id,
+        trusted: site.trusted,
+        position,
+      }));
     await replaceRows(supabase, "game_websites", gameId, rows);
   }
 
@@ -148,7 +168,10 @@ export async function saveAdminGameMetadata(
     gameUpdate.igdb_total_rating_count = toNullableNumber(metadata.igdb_total_rating_count);
   }
   if (metadata.themes) {
-    gameUpdate.is_adult = await isAdultFromThemes(supabase, metadata.themes.map((row) => row.theme_id));
+    gameUpdate.is_adult = await isAdultFromThemes(
+      supabase,
+      metadata.themes.map((row) => row.theme_id)
+    );
   }
   if (Object.keys(gameUpdate).length > 0) {
     const { error } = await untypedTable(supabase, "games").update(gameUpdate).eq("id", gameId);

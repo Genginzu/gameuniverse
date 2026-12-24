@@ -159,7 +159,9 @@ describe("TranslationTable", () => {
 
   it("locks the selection button while a selection is being translated", () => {
     render(
-      <TranslationTable {...makeProps({ selectedIds: new Set(["uuid-1"]), isBatchRunning: true })} />
+      <TranslationTable
+        {...makeProps({ selectedIds: new Set(["uuid-1"]), isBatchRunning: true })}
+      />
     );
     expect(screen.getByText("buttons.translateSelection").closest("button")).toBeDisabled();
   });

@@ -10,9 +10,7 @@ interface CollectionDetailPageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-export async function generateMetadata({
-  params,
-}: CollectionDetailPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CollectionDetailPageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "metadata.collections" });
 

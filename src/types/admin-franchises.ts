@@ -16,7 +16,6 @@ export interface AdminFranchise {
   translations: Array<{ language_code: string; description: string }>;
 }
 
-
 /** Game linked to a franchise, in the franchise admin. */
 export interface AdminFranchiseGame {
   id: string;

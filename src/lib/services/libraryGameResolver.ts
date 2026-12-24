@@ -96,11 +96,7 @@ async function importIgdbGame(
   try {
     const result = await GameImportService.importFromIGDB(igdbId);
     if (!result.success) return null;
-    const { data } = await supabase
-      .from("games")
-      .select("id")
-      .eq("igdb_id", igdbId)
-      .maybeSingle();
+    const { data } = await supabase.from("games").select("id").eq("igdb_id", igdbId).maybeSingle();
     return data?.id ?? null;
   } catch (err) {
     logger.error("IGDB import threw during library resolution", { igdbId, err });

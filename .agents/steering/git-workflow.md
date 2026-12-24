@@ -26,8 +26,8 @@ Implémenter les changements demandés (feature, fix, refactor, doc, etc.).
 
 ### Phase 2 — Validation utilisateur (obligatoire)
 
-Une fois la modification effectuée, **demander explicitement à l'utilisateur
-si la modification lui convient** avant toute étape de validation technique.
+Une fois la modification effectuée, **demander explicitement à l'utilisateur si
+la modification lui convient** avant toute étape de validation technique.
 
 - ✅ Résumer brièvement ce qui a été fait
 - ✅ Inviter l'utilisateur à tester visuellement / fonctionnellement
@@ -40,19 +40,19 @@ si la modification lui convient** avant toute étape de validation technique.
 
 Phrase type pour clore la phase :
 
-> « Teste visuellement et dis-moi si ça te convient. Si tu veux des
-> ajustements je les fais avant de passer aux vérifications et au commit. »
+> « Teste visuellement et dis-moi si ça te convient. Si tu veux des ajustements
+> je les fais avant de passer aux vérifications et au commit. »
 
 ### Phase 3 — Push (déclenché par l'utilisateur uniquement)
 
 Quand **et seulement quand** l'utilisateur demande explicitement de push (ou
-emploie un terme équivalent : « push », « envoie », « commit + push », « tu
-peux pousser »), exécuter dans cet ordre **strict** :
+emploie un terme équivalent : « push », « envoie », « commit + push », « tu peux
+pousser »), exécuter dans cet ordre **strict** :
 
 1. **`bun run lint`** — corriger les erreurs/warnings éventuels
-2. **`bunx vitest run test/unit/<dossiers-concernés>/`** — tests ciblés sur
-   les fichiers modifiés (voir `testing.md` pour la correspondance). Ne
-   **pas** lancer `bun run test:all` sauf demande explicite
+2. **`bunx vitest run test/unit/<dossiers-concernés>/`** — tests ciblés sur les
+   fichiers modifiés (voir `testing.md` pour la correspondance). Ne **pas**
+   lancer `bun run test:all` sauf demande explicite
 3. **`bun run type-check`** — vérifier qu'il n'y a pas d'erreurs TypeScript
 4. **`bun run build`** — vérifier que le build de production passe
 5. **`git status`** + **`git add`** ciblé + **`git commit`** avec message
@@ -64,8 +64,8 @@ Si une étape échoue, **corriger** l'erreur, puis **reprendre à l'étape qui a
 échoué**. Ne pas push tant que toutes les étapes ne passent pas.
 
 > ⚠️ Phase 3 = uniquement après une demande explicite. Si l'utilisateur dit
-> simplement « ok » ou « ça marche », c'est une validation Phase 2, pas un
-> ordre de push.
+> simplement « ok » ou « ça marche », c'est une validation Phase 2, pas un ordre
+> de push.
 
 ## Convention de commit
 
@@ -133,20 +133,20 @@ Quand l'utilisateur demande de travailler sur une issue GitHub :
 
 Le CI (`.github/workflows/ci.yml`) se déclenche sur les **PR vers `main`** (et
 `workflow_dispatch`). Il ignore les changements purement docs/config agents
-(`docs/**`, `**/*.md`, `.agents/**`, `.vscode/**`). Jobs : 4 shards
-`unit-tests` (`vitest --shard`, toute la suite ; le premier inclut lint +
-type-check), `build`, puis `e2e`
-(Playwright, 2 shards). Tous doivent passer avant le squash and merge.
+(`docs/**`, `**/*.md`, `.agents/**`, `.vscode/**`). Jobs : 4 shards `unit-tests`
+(`vitest --shard`, toute la suite ; le premier inclut lint + type-check),
+`build`, puis `e2e` (Playwright, 2 shards). Tous doivent passer avant le squash
+and merge.
 
 ### Économie de minutes Actions (dépôt privé, quota gratuit)
 
-- ✅ Ouvrir les PR en **draft** (`gh pr create --draft`) : aucun job CI ne tourne
-  tant que la PR est en brouillon, quel que soit le nombre de pushes.
+- ✅ Ouvrir les PR en **draft** (`gh pr create --draft`) : aucun job CI ne
+  tourne tant que la PR est en brouillon, quel que soit le nombre de pushes.
 - ✅ Passer la PR en **Ready for review** (`gh pr ready`) une fois le travail
   terminé : la CI complète tourne alors une fois, puis à chaque push suivant.
 - ✅ La PR release-please ne lance pas de CI (code déjà testé à la PR mergée).
-- ✅ Plusieurs sous-branches → les merger dans une branche d'intégration
-  (sans PR vers `main`, donc sans CI), puis une seule PR vers `main`.
+- ✅ Plusieurs sous-branches → les merger dans une branche d'intégration (sans
+  PR vers `main`, donc sans CI), puis une seule PR vers `main`.
 
 ## Squash and merge
 

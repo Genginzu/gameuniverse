@@ -27,10 +27,7 @@ import { useTranslations } from "next-intl";
 import { useGlobalSearch } from "@/hooks/useGlobalSearch";
 import { useAuth } from "@/hooks/useAuth";
 import { useDismissableLayer } from "@/hooks/useDismissableLayer";
-import {
-  type FlatSearchItem,
-  getResultUrl,
-} from "@/lib/utils/global-search-utils";
+import { type FlatSearchItem, getResultUrl } from "@/lib/utils/global-search-utils";
 import { useRouter } from "@/i18n/navigation";
 import {
   addRecentSearch,

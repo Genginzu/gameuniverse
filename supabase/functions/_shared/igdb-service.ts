@@ -57,9 +57,7 @@ async function getAccessToken(): Promise<string> {
   const clientSecret = Deno.env.get("IGDB_CLIENT_SECRET");
 
   if (!clientId || !clientSecret) {
-    throw new Error(
-      "IGDB credentials not configured (IGDB_CLIENT_ID, IGDB_CLIENT_SECRET)",
-    );
+    throw new Error("IGDB credentials not configured (IGDB_CLIENT_ID, IGDB_CLIENT_SECRET)");
   }
 
   const t = withTimeout(TWITCH_AUTH_TIMEOUT_MS);
@@ -82,7 +80,7 @@ async function getAccessToken(): Promise<string> {
   if (!response.ok) {
     const errorText = await response.text();
     throw new Error(
-      `Failed to authenticate with Twitch: ${response.status} ${response.statusText} - ${errorText}`,
+      `Failed to authenticate with Twitch: ${response.status} ${response.statusText} - ${errorText}`
     );
   }
 
@@ -114,7 +112,7 @@ async function igdbFetch(endpoint: string, body: string): Promise<Response> {
       method: "POST",
       headers: {
         "Client-ID": clientId,
-        "Authorization": `Bearer ${accessToken}`,
+        Authorization: `Bearer ${accessToken}`,
         "Content-Type": "text/plain",
       },
       body,
@@ -155,7 +153,7 @@ export const IGDBService = {
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(
-        `IGDB getGameDetails failed: ${response.status} ${response.statusText} - ${errorText}`,
+        `IGDB getGameDetails failed: ${response.status} ${response.statusText} - ${errorText}`
       );
     }
 
@@ -190,9 +188,7 @@ export const IGDBService = {
     }>;
 
     const pickMax = (type: number): number | null => {
-      const vals = rows
-        .filter((r) => r.popularity_type === type)
-        .map((r) => r.value);
+      const vals = rows.filter((r) => r.popularity_type === type).map((r) => r.value);
       return vals.length === 0 ? null : Math.max(...vals);
     };
 
@@ -252,9 +248,8 @@ export const IGDBService = {
     }
 
     if (allContentDescIds.length > 0) {
-      const contentDescriptions = await IGDBService.getAgeRatingContentDescriptions(
-        allContentDescIds,
-      );
+      const contentDescriptions =
+        await IGDBService.getAgeRatingContentDescriptions(allContentDescIds);
       const contentDescMap = new Map(contentDescriptions.map((cd) => [cd.id, cd]));
 
       for (const rating of results) {
@@ -262,8 +257,7 @@ export const IGDBService = {
           rating.content_descriptions = rating.rating_content_descriptions
             .map((id) => contentDescMap.get(id))
             .filter(
-              (cd): cd is { id: number; category: number; description: string } =>
-                cd !== undefined,
+              (cd): cd is { id: number; category: number; description: string } => cd !== undefined
             )
             .map((cd) => ({ category: cd.category, description: cd.description }));
         }
@@ -274,7 +268,7 @@ export const IGDBService = {
   },
 
   async getAgeRatingContentDescriptions(
-    contentDescIds: number[],
+    contentDescIds: number[]
   ): Promise<Array<{ id: number; category: number; description: string }>> {
     if (!contentDescIds || contentDescIds.length === 0) return [];
 

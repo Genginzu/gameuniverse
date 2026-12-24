@@ -25,10 +25,7 @@ export interface CollectionAdvancedStats {
 
 /** Options de tri des collections */
 export type CollectionSortOption =
-  | "updated_at_desc"
-  | "name_asc"
-  | "name_desc"
-  | "games_count_desc";
+  "updated_at_desc" | "name_asc" | "name_desc" | "games_count_desc";
 
 /** Statistiques agrégées des collections d'un joueur */
 export interface PlayerCollectionsStatsData {

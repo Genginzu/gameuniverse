@@ -1,11 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { PlayerService } from "@/lib/services/playerService";
-import type {
-  PlayerDetails,
-  PlayerSummary,
-  PlayerLibraryGame,
-  PlayerStats,
-} from "@/types/player";
+import type { PlayerDetails, PlayerSummary, PlayerLibraryGame, PlayerStats } from "@/types/player";
 
 describe("PlayerService", () => {
   let originalFetch: typeof fetch;

@@ -4,7 +4,10 @@ test.describe("Player sub-pages — achievements, collections, year recap", () =
   test("should load player achievements page", async ({ page }) => {
     const players = page.locator('a[href*="/players/"]');
     await page.goto("/fr/players");
-    await players.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+    await players
+      .first()
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .catch(() => {});
     const count = await players.count();
     if (count > 0) {
       const href = await players.first().getAttribute("href");
@@ -20,7 +23,10 @@ test.describe("Player sub-pages — achievements, collections, year recap", () =
   test("should load player collections page", async ({ page }) => {
     const players = page.locator('a[href*="/players/"]');
     await page.goto("/fr/players");
-    await players.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+    await players
+      .first()
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .catch(() => {});
     const count = await players.count();
     if (count > 0) {
       const href = await players.first().getAttribute("href");
@@ -36,7 +42,10 @@ test.describe("Player sub-pages — achievements, collections, year recap", () =
   test("should load player year recap page", async ({ page }) => {
     const players = page.locator('a[href*="/players/"]');
     await page.goto("/fr/players");
-    await players.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+    await players
+      .first()
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .catch(() => {});
     const count = await players.count();
     if (count > 0) {
       const href = await players.first().getAttribute("href");
@@ -66,7 +75,10 @@ test.describe("Esport detail pages", () => {
     await page.waitForLoadState("domcontentloaded");
 
     const teamLinks = page.locator('a[href*="/esport/teams/"]');
-    await teamLinks.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+    await teamLinks
+      .first()
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .catch(() => {});
     const count = await teamLinks.count();
     if (count > 0) {
       await teamLinks.first().click();
@@ -81,7 +93,10 @@ test.describe("Esport detail pages", () => {
     await page.waitForLoadState("domcontentloaded");
 
     const playerLinks = page.locator('a[href*="/esport/players/"]');
-    await playerLinks.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+    await playerLinks
+      .first()
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .catch(() => {});
     const count = await playerLinks.count();
     if (count > 0) {
       await playerLinks.first().click();
@@ -95,8 +110,13 @@ test.describe("Esport detail pages", () => {
     await page.goto("/fr/coaching");
     await page.waitForLoadState("domcontentloaded");
 
-    const coachLinks = page.locator('a[href*="/coaching/"]').filter({ hasNotText: /settings|sessions/ });
-    await coachLinks.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => {});
+    const coachLinks = page
+      .locator('a[href*="/coaching/"]')
+      .filter({ hasNotText: /settings|sessions/ });
+    await coachLinks
+      .first()
+      .waitFor({ state: "visible", timeout: 10_000 })
+      .catch(() => {});
     const count = await coachLinks.count();
     if (count > 0) {
       await coachLinks.first().click();

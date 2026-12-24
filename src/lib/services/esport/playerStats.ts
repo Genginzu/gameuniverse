@@ -117,9 +117,7 @@ function buildAttributedMatches(
     else outcome = "draw";
 
     const opponentName =
-      row.opponent1_id === teamPlayed
-        ? row.opponent2_name ?? ""
-        : row.opponent1_name ?? "";
+      row.opponent1_id === teamPlayed ? (row.opponent2_name ?? "") : (row.opponent1_name ?? "");
 
     result.push({
       outcome,

@@ -19,12 +19,18 @@ export const adminGameFranchiseSchema = z.object({
   franchise_id: uuid("Invalid franchise ID"),
   name: label,
 });
-export const adminGameSeriesSchema = z.object({ series_id: uuid("Invalid series ID"), name: label });
+export const adminGameSeriesSchema = z.object({
+  series_id: uuid("Invalid series ID"),
+  name: label,
+});
 export const adminGameEngineSchema = z.object({
   game_engine_id: uuid("Invalid engine ID"),
   name: label,
 });
-export const adminGameKeywordSchema = z.object({ keyword_id: uuid("Invalid keyword ID"), name: label });
+export const adminGameKeywordSchema = z.object({
+  keyword_id: uuid("Invalid keyword ID"),
+  name: label,
+});
 
 export const adminGameWebsiteSchema = z.object({
   url: z.string().url("Invalid URL").max(2000),

@@ -35,7 +35,10 @@ const LINK_TAGS: LegalRichTags = {
  * Rich-text tags shared by every legal page: formatting, internal links and
  * the publisher values injected as empty tags (e.g. `<email></email>`).
  */
-export function buildLegalRichTags(t: LegalTranslator, info: PublisherInfo = PUBLISHER_INFO): LegalRichTags {
+export function buildLegalRichTags(
+  t: LegalTranslator,
+  info: PublisherInfo = PUBLISHER_INFO
+): LegalRichTags {
   const placeholder = t("placeholder");
   const value = (raw: string | null) => () => <LegalValue value={raw} placeholder={placeholder} />;
   const mediator = info.mediator;

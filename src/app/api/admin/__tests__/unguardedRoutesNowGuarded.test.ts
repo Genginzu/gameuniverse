@@ -33,7 +33,8 @@ const routeEnv = useTestRouteEnvironment({ signedInAs: "admin" });
 const req = (method = "GET") =>
   new NextRequest("http://localhost/api/x?entryId=e1", {
     method,
-    body: method === "GET" ? undefined : JSON.stringify({ all: true, field: "cover", gameSlug: "x" }),
+    body:
+      method === "GET" ? undefined : JSON.stringify({ all: true, field: "cover", gameSlug: "x" }),
   });
 const idParams = { params: Promise.resolve({ id: "g1" }) };
 const slugParams = { params: Promise.resolve({ slug: "x" }) };

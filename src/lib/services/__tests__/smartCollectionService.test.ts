@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  generateSuggestions,
-  DEFAULT_SUGGESTION_OPTIONS,
-} from "../smartCollectionService";
+import { generateSuggestions, DEFAULT_SUGGESTION_OPTIONS } from "../smartCollectionService";
 import type { LibrarySuggestionGame } from "@/types/smartCollection";
 
 /** Build a library game with sensible defaults. */
@@ -23,7 +20,9 @@ function game(overrides: Partial<LibrarySuggestionGame> = {}): LibrarySuggestion
 
 /** Build N games sharing the given overrides, with unique ids. */
 function games(n: number, overrides: Partial<LibrarySuggestionGame> = {}): LibrarySuggestionGame[] {
-  return Array.from({ length: n }, (_, i) => game({ ...overrides, id: `${overrides.id ?? "g"}-${i}` }));
+  return Array.from({ length: n }, (_, i) =>
+    game({ ...overrides, id: `${overrides.id ?? "g"}-${i}` })
+  );
 }
 
 describe("generateSuggestions - empty / invalid input", () => {
@@ -95,9 +94,7 @@ describe("generateSuggestions - completion year criterion", () => {
 
   it("ignores non-completed games", () => {
     const lib = games(4, { status: "playing", addedAt: "2025-01-01T00:00:00.000Z" });
-    expect(
-      generateSuggestions(lib).find((s) => s.criterion === "completionYear")
-    ).toBeUndefined();
+    expect(generateSuggestions(lib).find((s) => s.criterion === "completionYear")).toBeUndefined();
   });
 });
 

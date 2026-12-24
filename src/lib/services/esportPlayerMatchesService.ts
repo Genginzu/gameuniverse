@@ -45,8 +45,18 @@ interface MatchRow {
   opponent2_id: string | null;
   opponent2_score: number | null;
   esport_tournaments: { name: string | null; league_name: string | null } | null;
-  opponent1: { id: string; name: string; image_url: string | null; pandascore_id: number | null } | null;
-  opponent2: { id: string; name: string; image_url: string | null; pandascore_id: number | null } | null;
+  opponent1: {
+    id: string;
+    name: string;
+    image_url: string | null;
+    pandascore_id: number | null;
+  } | null;
+  opponent2: {
+    id: string;
+    name: string;
+    image_url: string | null;
+    pandascore_id: number | null;
+  } | null;
 }
 
 interface MembershipPeriod {

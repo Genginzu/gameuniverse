@@ -46,11 +46,7 @@ export default function NewConversationDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/60"
-        onClick={handleClose}
-        aria-hidden="true"
-      />
+      <div className="absolute inset-0 bg-black/60" onClick={handleClose} aria-hidden="true" />
 
       {/* Dialog */}
       <div
@@ -86,7 +82,7 @@ export default function NewConversationDialog({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("searchFriends")}
-              className="border-editorial-line bg-editorial-3 w-full rounded-xl border py-2.5 pr-3 pl-9 text-base text-white placeholder:text-editorial-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
+              className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted w-full rounded-xl border py-2.5 pr-3 pl-9 text-base text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
               autoFocus
             />
           </div>

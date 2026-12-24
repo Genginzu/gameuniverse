@@ -119,9 +119,7 @@ export class GroupService {
 
   static async fetchInvitations(slug: string): Promise<GroupInvitation[]> {
     const response = await fetch(`/api/groups/${slug}/invitations`);
-    return handleResponse<{ invitations: GroupInvitation[] }>(response).then(
-      (r) => r.invitations
-    );
+    return handleResponse<{ invitations: GroupInvitation[] }>(response).then((r) => r.invitations);
   }
 
   static async createInvitation(

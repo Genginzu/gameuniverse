@@ -74,7 +74,7 @@ export function GroupDetailEditorial({ slug }: GroupDetailEditorialProps) {
             </div>
             <div>
               <KickerLabel>{t("private")}</KickerLabel>
-              <h1 className="mt-1 font-display text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
+              <h1 className="font-display mt-1 text-[clamp(1.75rem,3vw+1rem,2.75rem)] leading-[1.05] font-bold tracking-tight text-white">
                 {group.name}
               </h1>
               <p className="text-editorial-muted mt-2 text-sm">

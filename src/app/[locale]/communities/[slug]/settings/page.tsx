@@ -10,9 +10,7 @@ interface CommunitySettingsPageProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-export async function generateMetadata({
-  params,
-}: CommunitySettingsPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: CommunitySettingsPageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "communities.settings" });
 

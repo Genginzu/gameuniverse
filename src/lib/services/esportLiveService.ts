@@ -65,8 +65,18 @@ interface LiveMatchRow {
   opponent2_score: number | null;
   streams: RawStream[] | null;
   esport_tournaments: { name: string | null; league_name: string | null } | null;
-  opponent1: { id: string; name: string; image_url: string | null; pandascore_id: number | null } | null;
-  opponent2: { id: string; name: string; image_url: string | null; pandascore_id: number | null } | null;
+  opponent1: {
+    id: string;
+    name: string;
+    image_url: string | null;
+    pandascore_id: number | null;
+  } | null;
+  opponent2: {
+    id: string;
+    name: string;
+    image_url: string | null;
+    pandascore_id: number | null;
+  } | null;
 }
 
 function gameSlugFor(game: string | null): string {
@@ -75,15 +85,17 @@ function gameSlugFor(game: string | null): string {
 
 function mapStreams(raw: RawStream[] | null): LiveStream[] {
   if (!raw || !Array.isArray(raw)) return [];
-  return raw
-    .filter((s) => typeof s?.raw_url === "string" && s.raw_url.length > 0)
-    .map((s) => ({
-      language: s.language ?? "",
-      main: Boolean(s.main),
-      rawUrl: s.raw_url as string,
-    }))
-    // Main streams first, then by language for stability
-    .sort((a, b) => Number(b.main) - Number(a.main) || a.language.localeCompare(b.language));
+  return (
+    raw
+      .filter((s) => typeof s?.raw_url === "string" && s.raw_url.length > 0)
+      .map((s) => ({
+        language: s.language ?? "",
+        main: Boolean(s.main),
+        rawUrl: s.raw_url as string,
+      }))
+      // Main streams first, then by language for stability
+      .sort((a, b) => Number(b.main) - Number(a.main) || a.language.localeCompare(b.language))
+  );
 }
 
 function mapLiveMatch(row: LiveMatchRow): LiveMatch | null {

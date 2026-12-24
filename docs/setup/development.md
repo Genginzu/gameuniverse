@@ -33,7 +33,7 @@ bun run start        # Start production server with Bun
 # Code Quality
 bun run lint         # Run Bun's built-in linter (bun lint)
 bun run lint:fix     # Fix lint issues automatically
-bun run format       # Format code with Prettier
+bun run format       # Format code with bun fmt
 bun run format:check # Check code formatting
 bun run type-check   # Run TypeScript type checking
 
@@ -71,6 +71,30 @@ Bun's main configuration file optimized for:
 - Development server optimizations
 - Test runner configuration with coverage
 - Build optimizations for production
+- Formatter options for `bun fmt` (`[fmt]` section)
+
+### Formatter (bun fmt)
+
+`bun fmt` is Bun's built-in formatter (Bun ≥ 1.5). It prints the same output as
+Prettier 3, about 40 times faster on this repo. There is no Prettier package or
+config file: every option lives in the `[fmt]` section of `bunfig.toml`.
+
+- Same option names as Prettier, with `[[fmt.overrides]]` for JSON and Markdown
+- Tailwind CSS class sorting built in (`sortTailwindcss`)
+- Skips everything in `.gitignore`, plus `ignorePatterns` (Kiro `tasks.md`)
+- `// prettier-ignore` comments still work
+- Line endings are LF, enforced by `.gitattributes` (`* text=auto eol=lf`)
+
+```bash
+bun run format              # Format the repo
+bun run format:check        # Check only (CI)
+bun fmt --staged            # Format staged files and stage them again
+bun fmt --changed           # Format files that differ from main
+bun fmt --doctor            # Show which config bun fmt uses
+```
+
+Do not add a `fmt` script to `package.json`: `bun fmt` would run it instead of
+the formatter.
 
 ### bun.config.ts
 
@@ -94,14 +118,6 @@ TypeScript configuration for Bun covering:
 - `bun lint --print-config <file>` shows the rules applied to a file
 - `bun lint --staged` lints only staged files (pre-commit)
 
-### Prettier Configuration (.prettierrc)
-
-Code formatting with:
-
-- Tailwind CSS plugin for class sorting
-- Consistent formatting rules
-- File-specific overrides for JSON and Markdown
-
 ## Code Quality Workflow
 
 Since we keep things simple without Git hooks, here's the recommended workflow:
@@ -121,7 +137,7 @@ bun run check-all:unix
 This will run:
 
 1. **bun lint** - Code quality and consistency checks
-2. **Prettier** - Code formatting verification
+2. **bun fmt** - Code formatting verification
 3. **TypeScript** - Type safety validation
 4. **Tests** - All test suites with coverage
 
@@ -143,8 +159,9 @@ bun run test:run
 
 ## IDE Integration
 
-No editor configuration is committed. `bun lint` has no language server yet,
-so lint feedback comes from `bun run lint`.
+No editor configuration is committed. `bun lint` has no language server yet, so
+lint feedback comes from `bun run lint`, and formatting from `bun run format`
+(no Prettier extension).
 
 ## Testing Strategy
 
@@ -256,10 +273,10 @@ const { data: comparison } = await supabase.rpc("compare_game_prices", {
 
 ## Editorial Design System (refonte)
 
-Les pages publiques utilisent la **direction artistique éditoriale** (dark,
-typo display Tomorrow, accent dynamique) introduite par la refonte
-`design/editorial-refonte`. L'admin (`/admin/*`) conserve son
-`AdminLayout` glassmorphism.
+Les pages publiques utilisent la **direction artistique éditoriale** (dark, typo
+display Tomorrow, accent dynamique) introduite par la refonte
+`design/editorial-refonte`. L'admin (`/admin/*`) conserve son `AdminLayout`
+glassmorphism.
 
 ### Layout
 
@@ -272,9 +289,9 @@ typo display Tomorrow, accent dynamique) introduite par la refonte
 
 ### Conventions
 
-- **Tailwind inline** par défaut (pas de classes `.editorial-*` dans des
-  modules CSS pour le simple layout/couleur). Réutilisation via composants
-  React partagés (`KickerLabel`, `GameCard`…) et tokens `@theme`.
+- **Tailwind inline** par défaut (pas de classes `.editorial-*` dans des modules
+  CSS pour le simple layout/couleur). Réutilisation via composants React
+  partagés (`KickerLabel`, `GameCard`…) et tokens `@theme`.
 - Tokens : surfaces `bg-editorial-2` / `bg-editorial-3`, bordures
   `border-editorial-line`, texte secondaire `text-editorial-muted`, accent
   dynamique `text-editorial-accent` / `bg-editorial-accent/15`. Titres en
@@ -290,8 +307,10 @@ typo display Tomorrow, accent dynamique) introduite par la refonte
 
 ### Références
 
-- Plan : [`docs/design/editorial-refonte-plan.md`](../design/editorial-refonte-plan.md)
-- Composants : [`docs/design/editorial-components.md`](../design/editorial-components.md)
+- Plan :
+  [`docs/design/editorial-refonte-plan.md`](../design/editorial-refonte-plan.md)
+- Composants :
+  [`docs/design/editorial-components.md`](../design/editorial-components.md)
 - Steering : `.kiro/steering/styles-organization.md`, `design-glassmorphism.md`
 
 ## Development Best Practices

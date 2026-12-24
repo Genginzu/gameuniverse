@@ -17,8 +17,18 @@ interface CalendarMatch {
   beginAt: string;
   game: string;
   tournamentId: string | null;
-  opponent1: { name: string; acronym: string | null; image_url: string | null; pandascoreId: number | null } | null;
-  opponent2: { name: string; acronym: string | null; image_url: string | null; pandascoreId: number | null } | null;
+  opponent1: {
+    name: string;
+    acronym: string | null;
+    image_url: string | null;
+    pandascoreId: number | null;
+  } | null;
+  opponent2: {
+    name: string;
+    acronym: string | null;
+    image_url: string | null;
+    pandascoreId: number | null;
+  } | null;
   opponent1Score: number | null;
   opponent2Score: number | null;
   winnerId: string | null;
@@ -61,7 +71,7 @@ export function EsportCalendarDayContent({ date }: { date: string }) {
           <Icon icon="mdi:arrow-left" className="size-5" />
         </Link>
         <div>
-          <h1 className="font-display text-lg font-bold capitalize text-white sm:text-xl">
+          <h1 className="font-display text-lg font-bold text-white capitalize sm:text-xl">
             {dateLabel}
           </h1>
           <p className="text-editorial-muted text-sm">
@@ -91,7 +101,9 @@ export function EsportCalendarDayContent({ date }: { date: string }) {
         <CalendarMatchDetail
           match={selectedMatch}
           open={!!selectedMatch}
-          onOpenChange={(open) => { if (!open) setSelectedMatch(null); }}
+          onOpenChange={(open) => {
+            if (!open) setSelectedMatch(null);
+          }}
         />
       )}
     </div>
@@ -121,7 +133,11 @@ function MatchCard({ match, onClick }: { match: CalendarMatch; onClick: () => vo
         : "bg-editorial-accent/15 text-editorial-accent";
 
   return (
-    <button type="button" onClick={onClick} className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/50 w-full cursor-pointer rounded-2xl border p-4 text-left transition-all duration-300 sm:p-5">
+    <button
+      type="button"
+      onClick={onClick}
+      className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/50 w-full cursor-pointer rounded-2xl border p-4 text-left transition-all duration-300 sm:p-5"
+    >
       {/* Header: time + status + game */}
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">

@@ -22,9 +22,12 @@ export async function GET(request: NextRequest) {
 
     const supabase = await createRouteHandlerClient();
 
-    const { data, error } = await supabase.rpc("get_trending_post_tags" as Untyped, {
-      tag_limit: limit,
-    } as Untyped);
+    const { data, error } = await supabase.rpc(
+      "get_trending_post_tags" as Untyped,
+      {
+        tag_limit: limit,
+      } as Untyped
+    );
 
     if (error) {
       logger.error("Failed to fetch trending tags", { error: (error as Error).message });

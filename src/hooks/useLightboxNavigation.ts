@@ -15,7 +15,12 @@ interface LightboxNavigationOptions {
  * Wrap-around previous/next navigation for a lightbox: ArrowLeft/ArrowRight
  * on the window while open, plus horizontal swipe handlers for touch screens.
  */
-export function useLightboxNavigation({ open, index, count, onIndexChange }: LightboxNavigationOptions) {
+export function useLightboxNavigation({
+  open,
+  index,
+  count,
+  onIndexChange,
+}: LightboxNavigationOptions) {
   const touchStartX = useRef<number | null>(null);
 
   const goTo = useCallback(

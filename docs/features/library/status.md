@@ -16,8 +16,8 @@ Les jeux « En cours » alimentent le rail « Reprendre » de l'accueil.
   statut), toujours visible ; une légende des icônes est affichée au-dessus de
   la barre de recherche (`LibraryStatusLegend`). Passer un jeu « Terminé » ouvre
   le formulaire de temps de jeu de la fiche (`PlayerPlaytimeForm`, 3 temps :
-  rapide / normal / complétionniste), pré-rempli avec les temps déjà saisis ;
-  on peut le fermer sans rien saisir (`CompletedPlaytimeDialog`). Un jeu terminé
+  rapide / normal / complétionniste), pré-rempli avec les temps déjà saisis ; on
+  peut le fermer sans rien saisir (`CompletedPlaytimeDialog`). Un jeu terminé
   garde un bouton chronomètre sous son statut pour rouvrir ce formulaire.
 - **Automatique** : enregistrer une session de jeu passe le jeu « En cours »
   (ajouté s'il est absent, promu s'il était Possédé / Liste de souhaits /
@@ -30,8 +30,9 @@ statut.
 
 ## Utilisation
 
-- `PATCH /api/library/[gameId]` `{ status }` — `owned | playing | completed |
-  wishlist` ; 404 si le jeu n'est pas dans la bibliothèque. Rate limit `library`.
+- `PATCH /api/library/[gameId]` `{ status }` —
+  `owned | playing | completed | wishlist` ; 404 si le jeu n'est pas dans la
+  bibliothèque. Rate limit `library`.
 - `GET /api/library/[gameId]` et `POST /api/library/batch-status`
   (`libraryStatuses`) renvoient le statut, mis en cache dans la clé SWR
   `/api/library/[gameId]`.

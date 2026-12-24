@@ -86,7 +86,10 @@ export async function reconcilePlayerTeamHistory(
       .update({ ended_at: now })
       .in("id", toClose);
     if (closeError) {
-      logger.error("Failed to close player memberships", { error: closeError, count: toClose.length });
+      logger.error("Failed to close player memberships", {
+        error: closeError,
+        count: toClose.length,
+      });
       errors += toClose.length;
     }
   }

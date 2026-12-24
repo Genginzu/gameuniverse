@@ -55,7 +55,7 @@ export function CommonGamesList({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 min-[475px]:grid-cols-2 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5 min-[1536px]:grid-cols-6 min-[1536px]:gap-5">
+      <div className="grid grid-cols-1 gap-4 min-[475px]:grid-cols-2 min-[1536px]:grid-cols-6 min-[1536px]:gap-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
         {games.map((game, index) => (
           <GameCard
             key={game.gameId}
@@ -74,7 +74,7 @@ export function CommonGamesList({
             type="button"
             disabled={!hasPreviousPage}
             onClick={() => onPageChange(currentPage - 1)}
-            className="flex items-center gap-1 rounded-md border border-editorial-line bg-editorial-2 px-3 py-2 text-sm text-zinc-300 transition-colors hover:border-editorial-accent/55 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/55 flex items-center gap-1 rounded-md border px-3 py-2 text-sm text-zinc-300 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Icon icon="lucide:chevron-left" className="h-4 w-4" />
             {t("pagination.previous")}
@@ -88,7 +88,7 @@ export function CommonGamesList({
             type="button"
             disabled={!hasNextPage}
             onClick={() => onPageChange(currentPage + 1)}
-            className="flex items-center gap-1 rounded-md border border-editorial-line bg-editorial-2 px-3 py-2 text-sm text-zinc-300 transition-colors hover:border-editorial-accent/55 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/55 flex items-center gap-1 rounded-md border px-3 py-2 text-sm text-zinc-300 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             {t("pagination.next")}
             <Icon icon="lucide:chevron-right" className="h-4 w-4" />

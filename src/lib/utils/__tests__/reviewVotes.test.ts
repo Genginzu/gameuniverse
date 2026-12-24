@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  resolveVoteAfterClick,
-  computeVoteCountsAfterChange,
-} from "@/lib/utils/reviewVotes";
+import { resolveVoteAfterClick, computeVoteCountsAfterChange } from "@/lib/utils/reviewVotes";
 import type { ReviewVoteCounts, VoteType } from "@/types/review";
 
 describe("resolveVoteAfterClick", () => {

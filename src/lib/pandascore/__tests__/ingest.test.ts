@@ -7,7 +7,13 @@ import {
   type IngestSideEffects,
 } from "../../../../supabase/functions/_shared/pandascore/ingest/index.ts";
 import { SyncErrorCollector } from "../../../../supabase/functions/_shared/pandascore/sync-error-collector.ts";
-import { createFakeEsportDb, match, player, team, tournament } from "@/test-helpers/pandascore-fixtures";
+import {
+  createFakeEsportDb,
+  match,
+  player,
+  team,
+  tournament,
+} from "@/test-helpers/pandascore-fixtures";
 
 function createSideEffects(overrides: Partial<IngestSideEffects> = {}): IngestSideEffects {
   return {
@@ -17,7 +23,10 @@ function createSideEffects(overrides: Partial<IngestSideEffects> = {}): IngestSi
   };
 }
 
-function setup(options: Parameters<typeof createFakeEsportDb>[0] = {}, sideEffects = createSideEffects()) {
+function setup(
+  options: Parameters<typeof createFakeEsportDb>[0] = {},
+  sideEffects = createSideEffects()
+) {
   const fake = createFakeEsportDb(options);
   const errors = new SyncErrorCollector();
   return { ...fake, errors, sideEffects, deps: { db: fake.db, errors, sideEffects } };
@@ -28,10 +37,16 @@ describe("PandaScore ingest", () => {
     const { deps, rowsFor } = setup();
 
     await expect(ingestTeams(deps, [team(1), team(2)])).resolves.toEqual({ synced: 2, errors: 0 });
-    await expect(ingestTournaments(deps, [tournament(5)])).resolves.toEqual({ synced: 1, errors: 0 });
+    await expect(ingestTournaments(deps, [tournament(5)])).resolves.toEqual({
+      synced: 1,
+      errors: 0,
+    });
 
     expect(rowsFor("esport_teams").map((r) => r.pandascore_id)).toEqual([1, 2]);
-    expect(rowsFor("esport_tournaments")[0]).toMatchObject({ pandascore_id: 5, league_name: "League" });
+    expect(rowsFor("esport_tournaments")[0]).toMatchObject({
+      pandascore_id: 5,
+      league_name: "League",
+    });
   });
 
   it("skips every query for an empty batch", async () => {
@@ -97,7 +112,10 @@ describe("PandaScore ingest", () => {
         }
       }),
     });
-    const { deps, errors } = setup({ ids: { esport_players: { 1: "player-uuid-1" } } }, sideEffects);
+    const { deps, errors } = setup(
+      { ids: { esport_players: { 1: "player-uuid-1" } } },
+      sideEffects
+    );
 
     await expect(ingestPlayers(deps, [player(1, null)])).resolves.toEqual({ synced: 1, errors: 0 });
     await ingestMatches(deps, [
@@ -106,19 +124,36 @@ describe("PandaScore ingest", () => {
     ]);
 
     expect(errors.toJSON()).toEqual([
-      expect.objectContaining({ type: "player", id: null, phase: "side_effect", error: expect.stringContaining("history down") }),
-      expect.objectContaining({ type: "match", id: 2, phase: "side_effect", error: expect.stringContaining("settle down") }),
+      expect.objectContaining({
+        type: "player",
+        id: null,
+        phase: "side_effect",
+        error: expect.stringContaining("history down"),
+      }),
+      expect.objectContaining({
+        type: "match",
+        id: 2,
+        phase: "side_effect",
+        error: expect.stringContaining("settle down"),
+      }),
     ]);
   });
 
   it("records upsert errors per row and counts them", async () => {
-    const { deps, errors, upserts } = setup({ upsertErrors: { esport_teams: "constraint violated" } });
+    const { deps, errors, upserts } = setup({
+      upsertErrors: { esport_teams: "constraint violated" },
+    });
     const teams = Array.from({ length: 101 }, (_, i) => team(i + 1));
 
     await expect(ingestTeams(deps, teams)).resolves.toEqual({ synced: 0, errors: 101 });
 
     expect(upserts.esport_teams.map((batch) => batch.length)).toEqual([100, 1]);
     expect(errors.count).toBe(101);
-    expect(errors.toJSON()[0]).toEqual({ type: "team", id: 1, phase: "upsert", error: "constraint violated" });
+    expect(errors.toJSON()[0]).toEqual({
+      type: "team",
+      id: 1,
+      phase: "upsert",
+      error: "constraint violated",
+    });
   });
 });

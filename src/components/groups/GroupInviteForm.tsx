@@ -35,7 +35,10 @@ export function GroupInviteForm({ isSubmitting, error, onInvite }: GroupInviteFo
   };
 
   return (
-    <form onSubmit={handleSubmit} className="border-editorial-line bg-editorial-2 rounded-2xl border p-4">
+    <form
+      onSubmit={handleSubmit}
+      className="border-editorial-line bg-editorial-2 rounded-2xl border p-4"
+    >
       <div className="mb-3 flex gap-2">
         <button
           type="button"

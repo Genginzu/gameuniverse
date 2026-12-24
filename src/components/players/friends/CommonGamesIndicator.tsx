@@ -43,7 +43,7 @@ export function CommonGamesIndicator({ count, isLoading, onClick }: CommonGamesI
     <button
       type="button"
       onClick={onClick}
-      className="bg-editorial-accent/10 text-editorial-accent flex cursor-pointer items-center gap-3 rounded-md border border-editorial-line px-4 py-3 text-sm font-medium transition hover:border-editorial-accent/55 hover:bg-editorial-accent/[0.18]"
+      className="bg-editorial-accent/10 text-editorial-accent border-editorial-line hover:border-editorial-accent/55 hover:bg-editorial-accent/[0.18] flex cursor-pointer items-center gap-3 rounded-md border px-4 py-3 text-sm font-medium transition"
     >
       <Icon icon="lucide:gamepad-2" className="h-5 w-5" />
       <span>{t("gamesInCommon", { count })}</span>

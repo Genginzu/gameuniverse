@@ -145,7 +145,9 @@ describe("GameCardQuickAdd", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "add:Hades" }));
 
-    await waitFor(() => expect(toastMock).toHaveBeenCalledWith({ title: "error", variant: "destructive" }));
+    await waitFor(() =>
+      expect(toastMock).toHaveBeenCalledWith({ title: "error", variant: "destructive" })
+    );
     expect(screen.getByRole("button", { name: "add:Hades" })).toBeInTheDocument();
   });
 

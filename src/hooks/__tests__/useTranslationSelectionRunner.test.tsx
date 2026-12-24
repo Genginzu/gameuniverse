@@ -9,14 +9,12 @@ function item(entityId: string, missingLangs: string[]): TranslationMissingItem 
 
 /** Fake translate-batch: reports each entity, failing the ids listed in `failing`. */
 function fakeBatch(failing: string[] = []) {
-  return vi.fn(
-    async (ids: string[], onProgress: (e: BatchProgressEvent) => void) => {
-      for (const entityId of ids) {
-        onProgress({ entityId, status: failing.includes(entityId) ? "error" : "success" });
-      }
-      return { total: ids.length, succeeded: ids.length, failed: 0 };
+  return vi.fn(async (ids: string[], onProgress: (e: BatchProgressEvent) => void) => {
+    for (const entityId of ids) {
+      onProgress({ entityId, status: failing.includes(entityId) ? "error" : "success" });
     }
-  );
+    return { total: ids.length, succeeded: ids.length, failed: 0 };
+  });
 }
 
 describe("useTranslationSelectionRunner", () => {

@@ -2,11 +2,7 @@ import type { FriendSummary, RelationshipStatus } from "@/types/friendship";
 
 /** État du bouton d'action ami, dérivé du statut de relation */
 export type FriendButtonState =
-  | "hidden"
-  | "add_friend"
-  | "request_sent"
-  | "accept_decline"
-  | "remove_friend";
+  "hidden" | "add_friend" | "request_sent" | "accept_decline" | "remove_friend";
 
 /**
  * Filtre une liste d'amis par nom d'affichage (insensible à la casse).

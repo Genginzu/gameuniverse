@@ -50,9 +50,18 @@ describe("parseSteamAssertion", () => {
   it.each([
     ["op_endpoint", { "openid.op_endpoint": "https://evil.example/openid/login" }],
     ["mode", { "openid.mode": "cancel" }],
-    ["identity mismatch", { "openid.identity": "https://steamcommunity.com/openid/id/76561198000000002" }],
+    [
+      "identity mismatch",
+      { "openid.identity": "https://steamcommunity.com/openid/id/76561198000000002" },
+    ],
     ["unsigned return_to", { "openid.signed": "op_endpoint,claimed_id,identity,response_nonce" }],
-    ["claimed_id host", { "openid.claimed_id": "https://evil.example/openid/id/76561198000000001", "openid.identity": "https://evil.example/openid/id/76561198000000001" }],
+    [
+      "claimed_id host",
+      {
+        "openid.claimed_id": "https://evil.example/openid/id/76561198000000001",
+        "openid.identity": "https://evil.example/openid/id/76561198000000001",
+      },
+    ],
   ])("rejects a tampered %s", (_label, overrides) => {
     expect(parseSteamAssertion(assertion(overrides), returnUrl(STATE))).toBeNull();
   });
@@ -67,7 +76,9 @@ describe("parseSteamAssertion", () => {
 
 describe("isValidSteamVerification", () => {
   it("requires an exact is_valid:true line", () => {
-    expect(isValidSteamVerification("ns:http://specs.openid.net/auth/2.0\nis_valid:true\n")).toBe(true);
+    expect(isValidSteamVerification("ns:http://specs.openid.net/auth/2.0\nis_valid:true\n")).toBe(
+      true
+    );
     expect(isValidSteamVerification("ns:x\nis_valid:false\nnote:is_valid:true")).toBe(false);
   });
 });

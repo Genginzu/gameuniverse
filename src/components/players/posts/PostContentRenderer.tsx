@@ -61,8 +61,7 @@ export function PostContentRenderer({
   return (
     <span
       className={
-        className ??
-        "text-sm leading-relaxed whitespace-pre-wrap text-gray-700 dark:text-slate-200"
+        className ?? "text-sm leading-relaxed whitespace-pre-wrap text-gray-700 dark:text-slate-200"
       }
     >
       {segments.map((segment, index) => {

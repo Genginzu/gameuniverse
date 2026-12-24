@@ -138,54 +138,59 @@ export const GET = defineRoute({ auth: "admin", query: genderQuerySchema }, asyn
 /**
  * POST /api/admin/genders - Create a new gender with translations
  */
-export const POST = defineRoute({ auth: "admin", body: adminGenderFormSchema }, async ({ body }) => {
-  const { slug, translations } = body;
+export const POST = defineRoute(
+  { auth: "admin", body: adminGenderFormSchema },
+  async ({ body }) => {
+    const { slug, translations } = body;
 
-  const supabase = await createRouteHandlerClient();
+    const supabase = await createRouteHandlerClient();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const db = supabase as any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = supabase as any;
 
-  // Insert the gender
-  const { data: gender, error: genderError } = await db
-    .from("genders")
-    .insert({ slug })
-    .select("id, slug")
-    .single();
+    // Insert the gender
+    const { data: gender, error: genderError } = await db
+      .from("genders")
+      .insert({ slug })
+      .select("id, slug")
+      .single();
 
-  if (genderError) {
-    if (genderError.code === "23505") throw conflict("A gender with this slug already exists");
-    logger.error("Error creating gender", { error: genderError });
-    return NextResponse.json({ error: "Failed to create gender" }, { status: 500 });
-  }
+    if (genderError) {
+      if (genderError.code === "23505") throw conflict("A gender with this slug already exists");
+      logger.error("Error creating gender", { error: genderError });
+      return NextResponse.json({ error: "Failed to create gender" }, { status: 500 });
+    }
 
-  // Insert translations
-  const translationRows = translations.map((t) => ({
-    gender_id: gender.id,
-    language_code: t.language_code,
-    name: t.name,
-  }));
+    // Insert translations
+    const translationRows = translations.map((t) => ({
+      gender_id: gender.id,
+      language_code: t.language_code,
+      name: t.name,
+    }));
 
-  const { error: translationError } = await db.from("gender_translations").insert(translationRows);
+    const { error: translationError } = await db
+      .from("gender_translations")
+      .insert(translationRows);
 
-  if (translationError) {
-    logger.error("Error creating gender translations", { error: translationError });
-    await db.from("genders").delete().eq("id", gender.id);
-    return NextResponse.json({ error: "Failed to create gender translations" }, { status: 500 });
-  }
+    if (translationError) {
+      logger.error("Error creating gender translations", { error: translationError });
+      await db.from("genders").delete().eq("id", gender.id);
+      return NextResponse.json({ error: "Failed to create gender translations" }, { status: 500 });
+    }
 
-  return NextResponse.json(
-    {
-      gender: {
-        id: gender.id,
-        slug: gender.slug,
-        characterCount: 0,
-        translations: translations.map((t) => ({
-          language_code: t.language_code,
-          name: t.name,
-        })),
+    return NextResponse.json(
+      {
+        gender: {
+          id: gender.id,
+          slug: gender.slug,
+          characterCount: 0,
+          translations: translations.map((t) => ({
+            language_code: t.language_code,
+            name: t.name,
+          })),
+        },
       },
-    },
-    { status: 201 }
-  );
-});
+      { status: 201 }
+    );
+  }
+);

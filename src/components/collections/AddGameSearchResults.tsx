@@ -96,7 +96,7 @@ export function SearchInput({
           placeholder={placeholder}
           value={query}
           onChange={(e) => onChange(e.target.value)}
-          className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted hover:border-editorial-line h-11 rounded-md pl-9 text-base text-white focus-visible:border-editorial-accent focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none!"
+          className="border-editorial-line bg-editorial-3 placeholder:text-editorial-muted hover:border-editorial-line focus-visible:border-editorial-accent h-11 rounded-md pl-9 text-base text-white focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none!"
         />
       </div>
 

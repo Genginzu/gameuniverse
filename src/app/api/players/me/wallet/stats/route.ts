@@ -13,10 +13,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { searchParams } = request.nextUrl;
-  const periodDays = Math.min(
-    Math.max(parseInt(searchParams.get("days") || "7", 10) || 7, 1),
-    365
-  );
+  const periodDays = Math.min(Math.max(parseInt(searchParams.get("days") || "7", 10) || 7, 1), 365);
 
   try {
     const stats = await CoinService.getPeriodStats(user.id, periodDays);

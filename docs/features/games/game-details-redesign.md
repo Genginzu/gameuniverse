@@ -58,23 +58,23 @@ section retourne `null` (pas d'affichage vide).
 
 Toutes sous `src/components/games/details/sections/` :
 
-| Fichier                          | Rôle                                                  |
-| -------------------------------- | ----------------------------------------------------- |
-| `DetailHero.tsx`                 | Hero plein cadre + cover + identité du jeu            |
-| `AboutSection.tsx`               | Description + storyline 2 cols magazine               |
-| `StatsBento.tsx`                 | Bento Metascore XL + cards stats                      |
-| `AgeRatingsSection.tsx`          | Badges PEGI/ESRB + descriptors                        |
-| `LanguagesSection.tsx`           | Table interface/audio/subtitles                       |
-| `PlaytimeSection.tsx`            | Officiel + communauté + form add                      |
+| Fichier                          | Rôle                                                                                                                                                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DetailHero.tsx`                 | Hero plein cadre + cover + identité du jeu                                                                                                                                                                           |
+| `AboutSection.tsx`               | Description + storyline 2 cols magazine                                                                                                                                                                              |
+| `StatsBento.tsx`                 | Bento Metascore XL + cards stats                                                                                                                                                                                     |
+| `AgeRatingsSection.tsx`          | Badges PEGI/ESRB + descriptors                                                                                                                                                                                       |
+| `LanguagesSection.tsx`           | Table interface/audio/subtitles                                                                                                                                                                                      |
+| `PlaytimeSection.tsx`            | Officiel + communauté + form add                                                                                                                                                                                     |
 | `MediaSection.tsx`               | Screenshots + videos asymétrique, captures restantes et toutes les vidéos dans des rails horizontaux ; clic → `MediaLightbox` (visionneuse plein écran, navigation ←/→, swipe, miniatures, vidéos YouTube intégrées) |
-| `VersionsSection.tsx`            | Cards éditions du jeu                                 |
-| `DlcSection.tsx`                 | Cards DLC + extensions                                |
-| `MusicSection.tsx`               | Compositeur + embeds Spotify/YouTube                  |
-| `PricingSection.tsx`             | Cards prix multi-store                                |
-| `PriceHistorySection.tsx`        | Wrapper editorial autour de PriceHistoryTab           |
-| `ReviewsSection.tsx`             | Wrapper editorial autour de GameReviewsTab            |
-| `SimilarGamesSection.tsx`        | IGDB similar_games + fallback algo recos              |
-| `AlgorithmicRecommendations.tsx` | Fallback de SimilarGames (utilise useRecommendations) |
+| `VersionsSection.tsx`            | Cards éditions du jeu                                                                                                                                                                                                |
+| `DlcSection.tsx`                 | Cards DLC + extensions                                                                                                                                                                                               |
+| `MusicSection.tsx`               | Compositeur + embeds Spotify/YouTube                                                                                                                                                                                 |
+| `PricingSection.tsx`             | Cards prix multi-store                                                                                                                                                                                               |
+| `PriceHistorySection.tsx`        | Wrapper editorial autour de PriceHistoryTab                                                                                                                                                                          |
+| `ReviewsSection.tsx`             | Wrapper editorial autour de GameReviewsTab                                                                                                                                                                           |
+| `SimilarGamesSection.tsx`        | IGDB similar_games + fallback algo recos                                                                                                                                                                             |
+| `AlgorithmicRecommendations.tsx` | Fallback de SimilarGames (utilise useRecommendations)                                                                                                                                                                |
 
 ### Composants partagés réutilisés
 

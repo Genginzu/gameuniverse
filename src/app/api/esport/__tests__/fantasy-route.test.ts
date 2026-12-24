@@ -17,13 +17,24 @@ vi.mock("@/lib/services/fantasyService", () => ({
 import { POST } from "@/app/api/esport/fantasy/route";
 
 const post = (body: Record<string, unknown>) =>
-  POST(new NextRequest("http://localhost/api/esport/fantasy", { method: "POST", body: JSON.stringify(body) }));
+  POST(
+    new NextRequest("http://localhost/api/esport/fantasy", {
+      method: "POST",
+      body: JSON.stringify(body),
+    })
+  );
 
 describe("POST /api/esport/fantasy", () => {
   it.each(["addPlayer", "removePlayer"])(
     "refuses %s with a client-supplied price until a pricing model exists",
     async (action) => {
-      const res = await post({ action, teamId: "t1", proPlayerId: 1, proPlayerName: "Faker", price: 1 });
+      const res = await post({
+        action,
+        teamId: "t1",
+        proPlayerId: 1,
+        proPlayerName: "Faker",
+        price: 1,
+      });
       expect(res.status).toBe(501);
     }
   );

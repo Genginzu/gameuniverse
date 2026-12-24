@@ -3,12 +3,13 @@ import { sanitizeRichText } from "@/lib/utils/sanitizeRichText";
 
 describe("sanitizeRichText", () => {
   it("keeps the formatting produced by the review editor", () => {
-    const html = "<p><strong>Great</strong> <em>game</em></p><ul><li>one</li></ul><ol><li>two</li></ol>";
+    const html =
+      "<p><strong>Great</strong> <em>game</em></p><ul><li>one</li></ul><ol><li>two</li></ol>";
     expect(sanitizeRichText(html)).toBe(html);
   });
 
   it.each([
-    ["script tags", '<p>x</p><script>alert(1)</script>', "<p>x</p>"],
+    ["script tags", "<p>x</p><script>alert(1)</script>", "<p>x</p>"],
     ["event handlers", '<img src=x onerror="alert(1)">', ""],
     ["inline handlers on allowed tags", '<p onclick="alert(1)">x</p>', "<p>x</p>"],
     ["iframes", '<iframe src="https://evil.test"></iframe>', ""],

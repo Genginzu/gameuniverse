@@ -79,7 +79,7 @@ describe("sortReviewsByHelpfulVotes", () => {
 });
 
 describe("GET /api/reviews", () => {
-  beforeEach(() => {
+  beforeEach(() => {
     mockSupabaseFrom = null;
   });
 
@@ -101,7 +101,7 @@ describe("GET /api/reviews", () => {
 });
 
 describe("POST /api/reviews", () => {
-  beforeEach(() => {
+  beforeEach(() => {
     mockSupabaseFrom = null;
   });
 

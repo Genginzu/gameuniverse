@@ -5,11 +5,7 @@
  * helpers used by the UI stay on the Next.js side.
  */
 
-import type {
-  DlcExtensionCategory,
-  IGDBDlcExtension,
-  IGDBGame,
-} from "./igdb-types.ts";
+import type { DlcExtensionCategory, IGDBDlcExtension, IGDBGame } from "./igdb-types.ts";
 
 const IGDB_COVER_URL_PREFIX = "https://images.igdb.com/igdb/image/upload/t_cover_big/";
 
@@ -65,7 +61,7 @@ export function transformIgdbToDlcExtensionRow(
   extension: IGDBDlcExtension,
   gameId: string,
   sourceCategory: DlcExtensionCategory,
-  displayOrder: number,
+  displayOrder: number
 ): DlcExtensionRow {
   return {
     game_id: gameId,

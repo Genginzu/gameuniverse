@@ -16,7 +16,7 @@ export interface HandleGameDeleteInput {
 }
 
 export async function handleGameDelete(
-  input: HandleGameDeleteInput,
+  input: HandleGameDeleteInput
 ): Promise<{ success: boolean; error?: string }> {
   const { eventId, gameId } = input;
 

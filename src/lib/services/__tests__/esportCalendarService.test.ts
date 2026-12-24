@@ -51,8 +51,16 @@ describe("esportCalendarService", () => {
   }
 
   it("returns tournaments from DB and determines status", async () => {
-    const past = makeTournament({ pandascore_id: 1, name: "Running", begin_at: "2020-01-01T00:00:00Z" });
-    const future = makeTournament({ pandascore_id: 2, name: "Upcoming", begin_at: "2099-01-01T00:00:00Z" });
+    const past = makeTournament({
+      pandascore_id: 1,
+      name: "Running",
+      begin_at: "2020-01-01T00:00:00Z",
+    });
+    const future = makeTournament({
+      pandascore_id: 2,
+      name: "Upcoming",
+      begin_at: "2099-01-01T00:00:00Z",
+    });
     setupChain([past, future]);
 
     const { getCalendarTournaments } = await loadService();

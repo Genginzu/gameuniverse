@@ -10,8 +10,7 @@ import type { CollectionDetail, CollectionItem } from "@/types/collection";
 
 vi.mock("next-intl", () => ({
   useTranslations:
-    (namespace: string) =>
-    (key: string, params?: Record<string, string | number>) => {
+    (namespace: string) => (key: string, params?: Record<string, string | number>) => {
       let value = `${namespace}.${key}`;
       if (params) {
         const paramsStr = Object.entries(params)

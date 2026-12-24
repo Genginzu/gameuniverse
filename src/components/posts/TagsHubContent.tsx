@@ -121,7 +121,6 @@ export function TagsHubContent() {
         {debouncedSearch ? t("resultsFor", { tag: debouncedSearch }) : t("recentTitle")}
       </h2>
 
-
       {/* Loading */}
       {isLoading && (
         <div className="space-y-4">

@@ -25,7 +25,7 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   const data = payload[0].payload;
 
   return (
-    <div className="rounded-lg border border-editorial-line bg-editorial-2 px-3 py-2 shadow-lg shadow-black/30">
+    <div className="border-editorial-line bg-editorial-2 rounded-lg border px-3 py-2 shadow-lg shadow-black/30">
       <p className="text-sm font-semibold text-gray-900 dark:text-white">{data.label}</p>
       <p className="text-xs text-gray-500 dark:text-slate-400">
         {data.gamesAdded} {t("activityTimeline.gamesAdded")}

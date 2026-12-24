@@ -66,9 +66,7 @@ export function PersonalGoalForm({ playerId, onCreated, onCancel }: PersonalGoal
       onSubmit={handleSubmit}
       className="border-editorial-line bg-editorial-2 rounded-lg border p-4 md:p-5"
     >
-      <h4 className="mb-3 text-sm font-semibold text-white">
-        {t("goals.create.title")}
-      </h4>
+      <h4 className="mb-3 text-sm font-semibold text-white">{t("goals.create.title")}</h4>
 
       <div className="grid gap-3">
         {/* Goal type select */}

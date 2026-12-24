@@ -18,7 +18,14 @@ export function MediaLightboxStage({ item }: MediaLightboxStageProps) {
   if (item.kind === "image") {
     return (
       <div className="relative h-full w-full">
-        <AppImage src={item.url} alt={item.alt} fill sizes="100vw" className="object-contain" priority />
+        <AppImage
+          src={item.url}
+          alt={item.alt}
+          fill
+          sizes="100vw"
+          className="object-contain"
+          priority
+        />
       </div>
     );
   }
@@ -26,7 +33,7 @@ export function MediaLightboxStage({ item }: MediaLightboxStageProps) {
   const embedSrc = buildYouTubeEmbedSrc(item.url, true);
 
   return (
-    <div className="aspect-video w-full max-w-6xl overflow-hidden rounded-lg border border-editorial-line bg-black">
+    <div className="border-editorial-line aspect-video w-full max-w-6xl overflow-hidden rounded-lg border bg-black">
       {embedSrc ? (
         <ConsentGate category="media">
           <iframe
@@ -42,7 +49,7 @@ export function MediaLightboxStage({ item }: MediaLightboxStageProps) {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-full min-h-[44px] w-full items-center justify-center gap-2 text-sm font-semibold text-white hover:text-editorial-accent"
+          className="hover:text-editorial-accent flex h-full min-h-[44px] w-full items-center justify-center gap-2 text-sm font-semibold text-white"
         >
           <Icon icon="lucide:external-link" className="size-5" />
           {t("openVideo")}

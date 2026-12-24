@@ -17,7 +17,14 @@ interface DatePickerFieldProps {
 }
 
 /** Editorial date field: the whole field opens a dark, accent-themed calendar popover. */
-export function DatePickerField({ id, value, locale, max, onChange, className }: DatePickerFieldProps) {
+export function DatePickerField({
+  id,
+  value,
+  locale,
+  max,
+  onChange,
+  className,
+}: DatePickerFieldProps) {
   const t = useTranslations("common.datePicker");
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);

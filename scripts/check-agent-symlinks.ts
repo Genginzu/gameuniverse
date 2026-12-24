@@ -9,11 +9,11 @@
  *
  * Exit 0 if all good, 1 if any check fails.
  */
-import { lstatSync, readFileSync, readlinkSync, existsSync } from 'node:fs';
-import { resolve, join, dirname } from 'node:path';
-import { LINKS } from './setup-agents';
+import { lstatSync, readFileSync, readlinkSync, existsSync } from "node:fs";
+import { resolve, join, dirname } from "node:path";
+import { LINKS } from "./setup-agents";
 
-const ROOT = resolve(import.meta.dirname, '..');
+const ROOT = resolve(import.meta.dirname, "..");
 let failed = 0;
 
 function fail(msg: string) {
@@ -32,7 +32,9 @@ for (const { path, target } of LINKS) {
     continue;
   }
   if (!st.isSymbolicLink()) {
-    fail(`${path} is not a symlink (got ${st.isDirectory() ? 'directory' : 'file'}) — resolve manually`);
+    fail(
+      `${path} is not a symlink (got ${st.isDirectory() ? "directory" : "file"}) — resolve manually`
+    );
     continue;
   }
   const cur = readlinkSync(abs);
@@ -50,20 +52,20 @@ for (const { path, target } of LINKS) {
 // Check 2: steering cross-references resolve
 // Only check paths that look like real file references: must contain '/' or
 // start with '.' — bare filenames like "types.ts" or "fr.json" are examples, not refs.
-const steeringDir = join(ROOT, '.agents', 'steering');
+const steeringDir = join(ROOT, ".agents", "steering");
 if (existsSync(steeringDir)) {
-  const { readdirSync } = await import('node:fs');
+  const { readdirSync } = await import("node:fs");
   for (const file of readdirSync(steeringDir)) {
-    if (!file.endsWith('.md')) continue;
-    const content = readFileSync(join(steeringDir, file), 'utf8');
+    if (!file.endsWith(".md")) continue;
+    const content = readFileSync(join(steeringDir, file), "utf8");
     const refs = content.matchAll(/`([^`]+\.(?:md|ts|tsx|js|json))`/g);
     for (const ref of refs) {
       const refPath = ref[1];
       // Skip URLs, bare filenames (no /), globs, and commands (spaces)
-      if (refPath.startsWith('http') || refPath.includes('://')) continue;
-      if (!refPath.includes('/')) continue;
-      if (refPath.includes('*')) continue;
-      if (refPath.includes(' ')) continue;
+      if (refPath.startsWith("http") || refPath.includes("://")) continue;
+      if (!refPath.includes("/")) continue;
+      if (refPath.includes("*")) continue;
+      if (refPath.includes(" ")) continue;
       // Resolve relative to repo root, not steering dir
       const resolved = join(ROOT, refPath);
       if (!existsSync(resolved)) {
@@ -77,4 +79,4 @@ if (failed > 0) {
   console.error(`\n${failed} check(s) failed.`);
   process.exit(1);
 }
-console.log('\nAll agent symlink checks passed.');
+console.log("\nAll agent symlink checks passed.");

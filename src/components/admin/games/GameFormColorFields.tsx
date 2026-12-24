@@ -44,7 +44,9 @@ export function GameFormColorFields({ form, t }: GameFormTabProps) {
         form.setValue("label_color", colors.label_color, { shouldDirty: true });
         form.setValue("text_color", colors.text_color, { shouldDirty: true });
       }
-    } catch { /* best effort */ }
+    } catch {
+      /* best effort */
+    }
     setExtracting(false);
   };
 
@@ -69,7 +71,9 @@ export function GameFormColorFields({ form, t }: GameFormTabProps) {
         form.setValue("text_color", colors.text_color, { shouldDirty: true });
         setVariantIndex((prev) => (prev >= 9 ? 1 : prev + 1));
       }
-    } catch { /* best effort */ }
+    } catch {
+      /* best effort */
+    }
     setAlternating(false);
   };
 
@@ -88,7 +92,10 @@ export function GameFormColorFields({ form, t }: GameFormTabProps) {
             disabled={extracting || !form.getValues("cover_image_url")}
             className="min-h-[44px] text-xs sm:min-h-0"
           >
-            <Icon icon={extracting ? "mdi:loading" : "mdi:palette"} className={`mr-1.5 size-4 ${extracting ? "animate-spin" : ""}`} />
+            <Icon
+              icon={extracting ? "mdi:loading" : "mdi:palette"}
+              className={`mr-1.5 size-4 ${extracting ? "animate-spin" : ""}`}
+            />
             {t("extractColors") ?? "Extraire de la cover"}
           </Button>
           <Button
@@ -99,7 +106,10 @@ export function GameFormColorFields({ form, t }: GameFormTabProps) {
             disabled={alternating || !form.getValues("cover_image_url")}
             className="min-h-[44px] text-xs sm:min-h-0"
           >
-            <Icon icon={alternating ? "mdi:loading" : "mdi:palette-swatch-variant"} className={`mr-1.5 size-4 ${alternating ? "animate-spin" : ""}`} />
+            <Icon
+              icon={alternating ? "mdi:loading" : "mdi:palette-swatch-variant"}
+              className={`mr-1.5 size-4 ${alternating ? "animate-spin" : ""}`}
+            />
             {t("alternativeColors") ?? "Palette alternative"}
           </Button>
         </div>

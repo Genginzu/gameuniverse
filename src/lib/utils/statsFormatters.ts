@@ -21,7 +21,6 @@ export function validatePlayerId(id: string): boolean {
   return UUID_V4_REGEX.test(id);
 }
 
-
 /** Splits a duration in minutes into whole hours and remaining minutes. */
 export function splitMinutes(totalMinutes: number): { hours: number; minutes: number } {
   const safe = Math.max(0, Math.round(totalMinutes));

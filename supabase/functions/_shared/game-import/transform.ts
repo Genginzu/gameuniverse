@@ -30,7 +30,6 @@ export interface GameInsertData {
   is_adult: boolean;
 }
 
-
 export function transformIGDBToSupabase(igdbGame: IGDBGame): GameInsertData {
   const coverUrl = igdbGame.cover?.image_id
     ? IGDBService.buildImageUrl(igdbGame.cover.image_id, "cover_big")
@@ -67,9 +66,7 @@ export function transformIGDBToSupabase(igdbGame: IGDBGame): GameInsertData {
   };
 }
 
-export function transformIGDBToSupabaseUpdate(
-  igdbGame: IGDBGame,
-): Partial<GameInsertData> {
+export function transformIGDBToSupabaseUpdate(igdbGame: IGDBGame): Partial<GameInsertData> {
   const baseData = transformIGDBToSupabase(igdbGame);
 
   return {

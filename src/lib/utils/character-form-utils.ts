@@ -88,13 +88,7 @@ export function characterPayloadToForm(payload: CharacterPayload): AdminCharacte
     relationships: payload.relationships.map((r) => ({
       related_character_id: r.related_character_id,
       relationship_type: r.relationship_type as
-        | "ally"
-        | "enemy"
-        | "rival"
-        | "family"
-        | "romantic"
-        | "mentor"
-        | "friend",
+        "ally" | "enemy" | "rival" | "family" | "romantic" | "mentor" | "friend",
       description: r.description ?? "",
     })),
     media: payload.media.map((m) => ({

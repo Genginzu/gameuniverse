@@ -152,7 +152,10 @@ export const TRACKED_FIELD_REGISTRY: Readonly<Record<TrackableField, TrackedFiel
   player_perspectives: {
     labelKey: "playerPerspectives",
     webhookPayloadKeys: ["player_perspectives"],
-    bulkImport: { alias: "playerPerspectives", missingColumn: "igdb_player_perspectives_synced_at" },
+    bulkImport: {
+      alias: "playerPerspectives",
+      missingColumn: "igdb_player_perspectives_synced_at",
+    },
     detect: detectPlayerPerspectivesChange,
   },
   multiplayer_modes: {

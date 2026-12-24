@@ -58,8 +58,13 @@ export default function AdminFranchisesPage() {
     <div className="space-y-8 p-4 lg:p-6">
       <section>
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="neon-text text-2xl font-bold text-gray-900 dark:text-white">{t("title")}</h1>
-          <Button className="min-h-11 w-full sm:w-auto" onClick={() => router.push("/admin/franchises/new")}>
+          <h1 className="neon-text text-2xl font-bold text-gray-900 dark:text-white">
+            {t("title")}
+          </h1>
+          <Button
+            className="min-h-11 w-full sm:w-auto"
+            onClick={() => router.push("/admin/franchises/new")}
+          >
             <Icon icon="fa:plus" className="h-4 w-4" />
             {t("newFranchise")}
           </Button>

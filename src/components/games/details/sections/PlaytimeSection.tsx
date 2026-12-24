@@ -98,7 +98,12 @@ export function PlaytimeSection({ game }: PlaytimeSectionProps) {
                     return (
                       <div key={c.userId} className="editorial-game-detail-playtime-contributor">
                         {c.avatarUrl && (
-                          <AppImage src={c.avatarUrl} alt={c.username ?? ""} width={28} height={28} />
+                          <AppImage
+                            src={c.avatarUrl}
+                            alt={c.username ?? ""}
+                            width={28}
+                            height={28}
+                          />
                         )}
                         <span>
                           {c.username ?? tPlayers("anonymous")} · {hours.toFixed(1)}h

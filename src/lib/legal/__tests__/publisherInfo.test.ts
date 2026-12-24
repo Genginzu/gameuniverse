@@ -54,6 +54,8 @@ describe("getPublicationDirector", () => {
   });
 
   it("prefers an explicit publication director", () => {
-    expect(getPublicationDirector({ ...COMPLETE, publicationDirector: "John Doe" })).toBe("John Doe");
+    expect(getPublicationDirector({ ...COMPLETE, publicationDirector: "John Doe" })).toBe(
+      "John Doe"
+    );
   });
 });

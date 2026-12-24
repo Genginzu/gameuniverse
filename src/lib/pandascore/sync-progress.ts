@@ -1,8 +1,4 @@
-import type {
-  SyncCursorKey,
-  SyncJob,
-  SyncJobEntity,
-} from "@/types/esport-sync";
+import type { SyncCursorKey, SyncJob, SyncJobEntity } from "@/types/esport-sync";
 
 export const SYNC_CURSOR_KEYS: readonly SyncCursorKey[] = [
   "teams",
@@ -13,7 +9,12 @@ export const SYNC_CURSOR_KEYS: readonly SyncCursorKey[] = [
   "matches_running",
 ];
 
-export const SYNC_JOB_ENTITIES: readonly SyncJobEntity[] = ["teams", "tournaments", "players", "matches"];
+export const SYNC_JOB_ENTITIES: readonly SyncJobEntity[] = [
+  "teams",
+  "tournaments",
+  "players",
+  "matches",
+];
 
 export const ENTITY_CURSOR_KEYS: Record<SyncJobEntity, readonly SyncCursorKey[]> = {
   teams: ["teams"],
@@ -79,7 +80,7 @@ function progressPercent(page: number, done: boolean, estimate: number): number 
 }
 
 export function buildSyncProgressView(
-  job: Pick<SyncJob, "kind" | "entity" | "status" | "cursor">,
+  job: Pick<SyncJob, "kind" | "entity" | "status" | "cursor">
 ): SyncProgressView {
   const scope = cursorKeysForJob(job);
   const isActive = job.status === "pending" || job.status === "running";

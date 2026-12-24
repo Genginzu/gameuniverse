@@ -37,5 +37,8 @@ export async function settleRefund(
     { paymentStatus: "refunded" }
   );
   const settled = (await store.load(session.id)) ?? session;
-  return { outcome: settled.paymentStatus === "refunded" ? "refunded" : "pending", session: settled };
+  return {
+    outcome: settled.paymentStatus === "refunded" ? "refunded" : "pending",
+    session: settled,
+  };
 }

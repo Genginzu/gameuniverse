@@ -95,11 +95,7 @@ export interface CharacterListResponse {
 
 /** Catégories de champs synchronisables depuis IGDB pour les personnages */
 export type CharacterTrackableField =
-  | "translations"
-  | "main_image"
-  | "gender"
-  | "species"
-  | "games";
+  "translations" | "main_image" | "gender" | "species" | "games";
 
 /** Entrée de suivi d'un champ modifié manuellement */
 export interface CharacterFieldOverride {

@@ -88,7 +88,10 @@ async function fetchOverrides(gameIds: string[]): Promise<Map<string, Set<string
   return byGame;
 }
 
-async function buildItems(games: LocalGame[], rateLimiter: RateLimiter): Promise<GameMetadataItem[]> {
+async function buildItems(
+  games: LocalGame[],
+  rateLimiter: RateLimiter
+): Promise<GameMetadataItem[]> {
   await rateLimiter.throttle();
   const { value: byIgdbId } = await withRetry(() =>
     IGDBService.getMetadataBatch(games.map((game) => game.igdb_id))

@@ -97,9 +97,7 @@ export function SearchOverlayResults({
   if (flat.length === 0) {
     return (
       <div className="search-overlay-empty-results">
-        <p className="search-overlay-empty-title">
-          {t("noResults", { query: query.trim() })}
-        </p>
+        <p className="search-overlay-empty-title">{t("noResults", { query: query.trim() })}</p>
         <p className="search-overlay-empty-hint">{t("noResultsHint")}</p>
       </div>
     );
@@ -119,11 +117,7 @@ export function SearchOverlayResults({
   return (
     <div className="search-overlay-results-wrapper">
       {showTabs && (
-        <div
-          role="tablist"
-          aria-label={t("tabsAriaLabel")}
-          className="search-overlay-tabs"
-        >
+        <div role="tablist" aria-label={t("tabsAriaLabel")} className="search-overlay-tabs">
           {tabs.map((tab) => {
             const isActive = tab === activeTab;
             const label = tab === "all" ? tTabs("all") : tGroups(tab);
@@ -139,20 +133,14 @@ export function SearchOverlayResults({
                 onClick={() => onTabChange?.(tab)}
               >
                 <span className="search-overlay-tab-label">{label}</span>
-                {count !== undefined && (
-                  <span className="search-overlay-tab-count">{count}</span>
-                )}
+                {count !== undefined && <span className="search-overlay-tab-count">{count}</span>}
               </button>
             );
           })}
         </div>
       )}
 
-      <ul
-        role="listbox"
-        aria-label={t("resultsAriaLabel")}
-        className="search-overlay-results"
-      >
+      <ul role="listbox" aria-label={t("resultsAriaLabel")} className="search-overlay-results">
         {slices.map((slice) => (
           <SearchOverlayGroup
             key={slice.key}
@@ -250,11 +238,7 @@ function SeeAllLink({ groupKey, query, label }: SeeAllLinkProps) {
   return (
     <Link href={href} className="search-overlay-see-all">
       <span className="search-overlay-see-all-label">{label}</span>
-      <Icon
-        icon="lucide:arrow-right"
-        className="search-overlay-see-all-arrow size-4"
-        aria-hidden
-      />
+      <Icon icon="lucide:arrow-right" className="search-overlay-see-all-arrow size-4" aria-hidden />
     </Link>
   );
 }

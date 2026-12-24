@@ -196,12 +196,7 @@ export interface IGDBDlcExtension {
   cover?: { image_id: string };
 }
 
-export type IGDBImageSize =
-  | "cover_small"
-  | "cover_big"
-  | "screenshot_big"
-  | "1080p"
-  | "720p";
+export type IGDBImageSize = "cover_small" | "cover_big" | "screenshot_big" | "1080p" | "720p";
 
 export type DlcExtensionCategory =
   | "dlc"
@@ -223,15 +218,6 @@ export type DlcExtensionCategory =
  */
 export type WebhookEventType = "create" | "update" | "delete";
 
-export const IGDB_ENTITY_TYPES = [
-  "games",
-  "characters",
-  "popularity_primitives",
-] as const;
+export const IGDB_ENTITY_TYPES = ["games", "characters", "popularity_primitives"] as const;
 
-export type WebhookEventStatus =
-  | "received"
-  | "processing"
-  | "processed"
-  | "failed"
-  | "ignored";
+export type WebhookEventStatus = "received" | "processing" | "processed" | "failed" | "ignored";

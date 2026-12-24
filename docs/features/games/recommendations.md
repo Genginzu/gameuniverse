@@ -9,8 +9,8 @@ Deux usages, un seul moteur SQL (migration
 - **Jeux similaires** : jeux proches d'un jeu donné (page détail, quand IGDB ne
   fournit pas de jeux similaires utilisables).
 
-Tout le catalogue est noté en une seule requête (`recommend_games`), environ
-1 s pour une bibliothèque de 1 000 jeux. Rien n'est mis en cache côté serveur :
+Tout le catalogue est noté en une seule requête (`recommend_games`), environ 1 s
+pour une bibliothèque de 1 000 jeux. Rien n'est mis en cache côté serveur :
 chaque appel reflète la bibliothèque et les choix « pas intéressé » actuels.
 
 ### Score
@@ -18,12 +18,12 @@ chaque appel reflète la bibliothèque et les choix « pas intéressé » actuel
 `recommend_games(sources, poids, exclus, limite)` combine, pour chaque jeu du
 catalogue :
 
-| Signal        | Poids | Calcul                                                                   |
-| ------------- | ----- | ------------------------------------------------------------------------ |
-| Contenu       | 50 %  | Cosinus TF-IDF sur genres, thèmes, perspectives, modes, franchises, studios |
-| Similaires    | 35 %  | `game_similar_games` d'IGDB, dans les deux sens, résolus par `igdb_id`  |
-| Collaboratif  | 15 %  | Co-occurrence dans les bibliothèques, actif à partir de 20 joueurs (≥ 5 jeux) |
-| Qualité       | ×0,7 → ×1 | Metascore, avis du site, popularité : multiplie la pertinence       |
+| Signal       | Poids     | Calcul                                                                        |
+| ------------ | --------- | ----------------------------------------------------------------------------- |
+| Contenu      | 50 %      | Cosinus TF-IDF sur genres, thèmes, perspectives, modes, franchises, studios   |
+| Similaires   | 35 %      | `game_similar_games` d'IGDB, dans les deux sens, résolus par `igdb_id`        |
+| Collaboratif | 15 %      | Co-occurrence dans les bibliothèques, actif à partir de 20 joueurs (≥ 5 jeux) |
+| Qualité      | ×0,7 → ×1 | Metascore, avis du site, popularité : multiplie la pertinence                 |
 
 - **TF-IDF** : une caractéristique rare (franchise, studio, thème de niche) pèse
   plus qu'une caractéristique courante (« Indie », « Single player »). Poids par
@@ -38,9 +38,9 @@ catalogue :
 ### Poids des jeux de la bibliothèque (personnel)
 
 `library_engagement_weight` : 0,15 + 1,5 × ln(1 + heures de jeu) + statut (en
-cours 2, terminé 1,5, liste de souhaits 0,6) + note (5★ +2, 4★ +1, 2★ −0,5,
-1★ −1,5), ×1,25 si ajouté il y a moins de 60 jours. Les 80 jeux les plus
-engageants servent de sources : un jeu importé mais jamais lancé pèse peu.
+cours 2, terminé 1,5, liste de souhaits 0,6) + note (5★ +2, 4★ +1, 2★ −0,5, 1★
+−1,5), ×1,25 si ajouté il y a moins de 60 jours. Les 80 jeux les plus engageants
+servent de sources : un jeu importé mais jamais lancé pèse peu.
 
 ### Métadonnées IGDB
 
@@ -53,12 +53,12 @@ RPC garde aussi `games.is_adult` aligné sur le thème 42. Voir
 
 ## Accès
 
-| Route                                                  | Méthode | Auth        | Limite                          |
-| ------------------------------------------------------ | ------- | ----------- | ------------------------------- |
-| `/api/recommendations/personal?limit=&locale=`         | GET     | Requise     | `recommendation` (60 / 10 min)  |
-| `/api/games/[slug]/recommendations?limit=&locale=`     | GET     | Optionnelle | —                               |
-| `/api/recommendations/dismissals` `{ gameId }`         | POST    | Requise     | `recommendationFeedback`        |
-| `/api/recommendations/dismissals/[gameId]`             | DELETE  | Requise     | `recommendationFeedback`        |
+| Route                                              | Méthode | Auth        | Limite                         |
+| -------------------------------------------------- | ------- | ----------- | ------------------------------ |
+| `/api/recommendations/personal?limit=&locale=`     | GET     | Requise     | `recommendation` (60 / 10 min) |
+| `/api/games/[slug]/recommendations?limit=&locale=` | GET     | Optionnelle | —                              |
+| `/api/recommendations/dismissals` `{ gameId }`     | POST    | Requise     | `recommendationFeedback`       |
+| `/api/recommendations/dismissals/[gameId]`         | DELETE  | Requise     | `recommendationFeedback`       |
 
 Pages : accueil connecté (section Recommandations), profil du joueur (onglet
 recommandations), page détail d'un jeu (repli de « Jeux similaires »).
@@ -79,12 +79,12 @@ recommandations), page détail d'un jeu (repli de « Jeux similaires »).
 ## Utilisation
 
 - **Pas intéressé** : bouton (œil barré) en haut à gauche d'une carte de la
-  section Recommandations. Le jeu disparaît aussitôt et n'est plus proposé ;
-  « Annuler » le rétablit.
+  section Recommandations. Le jeu disparaît aussitôt et n'est plus proposé ; «
+  Annuler » le rétablit.
 - **Bibliothèque / liste de souhaits** : l'ajout rapide commun des cartes
   ([quick-add.md](../library/quick-add.md)), sous le précédent. Le jeu ajouté
-  (`POST /api/library`, statut « possédé » ou `wishlist`) quitte aussitôt le rail
-  et un message avec un lien vers sa fiche confirme l'ajout.
+  (`POST /api/library`, statut « possédé » ou `wishlist`) quitte aussitôt le
+  rail et un message avec un lien vers sa fiche confirme l'ajout.
 - **Recalculer** : relance le calcul (pas de cache serveur, donc toujours à
   jour).
 

@@ -52,11 +52,11 @@ Sans paramètre `page`, l'endpoint conserve son comportement d'origine
 
 ## Fichiers créés
 
-| Fichier                                                  | Rôle                                       |
-| -------------------------------------------------------- | ------------------------------------------ |
-| `src/types/playerCollection.ts`                          | Types partagés                             |
-| `src/lib/services/playerCollectionsServerService.ts`     | Service serveur (requêtes Supabase)        |
-| `src/components/players/PlayerCollectionsFeed.tsx`       | Composant principal (feed + scroll infini) |
+| Fichier                                              | Rôle                                       |
+| ---------------------------------------------------- | ------------------------------------------ |
+| `src/types/playerCollection.ts`                      | Types partagés                             |
+| `src/lib/services/playerCollectionsServerService.ts` | Service serveur (requêtes Supabase)        |
+| `src/components/players/PlayerCollectionsFeed.tsx`   | Composant principal (feed + scroll infini) |
 
 ## Fichiers modifiés
 

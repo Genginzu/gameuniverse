@@ -83,8 +83,18 @@ interface MatchRow {
   opponent1_score: number | null;
   opponent2_score: number | null;
   esport_tournaments: { name: string | null; league_name: string | null } | null;
-  opponent1: { id: string; name: string; image_url: string | null; pandascore_id: number | null } | null;
-  opponent2: { id: string; name: string; image_url: string | null; pandascore_id: number | null } | null;
+  opponent1: {
+    id: string;
+    name: string;
+    image_url: string | null;
+    pandascore_id: number | null;
+  } | null;
+  opponent2: {
+    id: string;
+    name: string;
+    image_url: string | null;
+    pandascore_id: number | null;
+  } | null;
 }
 
 function gameSlugFor(game: string | null): string {

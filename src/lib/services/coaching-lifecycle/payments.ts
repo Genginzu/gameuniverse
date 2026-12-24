@@ -54,7 +54,8 @@ export async function recordPayment(
     }
 
     if (isPayableSession(session)) {
-      if (!(await deps.store.claim(session.id, stateOf(session), { paymentStatus: "paid" }))) continue;
+      if (!(await deps.store.claim(session.id, stateOf(session), { paymentStatus: "paid" })))
+        continue;
       await deps.effects.notifyPaid({ sessionId: session.id, studentId: session.studentId });
       return { ok: true, outcome: "paid" };
     }

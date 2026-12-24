@@ -85,8 +85,8 @@ describe("EditorialHero", () => {
 
   it("applies the accent gradient class on parts marked accent", () => {
     const { container } = render(<EditorialHero {...baseProps} />);
-    const accentSpan = Array.from(container.querySelectorAll("h1 span span")).find((s) =>
-      s.textContent === "Gamers Universe"
+    const accentSpan = Array.from(container.querySelectorAll("h1 span span")).find(
+      (s) => s.textContent === "Gamers Universe"
     );
     expect(accentSpan).toBeDefined();
     expect(accentSpan?.className).toContain("bg-clip-text");

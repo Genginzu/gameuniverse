@@ -24,7 +24,10 @@ test.describe("Editorial navigation — P5-03", () => {
     await page.waitForLoadState("domcontentloaded");
 
     const nav = new EditorialNav(page);
-    const entryVisible = await nav.entry("games").isVisible().catch(() => false);
+    const entryVisible = await nav
+      .entry("games")
+      .isVisible()
+      .catch(() => false);
     test.skip(!entryVisible, "Mega-menu entries hidden (mobile viewport / not rendered)");
 
     await nav.openEntry("games");

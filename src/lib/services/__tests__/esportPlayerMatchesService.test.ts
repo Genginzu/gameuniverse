@@ -65,9 +65,7 @@ describe("esportPlayerMatchesService.getPlayerRecentMatches", () => {
   }
 
   it("returns empty page when player isn't in the DB", async () => {
-    mockFrom.mockReturnValueOnce(
-      buildChain("esport_players", { data: [], error: null })
-    );
+    mockFrom.mockReturnValueOnce(buildChain("esport_players", { data: [], error: null }));
     const { getPlayerRecentMatches } = await load();
     const result = await getPlayerRecentMatches(404);
     expect(result).toEqual({ matches: [], total: 0, page: 1, limit: 10 });
@@ -75,12 +73,8 @@ describe("esportPlayerMatchesService.getPlayerRecentMatches", () => {
 
   it("returns empty page when player has no team memberships", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [{ id: "p" }], error: null })
-      )
-      .mockReturnValueOnce(
-        buildChain("esport_player_team_history", { data: [], error: null })
-      );
+      .mockReturnValueOnce(buildChain("esport_players", { data: [{ id: "p" }], error: null }))
+      .mockReturnValueOnce(buildChain("esport_player_team_history", { data: [], error: null }));
     const { getPlayerRecentMatches } = await load();
     const result = await getPlayerRecentMatches(1);
     expect(result.matches).toEqual([]);
@@ -89,14 +83,10 @@ describe("esportPlayerMatchesService.getPlayerRecentMatches", () => {
 
   it("maps matches and returns the correct pagination metadata", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [{ id: "p" }], error: null })
-      )
+      .mockReturnValueOnce(buildChain("esport_players", { data: [{ id: "p" }], error: null }))
       .mockReturnValueOnce(
         buildChain("esport_player_team_history", {
-          data: [
-            { team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null },
-          ],
+          data: [{ team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null }],
           error: null,
         })
       )
@@ -131,14 +121,10 @@ describe("esportPlayerMatchesService.getPlayerRecentMatches", () => {
 
   it("filters out matches outside the player's membership period", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [{ id: "p" }], error: null })
-      )
+      .mockReturnValueOnce(buildChain("esport_players", { data: [{ id: "p" }], error: null }))
       .mockReturnValueOnce(
         buildChain("esport_player_team_history", {
-          data: [
-            { team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null },
-          ],
+          data: [{ team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null }],
           error: null,
         })
       )
@@ -161,9 +147,7 @@ describe("esportPlayerMatchesService.getPlayerRecentMatches", () => {
 
   it("filters out matches without pandascore_id", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [{ id: "p" }], error: null })
-      )
+      .mockReturnValueOnce(buildChain("esport_players", { data: [{ id: "p" }], error: null }))
       .mockReturnValueOnce(
         buildChain("esport_player_team_history", {
           data: [{ team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null }],
@@ -184,18 +168,14 @@ describe("esportPlayerMatchesService.getPlayerRecentMatches", () => {
 
   it("computes the correct range for page 3, limit 10", async () => {
     mockFrom
-      .mockReturnValueOnce(
-        buildChain("esport_players", { data: [{ id: "p" }], error: null })
-      )
+      .mockReturnValueOnce(buildChain("esport_players", { data: [{ id: "p" }], error: null }))
       .mockReturnValueOnce(
         buildChain("esport_player_team_history", {
           data: [{ team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: null }],
           error: null,
         })
       )
-      .mockReturnValueOnce(
-        buildChain("esport_matches", { data: [], count: 0, error: null })
-      );
+      .mockReturnValueOnce(buildChain("esport_matches", { data: [], count: 0, error: null }));
 
     const { getPlayerRecentMatches } = await load();
     await getPlayerRecentMatches(1, 3, 10);

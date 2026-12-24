@@ -16,7 +16,7 @@ export interface HandleGameCreateInput {
 }
 
 export async function handleGameCreate(
-  input: HandleGameCreateInput,
+  input: HandleGameCreateInput
 ): Promise<{ success: boolean; error?: string; gameId?: string; slug?: string }> {
   const { eventId, igdbId } = input;
 

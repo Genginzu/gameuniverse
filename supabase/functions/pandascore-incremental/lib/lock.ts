@@ -43,9 +43,7 @@ interface AcquireLockRow {
   held_since: string | null;
 }
 
-export async function acquireLock(
-  supabase: SupabaseClient,
-): Promise<AcquireLockResult> {
+export async function acquireLock(supabase: SupabaseClient): Promise<AcquireLockResult> {
   const { data, error } = await supabase.rpc("pandascore_acquire_lock", {
     stale_after: STALE_AFTER,
   });
@@ -77,7 +75,7 @@ export async function acquireLock(
  */
 export async function releaseLock(
   supabase: SupabaseClient,
-  options: { advanceCursorTo: string | null },
+  options: { advanceCursorTo: string | null }
 ): Promise<void> {
   const { error } = await supabase.rpc("pandascore_release_lock", {
     advance_cursor_to: options.advanceCursorTo,

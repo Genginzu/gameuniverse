@@ -43,9 +43,12 @@ export function FranchiseDetailContent({ franchise }: { franchise: FranchiseDeta
       <EditorialContainer>
         <header className="mb-12 grid grid-cols-1 gap-4 lg:grid-cols-[5fr_7fr] lg:items-end lg:gap-12">
           <div>
-            <KickerLabel>{t(franchise.kind === "series" ? "kindSeries" : "kindFranchise")}</KickerLabel>
-            <h1 className="mt-2 font-display text-[clamp(2rem,4vw+1rem,3.5rem)] leading-[1.05] font-bold tracking-tight text-white">
-              {t("detailTitlePrefix")} <span className="text-editorial-accent">{franchise.name}</span>
+            <KickerLabel>
+              {t(franchise.kind === "series" ? "kindSeries" : "kindFranchise")}
+            </KickerLabel>
+            <h1 className="font-display mt-2 text-[clamp(2rem,4vw+1rem,3.5rem)] leading-[1.05] font-bold tracking-tight text-white">
+              {t("detailTitlePrefix")}{" "}
+              <span className="text-editorial-accent">{franchise.name}</span>
             </h1>
             <p className="text-editorial-muted mt-4 max-w-[60ch] text-base leading-relaxed">
               {franchise.description ?? t("detailSubtitle", { name: franchise.name })}
@@ -60,7 +63,7 @@ export function FranchiseDetailContent({ franchise }: { franchise: FranchiseDeta
         </header>
 
         <LibraryStatusProvider gameIds={games.map((game) => game.id)}>
-          <ol className="grid grid-cols-1 gap-4 xs:grid-cols-2 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+          <ol className="xs:grid-cols-2 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
             {games.map((game) => (
               <li key={game.id}>
                 <GameCard game={game} />

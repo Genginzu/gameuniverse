@@ -47,67 +47,67 @@ matchs) depuis l'API PandaScore. Toute la logique de sync est hébergée sur
 ```
 
 L'admin Vercel garde uniquement :
+
 - l'UI admin esport sync
 - les routes minces qui déclenchent / consultent
 - les callbacks internes appelés depuis les Edge Functions
 
 ## Fonctionnalités
 
-| Action                    | Déclencheur                       | Mécanisme                                    |
-| ------------------------- | --------------------------------- | -------------------------------------------- |
-| Sync incrémentale auto    | pg_cron toutes les 5 minutes      | `pandascore-incremental` Edge Function       |
-| Sync incrémentale manuel  | Bouton admin "Sync incrémentale"  | Proxy Vercel → même Edge Function            |
-| Sync globale manuel       | Bouton admin "Sync complète"      | Job en queue + Edge Function chunked         |
+| Action                   | Déclencheur                      | Mécanisme                              |
+| ------------------------ | -------------------------------- | -------------------------------------- |
+| Sync incrémentale auto   | pg_cron toutes les 5 minutes     | `pandascore-incremental` Edge Function |
+| Sync incrémentale manuel | Bouton admin "Sync incrémentale" | Proxy Vercel → même Edge Function      |
+| Sync globale manuel      | Bouton admin "Sync complète"     | Job en queue + Edge Function chunked   |
 
 ### Sync incrémentale
 
 Lit `pandascore_sync_state.last_incremental_at` (cursor) et appelle l'API
 PandaScore Incidents (`/additions`, `/changes`, `/deletions`) avec
 `since=<cursor>`. Sur une fenêtre de 5 minutes, le delta est typiquement de
-quelques dizaines d'incidents. Le cursor est avancé à `now()` uniquement en
-cas de succès complet.
+quelques dizaines d'incidents. Le cursor est avancé à `now()` uniquement en cas
+de succès complet.
 
 Si un fetch d'incidents échoue (429, 5xx, réseau ; classé par
-`classifyFetchError`), le run échoue **avant tout upsert** : le cursor
-n'est pas avancé (le prochain run reprend la même fenêtre), la ligne
+`classifyFetchError`), le run échoue **avant tout upsert** : le cursor n'est pas
+avancé (le prochain run reprend la même fenêtre), la ligne
 `pandascore_sync_logs` passe en `failed` avec la raison en tête de
 `error_message` (`[rate_limited] …`, `[transient] …`, `[fatal] …`), et la
 réponse est `429` (rate limit) ou `500` avec `{ ok: false, reason }`.
 
-Un verrou applicatif (`pandascore_sync_state.incremental_running_since`)
-empêche le cron et le bouton manuel de tourner simultanément. Le verrou
-est auto-libéré après 6 minutes (au cas où une invocation crashée).
+Un verrou applicatif (`pandascore_sync_state.incremental_running_since`) empêche
+le cron et le bouton manuel de tourner simultanément. Le verrou est auto-libéré
+après 6 minutes (au cas où une invocation crashée).
 
 ### Sync globale (chunked)
 
-Pour rapatrier ou réparer la totalité des entités (~100k matchs), une
-sync ne peut pas tenir dans une seule invocation Edge Function (limite
-400s). Le flow utilise un **job persistant** :
+Pour rapatrier ou réparer la totalité des entités (~100k matchs), une sync ne
+peut pas tenir dans une seule invocation Edge Function (limite 400s). Le flow
+utilise un **job persistant** :
 
-1. L'admin clique "Sync complète" → insertion dans `pandascore_sync_jobs`
-   avec `status='pending'`, `cursor={}`.
-2. La route Vercel POST directement la fonction
-   `pandascore-full-sync` avec le `jobId` (fire-and-forget).
-   `pandascore-full-sync`.
+1. L'admin clique "Sync complète" → insertion dans `pandascore_sync_jobs` avec
+   `status='pending'`, `cursor={}`.
+2. La route Vercel POST directement la fonction `pandascore-full-sync` avec le
+   `jobId` (fire-and-forget). `pandascore-full-sync`.
 3. La fonction claim atomiquement le job (transition `pending` → `running`),
    puis boucle pendant ≤350s :
    - fetch 1 page de l'entité courante (teams → tournaments → players → matches)
    - bulk-upsert
    - avance le cursor (`page+1` ou `done=true` si page partielle)
-4. À l'expiration du budget, persiste le cursor, repasse en `pending`,
-   et re-déclenche la fonction par un POST HTTP interne (self-reschedule
-   immédiat plutôt que d'attendre le webhook UI).
-5. Quand toutes les entités ont `done=true`, le job passe `completed`.
-   Un job `kind='entity'` ne parcourt que les clés de cursor de son entité.
+4. À l'expiration du budget, persiste le cursor, repasse en `pending`, et
+   re-déclenche la fonction par un POST HTTP interne (self-reschedule immédiat
+   plutôt que d'attendre le webhook UI).
+5. Quand toutes les entités ont `done=true`, le job passe `completed`. Un job
+   `kind='entity'` ne parcourt que les clés de cursor de son entité.
 
 Les compteurs sont incrémentés atomiquement par la RPC
-`increment_pandascore_job_progress` (service role uniquement). Un échec de
-page porte une raison typée : `rate_limited` (429) ou `fatal` (4xx, clé API
-absente) → job `failed` ; `transient` (5xx, réseau, timeout) → re-planifié
-sur la même page.
+`increment_pandascore_job_progress` (service role uniquement). Un échec de page
+porte une raison typée : `rate_limited` (429) ou `fatal` (4xx, clé API absente)
+→ job `failed` ; `transient` (5xx, réseau, timeout) → re-planifié sur la même
+page.
 
-L'UI admin poll `/api/admin/esport/sync-jobs` toutes les 5s pour afficher
-la progression.
+L'UI admin poll `/api/admin/esport/sync-jobs` toutes les 5s pour afficher la
+progression.
 
 ## Configuration
 
@@ -133,8 +133,8 @@ supabase secrets set EDGE_CALLBACK_SECRET=<même valeur que EDGE_CALLBACK_SECRET
 ```
 
 > ℹ️ À retirer : l'ancien nom `VERCEL_CALLBACK_SECRET` n'est plus lu par les
-> Edge Functions (repli supprimé, prod migrée vers `EDGE_CALLBACK_SECRET`).
-> Seul `EDGE_CALLBACK_SECRET` est à configurer.
+> Edge Functions (repli supprimé, prod migrée vers `EDGE_CALLBACK_SECRET`). Seul
+> `EDGE_CALLBACK_SECRET` est à configurer.
 
 ### pg_cron
 
@@ -162,11 +162,11 @@ SELECT cron.schedule(
 > Supabase managed. Préférer la création via le Dashboard UI qui injecte la
 > service-role en interne.
 
-Un second cron de **watchdog** (1 minute) doit aussi être configuré pour
-éviter qu'un job de full-sync reste bloqué si le self-rescheduling de
-l'Edge Function échoue (CPU limit, redémarrage edge, etc.) :
+Un second cron de **watchdog** (1 minute) doit aussi être configuré pour éviter
+qu'un job de full-sync reste bloqué si le self-rescheduling de l'Edge Function
+échoue (CPU limit, redémarrage edge, etc.) :
 
-```sql
+````sql
 SELECT cron.schedule(
   'pandascore-full-sync-watchdog-1min',
   '* * * * *',
@@ -202,63 +202,42 @@ l'Edge Function elle-même via `lib/reschedule.ts`.
 
 ### Côté Supabase (Deno)
 
-```
-supabase/functions/
-├── _shared/
-│   └── pandascore/
-│       ├── types.ts                # PandaScore* types port
-│       ├── client.ts               # HTTP client + retry + timeout
-│       ├── helpers.ts              # fetchOnePage/fetchAllPages, errorCollector
-│       ├── sync-error-collector.ts # ledger plafonné (50) + résumé typé `dropped`
-│       ├── sync-run/               # cursor, scope entity, échecs typés, transitions de statut
-│       ├── mappers.ts              # PandaScore object → Supabase row
-│       └── vercel-callbacks.ts     # reconcile-history + resolve-predictions
-│
-├── pandascore-incremental/
-│   ├── index.ts                    # entry point + orchestration
-│   ├── lib/
-│   │   ├── lock.ts                 # acquire/release sur sync_state
-│   │   └── log-entry.ts            # adapter pandascore_sync_logs
-│   └── handlers/
-│       └── sync-by-ids.ts          # 1 fonction par type d'entité
-│
-└── pandascore-full-sync/
-    ├── index.ts                    # claim + chunked loop + reschedule
-    ├── lib/
-    │   ├── job-store.ts            # adapter pandascore_sync_jobs (claim, RPC progress, mark-*)
-    │   └── reschedule.ts           # self-rescheduling HTTP
-    └── handlers/
-        └── process-page.ts         # fetch 1 page + upsert
+````
+
+supabase/functions/ ├── _shared/ │ └── pandascore/ │ ├── types.ts # PandaScore*
+types port │ ├── client.ts # HTTP client + retry + timeout │ ├── helpers.ts #
+fetchOnePage/fetchAllPages, errorCollector │ ├── sync-error-collector.ts #
+ledger plafonné (50) + résumé typé `dropped` │ ├── sync-run/ # cursor, scope
+entity, échecs typés, transitions de statut │ ├── mappers.ts # PandaScore object
+→ Supabase row │ └── vercel-callbacks.ts # reconcile-history +
+resolve-predictions │ ├── pandascore-incremental/ │ ├── index.ts # entry point +
+orchestration │ ├── lib/ │ │ ├── lock.ts # acquire/release sur sync_state │ │
+└── log-entry.ts # adapter pandascore_sync_logs │ └── handlers/ │ └──
+sync-by-ids.ts # 1 fonction par type d'entité │ └── pandascore-full-sync/ ├──
+index.ts # claim + chunked loop + reschedule ├── lib/ │ ├── job-store.ts #
+adapter pandascore_sync_jobs (claim, RPC progress, mark-*) │ └── reschedule.ts #
+self-rescheduling HTTP └── handlers/ └── process-page.ts # fetch 1 page + upsert
+
 ```
 
 ### Côté Vercel (Next.js)
 
 ```
-src/
-├── app/api/
-│   ├── admin/esport/
-│   │   ├── incremental-sync/route.ts    # POST proxy Edge
-│   │   ├── full-sync/route.ts           # POST insère job
-│   │   ├── sync-jobs/route.ts           # GET liste jobs
-│   │   └── sync-history/route.ts        # GET historique unifié (logs + jobs)
-│   └── internal/esport/
-│       ├── reconcile-history/route.ts   # callback Edge
-│       └── resolve-predictions/route.ts # callback Edge
-│
-├── lib/security/
-│   └── verifyInternalSecret.ts          # comparaison constant-time du secret de callback
-│
-├── components/admin/esport/
-│   ├── SyncJobCard.tsx                  # carte progression job
-│   └── SyncJobEntityRow.tsx             # ligne entité + barres de cursor
-│
-├── lib/pandascore/
-│   ├── sync-progress.ts                 # clés de cursor + vue de progression (parité Deno testée)
-│   └── sync-history.ts                  # normalisation logs + jobs → historique
-│
-└── app/[locale]/admin/esport/sync/
-    └── page.tsx                         # UI admin (polling SWR)
-```
+
+src/ ├── app/api/ │ ├── admin/esport/ │ │ ├── incremental-sync/route.ts # POST
+proxy Edge │ │ ├── full-sync/route.ts # POST insère job │ │ ├──
+sync-jobs/route.ts # GET liste jobs │ │ └── sync-history/route.ts # GET
+historique unifié (logs + jobs) │ └── internal/esport/ │ ├──
+reconcile-history/route.ts # callback Edge │ └── resolve-predictions/route.ts #
+callback Edge │ ├── lib/security/ │ └── verifyInternalSecret.ts # comparaison
+constant-time du secret de callback │ ├── components/admin/esport/ │ ├──
+SyncJobCard.tsx # carte progression job │ └── SyncJobEntityRow.tsx # ligne
+entité + barres de cursor │ ├── lib/pandascore/ │ ├── sync-progress.ts # clés de
+cursor + vue de progression (parité Deno testée) │ └── sync-history.ts #
+normalisation logs + jobs → historique │ └── app/[locale]/admin/esport/sync/ └──
+page.tsx # UI admin (polling SWR)
+
+````
 
 ## Tables Supabase
 
@@ -328,20 +307,20 @@ Accessible via **Admin → Esport → Sync**. La page propose :
   SET status = 'pending'
   WHERE status = 'running'
     AND last_chunk_at < now() - interval '10 minutes';
-  ```
+````
 
 ### Les callbacks Edge → Vercel échouent
 
-- Vérifier que `EDGE_CALLBACK_SECRET` a la même valeur côté Vercel et dans
-  les secrets Supabase (en-tête `x-edge-callback-secret`, sinon 401).
+- Vérifier que `EDGE_CALLBACK_SECRET` a la même valeur côté Vercel et dans les
+  secrets Supabase (en-tête `x-edge-callback-secret`, sinon 401).
 - Vérifier que `VERCEL_CALLBACK_BASE_URL` pointe bien sur l'URL prod accessible
   depuis l'extérieur.
-- Les callbacks sont best-effort : un échec ne fait pas échouer la sync,
-  mais les `esport_player_team_history` ou `esport_predictions` peuvent ne
-  pas être à jour. Le prochain cron rattrapera.
+- Les callbacks sont best-effort : un échec ne fait pas échouer la sync, mais
+  les `esport_player_team_history` ou `esport_predictions` peuvent ne pas être à
+  jour. Le prochain cron rattrapera.
 
 ### Sync incrémentale toujours `skipped: lock held`
 
-Le verrou peut rester acquis si une invocation crash sans le release. Il
-est auto-libéré après 6 minutes. Si le problème persiste : `UPDATE
-pandascore_sync_state SET incremental_running_since = NULL WHERE id = 1;`
+Le verrou peut rester acquis si une invocation crash sans le release. Il est
+auto-libéré après 6 minutes. Si le problème persiste :
+`UPDATE pandascore_sync_state SET incremental_running_since = NULL WHERE id = 1;`

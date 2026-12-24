@@ -172,7 +172,10 @@ describe("RecommendationsSection feedback", () => {
     render(<RecommendationsSection />);
 
     expect(screen.getByRole("status")).toHaveTextContent("added");
-    expect(screen.getByRole("link", { name: "Added" })).toHaveAttribute("href", "/games/added-slug");
+    expect(screen.getByRole("link", { name: "Added" })).toHaveAttribute(
+      "href",
+      "/games/added-slug"
+    );
     expect(screen.queryByRole("button", { name: "undo" })).not.toBeInTheDocument();
     expect(screen.queryByText("basedOn")).not.toBeInTheDocument();
   });

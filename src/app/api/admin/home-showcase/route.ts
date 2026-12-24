@@ -28,14 +28,17 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   }
 });
 
-export const POST = defineRoute({ auth: "admin", body: addShowcaseItemSchema }, async ({ body }) => {
-  try {
-    const created = await addShowcaseItem(getSupabaseAdmin(), body);
-    return NextResponse.json(created, { status: 201 });
-  } catch (error) {
-    return showcaseErrorResponse(error, "add");
+export const POST = defineRoute(
+  { auth: "admin", body: addShowcaseItemSchema },
+  async ({ body }) => {
+    try {
+      const created = await addShowcaseItem(getSupabaseAdmin(), body);
+      return NextResponse.json(created, { status: 201 });
+    } catch (error) {
+      return showcaseErrorResponse(error, "add");
+    }
   }
-});
+);
 
 export const PUT = defineRoute({ auth: "admin", body: reorderShowcaseSchema }, async ({ body }) => {
   try {

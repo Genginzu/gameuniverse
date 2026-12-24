@@ -27,17 +27,20 @@ export function CollectionAdvancedStatsSection({
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="border-editorial-line bg-editorial-3 rounded-lg border h-20 animate-pulse " />
+            <div
+              key={i}
+              className="border-editorial-line bg-editorial-3 h-20 animate-pulse rounded-lg border"
+            />
           ))}
         </div>
-        <div className="border-editorial-line bg-editorial-3 rounded-lg border h-64 animate-pulse " />
+        <div className="border-editorial-line bg-editorial-3 h-64 animate-pulse rounded-lg border" />
       </div>
     );
   }
 
   if (!stats || stats.totalGames === 0) {
     return (
-      <div className="border-editorial-line bg-editorial-3 rounded-lg border flex flex-col items-center justify-center  py-8 text-center">
+      <div className="border-editorial-line bg-editorial-3 flex flex-col items-center justify-center rounded-lg border py-8 text-center">
         <Icon icon="lucide:chart-pie" className="mb-2 h-8 w-8 text-gray-400 dark:text-slate-500" />
         <p className="text-sm text-gray-500 dark:text-slate-400">{t("empty")}</p>
       </div>
@@ -50,7 +53,7 @@ export function CollectionAdvancedStatsSection({
   return (
     <section className="space-y-4" aria-label={t("title")}>
       <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-white">
-        <Icon icon="lucide:chart-column" className="h-5 w-5 text-neon-primary" />
+        <Icon icon="lucide:chart-column" className="text-neon-primary h-5 w-5" />
         {t("title")}
       </h2>
 

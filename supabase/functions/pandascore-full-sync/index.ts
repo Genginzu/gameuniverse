@@ -98,7 +98,7 @@ class ChunkRun {
   constructor(
     private readonly supabase: SupabaseClient,
     private readonly job: JobRow,
-    private readonly startedAt: number,
+    private readonly startedAt: number
   ) {
     this.cursor = ensureCursor(job.cursor);
     this.scope = cursorKeysForJob(job);
@@ -165,7 +165,11 @@ class ChunkRun {
   }
 }
 
-async function finishChunk(supabase: SupabaseClient, chunk: ChunkRun, jobId: string): Promise<Response> {
+async function finishChunk(
+  supabase: SupabaseClient,
+  chunk: ChunkRun,
+  jobId: string
+): Promise<Response> {
   await chunk.flush();
   const outcome = decideChunkOutcome({ failure: chunk.failure, cursorComplete: chunk.isComplete });
   const stats = {

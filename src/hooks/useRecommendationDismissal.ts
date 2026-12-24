@@ -36,7 +36,12 @@ export function useRecommendationDismissal() {
     request: requestDismissal,
     affects: ({ gameId, dismissed, locale }) =>
       dismissed
-        ? [affect<PersonalRecommendationsResponse>(personalRecommendationsKey(locale), withoutGame(gameId))]
+        ? [
+            affect<PersonalRecommendationsResponse>(
+              personalRecommendationsKey(locale),
+              withoutGame(gameId)
+            ),
+          ]
         : [],
     related: () => RECOMMENDATION_RELATED_KEYS,
     dedupeId: ({ gameId }) => `recommendation-dismissal:${gameId}`,

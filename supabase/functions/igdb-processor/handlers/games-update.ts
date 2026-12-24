@@ -27,9 +27,7 @@ export interface HandleGameUpdateInput {
   forceFields?: string[];
 }
 
-export async function handleGameUpdate(
-  input: HandleGameUpdateInput,
-): Promise<{
+export async function handleGameUpdate(input: HandleGameUpdateInput): Promise<{
   success: boolean;
   error?: string;
   appliedFields?: string[];

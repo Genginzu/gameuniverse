@@ -46,7 +46,10 @@ describe("Admin Languages [code] API", () => {
     test("returns 401 when signed out", async () => {
       routeEnv.signOut();
 
-      const res = await GET(makeRequest("http://localhost/api/admin/languages/fr"), makeParams("fr"));
+      const res = await GET(
+        makeRequest("http://localhost/api/admin/languages/fr"),
+        makeParams("fr")
+      );
 
       expect(res.status).toBe(401);
       expect(await res.json()).toEqual({ error: "Authentication required", code: "unauthorized" });

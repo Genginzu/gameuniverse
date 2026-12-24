@@ -6,9 +6,10 @@ Liste des jeux que le joueur a envie de faire mais qu'il n'a pas encore achetés
 Il y revient quand il cherche son prochain achat ; une fois le jeu acheté, il le
 passe dans sa bibliothèque en un clic.
 
-Un jeu souhaité est une ligne `user_library` avec `status = 'wishlist'`
-(un jeu est soit souhaité, soit dans la bibliothèque : contrainte
-`UNIQUE(user_id, game_id)`). Il ne fait **pas** partie de la bibliothèque possédée :
+Un jeu souhaité est une ligne `user_library` avec `status = 'wishlist'` (un jeu
+est soit souhaité, soit dans la bibliothèque : contrainte
+`UNIQUE(user_id, game_id)`). Il ne fait **pas** partie de la bibliothèque
+possédée :
 
 - absent du listing `/library` (`get_games_listing` avec `p_in_library`) et de
   ses statistiques (`get_user_library_stats`) — migration
@@ -21,12 +22,12 @@ Un jeu souhaité est une ligne `user_library` avec `status = 'wishlist'`
 
 - **`/library/wishlist`** : sous-navigation « Mon univers » (« Ma liste de
   souhaits ») ou lien depuis l'en-tête de `/library`.
-- **Cartes de jeu** (catalogue, tendances, accueil…) : étoile sous le bouton bibliothèque
-  (voir [quick-add.md](quick-add.md)).
+- **Cartes de jeu** (catalogue, tendances, accueil…) : étoile sous le bouton
+  bibliothèque (voir [quick-add.md](quick-add.md)).
 - **Fiche jeu** (`/games/[slug]`) : bouton « Ajouter à ma liste de souhaits » à
   côté de « Ajouter à la bibliothèque » quand le jeu n'est pas encore suivi. Un
-  jeu souhaité affiche le statut « Liste de souhaits » ; le menu de statut permet
-  de le passer « Possédé » ou de le retirer.
+  jeu souhaité affiche le statut « Liste de souhaits » ; le menu de statut
+  permet de le passer « Possédé » ou de le retirer.
 
 ## Prérequis
 
@@ -53,6 +54,7 @@ Joueur connecté (sinon la page affiche une invitation à se connecter).
 - `src/app/[locale]/library/wishlist/page.tsx` — page.
 - `src/components/library/wishlist/` — `WishlistEditorial`,
   `WishlistCardActions`, `WishlistStates`.
-- `src/hooks/useWishlist.ts` — SWR de la liste (clé `/api/library?status=wishlist…`,
-  revalidée par toute mutation de bibliothèque).
+- `src/hooks/useWishlist.ts` — SWR de la liste (clé
+  `/api/library?status=wishlist…`, revalidée par toute mutation de
+  bibliothèque).
 - `src/hooks/useLibraryEntry.ts` — `addToWishlist()`.

@@ -98,7 +98,7 @@ function MatchRow({ match }: { match: PlayerMatch }) {
           <Icon icon={getGameIcon(match.gameSlug)} className="h-3.5 w-3.5" />
           <span className="line-clamp-1">{match.tournament}</span>
         </span>
-        <span className="flex items-center gap-2 shrink-0">
+        <span className="flex shrink-0 items-center gap-2">
           {dateLabel && <span>{dateLabel}</span>}
           <StatusPill labelKey={status.labelKey} tone={status.tone} t={t} />
         </span>

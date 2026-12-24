@@ -13,7 +13,9 @@ import { SyncJobCard } from "@/components/admin/esport/SyncJobCard";
 import type { SyncHistoryPage, SyncHistoryEntry, SyncJob } from "@/types/esport-sync";
 
 type HistoryResponse = SyncHistoryPage;
-interface JobsResponse { jobs: SyncJob[] }
+interface JobsResponse {
+  jobs: SyncJob[];
+}
 
 export default function EsportSyncPage() {
   const t = useTranslations("admin.esport.syncPage");
@@ -32,20 +34,23 @@ export default function EsportSyncPage() {
     {
       refreshInterval: (latest) => {
         const hasActive = (latest?.jobs ?? []).some(
-          (j) => j.status === "pending" || j.status === "running",
+          (j) => j.status === "pending" || j.status === "running"
         );
         return hasActive ? 2000 : 10000;
       },
-    },
+    }
   );
   const jobs = jobsData?.jobs ?? [];
   const activeJob = jobs.find((j) => j.status === "pending" || j.status === "running") ?? null;
 
   // Unified history (incremental sync_logs + full sync_jobs).
-  const { data: historyData, isLoading: historyLoading, mutate: mutateHistory } = useSWR<HistoryResponse>(
-    `/api/admin/esport/sync-history?page=${historyPage}&limit=10`,
-    { refreshInterval: 30000 },
-  );
+  const {
+    data: historyData,
+    isLoading: historyLoading,
+    mutate: mutateHistory,
+  } = useSWR<HistoryResponse>(`/api/admin/esport/sync-history?page=${historyPage}&limit=10`, {
+    refreshInterval: 30000,
+  });
 
   const runIncrementalSync = useCallback(async () => {
     setIncrementalSyncing(true);
@@ -88,20 +93,35 @@ export default function EsportSyncPage() {
 
   const entries = historyData?.entries ?? [];
   const fmtDuration = (ms: number | null) =>
-    !ms ? "—" : ms < 1000 ? `${ms}ms` : ms < 60000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.floor(ms / 60000)}m ${Math.floor((ms % 60000) / 1000)}s`;
-  const fmtDate = (d: string) => new Date(d).toLocaleString(undefined, {
-    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
-  });
+    !ms
+      ? "—"
+      : ms < 1000
+        ? `${ms}ms`
+        : ms < 60000
+          ? `${(ms / 1000).toFixed(1)}s`
+          : `${Math.floor(ms / 60000)}m ${Math.floor((ms % 60000) / 1000)}s`;
+  const fmtDate = (d: string) =>
+    new Date(d).toLocaleString(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
   return (
     <div className="space-y-6 p-4 md:p-6 lg:p-8">
       {/* Header */}
       <div>
-        <Link href="/admin/esport" className="mb-2 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+        <Link
+          href="/admin/esport"
+          className="mb-2 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+        >
           <Icon icon="lucide:arrow-left" className="size-4" />
           {tn("title")}
         </Link>
-        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">{t("title")}</h1>
+        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">
+          {t("title")}
+        </h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t("subtitle")}</p>
       </div>
 
@@ -163,7 +183,7 @@ export default function EsportSyncPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-200 text-left text-xs uppercase text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                <tr className="border-b border-gray-200 text-left text-xs text-gray-500 uppercase dark:border-gray-700 dark:text-gray-400">
                   <th className="px-3 py-2 font-medium">{t("date")}</th>
                   <th className="px-3 py-2 font-medium">{t("kind")}</th>
                   <th className="px-3 py-2 font-medium">{t("triggerCol")}</th>
@@ -192,9 +212,7 @@ export default function EsportSyncPage() {
                         {entry.entity && ` (${entry.entity})`}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
-                      {entry.trigger}
-                    </td>
+                    <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{entry.trigger}</td>
                     <td className="px-3 py-2">
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -210,10 +228,10 @@ export default function EsportSyncPage() {
                         {entry.status}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-gray-700 dark:text-gray-300 tabular-nums">
+                    <td className="px-3 py-2 text-gray-700 tabular-nums dark:text-gray-300">
                       {entry.total_synced.toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 text-gray-700 dark:text-gray-300 tabular-nums">
+                    <td className="px-3 py-2 text-gray-700 tabular-nums dark:text-gray-300">
                       {entry.total_errors.toLocaleString()}
                     </td>
                     <td className="px-3 py-2 text-gray-700 dark:text-gray-300">

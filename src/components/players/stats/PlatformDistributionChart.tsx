@@ -44,7 +44,7 @@ export function PlatformDistributionChart({
             <li key={entry.platform} className="space-y-1.5">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-gray-700 dark:text-slate-300">
-                  <span className="text-editorial-muted w-5 shrink-0 font-display tabular-nums">
+                  <span className="text-editorial-muted font-display w-5 shrink-0 tabular-nums">
                     {index + 1}
                   </span>
                   <span className="truncate">{entry.platform}</span>

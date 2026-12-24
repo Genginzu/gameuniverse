@@ -54,8 +54,14 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   if (jobsResp.error) throw jobsResp.error;
 
   const records: SyncRunRecord[] = [
-    ...(logsResp.data ?? []).map((row) => ({ source: "log" as const, row: row as unknown as SyncLogRow })),
-    ...(jobsResp.data ?? []).map((row) => ({ source: "job" as const, row: row as unknown as SyncJobRow })),
+    ...(logsResp.data ?? []).map((row) => ({
+      source: "log" as const,
+      row: row as unknown as SyncLogRow,
+    })),
+    ...(jobsResp.data ?? []).map((row) => ({
+      source: "job" as const,
+      row: row as unknown as SyncJobRow,
+    })),
   ];
 
   return NextResponse.json(mergeSyncHistory(records, page, limit));

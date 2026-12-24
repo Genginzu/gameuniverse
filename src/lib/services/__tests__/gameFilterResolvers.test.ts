@@ -72,7 +72,11 @@ describe("resolveGameIdFilters metadata", () => {
       game_keywords: [{ game_id: "keyword-match" }, { game_id: "title-match" }],
     });
 
-    const result = await resolveGameIdFilters(client, { search: "dragons", genres: [], platforms: [] });
+    const result = await resolveGameIdFilters(client, {
+      search: "dragons",
+      genres: [],
+      platforms: [],
+    });
 
     expect(result.gameIds).toEqual(["title-match", "keyword-match"]);
   });

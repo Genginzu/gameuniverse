@@ -20,10 +20,7 @@
 
 import { logger } from "../_shared/logger.ts";
 import { getSupabaseAdmin } from "../_shared/supabase-admin.ts";
-import {
-  IGDB_ENTITY_TYPES,
-  type WebhookEventType,
-} from "../_shared/igdb-types.ts";
+import { IGDB_ENTITY_TYPES, type WebhookEventType } from "../_shared/igdb-types.ts";
 
 const VALID_METHODS: WebhookEventType[] = ["create", "update", "delete"];
 

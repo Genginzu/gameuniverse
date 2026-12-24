@@ -73,8 +73,7 @@ Deno.serve(async (req) => {
   // Database Webhooks send the full row in `record`. We support both
   // shapes: { eventId } from the admin route and { record: { id, ... } }
   // from Postgres triggers.
-  const eventId = body.eventId ??
-    (body as unknown as { record?: { id?: string } }).record?.id;
+  const eventId = body.eventId ?? (body as unknown as { record?: { id?: string } }).record?.id;
 
   if (!eventId) {
     return jsonResponse({ error: "Missing eventId" }, 400);
@@ -100,18 +99,13 @@ Deno.serve(async (req) => {
     // popularity_primitives stores its game ref in payload.game_id.
     // payload.id identifies the primitive row itself.
     const popularityGameIgdbId =
-      row.entity_type === "popularity_primitives" &&
-      typeof row.payload?.game_id === "number"
+      row.entity_type === "popularity_primitives" && typeof row.payload?.game_id === "number"
         ? (row.payload.game_id as number)
         : null;
 
     // Always re-resolve in case the local entity was created/deleted
     // since the event was received.
-    const resolved = await resolveLocalEntity(
-      row.entity_type,
-      row.igdb_id,
-      popularityGameIgdbId,
-    );
+    const resolved = await resolveLocalEntity(row.entity_type, row.igdb_id, popularityGameIgdbId);
 
     // Persist the local entity link on the event row as soon as we resolved
     // it, so the admin UI can display the linked game/character even when

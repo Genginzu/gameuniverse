@@ -41,7 +41,15 @@ export async function GET(request: NextRequest) {
       if (match.opponent2_id) teamIds.add(match.opponent2_id);
     }
 
-    let teamsMap: Record<string, { name: string; acronym: string | null; image_url: string | null; pandascoreId: number | null }> = {};
+    let teamsMap: Record<
+      string,
+      {
+        name: string;
+        acronym: string | null;
+        image_url: string | null;
+        pandascoreId: number | null;
+      }
+    > = {};
     if (teamIds.size > 0) {
       const { data: teams } = await supabase
         .from("esport_teams" as UntypedFrom)
@@ -52,7 +60,12 @@ export async function GET(request: NextRequest) {
         teamsMap = Object.fromEntries(
           teams.map((t: Record<string, unknown>) => [
             t.id as string,
-            { name: t.name as string, acronym: t.acronym as string | null, image_url: t.image_url as string | null, pandascoreId: t.pandascore_id as number | null },
+            {
+              name: t.name as string,
+              acronym: t.acronym as string | null,
+              image_url: t.image_url as string | null,
+              pandascoreId: t.pandascore_id as number | null,
+            },
           ])
         );
       }
@@ -66,8 +79,8 @@ export async function GET(request: NextRequest) {
       beginAt: m.begin_at,
       game: m.game,
       tournamentId: m.tournament_id,
-      opponent1: m.opponent1_id ? teamsMap[m.opponent1_id as string] ?? null : null,
-      opponent2: m.opponent2_id ? teamsMap[m.opponent2_id as string] ?? null : null,
+      opponent1: m.opponent1_id ? (teamsMap[m.opponent1_id as string] ?? null) : null,
+      opponent2: m.opponent2_id ? (teamsMap[m.opponent2_id as string] ?? null) : null,
       opponent1Score: m.opponent1_score ?? null,
       opponent2Score: m.opponent2_score ?? null,
       winnerId: m.winner_id,

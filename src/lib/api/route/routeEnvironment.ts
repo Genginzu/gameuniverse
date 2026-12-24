@@ -15,7 +15,10 @@ import {
 export interface RouteEnvironment {
   getUser(): Promise<User | null>;
   getSuspension(userId: string): Promise<{ until: string | null } | null>;
-  consumeRateLimit(action: RateLimitAction, identity: RateLimitIdentity): Promise<RateLimitDecision>;
+  consumeRateLimit(
+    action: RateLimitAction,
+    identity: RateLimitIdentity
+  ): Promise<RateLimitDecision>;
 }
 
 export const supabaseRouteEnvironment: RouteEnvironment = {

@@ -29,10 +29,9 @@ function fallbackDisplayName(user: User): string {
 /** Identity, level and library stats shown in the logged-in home hero. */
 export function useHomeHero(user: User): HomeHeroData {
   const { data: profileData } = useSWR<ProfileResponse>("/api/profile", { onError: () => {} });
-  const { data: xp, isLoading: xpLoading } = useSWR<PlayerXpStats>(
-    `/api/players/${user.id}/xp`,
-    { onError: () => {} }
-  );
+  const { data: xp, isLoading: xpLoading } = useSWR<PlayerXpStats>(`/api/players/${user.id}/xp`, {
+    onError: () => {},
+  });
   const { stats, isLoading: statsLoading } = useLibraryStats();
 
   const profile = profileData?.profile;

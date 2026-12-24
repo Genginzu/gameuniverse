@@ -2,9 +2,7 @@
  * VAT regime of the publisher. A micro-entreprise under the "franchise en
  * base" regime has no VAT number and must print the art. 293 B CGI mention.
  */
-export type PublisherVat =
-  | { kind: "franchise" }
-  | { kind: "number"; value: string };
+export type PublisherVat = { kind: "franchise" } | { kind: "number"; value: string };
 
 export interface ConsumerMediator {
   name: string;

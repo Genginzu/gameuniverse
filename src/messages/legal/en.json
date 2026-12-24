@@ -116,7 +116,12 @@
       "h2_necessary": "1. Strictly necessary cookies (no consent)",
       "p_necessary": "Essential for the site to work; they cannot be disabled.",
       "table_necessary": {
-        "head": { "tracker": "Tracker", "issuer": "Issuer", "purpose": "Purpose", "duration": "Duration" },
+        "head": {
+          "tracker": "Tracker",
+          "issuer": "Issuer",
+          "purpose": "Purpose",
+          "duration": "Duration"
+        },
         "rows": {
           "auth": {
             "tracker": "Authentication session cookies (sb-*)",
@@ -146,7 +151,12 @@
       },
       "h2_analytics": "2. Audience measurement (consent required)",
       "table_analytics": {
-        "head": { "tracker": "Tracker", "issuer": "Issuer", "purpose": "Purpose", "duration": "Duration" },
+        "head": {
+          "tracker": "Tracker",
+          "issuer": "Issuer",
+          "purpose": "Purpose",
+          "duration": "Duration"
+        },
         "rows": {
           "analytics": {
             "tracker": "Vercel Web Analytics",
@@ -164,7 +174,12 @@
       },
       "h2_media": "3. Embedded multimedia (consent required)",
       "table_media": {
-        "head": { "tracker": "Tracker", "issuer": "Issuer", "purpose": "Purpose", "duration": "Duration" },
+        "head": {
+          "tracker": "Tracker",
+          "issuer": "Issuer",
+          "purpose": "Purpose",
+          "duration": "Duration"
+        },
         "rows": {
           "youtube": {
             "tracker": "YouTube cookies (VISITOR_INFO1_LIVE, YSC, etc.)",

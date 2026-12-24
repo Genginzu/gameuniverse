@@ -7,10 +7,7 @@ import { getSupabaseAdmin } from "../supabase-admin.ts";
 import { IGDBService } from "../igdb-service.ts";
 import { logger } from "../logger.ts";
 
-export async function fetchAndSavePopularity(
-  gameId: string,
-  igdbId: number,
-): Promise<void> {
+export async function fetchAndSavePopularity(gameId: string, igdbId: number): Promise<void> {
   try {
     const primitives = await IGDBService.getPopularityPrimitives(igdbId);
     const supabase = getSupabaseAdmin();

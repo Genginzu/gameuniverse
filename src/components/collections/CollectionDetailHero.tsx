@@ -68,7 +68,7 @@ export function CollectionDetailHero({
       <div className="flex flex-col justify-between gap-6">
         <div>
           <KickerLabel>{t("kicker")}</KickerLabel>
-          <h1 className="mt-2 font-display text-[clamp(1.75rem,3vw+1rem,3rem)] leading-[1.05] font-bold tracking-tight text-white">
+          <h1 className="font-display mt-2 text-[clamp(1.75rem,3vw+1rem,3rem)] leading-[1.05] font-bold tracking-tight text-white">
             {collection.name}
           </h1>
           {collection.description && (

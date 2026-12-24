@@ -19,8 +19,8 @@ sombre**, plus immersive et cohérente sur tout le site.
 
 - Thème **sombre éditorial** unifié, typographie display généreuse, accents de
   couleur qui s'adaptent au jeu/personnage consulté.
-- Fin du glassmorphism translucide sur les pages publiques au profit de
-  surfaces nettes et lisibles.
+- Fin du glassmorphism translucide sur les pages publiques au profit de surfaces
+  nettes et lisibles.
 - Chargements (skeletons) sombres dès l'affichage — plus de « flash » blanc.
 
 ### Pages refondues

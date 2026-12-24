@@ -32,7 +32,7 @@ export function FilterChip({
         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition sm:py-1.5 ${
           selected
             ? "bg-editorial-accent/[0.18] border-editorial-accent/55 text-white"
-            : "text-editorial-muted border-editorial-line hover:bg-white/[0.04] hover:border-white/[0.16] hover:text-white"
+            : "text-editorial-muted border-editorial-line hover:border-white/[0.16] hover:bg-white/[0.04] hover:text-white"
         }`}
         aria-pressed={selected}
       >

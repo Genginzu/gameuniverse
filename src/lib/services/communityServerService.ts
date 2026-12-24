@@ -212,7 +212,11 @@ export class CommunityServerService {
       .maybeSingle();
 
     if (error || !data) return null;
-    const row = data as unknown as { id: string; visibility: "public" | "private"; owner_id: string };
+    const row = data as unknown as {
+      id: string;
+      visibility: "public" | "private";
+      owner_id: string;
+    };
     return { id: row.id, visibility: row.visibility, ownerId: row.owner_id };
   }
 
@@ -277,7 +281,10 @@ export class CommunityServerService {
   /** Delete a community. Caller must have verified owner role beforehand. */
   static async deleteCommunity(slug: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
-    const { error } = await supabase.from("communities" as UntypedFrom).delete().eq("slug", slug);
+    const { error } = await supabase
+      .from("communities" as UntypedFrom)
+      .delete()
+      .eq("slug", slug);
 
     if (error) {
       logger.error("Failed to delete community", { error: error.message, slug });

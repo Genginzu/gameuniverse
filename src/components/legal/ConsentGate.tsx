@@ -3,7 +3,10 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useCookieConsent } from "@/hooks/useCookieConsent";
-import { OPEN_PREFERENCES_EVENT, type ConsentCategories } from "@/components/providers/CookieConsentProvider";
+import {
+  OPEN_PREFERENCES_EVENT,
+  type ConsentCategories,
+} from "@/components/providers/CookieConsentProvider";
 
 interface ConsentGateProps {
   /** Non-essential category required to render the children. */
@@ -25,12 +28,12 @@ export function ConsentGate({ category, children, placeholderLabel }: ConsentGat
   if (categories[category]) return <>{children}</>;
 
   return (
-    <div className="flex min-h-[8rem] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-editorial-line bg-editorial-3 p-6 text-center">
-      <p className="text-sm text-editorial-muted">{placeholderLabel ?? t("mediaDescription")}</p>
+    <div className="border-editorial-line bg-editorial-3 flex min-h-[8rem] flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-6 text-center">
+      <p className="text-editorial-muted text-sm">{placeholderLabel ?? t("mediaDescription")}</p>
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event(OPEN_PREFERENCES_EVENT))}
-        className="min-h-[44px] rounded-lg btn-filled px-4 py-2 text-sm font-semibold"
+        className="btn-filled min-h-[44px] rounded-lg px-4 py-2 text-sm font-semibold"
       >
         {t("customize")}
       </button>

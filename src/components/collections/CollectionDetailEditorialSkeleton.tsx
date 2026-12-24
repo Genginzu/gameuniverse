@@ -45,7 +45,7 @@ export function CollectionDetailEditorialSkeleton() {
           <div className={`h-7 w-48 ${PULSE}`} />
         </header>
 
-        <div className="grid grid-cols-2 gap-4 min-[475px]:grid-cols-3 md:grid-cols-4 md:gap-5 lg:grid-cols-5 xl:grid-cols-6 min-[1536px]:grid-cols-7">
+        <div className="grid grid-cols-2 gap-4 min-[475px]:grid-cols-3 min-[1536px]:grid-cols-7 md:grid-cols-4 md:gap-5 lg:grid-cols-5 xl:grid-cols-6">
           {Array.from({ length: GAME_COUNT }).map((_, i) => (
             <div key={i} className="flex flex-col gap-2">
               <div className="border-editorial-line aspect-[3/4] animate-pulse rounded-lg border bg-white/[0.06]" />

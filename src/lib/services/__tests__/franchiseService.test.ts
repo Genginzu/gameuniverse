@@ -6,7 +6,16 @@ vi.mock("@/lib/services/gameDetailMetadata", () => ({
     return new Map(
       ids.map((id) => [
         id,
-        { id, slug: id, title: id, coverImage: null, genres: [], developer: "", metascore: null, releaseDate: dates[id] },
+        {
+          id,
+          slug: id,
+          title: id,
+          coverImage: null,
+          genres: [],
+          developer: "",
+          metascore: null,
+          releaseDate: dates[id],
+        },
       ])
     );
   }),
@@ -17,9 +26,11 @@ import { getFranchiseDetail, listFranchises } from "@/lib/services/franchiseServ
 function createClient(rowsByTable: Record<string, unknown[]>, rpcRows: unknown[] = []) {
   const from = (table: string) => {
     const query: Record<string, unknown> = {};
-    for (const method of ["select", "eq", "in", "not", "order", "limit"]) query[method] = () => query;
+    for (const method of ["select", "eq", "in", "not", "order", "limit"])
+      query[method] = () => query;
     query.maybeSingle = async () => ({ data: rowsByTable[table]?.[0] ?? null, error: null });
-    query.then = (resolve: (value: unknown) => void) => resolve({ data: rowsByTable[table] ?? [], error: null });
+    query.then = (resolve: (value: unknown) => void) =>
+      resolve({ data: rowsByTable[table] ?? [], error: null });
     return query;
   };
   const rpc = vi.fn(async () => ({ data: rpcRows, error: null }));
@@ -29,12 +40,24 @@ function createClient(rowsByTable: Record<string, unknown[]>, rpcRows: unknown[]
 describe("listFranchises", () => {
   it("maps the RPC rows and paginates from the window count", async () => {
     const { client, rpc } = createClient({}, [
-      { kind: "franchise", id: "f1", slug: "zelda", name: "Zelda", game_count: 3, cover_image_url: "c", total_count: 30 },
+      {
+        kind: "franchise",
+        id: "f1",
+        slug: "zelda",
+        name: "Zelda",
+        game_count: 3,
+        cover_image_url: "c",
+        total_count: 30,
+      },
     ]);
 
     const result = await listFranchises(client, { search: " zel ", page: 2, limit: 24 });
 
-    expect(rpc).toHaveBeenCalledWith("list_franchises", { p_search: "zel", p_limit: 24, p_offset: 24 });
+    expect(rpc).toHaveBeenCalledWith("list_franchises", {
+      p_search: "zel",
+      p_limit: 24,
+      p_offset: 24,
+    });
     expect(result.franchises[0]).toEqual({
       kind: "franchise",
       id: "f1",

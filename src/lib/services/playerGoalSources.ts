@@ -26,7 +26,10 @@ export async function fetchGoalProgressSources(
     duration_minutes: number;
   }>;
   return {
-    sessions: sessions.map((s) => ({ startedAt: s.started_at, durationMinutes: s.duration_minutes })),
+    sessions: sessions.map((s) => ({
+      startedAt: s.started_at,
+      durationMinutes: s.duration_minutes,
+    })),
     completedGames: (libraryRes.data ?? []).map((g) => ({ addedAt: g.added_at })),
     reviews: (reviewsRes.data ?? []).map((r) => ({ createdAt: r.created_at })),
     collections: (collectionsRes.data ?? []).map((c) => ({ createdAt: c.created_at })),

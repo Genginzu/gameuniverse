@@ -30,7 +30,10 @@ export function DiscoverSections({ initialData }: DiscoverSectionsProps) {
 
   const isLoading = !data && !error;
   const toItems = (games: HomeApiResponse["trending"] | undefined) =>
-    (games ?? []).filter(Boolean).slice(0, MAX_ITEMS).map((game) => ({ game }));
+    (games ?? [])
+      .filter(Boolean)
+      .slice(0, MAX_ITEMS)
+      .map((game) => ({ game }));
 
   return (
     <>

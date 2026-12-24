@@ -22,7 +22,7 @@ export interface SyncCounts {
 
 export async function createLogEntry(
   supabase: SupabaseClient,
-  trigger: "cron" | "manual",
+  trigger: "cron" | "manual"
 ): Promise<string | null> {
   const { data, error } = await untypedTable(supabase, "pandascore_sync_logs")
     .insert({ trigger, status: "running" })
@@ -48,7 +48,7 @@ function countColumns(counts: SyncCounts): Record<string, number> {
 export async function completeLogEntry(
   supabase: SupabaseClient,
   logId: string,
-  options: { counts: SyncCounts; durationMs: number; errors: SyncErrorCollector },
+  options: { counts: SyncCounts; durationMs: number; errors: SyncErrorCollector }
 ): Promise<void> {
   await untypedTable(supabase, "pandascore_sync_logs")
     .update({
@@ -63,7 +63,7 @@ export async function completeLogEntry(
 export async function failLogEntry(
   supabase: SupabaseClient,
   logId: string,
-  options: { errorMessage: string; durationMs: number; errors: SyncErrorCollector },
+  options: { errorMessage: string; durationMs: number; errors: SyncErrorCollector }
 ): Promise<void> {
   await untypedTable(supabase, "pandascore_sync_logs")
     .update({
