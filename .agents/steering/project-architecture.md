@@ -132,7 +132,7 @@ GlobalSearchCharacterItem, Footer
 ```bash
 bun run dev          # Dev server
 bun run build        # Build production
-bun run lint         # ESLint
+bun run lint         # bun lint (config : bunfig.toml [lint])
 bun run test:all     # Tous les tests Vitest
 bun run type-check   # TypeScript check
 bun run format       # bun fmt

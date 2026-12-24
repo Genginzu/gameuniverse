@@ -31,8 +31,8 @@ bun run build        # Build for production with Bun
 bun run start        # Start production server with Bun
 
 # Code Quality
-bun run lint         # Run ESLint with Bun
-bun run lint:fix     # Fix ESLint issues automatically
+bun run lint         # Run Bun's built-in linter (bun lint)
+bun run lint:fix     # Fix lint issues automatically
 bun run format       # Format code with bun fmt
 bun run format:check # Check code formatting
 bun run type-check   # Run TypeScript type checking
@@ -105,14 +105,18 @@ TypeScript configuration for Bun covering:
 - Development server with hot reload
 - Coverage reporting and thresholds
 
-### ESLint Configuration (eslint.config.js)
+### Linter (`[lint]` in bunfig.toml)
 
-Modern flat config with:
+`bun lint` is Bun's built-in linter; no ESLint package is installed.
 
-- TypeScript support with proper parser
-- Bun globals recognition
-- React/Next.js compatibility
-- Test environment globals (describe, it, expect, fc)
+- Rules live in `[lint.rules]`: ESLint recommended as errors, plus project rules
+  (`eqeqeq`, `prefer-const`, `no-restricted-imports` on `next/image`, etc.)
+- Bun's own defaults (typescript-eslint recommended, React hooks, `bun:test`)
+  are turned off to keep the historical rule set
+- `[[lint.overrides]]` relaxes rules for tests, `scripts/` and `app-image.tsx`
+- `// eslint-disable-*` comments keep working
+- `bun lint --print-config <file>` shows the rules applied to a file
+- `bun lint --staged` lints only staged files (pre-commit)
 
 ## Code Quality Workflow
 
@@ -132,7 +136,7 @@ bun run check-all:unix
 
 This will run:
 
-1. **ESLint** - Code quality and consistency checks
+1. **bun lint** - Code quality and consistency checks
 2. **bun fmt** - Code formatting verification
 3. **TypeScript** - Type safety validation
 4. **Tests** - All test suites with coverage
@@ -155,22 +159,9 @@ bun run test:run
 
 ## IDE Integration
 
-### VS Code
-
-Recommended extensions:
-
-- Bun for VS Code
-- ESLint
-- TypeScript and JavaScript Language Features
-
-### Settings
-
-The project includes optimized settings for:
-
-- Bun as the default runtime
-- ESLint integration
-- Formatting with `bun fmt` (no Prettier extension)
-- TypeScript error reporting
+No editor configuration is committed. `bun lint` has no language server yet, so
+lint feedback comes from `bun run lint`, and formatting from `bun run format`
+(no Prettier extension).
 
 ## Testing Strategy
 

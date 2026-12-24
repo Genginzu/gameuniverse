@@ -36,10 +36,6 @@ const characterServiceInstance = new CharacterServiceImpl();
  * Service pour la gestion des personnages
  */
 export class CharacterService {
-  private static getBaseUrl(): string {
-    return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-  }
-
   static async fetchCharactersFromDB(
     options: {
       search?: string;
