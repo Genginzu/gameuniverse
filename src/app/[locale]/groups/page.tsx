@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
 import { GroupsEditorial } from "@/components/groups/GroupsEditorial";
@@ -39,7 +40,10 @@ export default async function GroupsPage({ params }: GroupsPageProps) {
           />
         }
       >
-        <GroupsEditorial />
+        {/* Reads the query string: without a boundary the whole page bails out to client rendering. */}
+        <Suspense fallback={null}>
+          <GroupsEditorial />
+        </Suspense>
       </ErrorBoundary>
     </EditorialShell>
   );

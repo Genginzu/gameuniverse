@@ -1,9 +1,7 @@
 export const revalidate = 3600;
 
-import { Suspense } from "react";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { GameDetailsContent } from "@/components/games/details/GameDetailsContent";
-import { GameDetailsSkeleton } from "@/components/games/details/GameDetailsSkeleton";
 import { GameService } from "@/lib/services/gameService";
 import { EditorialShell } from "@/components/layout/editorial/EditorialShell";
 import { DynamicAccent } from "@/components/shared/DynamicAccent";
@@ -20,8 +18,7 @@ interface GameDetailsPageProps {
   }>;
 }
 
-/** Composant async qui fetch les données complètes du jeu */
-async function GameDetailsLoader({ slug, locale }: { slug: string; locale: string }) {
+async function renderGameDetails({ slug, locale }: { slug: string; locale: string }) {
   const t = await getTranslations({ locale, namespace: "gameDetails.errors" });
 
   try {
@@ -89,16 +86,13 @@ async function GameDetailsLoader({ slug, locale }: { slug: string; locale: strin
   }
 }
 
+// No Suspense boundary or loading.tsx above the game read: streaming would
+// send a 200 before notFound() runs for an unknown slug.
 export default async function GameDetailsPage({ params }: GameDetailsPageProps) {
   const { locale, slug } = await params;
+  const details = await renderGameDetails({ slug, locale });
 
-  return (
-    <EditorialShell>
-      <Suspense fallback={<GameDetailsSkeleton />}>
-        <GameDetailsLoader slug={slug} locale={locale} />
-      </Suspense>
-    </EditorialShell>
-  );
+  return <EditorialShell>{details}</EditorialShell>;
 }
 
 export async function generateMetadata({ params }: GameDetailsPageProps) {
