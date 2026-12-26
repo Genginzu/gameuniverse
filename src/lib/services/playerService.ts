@@ -17,9 +17,12 @@ class PlayerServiceImpl extends BaseService<PlayerDetails, PlayerSummary> {
   protected readonly entityName = "player";
   protected readonly apiPath = "/api/players";
 
-  /** `/api/players/[id]` answers `{ player }`, not the player itself. */
-  protected unwrapDetails(body: unknown): PlayerDetails | null {
-    return (body as { player?: PlayerDetails } | null)?.player ?? null;
+  /**
+   * Reads the database directly, like the profile page body: both go through
+   * the same `cache()`d query, so a page and its metadata read the player once.
+   */
+  override async fetchDetails(playerId: string, locale: string = "fr") {
+    return fetchPlayerDetailsFromDBQuery(playerId, locale);
   }
 
   protected buildMetadata(player: PlayerDetails, locale: string): EntityMetadata {

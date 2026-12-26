@@ -1,3 +1,4 @@
+import { cache } from "react";
 import {
   PlayerSummary,
   PlayerDetails,
@@ -147,9 +148,13 @@ export async function fetchPlayersFromDB(
 }
 
 /**
- * Récupère les détails d'un joueur directement depuis la base de données
+ * Récupère les détails d'un joueur directement depuis la base de données.
+ * Mémoïsé par requête (`cache()`) : la page profil et son `generateMetadata`
+ * partagent une lecture.
  */
-export async function fetchPlayerDetailsFromDB(
+export const fetchPlayerDetailsFromDB = cache(readPlayerDetails);
+
+async function readPlayerDetails(
   playerId: string,
   locale: string = "fr"
 ): Promise<PlayerDetails | null> {
