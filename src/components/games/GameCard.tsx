@@ -31,7 +31,7 @@ import { AppImage } from "@/components/ui/app-image";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 
-import { Link } from "@/i18n/navigation";
+import { HoverPrefetchLink } from "@/components/shared/HoverPrefetchLink";
 import { getDistinctPlatformIcons } from "@/lib/utils/platform-icons";
 import { hasTopLeftBadges } from "@/lib/utils/gameCardBadges";
 import { DEFAULT_GAME_COVER, toHiResCover } from "@/lib/utils/igdbImage";
@@ -121,7 +121,7 @@ function GameCardLink({
   const description = game.description?.trim() ?? "";
 
   return (
-    <Link
+    <HoverPrefetchLink
       href={`/games/${game.slug}`}
       className={`editorial-card ${className}`.trim()}
       data-testid="editorial-card"
@@ -164,7 +164,7 @@ function GameCardLink({
           </div>
         )}
       </div>
-    </Link>
+    </HoverPrefetchLink>
   );
 }
 
