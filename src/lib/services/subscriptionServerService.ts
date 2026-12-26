@@ -1,3 +1,4 @@
+import "server-only";
 import { createServerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { SubscriptionCounts, SubscriptionEntry } from "@/types/subscription";

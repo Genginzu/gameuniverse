@@ -86,6 +86,16 @@ src/lib/
 └── validations/    # Schémas Zod
 ```
 
+### Modules serveur : `import "server-only"`
+
+- ✅ Tout module qui ne doit jamais atteindre le navigateur commence par
+  `import "server-only";` : `supabase-admin.ts`, `supabase-server.ts`, les
+  `*ServerService.ts` et les lecteurs serveur. Un import depuis un composant
+  client fait alors échouer `next build`.
+- ✅ Les tests n'ont rien à faire : les preloads `test/setup-node.ts` et
+  `test/setup-dom.ts` neutralisent le garde.
+- ❌ Ne pas l'ajouter à un module importé par `scripts/` (hors Next, il lève).
+
 ## Conventions de nommage
 
 - Composants : `PascalCase.tsx`

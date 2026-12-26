@@ -1,3 +1,4 @@
+import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 import { applyModerationAction } from "@/lib/services/reportModerationActions";

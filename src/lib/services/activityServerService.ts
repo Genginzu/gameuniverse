@@ -1,3 +1,4 @@
+import "server-only";
 import { createServerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { ActivityEvent, ActivityEventType, ActivityResponse } from "@/types/activity";

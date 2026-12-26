@@ -10,6 +10,9 @@ import * as jestDomMatchers from "@testing-library/jest-dom/matchers";
 
 expect.extend(jestDomMatchers);
 
+// server-only throws outside the react-server condition, which bun test does not set
+vi.mock("server-only", () => ({}));
+
 // Mock next/headers
 vi.mock("next/headers", () => ({
   cookies: () => ({

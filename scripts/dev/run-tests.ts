@@ -39,7 +39,7 @@ const PASSES: TestPass[] = [
       "test/scripts/**/*.test.ts",
     ],
     workers: WORKERS,
-    extraArgs: [],
+    extraArgs: ["--preload", "./test/setup-node.ts"],
   },
   {
     name: "dom",
