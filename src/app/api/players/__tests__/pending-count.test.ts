@@ -1,11 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const USER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 
-// --- Hoisted mocks ---
-const { mockGetUser } = vi.hoisted(() => ({
-  mockGetUser: vi.fn(),
-}));
+const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", { id: USER_ID }) });
 
 /**
  * Creates a chainable mock that mimics the Supabase query builder.
@@ -25,12 +24,7 @@ const mockChain = createMockChain();
 const mockFrom = vi.fn(() => mockChain);
 
 vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(() =>
-    Promise.resolve({
-      auth: { getUser: mockGetUser },
-      from: mockFrom,
-    })
-  ),
+  createRouteHandlerClient: vi.fn(() => Promise.resolve({ from: mockFrom })),
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -39,44 +33,40 @@ vi.mock("@/lib/logger", () => ({
 
 import { GET } from "@/app/api/players/me/friends/pending-count/route";
 
+const request = () => new NextRequest("http://localhost/api/players/me/friends/pending-count");
+
 describe("/api/players/me/friends/pending-count — GET", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetUser.mockResolvedValue({
-      data: { user: { id: USER_ID } },
-      error: null,
-    });
     mockQueryResult = { count: 3, error: null };
   });
 
   it("returns 200 with pending count", async () => {
     mockQueryResult = { count: 5, error: null };
 
-    const res = await GET();
+    const res = await GET(request());
     expect(res.status).toBe(200);
 
     const body = await res.json();
     expect(body).toEqual({ count: 5 });
     expect(mockFrom).toHaveBeenCalledWith("friendships");
+    expect(mockChain.eq).toHaveBeenCalledWith("receiver_id", USER_ID);
   });
 
   it("returns 401 when not authenticated", async () => {
-    mockGetUser.mockResolvedValue({
-      data: { user: null },
-      error: { message: "No session" },
-    });
+    routeEnv.signOut();
 
-    const res = await GET();
+    const res = await GET(request());
     expect(res.status).toBe(401);
 
     const body = await res.json();
-    expect(body).toEqual({ error: "Unauthorized" });
+    expect(body).toEqual({ error: "Authentication required", code: "unauthorized" });
   });
 
   it("returns 500 when Supabase query errors", async () => {
     mockQueryResult = { count: null, error: { message: "DB failure" } };
 
-    const res = await GET();
+    const res = await GET(request());
     expect(res.status).toBe(500);
 
     const body = await res.json();
@@ -86,7 +76,7 @@ describe("/api/players/me/friends/pending-count — GET", () => {
   it("returns count 0 when count is null", async () => {
     mockQueryResult = { count: null, error: null };
 
-    const res = await GET();
+    const res = await GET(request());
     expect(res.status).toBe(200);
 
     const body = await res.json();

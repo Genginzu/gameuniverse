@@ -13,7 +13,6 @@ const {
   mockGetRelationshipStatus,
   mockSendRequest,
   mockParsePaginationParams,
-  mockGetUser,
   mockFrom,
   mockFriendRequested,
 } = vi.hoisted(() => ({
@@ -22,7 +21,6 @@ const {
   mockGetRelationshipStatus: vi.fn(),
   mockSendRequest: vi.fn(),
   mockParsePaginationParams: vi.fn(() => ({ page: 1, limit: 20 })),
-  mockGetUser: vi.fn(),
   mockFrom: vi.fn(),
   mockFriendRequested: vi.fn(),
 }));
@@ -43,7 +41,6 @@ vi.mock("@/lib/services/notifications", () => ({
 vi.mock("@/lib/supabase-server", () => ({
   createRouteHandlerClient: vi.fn(() =>
     Promise.resolve({
-      auth: { getUser: mockGetUser },
       from: mockFrom,
     })
   ),
@@ -73,10 +70,10 @@ describe("/api/players/[id]/friends — GET", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetFriends.mockResolvedValue({ ...FRIENDS_RESPONSE });
-    mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
   });
 
   it("returns 200 with friends list for a visitor", async () => {
+    routeEnv.signOut();
     const req = new NextRequest(`http://localhost/api/players/${PLAYER_ID}/friends`);
     const res = await GET(req, makeParams());
     expect(res.status).toBe(200);
@@ -86,7 +83,7 @@ describe("/api/players/[id]/friends — GET", () => {
   });
 
   it("includes pending requests when requester is the owner", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: PLAYER_ID } }, error: null });
+    routeEnv.signIn(testUser("user", { id: PLAYER_ID }));
     mockGetPendingRequests.mockResolvedValue([{ friendshipId: "pr1" }]);
     const req = new NextRequest(`http://localhost/api/players/${PLAYER_ID}/friends`);
     const res = await GET(req, makeParams());

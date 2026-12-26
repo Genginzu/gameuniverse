@@ -1,26 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+const routeEnv = useTestRouteEnvironment();
 
 // vi.hoisted ensures mock fns are available when vi.mock factories run
-const { mockGetUser, mockValidatePlayerId, mockPlayerExists, mockGetCommonGames } = vi.hoisted(
-  () => ({
-    mockGetUser: vi.fn(() => Promise.resolve({ data: { user: null }, error: null })),
-    mockValidatePlayerId: vi.fn(() => true),
-    mockPlayerExists: vi.fn(() => Promise.resolve(true)),
-    mockGetCommonGames: vi.fn(() =>
-      Promise.resolve({
-        commonGamesCount: 0,
-        commonGames: [],
-        pagination: { currentPage: 1, totalPages: 0, hasNextPage: false },
-      })
-    ),
-  })
-);
-
-const mockSupabase = { auth: { getUser: mockGetUser } };
-
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(() => Promise.resolve(mockSupabase)),
+const { mockValidatePlayerId, mockPlayerExists, mockGetCommonGames } = vi.hoisted(() => ({
+  mockValidatePlayerId: vi.fn(() => true),
+  mockPlayerExists: vi.fn(() => Promise.resolve(true)),
+  mockGetCommonGames: vi.fn(() =>
+    Promise.resolve({
+      commonGamesCount: 0,
+      commonGames: [],
+      pagination: { currentPage: 1, totalPages: 0, hasNextPage: false },
+    })
+  ),
 }));
 
 vi.mock("@/lib/services/playerService", () => ({
@@ -46,11 +40,11 @@ function makeParams(id = TARGET_PLAYER_ID): { params: Promise<{ id: string }> } 
 }
 
 function mockAuthenticated(id = CURRENT_USER_ID) {
-  mockGetUser.mockResolvedValue({ data: { user: { id } }, error: null });
+  routeEnv.signIn(testUser("user", { id }));
 }
 
 function mockUnauthenticated() {
-  mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+  routeEnv.signOut();
 }
 
 const SAMPLE_RESULT = {
@@ -76,7 +70,6 @@ const SAMPLE_RESULT = {
 
 describe("/api/players/[id]/common-games", () => {
   beforeEach(() => {
-    mockGetUser.mockReset();
     mockValidatePlayerId.mockReset().mockReturnValue(true);
     mockPlayerExists.mockReset().mockResolvedValue(true);
     mockGetCommonGames.mockReset().mockResolvedValue(SAMPLE_RESULT);
@@ -88,18 +81,8 @@ describe("/api/players/[id]/common-games", () => {
     const req = new NextRequest(`http://localhost/api/players/${TARGET_PLAYER_ID}/common-games`);
     const res = await GET(req, makeParams());
     expect(res.status).toBe(401);
-    expect((await res.json()).error).toBe("Unauthorized");
-  });
-
-  it("should return 401 when auth returns an error", async () => {
-    mockGetUser.mockResolvedValue({
-      data: { user: null },
-      error: new Error("Token expired"),
-    });
-    const req = new NextRequest(`http://localhost/api/players/${TARGET_PLAYER_ID}/common-games`);
-    const res = await GET(req, makeParams());
-    expect(res.status).toBe(401);
-    expect((await res.json()).error).toBe("Unauthorized");
+    expect(await res.json()).toEqual({ error: "Authentication required", code: "unauthorized" });
+    expect(mockGetCommonGames).not.toHaveBeenCalled();
   });
 
   // Requirement 4.3 — 400 for invalid UUID

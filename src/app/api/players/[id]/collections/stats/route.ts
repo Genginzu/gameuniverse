@@ -1,10 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
 import { PlayerService } from "@/lib/services/playerService";
 import { CollectionAdvancedStatsService } from "@/lib/services/collectionAdvancedStatsService";
-import { logger } from "@/lib/logger";
-
-type RouteContext = { params: Promise<{ id: string }> };
+import { defineRoute, notFound, validationError } from "@/lib/api/route";
 
 /**
  * GET /api/players/[id]/collections/stats
@@ -13,37 +10,24 @@ type RouteContext = { params: Promise<{ id: string }> };
  * genre/platform distribution, average rating, completion rate, total playtime.
  * Owner sees all collections; visitors see public ones only.
  */
-export async function GET(request: NextRequest, { params }: RouteContext) {
-  try {
-    const { id: playerId } = await params;
+export const GET = defineRoute({ auth: "optional" }, async ({ request, user, params }) => {
+  const { id: playerId } = params;
 
-    if (!PlayerService.validatePlayerId(playerId)) {
-      return NextResponse.json({ error: "Format d'identifiant invalide" }, { status: 400 });
-    }
-
-    const playerExists = await PlayerService.playerExists(playerId);
-    if (!playerExists) {
-      return NextResponse.json({ error: "Player not found" }, { status: 404 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const locale = searchParams.get("locale") || "fr";
-
-    const supabase = await createRouteHandlerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    const isOwner = user?.id === playerId;
-
-    const stats = await CollectionAdvancedStatsService.fetchPlayerAdvancedStats(
-      playerId,
-      isOwner,
-      locale
-    );
-
-    return NextResponse.json({ stats });
-  } catch (error) {
-    logger.error("Error in collections stats GET", { error });
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  if (!PlayerService.validatePlayerId(playerId)) {
+    throw validationError(undefined, "Format d'identifiant invalide");
   }
-}
+
+  const playerExists = await PlayerService.playerExists(playerId);
+  if (!playerExists) throw notFound("Player not found");
+
+  const locale = request.nextUrl.searchParams.get("locale") || "fr";
+  const isOwner = user?.id === playerId;
+
+  const stats = await CollectionAdvancedStatsService.fetchPlayerAdvancedStats(
+    playerId,
+    isOwner,
+    locale
+  );
+
+  return NextResponse.json({ stats });
+});

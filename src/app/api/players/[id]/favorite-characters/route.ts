@@ -1,28 +1,19 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { CharacterFavoriteService } from "@/lib/services/characterFavoriteService";
-import { logger } from "@/lib/logger";
+import { defineRoute, validationError } from "@/lib/api/route";
 
 /**
  * GET /api/players/[id]/favorite-characters — Favoris publics d'un joueur.
  * Pas d'authentification requise.
  * Retourne : { characters: CharacterFavoriteSummary[] }
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const { id: playerId } = await params;
+export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+  const { id: playerId } = params;
 
-    if (!playerId) {
-      return NextResponse.json({ error: "Player ID is required" }, { status: 400 });
-    }
+  if (!playerId) throw validationError(undefined, "Player ID is required");
 
-    const { searchParams } = new URL(request.url);
-    const locale = searchParams.get("locale") || "fr";
+  const locale = request.nextUrl.searchParams.get("locale") || "fr";
+  const characters = await CharacterFavoriteService.getPlayerFavorites(playerId, locale);
 
-    const characters = await CharacterFavoriteService.getPlayerFavorites(playerId, locale);
-
-    return NextResponse.json({ characters });
-  } catch (error) {
-    logger.error("Error in favorite-characters GET API", { error });
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
-}
+  return NextResponse.json({ characters });
+});

@@ -1,15 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import type { DashboardStatsResponse } from "@/types/dashboard-stats";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 // --- Mocks -----------------------------------------------------------
 
-const mockGetUser = vi.fn();
+const VALID_UUID = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
+const OTHER_UUID = "11111111-2222-4333-a444-555555555555";
+
+const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", { id: VALID_UUID }) });
 
 vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn().mockResolvedValue({
-    auth: { getUser: () => mockGetUser() },
-  }),
+  createRouteHandlerClient: vi.fn().mockResolvedValue({}),
 }));
 
 vi.mock("@/lib/services/playerService", () => ({
@@ -41,9 +43,6 @@ import { DashboardStatsService } from "@/lib/services/dashboardStatsService";
 import { isStatsPrivate } from "@/lib/services/playerStatsDbHelpers";
 
 // --- Helpers ---------------------------------------------------------
-
-const VALID_UUID = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
-const OTHER_UUID = "11111111-2222-4333-a444-555555555555";
 
 function makeRequest(id: string, locale?: string): NextRequest {
   const url = locale
@@ -103,8 +102,6 @@ const MOCK_STATS: DashboardStatsResponse = {
 describe("GET /api/players/[id]/stats/dashboard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // Default: authenticated as the player themselves
-    mockGetUser.mockResolvedValue({ data: { user: { id: VALID_UUID } } });
     vi.mocked(PlayerService.playerExists).mockResolvedValue(true);
     vi.mocked(isStatsPrivate).mockResolvedValue(false);
     vi.mocked(DashboardStatsService.fetchAllStats).mockResolvedValue(MOCK_STATS);
@@ -129,7 +126,7 @@ describe("GET /api/players/[id]/stats/dashboard", () => {
 
   // Req 8.2 — private stats for visitor returns { stats: null, private: true }
   it("returns { stats: null, private: true } for visitor when stats are private", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: OTHER_UUID } } });
+    routeEnv.signIn(testUser("user", { id: OTHER_UUID }));
     vi.mocked(isStatsPrivate).mockResolvedValue(true);
 
     const res = await GET(makeRequest(VALID_UUID), makeParams(VALID_UUID));
@@ -140,7 +137,6 @@ describe("GET /api/players/[id]/stats/dashboard", () => {
 
   // Req 8.3 — owner sees stats even when private
   it("returns full stats for owner even when stats are private", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: VALID_UUID } } });
     // isStatsPrivate should NOT be called for owner, but even if it were true:
     vi.mocked(isStatsPrivate).mockResolvedValue(true);
 

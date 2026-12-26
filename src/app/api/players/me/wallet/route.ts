@@ -1,21 +1,12 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { CoinService } from "@/lib/services/coinService";
+import { defineRoute } from "@/lib/api/route";
 
-export async function GET() {
-  const supabase = await createRouteHandlerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = defineRoute({ auth: "required" }, async ({ user }) => {
   try {
     const wallet = await CoinService.getWallet(user.id);
     return NextResponse.json({ wallet });
   } catch {
     return NextResponse.json({ error: "Failed to fetch wallet" }, { status: 500 });
   }
-}
+});
