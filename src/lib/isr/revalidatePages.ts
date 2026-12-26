@@ -28,3 +28,18 @@ export function revalidateGamePages(slugs: readonly (string | null | undefined)[
 export function revalidateCharacterPages(slugs: readonly (string | null | undefined)[]): void {
   revalidateLocalizedPages("characters", slugs);
 }
+
+/**
+ * A franchise edit changes its detail page and the listing (name, game
+ * count): both are invalidated, in every locale.
+ */
+export function revalidateFranchisePages(slugs: readonly (string | null | undefined)[]): void {
+  revalidateLocalizedPages("franchises", slugs);
+  for (const locale of routing.locales) {
+    try {
+      revalidatePath(`/${locale}/franchises`);
+    } catch (error) {
+      logger.warn("Failed to revalidate page", { section: "franchises", locale, error });
+    }
+  }
+}

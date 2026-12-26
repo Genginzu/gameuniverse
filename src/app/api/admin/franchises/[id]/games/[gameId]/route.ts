@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { defineRoute } from "@/lib/api/route";
+import { revalidateFranchisePages } from "@/lib/isr/revalidatePages";
+import { getAdminFranchise } from "@/lib/services/adminFranchiseService";
 import { removeAdminFranchiseGame } from "@/lib/services/adminFranchiseGames";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
@@ -8,5 +10,7 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 export const DELETE = defineRoute({ auth: "admin" }, async ({ params, user }) => {
   const supabase = await createRouteHandlerClient();
   await removeAdminFranchiseGame(supabase, params.id, params.gameId, user.id);
+  const franchise = await getAdminFranchise(supabase, params.id);
+  revalidateFranchisePages([franchise?.slug]);
   return NextResponse.json({ success: true });
 });

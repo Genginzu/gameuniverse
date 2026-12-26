@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { conflict, defineRoute } from "@/lib/api/route";
+import { revalidateFranchisePages } from "@/lib/isr/revalidatePages";
 import { listAdminFranchises, saveAdminFranchise } from "@/lib/services/adminFranchiseService";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import {
@@ -36,6 +37,7 @@ export const POST = defineRoute(
     const supabase = await createRouteHandlerClient();
     const franchise = await saveAdminFranchise(supabase, body);
     if (!franchise) throw conflict("A franchise with this slug already exists");
+    revalidateFranchisePages([franchise.slug]);
     return NextResponse.json({ franchise }, { status: 201 });
   }
 );

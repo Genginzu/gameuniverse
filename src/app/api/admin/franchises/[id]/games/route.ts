@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { defineRoute, notFound } from "@/lib/api/route";
+import { revalidateFranchisePages } from "@/lib/isr/revalidatePages";
 import { getAdminFranchise } from "@/lib/services/adminFranchiseService";
 import { addAdminFranchiseGame, listAdminFranchiseGames } from "@/lib/services/adminFranchiseGames";
 import { GameImportService } from "@/lib/services/gameImportService";
@@ -39,11 +40,13 @@ export const POST = defineRoute(
   { auth: "admin", body: bodySchema },
   async ({ params, body, user }) => {
     const supabase = await createRouteHandlerClient();
-    if (!(await getAdminFranchise(supabase, params.id))) throw notFound("Franchise not found");
+    const franchise = await getAdminFranchise(supabase, params.id);
+    if (!franchise) throw notFound("Franchise not found");
     const gameId = await resolveLocalGameId(body);
     if (!gameId)
       return NextResponse.json({ error: "Failed to import game from IGDB" }, { status: 502 });
     await addAdminFranchiseGame(supabase, params.id, gameId, user.id);
+    revalidateFranchisePages([franchise.slug]);
     return NextResponse.json({ success: true, gameId }, { status: 201 });
   }
 );
