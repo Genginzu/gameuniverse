@@ -5,7 +5,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { isTrackableField } from "@/lib/services/igdb-fields/registry";
 import { syncGameField, syncAllGameFields } from "@/lib/services/igdb-sync";
 import { fetchMetacriticScore } from "@/lib/services/metacriticService";
-import { invalidateGameCache } from "@/lib/realtime-updates";
+import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
 
 const syncGameSchema = z.object({
   field: z.string().optional(),
@@ -89,14 +89,16 @@ export const POST = defineRoute(
       return NextResponse.json({ error: result.error }, { status: 502 });
     }
 
-    await invalidateGameCache(gameId);
-
     // Fetch updated game data to return
     const { data: updatedGame, error: updatedError } = await supabase
       .from("games")
       .select("id, slug, igdb_id, last_synced_at, updated_at")
       .eq("id", gameId)
       .single();
+
+    if (updatedGame?.slug) {
+      revalidateGamePages([updatedGame.slug]);
+    }
 
     return NextResponse.json({
       success: true,
