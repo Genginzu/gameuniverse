@@ -3,6 +3,9 @@
  */
 
 import { describe, test, expect, beforeEach, vi } from "vitest";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+useTestRouteEnvironment();
 
 let platformsResult: { data: unknown; error: unknown };
 let countsResult: { data: unknown; error: unknown };

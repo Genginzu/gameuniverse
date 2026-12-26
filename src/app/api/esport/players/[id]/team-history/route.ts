@@ -1,19 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getPlayerTeamHistory } from "@/lib/services/esportPlayerHistoryService";
+import { NextResponse } from "next/server";
+
+import { defineRoute, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
+import { getPlayerTeamHistory } from "@/lib/services/esportPlayerHistoryService";
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+  const playerId = parseInt(params.id, 10);
+  if (isNaN(playerId)) throw validationError(undefined, "Invalid player ID");
+
   try {
-    const { id } = await params;
-    const playerId = parseInt(id, 10);
-    if (isNaN(playerId)) {
-      return NextResponse.json({ error: "Invalid player ID" }, { status: 400 });
-    }
-
     const history = await getPlayerTeamHistory(playerId);
     return NextResponse.json({ history });
   } catch (error) {
     logger.error("Error in esport player team-history API", { error });
     return NextResponse.json({ error: "Failed to fetch team history" }, { status: 500 });
   }
-}
+});

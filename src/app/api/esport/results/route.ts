@@ -1,16 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getRecentResults } from "@/lib/services/esportResultsService";
+import { NextResponse } from "next/server";
+
+import { defineRoute } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
+import { getRecentResults } from "@/lib/services/esportResultsService";
 
-export async function GET(request: NextRequest) {
+export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
   try {
-    const { searchParams } = new URL(request.url);
-    const game = searchParams.get("game") || undefined;
-
+    const game = new URL(request.url).searchParams.get("game") || undefined;
     const results = await getRecentResults({ game });
     return NextResponse.json(results);
   } catch (error) {
     logger.error("Error in esport results API", { error });
     return NextResponse.json({ error: "Failed to fetch esport results" }, { status: 500 });
   }
-}
+});

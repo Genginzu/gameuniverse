@@ -1,22 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getCalendarTournaments, getCalendarGames } from "@/lib/services/esportCalendarService";
-import { logger } from "@/lib/logger";
+import { NextResponse } from "next/server";
 
-export async function GET(request: NextRequest) {
+import { defineRoute } from "@/lib/api/route";
+import { logger } from "@/lib/logger";
+import { getCalendarGames, getCalendarTournaments } from "@/lib/services/esportCalendarService";
+
+export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
   try {
     const { searchParams } = new URL(request.url);
-    const game = searchParams.get("game") || undefined;
-    const gamesOnly = searchParams.get("games_only") === "true";
-
-    if (gamesOnly) {
-      const games = await getCalendarGames();
-      return NextResponse.json({ games });
+    if (searchParams.get("games_only") === "true") {
+      return NextResponse.json({ games: await getCalendarGames() });
     }
-
+    const game = searchParams.get("game") || undefined;
     const tournaments = await getCalendarTournaments({ game });
     return NextResponse.json({ tournaments });
   } catch (error) {
     logger.error("Error in esport calendar API", { error });
     return NextResponse.json({ error: "Failed to fetch esport calendar" }, { status: 500 });
   }
-}
+});

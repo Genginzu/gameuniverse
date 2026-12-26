@@ -1,4 +1,7 @@
 import { describe, test, expect, beforeEach, vi } from "vitest";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+useTestRouteEnvironment();
 
 let mockSupabaseFrom: any;
 let mockCounts: { data: unknown; error: unknown };

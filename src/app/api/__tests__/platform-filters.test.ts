@@ -4,6 +4,9 @@
  */
 
 import { describe, test, expect, beforeEach, vi } from "vitest";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+useTestRouteEnvironment();
 
 let mockSupabaseFrom: any;
 let mockSupabaseRpc: any;
@@ -18,9 +21,6 @@ vi.mock("@/lib/supabase-server", () => ({
       rpc: (...args: unknown[]) => {
         if (mockSupabaseRpc) return mockSupabaseRpc(...args);
         return Promise.resolve({ data: null, error: null });
-      },
-      auth: {
-        getUser: () => Promise.resolve({ data: { user: null }, error: null }),
       },
     }),
 }));
