@@ -59,6 +59,26 @@ localement.
 | `update`  | Diff applier (respect des overrides admin) | Log uniquement | Refresh popularity    |
 | `delete`  | Cascade delete                             | Log uniquement | Refresh popularity    |
 
+### Rafraîchissement des fiches jeu (ISR)
+
+Les fiches `/[locale]/games/[slug]` se régénèrent toutes les heures. Pour qu'un
+changement IGDB soit visible tout de suite, `igdb-processor` appelle
+`POST /api/internal/revalidate-games` (`{ slugs }`, en-tête
+`x-edge-callback-secret`) :
+
+- après un `update` (ou un `create` sur un jeu existant) qui a écrit au moins un
+  champ ;
+- après un `delete` réussi (le slug est lu avant la suppression).
+
+Les événements `popularity_primitives` ne déclenchent pas de revalidation : ils
+sont fréquents et la popularité ne s'affiche pas sur la fiche, chaque
+revalidation coûterait des ISR Writes pour rien. Un appel qui échoue est
+seulement journalisé : la revalidation horaire rattrape.
+
+Secrets Supabase requis (déjà utilisés par les fonctions PandaScore) :
+`VERCEL_CALLBACK_BASE_URL` et `EDGE_CALLBACK_SECRET` ; ce dernier doit valoir
+la même chose côté Vercel.
+
 ## Structure du code
 
 ### Côté Supabase (Deno)

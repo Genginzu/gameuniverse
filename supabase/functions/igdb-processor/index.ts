@@ -33,6 +33,7 @@ import { handleGameUpdate } from "./handlers/games-update.ts";
 import { handleGameDelete } from "./handlers/games-delete.ts";
 import { handleCharacters } from "./handlers/characters.ts";
 import { handlePopularity } from "./handlers/popularity.ts";
+import { getGameSlug, revalidateGamePage } from "./lib/revalidate-game-page.ts";
 
 interface ProcessorRequest {
   eventId?: string;
@@ -49,6 +50,15 @@ interface WebhookEventRow {
   character_id: string | null;
   payload: Record<string, unknown>;
   status: string;
+}
+
+/** Refreshes the game's ISR page once webhook fields were written to it. */
+async function revalidateUpdatedGame(
+  gameId: string | null,
+  result: { success: boolean; appliedFields?: string[] }
+): Promise<void> {
+  if (!gameId || !result.success || !result.appliedFields?.length) return;
+  await revalidateGamePage(await getGameSlug(gameId));
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -133,6 +143,7 @@ Deno.serve(async (req) => {
             force,
             forceFields,
           });
+          await revalidateUpdatedGame(resolved.gameId, result);
           return jsonResponse(result);
         }
         const result = await handleGameCreate({
@@ -151,6 +162,7 @@ Deno.serve(async (req) => {
           force,
           forceFields,
         });
+        await revalidateUpdatedGame(resolved.gameId, result);
         return jsonResponse(result);
       }
 
@@ -160,10 +172,12 @@ Deno.serve(async (req) => {
           await updateEventStatus(row.id, "processed");
           return jsonResponse({ success: true, info: "no local game to delete" });
         }
+        const deletedSlug = await getGameSlug(resolved.gameId);
         const result = await handleGameDelete({
           eventId: row.id,
           gameId: resolved.gameId,
         });
+        if (result.success) await revalidateGamePage(deletedSlug);
         return jsonResponse(result);
       }
 
