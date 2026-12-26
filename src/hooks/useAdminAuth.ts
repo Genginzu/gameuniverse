@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase";
 import { useEffect, useState } from "react";
-import { getUserRoleFromUser } from "@/lib/utils/userRole";
+import { getPermissionsForRole, getUserRoleFromUser } from "@/lib/utils/userRole";
 import type { UserRole, AdminUser } from "@/types/admin-auth";
 
 export type { UserRole, AdminUser };
@@ -18,19 +18,6 @@ export interface UseAdminAuthReturn {
   canDelete: boolean;
   loading: boolean;
   error: Error | null;
-}
-
-const ROLE_PERMISSIONS: Record<
-  UserRole,
-  { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }
-> = {
-  admin: { canCreate: true, canRead: true, canUpdate: true, canDelete: true },
-  contributor: { canCreate: true, canRead: true, canUpdate: true, canDelete: false },
-  user: { canCreate: false, canRead: false, canUpdate: false, canDelete: false },
-};
-
-export function getPermissionsForRole(role: UserRole) {
-  return ROLE_PERMISSIONS[role];
 }
 
 export function useAdminAuth(): UseAdminAuthReturn {

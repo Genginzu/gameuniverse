@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getPermissionsForRole } from "../useAdminAuth";
+import { getPermissionsForRole } from "@/lib/utils/userRole";
 
 describe("getPermissionsForRole", () => {
   it("grants every permission to admins", () => {
