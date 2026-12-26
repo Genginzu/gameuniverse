@@ -45,7 +45,7 @@ vi.mock("@/lib/supabase-server", () => ({
 }));
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn() } }));
 
-const { createAdminUsageRoute } = await import("@/lib/services/adminUsageRoute");
+const { createAdminUsageRoute } = await import("@/lib/api/adminUsageRoute");
 
 const request = new Request("http://localhost/api/admin/usage") as unknown as NextRequest;
 const params = (values: Record<string, string>) => ({ params: Promise.resolve(values) });
