@@ -24,7 +24,7 @@ Vérifier avec `vercel env ls --environment production`.
 | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------ |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase                                                        | oui                |
 | `NEXT_PUBLIC_SITE_URL`                                                                   | Redirections e-mail d'auth, SEO (metadataBase, sitemap, robots) | oui                |
-| `NEXT_PUBLIC_BASE_URL`                                                                   | Fetch ISR serveur des routes `/api/*`                           | oui                |
+| `NEXT_PUBLIC_BASE_URL`                                                                   | Fetch ISR serveur des routes `/api/*`. Domaine canonique `https://www.gamersuniverse.fr` : sans `www`, chaque appel subit une redirection 307 | oui                |
 | `NEXT_PUBLIC_APP_URL`                                                                    | URLs de retour Stripe Checkout / Connect                        | oui                |
 | `CRON_SECRET`                                                                            | `/api/cron/*`, `/api/internal/library-sync`                     | oui                |
 | `EDGE_CALLBACK_SECRET`                                                                   | Callbacks Edge → Vercel (`/api/internal/esport/*`)              | oui                |
