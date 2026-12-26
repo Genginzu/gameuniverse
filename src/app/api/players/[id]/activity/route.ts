@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { PlayerService } from "@/lib/services/playerService";
 import { ActivityServerService } from "@/lib/services/activityServerService";
-import { logger } from "@/lib/logger";
+import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import type { ActivityEventType } from "@/types/activity";
 
 /** Valid activity event types for filter validation */
@@ -46,36 +46,27 @@ function parseTypeFilter(searchParams: URLSearchParams): ActivityEventType | und
  *  - type   (ActivityEventType)  — filtre optionnel par type d'événement
  *  - locale (string, default "fr") — langue pour les traductions
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const { id: playerId } = await params;
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
+  const { id: playerId } = params;
 
-    // 400 — Invalid UUID format
-    if (!PlayerService.validatePlayerId(playerId)) {
-      return NextResponse.json({ error: "Format d'identifiant invalide" }, { status: 400 });
-    }
-
-    // 404 — Player not found
-    const playerExists = await PlayerService.playerExists(playerId);
-    if (!playerExists) {
-      return NextResponse.json({ error: "Player not found" }, { status: 404 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const page = parsePage(searchParams);
-    const type = parseTypeFilter(searchParams);
-    const locale = searchParams.get("locale") || "fr";
-
-    const activityResponse = await ActivityServerService.fetchPlayerActivity(
-      playerId,
-      locale,
-      type,
-      page
-    );
-
-    return NextResponse.json(activityResponse);
-  } catch (error) {
-    logger.error("Error in player activity API", { error });
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  if (!PlayerService.validatePlayerId(playerId)) {
+    throw validationError(undefined, "Format d'identifiant invalide");
   }
-}
+
+  const playerExists = await PlayerService.playerExists(playerId);
+  if (!playerExists) throw notFound("Player not found");
+
+  const { searchParams } = request.nextUrl;
+  const page = parsePage(searchParams);
+  const type = parseTypeFilter(searchParams);
+  const locale = searchParams.get("locale") || "fr";
+
+  const activityResponse = await ActivityServerService.fetchPlayerActivity(
+    playerId,
+    locale,
+    type,
+    page
+  );
+
+  return NextResponse.json(activityResponse);
+});

@@ -1,0 +1,149 @@
+import "server-only";
+import { untypedTable } from "@/lib/utils/untypedTable";
+import type { AdminGamesClient } from "@/lib/services/admin-games/result";
+
+const ADMIN_GAME_DETAIL_SELECT = `
+  id,
+  slug,
+  igdb_id,
+  cover_image_url,
+  background_image_url,
+  background_color,
+  accent_color,
+  label_color,
+  text_color,
+  release_date,
+  metascore,
+  playtime_hastily,
+  playtime_normally,
+  playtime_completely,
+  system_requirements,
+  created_at,
+  updated_at,
+  is_esport,
+  game_translations(
+    id,
+    language_code,
+    title,
+    description
+  ),
+  game_genres(
+    genre_id,
+    genres(
+      id,
+      slug,
+      genre_translations(
+        name,
+        language_code
+      )
+    )
+  ),
+  game_companies(
+    id,
+    company_id,
+    role,
+    is_primary,
+    companies(
+      id,
+      name,
+      slug,
+      website_url
+    )
+  ),
+  game_screenshots(
+    id,
+    url,
+    alt_text,
+    caption,
+    display_order,
+    is_featured
+  ),
+  game_artwork(
+    id,
+    url,
+    alt_text,
+    caption,
+    artwork_type,
+    display_order,
+    is_featured
+  ),
+  game_videos(
+    id,
+    title,
+    description,
+    url,
+    thumbnail_url,
+    video_type,
+    duration_seconds,
+    display_order,
+    is_featured
+  ),
+  game_prices(
+    id,
+    store_id,
+    price,
+    currency,
+    platform,
+    store_url,
+    is_available,
+    last_updated,
+    stores(
+      id,
+      name,
+      logo_url,
+      website_url
+    )
+  ),
+  game_ratings(
+    id,
+    rating_id,
+    is_primary,
+    assigned_date,
+    game_rating_descriptors(
+      content_descriptor_id
+    )
+  ),
+  game_versions(
+    id,
+    version_title,
+    description,
+    cover_image_url,
+    display_order,
+    game_version_translations(
+      language_code,
+      title,
+      description
+    )
+  ),
+  game_languages(
+    id,
+    language_code,
+    language_name,
+    has_audio,
+    has_subtitles,
+    has_interface
+  ),
+  game_platforms(
+    platform_id,
+    platforms(
+      id,
+      slug,
+      platform_translations(
+        name,
+        language_code
+      )
+    )
+  )
+`;
+
+/** Complete game data for the admin edit form, with every relation. */
+export function queryAdminGameDetail(supabase: AdminGamesClient, gameId: string) {
+  return untypedTable(supabase, "games")
+    .select(ADMIN_GAME_DETAIL_SELECT)
+    .eq("id", gameId)
+    .single();
+}
+
+export type AdminGameDetailRow = NonNullable<
+  Awaited<ReturnType<typeof queryAdminGameDetail>>["data"]
+>;

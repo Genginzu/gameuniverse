@@ -69,6 +69,7 @@
     "recharts": "3.11.2",
     "resend": "6.41.0",
     "sanitize-html": "2.18.2",
+    "server-only": "0.0.1",
     "stripe": "22.6.2",
     "swr": "2.5.1",
     "tailwind-merge": "3.7.1",

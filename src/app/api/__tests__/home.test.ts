@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createSupabaseQueryMock } from "@/test-helpers/supabase-query-mock";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
+useTestRouteEnvironment();
 const mock = createSupabaseQueryMock();
 
 vi.mock("@/lib/supabase-server", () => ({

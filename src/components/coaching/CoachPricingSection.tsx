@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { fetcher } from "@/lib/swr/fetcher";
 import { Icon } from "@iconify/react";
 import { EditorialSelectMenu } from "@/components/shared/EditorialSelectMenu";
+import { AppImage } from "@/components/ui/app-image";
 import { SESSION_TYPES, type CoachPricing, type CoachGame } from "@/types/coaching";
 
 export function CoachPricingSection() {
@@ -134,9 +135,11 @@ export function CoachPricingSection() {
           >
             <div className="flex items-center gap-3">
               {p.gameCoverImage && (
-                <img
+                <AppImage
                   src={p.gameCoverImage}
                   alt=""
+                  width={36}
+                  height={48}
                   className="h-12 w-9 shrink-0 rounded-lg object-cover"
                 />
               )}

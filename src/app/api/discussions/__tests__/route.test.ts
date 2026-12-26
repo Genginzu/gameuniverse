@@ -91,9 +91,9 @@ describe("Discussion API Routes", () => {
     });
 
     it("GET /api/discussions/unread-count → 401", async () => {
-      const res = await GET_UNREAD();
+      const res = await GET_UNREAD(createRequest("http://localhost/api/discussions/unread-count"));
       expect(res.status).toBe(401);
-      expect(await res.json()).toEqual({ error: "Authentication required" });
+      expect(await res.json()).toEqual(migratedUnauthBody);
     });
 
     it("GET /api/discussions/[id]/messages → 401", async () => {
@@ -208,7 +208,7 @@ describe("Discussion API Routes", () => {
 
     it("GET /api/discussions/unread-count returns count", async () => {
       mockGetUnreadCount.mockResolvedValue(5);
-      const res = await GET_UNREAD();
+      const res = await GET_UNREAD(createRequest("http://localhost/api/discussions/unread-count"));
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ count: 5 });
     });

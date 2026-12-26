@@ -1,4 +1,4 @@
-import { createAdminUsageRoute } from "@/lib/services/adminUsageRoute";
+import { createAdminUsageRoute } from "@/lib/api/adminUsageRoute";
 
 export const GET = createAdminUsageRoute({
   table: "platforms",

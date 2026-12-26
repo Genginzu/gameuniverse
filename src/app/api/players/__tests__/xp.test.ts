@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { PlayerXpStats } from "@/types/achievement";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+useTestRouteEnvironment();
 
 const PLAYER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 

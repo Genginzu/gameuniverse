@@ -1,26 +1,20 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const PLAYER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 const USER_ID = "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb";
 
-const { mockGetRelationshipStatus, mockGetUser } = vi.hoisted(() => ({
+const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", { id: USER_ID }) });
+
+const { mockGetRelationshipStatus } = vi.hoisted(() => ({
   mockGetRelationshipStatus: vi.fn(),
-  mockGetUser: vi.fn(),
 }));
 
 vi.mock("@/lib/services/friendServerService", () => ({
   FriendServerService: {
     getRelationshipStatus: mockGetRelationshipStatus,
   },
-}));
-
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(() =>
-    Promise.resolve({
-      auth: { getUser: mockGetUser },
-    })
-  ),
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -36,7 +30,6 @@ function makeParams(id = PLAYER_ID): { params: Promise<{ id: string }> } {
 describe("/api/players/[id]/friends/status — GET", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetUser.mockResolvedValue({ data: { user: { id: USER_ID } }, error: null });
     mockGetRelationshipStatus.mockResolvedValue({ status: "none" });
   });
 
@@ -51,10 +44,11 @@ describe("/api/players/[id]/friends/status — GET", () => {
   });
 
   it("returns 401 when not authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: null }, error: { message: "No session" } });
+    routeEnv.signOut();
     const req = new NextRequest(`http://localhost/api/players/${PLAYER_ID}/friends/status`);
     const res = await GET(req, makeParams());
     expect(res.status).toBe(401);
+    expect((await res.json()).code).toBe("unauthorized");
   });
 
   it("calls getRelationshipStatus with correct user and target", async () => {

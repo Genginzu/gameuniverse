@@ -14,6 +14,8 @@
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 
+import { AppImage } from "@/components/ui/app-image";
+
 import type { FlatSearchItem } from "@/lib/utils/global-search-utils";
 
 interface SearchOverlayItemProps {
@@ -85,7 +87,13 @@ function renderItemContent(item: FlatSearchItem) {
         <ItemLayout
           avatar={
             item.coverUrl ? (
-              <img src={item.coverUrl} alt="" className="search-overlay-item-avatar avatar-game" />
+              <AppImage
+                src={item.coverUrl}
+                alt=""
+                width={44}
+                height={60}
+                className="search-overlay-item-avatar avatar-game"
+              />
             ) : (
               <div className="search-overlay-item-avatar avatar-game placeholder">
                 <Icon icon="lucide:gamepad-2" className="size-5" aria-hidden />
@@ -103,9 +111,11 @@ function renderItemContent(item: FlatSearchItem) {
         <ItemLayout
           avatar={
             item.mainImage ? (
-              <img
+              <AppImage
                 src={item.mainImage}
                 alt=""
+                width={52}
+                height={52}
                 className="search-overlay-item-avatar avatar-character"
               />
             ) : (
@@ -125,9 +135,11 @@ function renderItemContent(item: FlatSearchItem) {
         <ItemLayout
           avatar={
             item.avatarUrl ? (
-              <img
+              <AppImage
                 src={item.avatarUrl}
                 alt=""
+                width={44}
+                height={44}
                 className="search-overlay-item-avatar avatar-round"
               />
             ) : (
@@ -147,7 +159,13 @@ function renderItemContent(item: FlatSearchItem) {
         <ItemLayout
           avatar={
             item.imageUrl ? (
-              <img src={item.imageUrl} alt="" className="search-overlay-item-avatar avatar-team" />
+              <AppImage
+                src={item.imageUrl}
+                alt=""
+                width={52}
+                height={52}
+                className="search-overlay-item-avatar avatar-team"
+              />
             ) : (
               <div className="search-overlay-item-avatar avatar-team placeholder">
                 <Icon icon="lucide:shield" className="size-5" aria-hidden />
@@ -167,7 +185,13 @@ function renderItemContent(item: FlatSearchItem) {
         <ItemLayout
           avatar={
             item.imageUrl ? (
-              <img src={item.imageUrl} alt="" className="search-overlay-item-avatar avatar-round" />
+              <AppImage
+                src={item.imageUrl}
+                alt=""
+                width={44}
+                height={44}
+                className="search-overlay-item-avatar avatar-round"
+              />
             ) : (
               <div className="search-overlay-item-avatar avatar-round placeholder">
                 <Icon icon="lucide:trophy" className="size-5" aria-hidden />
@@ -186,9 +210,11 @@ function renderItemContent(item: FlatSearchItem) {
         <ItemLayout
           avatar={
             item.avatarUrl ? (
-              <img
+              <AppImage
                 src={item.avatarUrl}
                 alt=""
+                width={44}
+                height={44}
                 className="search-overlay-item-avatar avatar-round"
               />
             ) : (

@@ -71,8 +71,13 @@ Ajouter un listing : créer la ressource, l'utiliser dans la page
 - `/[locale]/games/[slug]` — Server Component avec `revalidate: 3600` via
   `GameService`. Les écritures admin (`invalidateGameCache`,
   `revalidateGamePages`) revalident la fiche à la demande dans chaque locale.
-- `/[locale]/characters/[slug]` — Server Component avec `revalidate: 600` via
-  `CharacterService`
+- `/[locale]/characters/[slug]` — Server Component avec `revalidate: 3600` via
+  `CharacterService`. Les écritures admin (`revalidateCharacterPages`)
+  revalident la fiche à la demande.
+- `/[locale]/franchises/[slug]` et `/[locale]/franchises` — les écritures admin
+  des franchises (création, édition, suppression, ajout ou retrait d'un jeu)
+  appellent `revalidateFranchisePages`, qui revalide la fiche et le listing dans
+  chaque locale (`src/lib/isr/revalidatePages.ts`).
 
 ## Bénéfices
 

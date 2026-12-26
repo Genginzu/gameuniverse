@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { fetcher } from "@/lib/swr/fetcher";
 import { Icon } from "@iconify/react";
 import { Link } from "@/i18n/navigation";
+import { AppImage } from "@/components/ui/app-image";
 import { CoachReviewsSection } from "./CoachReviewsSection";
 import { BookingModal } from "./BookingModal";
 
@@ -85,7 +86,13 @@ export function CoachProfileContent({ username }: { username: string }) {
       <div className="border-editorial-line bg-editorial-2 flex flex-col items-center gap-4 rounded-2xl border p-6 sm:flex-row sm:items-start">
         <div className="from-cta-from to-cta-to flex size-20 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-2xl font-bold text-white">
           {player.avatarUrl ? (
-            <img src={player.avatarUrl} alt="" className="size-20 rounded-full object-cover" />
+            <AppImage
+              src={player.avatarUrl}
+              alt=""
+              width={80}
+              height={80}
+              className="size-20 rounded-full object-cover"
+            />
           ) : (
             player.username[0].toUpperCase()
           )}
@@ -168,9 +175,11 @@ export function CoachProfileContent({ username }: { username: string }) {
                 className="border-editorial-line bg-editorial-2 flex gap-4 rounded-xl border p-4"
               >
                 {(game.coverImageUrl || game.coverImage) && (
-                  <img
+                  <AppImage
                     src={(game.coverImageUrl || game.coverImage)!}
                     alt=""
+                    width={56}
+                    height={80}
                     className="h-20 w-14 shrink-0 rounded-lg object-cover"
                   />
                 )}

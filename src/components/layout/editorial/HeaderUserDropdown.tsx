@@ -25,6 +25,7 @@ import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { AppImage } from "@/components/ui/app-image";
 import { useAuth } from "@/hooks/useAuth";
 import { useDismissableLayer } from "@/hooks/useDismissableLayer";
 import { useEditorialNavigation } from "@/hooks/useEditorialNavigation";
@@ -115,7 +116,13 @@ export function HeaderUserDropdown({ className = "" }: HeaderUserDropdownProps) 
         data-testid="header-user-trigger"
       >
         {avatarUrl ? (
-          <img src={avatarUrl} alt={t("avatarAlt", { username })} className="header-user-avatar" />
+          <AppImage
+            src={avatarUrl}
+            alt={t("avatarAlt", { username })}
+            width={32}
+            height={32}
+            className="header-user-avatar"
+          />
         ) : (
           <span className="header-user-avatar header-user-avatar-fallback" aria-hidden>
             {initial}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { AppImage } from "@/components/ui/app-image";
 import { useFormatter } from "next-intl";
 import { Icon } from "@iconify/react";
 import type { FeedActor as FeedActorType } from "@/types/feed";
@@ -22,9 +23,11 @@ export function FeedActor({ actor, date }: FeedActorProps) {
     <div className="mb-2 flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400">
       <Link href={`/players/${actor.id}`} className="flex items-center gap-2 hover:underline">
         {actor.avatarUrl ? (
-          <img
+          <AppImage
             src={actor.avatarUrl}
             alt={actor.username}
+            width={24}
+            height={24}
             className="h-6 w-6 rounded-full object-cover"
           />
         ) : (

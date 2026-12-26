@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { syncAllGameFields } from "@/lib/services/igdb-sync";
-import { logger } from "@/lib/logger";
+
 import { defineRoute, notFound, validationError } from "@/lib/api/route";
+import { logger } from "@/lib/logger";
+import { startGameSync } from "@/lib/services/game-catalog/gameSyncTrigger";
+import { lookupGameSyncTarget } from "@/lib/services/game-catalog/lookupGame";
+import { createRouteHandlerClient } from "@/lib/supabase-server";
 
 /**
  * POST /api/games/[slug]/sync
@@ -25,39 +27,20 @@ export const POST = defineRoute({ auth: "admin" }, async ({ params }) => {
   }
 
   const supabase = await createRouteHandlerClient();
+  const lookup = await lookupGameSyncTarget(supabase, slug);
 
-  const { data: game, error: fetchError } = await supabase
-    .from("games")
-    .select("id, igdb_id")
-    .eq("slug", slug)
-    .single();
-
-  if (fetchError || !game) {
-    if (fetchError?.code === "PGRST116") {
-      throw notFound("Game not found");
-    }
-    logger.error("Error fetching game for sync", { error: fetchError });
+  if (lookup.status === "not_found") throw notFound("Game not found");
+  if (lookup.status === "error") {
+    logger.error("Error fetching game for sync", { error: lookup.error });
     return NextResponse.json({ error: "Failed to fetch game" }, { status: 500 });
   }
 
+  const game = lookup.game;
   if (!game.igdb_id) {
     throw validationError(undefined, "Game has no IGDB ID and cannot be synchronized");
   }
 
-  // Fire-and-forget: sync all fields (metascore fetched from Metacritic via igdb-sync)
-  syncAllGameFields(supabase as never, game.id, game.igdb_id, "respect-overrides")
-    .then((result) => {
-      if (result.success) {
-        logger.info(`Background sync completed for game ${slug}`, {
-          syncedFields: result.syncedFields,
-        });
-      } else {
-        logger.error(`Background sync failed for game ${slug}`, { error: result.error });
-      }
-    })
-    .catch((error) => {
-      logger.error(`Background sync error for game ${slug}`, { error });
-    });
+  startGameSync(supabase, slug, game.id, game.igdb_id);
 
   return NextResponse.json(
     {

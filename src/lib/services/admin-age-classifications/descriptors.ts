@@ -1,0 +1,269 @@
+/** Admin CRUD of content descriptors (`/api/admin/age-classifications/[id]/descriptors`). */
+
+import "server-only";
+
+import { logger } from "@/lib/logger";
+import type { DescriptorFormData } from "@/lib/validations/admin-descriptor-form";
+
+import { type AgeClassificationClient as Client, type Failed, failed } from "./result";
+
+const DESCRIPTOR_WITH_TRANSLATIONS =
+  "id, rating_system_id, code, icon_url, content_descriptor_translations(content_descriptor_id, language_code, name, description)";
+
+interface TranslationRow {
+  content_descriptor_id: string;
+  language_code: string;
+  name: string;
+  description: string | null;
+}
+
+interface DescriptorRow {
+  id: string;
+  rating_system_id: string | null;
+  code: string;
+  icon_url: string | null;
+  content_descriptor_translations: TranslationRow[];
+}
+
+type DescriptorTranslations = DescriptorFormData["translations"];
+
+const mapTranslations = (
+  translations: Array<{ language_code: string; name: string; description?: string | null }>
+) =>
+  translations.map((t) => ({
+    language_code: t.language_code,
+    name: t.name,
+    description: t.description || "",
+  }));
+
+const translationRows = (descriptorId: string, translations: DescriptorTranslations) =>
+  translations.map((t) => ({
+    content_descriptor_id: descriptorId,
+    language_code: t.language_code,
+    name: t.name,
+    description: t.description || null,
+  }));
+
+function toAdminDescriptor(row: DescriptorRow, gameCount: number) {
+  return {
+    id: row.id,
+    rating_system_id: row.rating_system_id,
+    code: row.code,
+    icon_url: row.icon_url,
+    translations: mapTranslations(row.content_descriptor_translations || []),
+    gameCount,
+  };
+}
+
+export type AdminDescriptor = ReturnType<typeof toAdminDescriptor>;
+
+async function countGamesByDescriptor(supabase: Client, descriptorIds: string[]) {
+  const counts: Record<string, number> = {};
+  if (descriptorIds.length === 0) return counts;
+  const { data } = await supabase
+    .from("game_rating_descriptors")
+    .select("content_descriptor_id")
+    .in("content_descriptor_id", descriptorIds);
+  for (const row of data || []) {
+    counts[row.content_descriptor_id] = (counts[row.content_descriptor_id] || 0) + 1;
+  }
+  return counts;
+}
+
+export async function countDescriptorGames(supabase: Client, descriptorId: string) {
+  const { count } = await supabase
+    .from("game_rating_descriptors")
+    .select("id", { count: "exact", head: true })
+    .eq("content_descriptor_id", descriptorId);
+  return count || 0;
+}
+
+function matchesSearch(descriptor: DescriptorRow, term: string) {
+  if (descriptor.code.toLowerCase().includes(term)) return true;
+  return descriptor.content_descriptor_translations.some((t) =>
+    t.name.toLowerCase().includes(term)
+  );
+}
+
+export async function listAdminDescriptors(
+  supabase: Client,
+  systemId: string,
+  search: string
+): Promise<{ status: "ok"; descriptors: AdminDescriptor[] } | Failed> {
+  const { data, error } = await supabase
+    .from("content_descriptors")
+    .select(DESCRIPTOR_WITH_TRANSLATIONS)
+    .eq("rating_system_id", systemId);
+  if (error) {
+    logger.error("Error fetching descriptors", { error });
+    return failed("Failed to fetch descriptors");
+  }
+
+  const rows = (data || []) as unknown as DescriptorRow[];
+  const term = search.trim().toLowerCase();
+  const filtered = term ? rows.filter((d) => matchesSearch(d, term)) : rows;
+  const gameCounts = await countGamesByDescriptor(
+    supabase,
+    filtered.map((d) => d.id)
+  );
+  return {
+    status: "ok",
+    descriptors: filtered.map((d) => toAdminDescriptor(d, gameCounts[d.id] || 0)),
+  };
+}
+
+async function descriptorCodeTaken(
+  supabase: Client,
+  systemId: string,
+  code: string,
+  exceptId?: string
+) {
+  let query = supabase
+    .from("content_descriptors")
+    .select("id")
+    .eq("rating_system_id", systemId)
+    .eq("code", code);
+  if (exceptId) query = query.neq("id", exceptId);
+  const { data } = await query.maybeSingle();
+  return Boolean(data);
+}
+
+/** Creates the descriptor, then its translations; the descriptor is removed if they fail. */
+export async function createAdminDescriptor(
+  supabase: Client,
+  systemId: string,
+  form: DescriptorFormData
+): Promise<{ status: "ok"; descriptor: AdminDescriptor } | { status: "conflict" } | Failed> {
+  if (await descriptorCodeTaken(supabase, systemId, form.code)) return { status: "conflict" };
+
+  const { data: descriptor, error: createError } = await supabase
+    .from("content_descriptors")
+    .insert({ rating_system_id: systemId, code: form.code, icon_url: form.icon_url || null })
+    .select("id, rating_system_id, code, icon_url")
+    .single();
+  if (createError || !descriptor) {
+    logger.error("Error creating descriptor", { error: createError });
+    return failed("Failed to create descriptor");
+  }
+
+  const { error: translationError } = await supabase
+    .from("content_descriptor_translations")
+    .insert(translationRows(descriptor.id, form.translations));
+  if (translationError) {
+    logger.error("Error creating descriptor translations", { error: translationError });
+    await supabase.from("content_descriptors").delete().eq("id", descriptor.id);
+    return failed("Failed to create descriptor translations");
+  }
+
+  return {
+    status: "ok",
+    descriptor: {
+      id: descriptor.id,
+      rating_system_id: descriptor.rating_system_id,
+      code: descriptor.code,
+      icon_url: descriptor.icon_url,
+      translations: mapTranslations(form.translations),
+      gameCount: 0,
+    },
+  };
+}
+
+export async function getAdminDescriptor(supabase: Client, descriptorId: string) {
+  const { data, error } = await supabase
+    .from("content_descriptors")
+    .select(DESCRIPTOR_WITH_TRANSLATIONS)
+    .eq("id", descriptorId)
+    .single();
+  if (error || !data) return null;
+  const gameCount = await countDescriptorGames(supabase, descriptorId);
+  return toAdminDescriptor(data as unknown as DescriptorRow, gameCount);
+}
+
+async function findDescriptor(supabase: Client, descriptorId: string) {
+  const { data, error } = await supabase
+    .from("content_descriptors")
+    .select("id, rating_system_id")
+    .eq("id", descriptorId)
+    .single();
+  return error || !data ? null : data;
+}
+
+export async function descriptorExists(supabase: Client, descriptorId: string) {
+  return (await findDescriptor(supabase, descriptorId)) !== null;
+}
+
+async function deleteTranslations(supabase: Client, descriptorId: string) {
+  const { error } = await supabase
+    .from("content_descriptor_translations")
+    .delete()
+    .eq("content_descriptor_id", descriptorId);
+  if (error) logger.error("Error deleting descriptor translations", { error });
+  return error;
+}
+
+/** Updates the descriptor fields, then replaces its translations. */
+export async function updateAdminDescriptor(
+  supabase: Client,
+  systemId: string,
+  descriptorId: string,
+  form: DescriptorFormData
+): Promise<
+  | { status: "ok"; descriptor: AdminDescriptor }
+  | { status: "not_found" }
+  | { status: "conflict" }
+  | Failed
+> {
+  const existing = await findDescriptor(supabase, descriptorId);
+  if (!existing) return { status: "not_found" };
+  if (await descriptorCodeTaken(supabase, systemId, form.code, descriptorId)) {
+    return { status: "conflict" };
+  }
+
+  const iconUrl = form.icon_url || null;
+  const { error: updateError } = await supabase
+    .from("content_descriptors")
+    .update({ code: form.code, icon_url: iconUrl })
+    .eq("id", descriptorId);
+  if (updateError) {
+    logger.error("Error updating descriptor", { error: updateError });
+    return failed("Failed to update descriptor");
+  }
+
+  if (await deleteTranslations(supabase, descriptorId)) {
+    return failed("Failed to update descriptor translations");
+  }
+  const { error: insertError } = await supabase
+    .from("content_descriptor_translations")
+    .insert(translationRows(descriptorId, form.translations));
+  if (insertError) {
+    logger.error("Error inserting descriptor translations", { error: insertError });
+    return failed("Failed to update descriptor translations");
+  }
+
+  const gameCount = await countDescriptorGames(supabase, descriptorId);
+  return {
+    status: "ok",
+    descriptor: {
+      id: descriptorId,
+      rating_system_id: existing.rating_system_id,
+      code: form.code,
+      icon_url: iconUrl,
+      translations: mapTranslations(form.translations),
+      gameCount,
+    },
+  };
+}
+
+/** Deletes the translations first, then the descriptor. */
+export async function deleteAdminDescriptor(
+  supabase: Client,
+  descriptorId: string
+): Promise<Failed | null> {
+  if (await deleteTranslations(supabase, descriptorId)) {
+    return failed("Failed to delete descriptor translations");
+  }
+  const { error } = await supabase.from("content_descriptors").delete().eq("id", descriptorId);
+  if (!error) return null;
+  logger.error("Error deleting descriptor", { error });
+  return failed("Failed to delete descriptor");
+}

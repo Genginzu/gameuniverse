@@ -1,33 +1,27 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const PLAYER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 const VISITOR_ID = "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb";
 
-const { mockGetUser, mockValidatePlayerId, mockPlayerExists, mockFetchYearInReview } = vi.hoisted(
-  () => ({
-    mockGetUser: vi.fn(() => Promise.resolve({ data: { user: null }, error: null })),
-    mockValidatePlayerId: vi.fn(() => true),
-    mockPlayerExists: vi.fn(() => Promise.resolve(true)),
-    mockFetchYearInReview: vi.fn(() =>
-      Promise.resolve({
-        year: 2024,
-        totalPlayTime: 320.5,
-        gamesAdded: 15,
-        favoriteGenre: { name: "Action", playTime: 120.0 },
-        topGame: { id: "uuid", title: "Elden Ring", coverImage: null, playTime: 85.0 },
-        reviewCount: 5,
-        mostActiveMonth: { month: 3, gamesAdded: 5 },
-        availableYears: [2023, 2024],
-      })
-    ),
-  })
-);
+const routeEnv = useTestRouteEnvironment();
 
-const mockSupabase = { auth: { getUser: mockGetUser } };
-
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(() => Promise.resolve(mockSupabase)),
+const { mockValidatePlayerId, mockPlayerExists, mockFetchYearInReview } = vi.hoisted(() => ({
+  mockValidatePlayerId: vi.fn(() => true),
+  mockPlayerExists: vi.fn(() => Promise.resolve(true)),
+  mockFetchYearInReview: vi.fn(() =>
+    Promise.resolve({
+      year: 2024,
+      totalPlayTime: 320.5,
+      gamesAdded: 15,
+      favoriteGenre: { name: "Action", playTime: 120.0 },
+      topGame: { id: "uuid", title: "Elden Ring", coverImage: null, playTime: 85.0 },
+      reviewCount: 5,
+      mostActiveMonth: { month: 3, gamesAdded: 5 },
+      availableYears: [2023, 2024],
+    })
+  ),
 }));
 
 vi.mock("@/lib/services/playerService", () => ({
@@ -54,7 +48,6 @@ function makeParams(
 
 describe("/api/players/[id]/year/[year]", () => {
   beforeEach(() => {
-    mockGetUser.mockReset().mockResolvedValue({ data: { user: null }, error: null });
     mockValidatePlayerId.mockReset().mockReturnValue(true);
     mockPlayerExists.mockReset().mockResolvedValue(true);
     mockFetchYearInReview.mockReset().mockResolvedValue({
@@ -125,10 +118,11 @@ describe("/api/players/[id]/year/[year]", () => {
 
   // Success case
   it("should return 200 with yearReview on success", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: VISITOR_ID } }, error: null });
+    routeEnv.signIn(testUser("user", { id: VISITOR_ID }));
     const req = new NextRequest(`http://localhost/api/players/${PLAYER_ID}/year/2024`);
     const res = await GET(req, makeParams());
     expect(res.status).toBe(200);
+    expect(mockFetchYearInReview).toHaveBeenCalledWith(PLAYER_ID, 2024, "fr", VISITOR_ID);
     const body = await res.json();
     expect(body.yearReview.year).toBe(2024);
     expect(body.yearReview.totalPlayTime).toBe(320.5);

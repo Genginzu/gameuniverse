@@ -1,3 +1,4 @@
+import "server-only";
 import { createServerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { FeedEvent, FeedEventType, FeedResponse } from "@/types/feed";

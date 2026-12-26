@@ -1,3 +1,4 @@
+import "server-only";
 import {
   createServerClient as createSupabaseServerClient,
   type CookieOptions,

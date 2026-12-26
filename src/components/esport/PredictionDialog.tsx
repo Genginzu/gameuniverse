@@ -12,6 +12,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { AppImage } from "@/components/ui/app-image";
 import { useWallet } from "@/hooks/useWallet";
 
 interface Opponent {
@@ -208,9 +209,11 @@ export function PredictionDialog({
                   }`}
                 >
                   {opp.imageUrl ? (
-                    <img
+                    <AppImage
                       src={opp.imageUrl}
                       alt={opp.name}
+                      width={40}
+                      height={40}
                       className="size-10 rounded-full object-cover"
                     />
                   ) : (

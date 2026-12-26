@@ -2,12 +2,10 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
-const mockGetUser = vi.fn(() => Promise.resolve({ data: { user: null }, error: null }));
 const mockFrom = vi.fn(() => ({}));
 const mockRpc = vi.fn(() => Promise.resolve({ error: null }));
 
 const mockSupabase = {
-  auth: { getUser: mockGetUser },
   from: mockFrom,
   rpc: mockRpc,
 };
@@ -22,7 +20,6 @@ import { PATCH as reorder } from "@/app/api/library/backlog/reorder/route";
 
 const authedUser = { id: "user-123", email: "test@example.com" };
 
-// GET still authenticates through auth.getUser; the reorder PATCH goes through the route environment.
 const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", authedUser) });
 
 function makeReorderRequest(body: unknown): NextRequest {
@@ -35,24 +32,21 @@ function makeReorderRequest(body: unknown): NextRequest {
 
 describe("GET /api/library/backlog", () => {
   beforeEach(() => {
-    mockGetUser.mockReset();
     mockFrom.mockReset();
     mockRpc.mockReset();
   });
 
   it("returns 401 when unauthenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: null }, error: new Error("no auth") });
+    routeEnv.signOut();
 
-    const response = await GET();
+    const response = await GET(new NextRequest("http://localhost/api/library/backlog"));
     const data = await response.json();
 
     expect(response.status).toBe(401);
-    expect(data.error).toBe("Unauthorized");
+    expect(data).toEqual({ error: "Authentication required", code: "unauthorized" });
   });
 
   it("returns transformed, sorted backlog games", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: authedUser }, error: null });
-
     const rows = [
       {
         id: "e1",
@@ -106,7 +100,7 @@ describe("GET /api/library/backlog", () => {
     const selectFn = vi.fn(() => ({ eq: eqFn }));
     mockFrom.mockReturnValue({ select: selectFn });
 
-    const response = await GET();
+    const response = await GET(new NextRequest("http://localhost/api/library/backlog"));
     const data = await response.json();
 
     expect(response.status).toBe(200);
@@ -119,8 +113,6 @@ describe("GET /api/library/backlog", () => {
   });
 
   it("returns an empty list when the migration is not applied", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: authedUser }, error: null });
-
     const notFn = vi.fn(() =>
       Promise.resolve({ data: null, error: { code: "42703", message: "no column" } })
     );
@@ -128,7 +120,7 @@ describe("GET /api/library/backlog", () => {
     const selectFn = vi.fn(() => ({ eq: eqFn }));
     mockFrom.mockReturnValue({ select: selectFn });
 
-    const response = await GET();
+    const response = await GET(new NextRequest("http://localhost/api/library/backlog"));
     const data = await response.json();
 
     expect(response.status).toBe(200);

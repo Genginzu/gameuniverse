@@ -1,19 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const PLAYER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 
-const { mockFetchMyCommunities, mockGetUser } = vi.hoisted(() => ({
+const { mockFetchMyCommunities } = vi.hoisted(() => ({
   mockFetchMyCommunities: vi.fn(),
-  mockGetUser: vi.fn(),
 }));
 
 vi.mock("@/lib/services/communityServerService", () => ({
   CommunityServerService: { fetchMyCommunities: mockFetchMyCommunities },
-}));
-
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(async () => ({ auth: { getUser: mockGetUser } })),
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -22,10 +18,11 @@ vi.mock("@/lib/logger", () => ({
 
 import { GET } from "@/app/api/communities/mine/route";
 
+const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", { id: PLAYER_ID }) });
+
 describe("/api/communities/mine — GET", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetUser.mockResolvedValue({ data: { user: { id: PLAYER_ID } }, error: null });
     mockFetchMyCommunities.mockResolvedValue([
       { id: "c1", name: "Alpha Community", slug: "alpha-community" },
     ]);
@@ -42,7 +39,7 @@ describe("/api/communities/mine — GET", () => {
   });
 
   it("returns 401 when not authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+    routeEnv.signOut();
     const req = new NextRequest("http://localhost/api/communities/mine");
     const res = await GET(req);
 

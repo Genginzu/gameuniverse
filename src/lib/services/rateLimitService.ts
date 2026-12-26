@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 
@@ -92,21 +91,4 @@ export async function consumeRateLimit(
     logger.error("Unexpected rate limit error", { action, error });
     return { allowed: true };
   }
-}
-
-/**
- * Record a hit and return a 429 response when the caller is over the limit,
- * or null when the request may proceed. Routes built with `defineRoute`
- * declare `rateLimit` instead.
- */
-export async function enforceRateLimit(
-  action: RateLimitAction,
-  identity: RateLimitIdentity
-): Promise<NextResponse | null> {
-  const decision = await consumeRateLimit(action, identity);
-  if (decision.allowed) return null;
-  return NextResponse.json(
-    { error: "Too many requests", code: "rate_limited", retryAfter: decision.retryAfter },
-    { status: 429, headers: { "Retry-After": String(decision.retryAfter) } }
-  );
 }

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { fetcher } from "@/lib/swr/fetcher";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 
 interface Coach {
   id: string;
@@ -79,7 +80,13 @@ export function AdminCoachingContent() {
               <div className="flex items-center gap-3">
                 <div className="from-cta-from to-cta-to flex size-10 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white">
                   {c.avatarUrl ? (
-                    <img src={c.avatarUrl} alt="" className="size-10 rounded-full object-cover" />
+                    <AppImage
+                      src={c.avatarUrl}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="size-10 rounded-full object-cover"
+                    />
                   ) : (
                     c.username?.[0]?.toUpperCase()
                   )}

@@ -29,7 +29,7 @@ import { conflict, defineRoute, notFound } from "@/lib/api/route";
 
 export const POST = defineRoute(
   {
-    auth: "required", // "required" | "optional" | "admin"
+    auth: "required", // "required" | "optional" | "admin" | "none"
     writesContent: true, // refuse les comptes suspendus
     rateLimit: "review", // action de RATE_LIMITS
     body: reviewSchema, // query: / params: aussi
@@ -42,6 +42,11 @@ export const POST = defineRoute(
 ```
 
 ### Ordre des étapes
+
+`auth: "none"` : route publique qui ne lit jamais l'appelant. Aucune lecture de
+session (ni `cookies()`, ni appel auth Supabase), `user` vaut `null` et le rate
+limit se fait par IP. `auth: "optional"` est réservé aux routes qui lisent
+l'utilisateur s'il est connecté.
 
 1. Identité (`auth`) → 401 `unauthorized` si requise et absente.
 2. Rôle (`auth: "admin"`, `app_metadata.role` uniquement) → 403 `forbidden`.
@@ -106,8 +111,15 @@ tests continuent de le mocker (`createSupabaseQueryMock`).
     `auth/itch/callback`) et les modules déjà approfondis (`auth/psn` via
     `platform-connection`, `profile/*/sync-library` via `library-sync`).
   - Durcissements de validation suivis à part : #433 à #438.
-- ⏳ Tranche 3 : routes GET à auth optionnelle / requise, `views` et `search`
-  (limités par IP) ; puis suppression de `enforceRateLimit` et
-  `suspendedResponse`.
+- ✅ Tranche 3 : toutes les routes GET publiques ou authentifiées passent par
+  `defineRoute` (`none` pour les lectures publiques, `optional` quand la route
+  lit l'utilisateur), `views` et `search` limités par IP (`rateLimit`).
+  - Plus aucun `.from(` / `.rpc(` / `untypedTable(` dans un `route.ts` : l'accès
+    aux données vit dans `src/lib/services/` (le client Supabase est passé en
+    paramètre, la route garde sa fabrique de client).
+  - Restent hors `defineRoute`, avec leur propre contrôle : cron, internal,
+    webhooks, OAuth (`auth/*`), `profile/*/sync-library` et `profile/sync-jobs`
+    (module `library-sync`).
+- ✅ `enforceRateLimit` et `suspendedResponse` supprimés : plus aucun appelant.
 - ⏳ Tranche 4 : erreurs typées levées par les services, suppression de
   `handleApiError`.

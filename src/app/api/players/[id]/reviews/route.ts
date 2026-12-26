@@ -1,10 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { PlayerService } from "@/lib/services/playerService";
-import { PlayerReviewsServerService } from "@/lib/services/playerReviewsServerService";
-import { logger } from "@/lib/logger";
-import type { ReviewSortOption, PlayerReviewsResponse } from "@/types/playerReview";
-
-const PAGE_SIZE = 10;
+import { fetchPlayerReviewsPage } from "@/lib/services/playerReviewsPageService";
+import { defineRoute, notFound, validationError } from "@/lib/api/route";
+import type { ReviewSortOption } from "@/types/playerReview";
 
 /** Valid sort options */
 const VALID_SORT_OPTIONS: Set<string> = new Set([
@@ -46,66 +44,22 @@ function parseSort(searchParams: URLSearchParams): ReviewSortOption {
  *  - sort   (ReviewSortOption)         — sort order, default "date_desc"
  *  - locale (string, default "fr")     — language for game translations
  */
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const { id: playerId } = await params;
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
+  const { id: playerId } = params;
 
-    // 400 — Invalid UUID format
-    if (!PlayerService.validatePlayerId(playerId)) {
-      return NextResponse.json({ error: "Format d'identifiant invalide" }, { status: 400 });
-    }
-
-    // 404 — Player not found
-    const playerExists = await PlayerService.playerExists(playerId);
-    if (!playerExists) {
-      return NextResponse.json({ error: "Player not found" }, { status: 404 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const page = parsePage(searchParams);
-    const sort = parseSort(searchParams);
-    const locale = searchParams.get("locale") || "fr";
-
-    // Fetch paginated reviews
-    const { reviews, totalCount } = await PlayerReviewsServerService.fetchPlayerReviews(
-      playerId,
-      locale,
-      sort,
-      page
-    );
-
-    // Compute pagination
-    const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-    const hasNextPage = page < totalPages;
-
-    // Stats are only fetched for page 1 (they don't change between pages)
-    const stats =
-      page === 1
-        ? await PlayerReviewsServerService.fetchPlayerReviewsStats(playerId)
-        : {
-            totalCount: 0,
-            averageRating: null,
-            distribution: [
-              { range: "0-5", count: 0, percentage: 0 },
-              { range: "6-10", count: 0, percentage: 0 },
-              { range: "11-15", count: 0, percentage: 0 },
-              { range: "16-20", count: 0, percentage: 0 },
-            ],
-          };
-
-    const response: PlayerReviewsResponse = {
-      reviews,
-      stats,
-      pagination: {
-        currentPage: page,
-        totalPages,
-        hasNextPage,
-      },
-    };
-
-    return NextResponse.json(response);
-  } catch (error) {
-    logger.error("Error in player reviews API", { error });
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  if (!PlayerService.validatePlayerId(playerId)) {
+    throw validationError(undefined, "Format d'identifiant invalide");
   }
-}
+
+  const playerExists = await PlayerService.playerExists(playerId);
+  if (!playerExists) throw notFound("Player not found");
+
+  const { searchParams } = request.nextUrl;
+  const response = await fetchPlayerReviewsPage(playerId, {
+    page: parsePage(searchParams),
+    sort: parseSort(searchParams),
+    locale: searchParams.get("locale") || "fr",
+  });
+
+  return NextResponse.json(response);
+});

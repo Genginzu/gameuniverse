@@ -27,17 +27,9 @@ export const POST = defineRoute(
 ); // 429 { error, code: "rate_limited", retryAfter } + en-tête Retry-After
 ```
 
-Les routes pas encore migrées appellent directement `enforceRateLimit` :
-
-```ts
-import { enforceRateLimit } from "@/lib/services/rateLimitService";
-
-const limited = await enforceRateLimit("review", { userId: user.id });
-if (limited) return limited; // même réponse 429
-
-// Route anonyme : limite par IP (x-forwarded-for)
-const limited = await enforceRateLimit("search", { request });
-```
+Une route publique (`auth: "none"`, ex. `search`, `views`) est toujours
+décomptée par IP, même pour un appelant connecté. `games/import` garde son
+limiteur propre (`gameImportRateLimit`, contournement admin).
 
 En cas d'erreur base de données, le limiteur **laisse passer** (fail-open) et
 journalise l'erreur.

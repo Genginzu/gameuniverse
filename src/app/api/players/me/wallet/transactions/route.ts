@@ -1,18 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
 import { CoinService } from "@/lib/services/coinService";
+import { defineRoute } from "@/lib/api/route";
 import type { CoinTransactionType, CoinActivityType } from "@/types/coins";
 
-export async function GET(request: NextRequest) {
-  const supabase = await createRouteHandlerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+export const GET = defineRoute({ auth: "required" }, async ({ request, user }) => {
   const { searchParams } = request.nextUrl;
   const page = parseInt(searchParams.get("page") || "1", 10);
   const limit = Math.min(parseInt(searchParams.get("limit") || "20", 10), 100);
@@ -31,4 +22,4 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Failed to fetch transactions" }, { status: 500 });
   }
-}
+});

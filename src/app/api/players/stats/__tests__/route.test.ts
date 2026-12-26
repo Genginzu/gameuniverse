@@ -1,29 +1,23 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const PLAYER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 const VISITOR_ID = "bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb";
 
-const { mockGetUser, mockValidatePlayerId, mockPlayerExists, mockFetchEnrichedStats } = vi.hoisted(
-  () => ({
-    mockGetUser: vi.fn(() => Promise.resolve({ data: { user: null }, error: null })),
-    mockValidatePlayerId: vi.fn(() => true),
-    mockPlayerExists: vi.fn(() => Promise.resolve(true)),
-    mockFetchEnrichedStats: vi.fn(() =>
-      Promise.resolve({
-        totalPlayTime: 100.5,
-        favoriteGenre: { name: "RPG", playTime: 45.2 },
-        reviewCount: 5,
-        averageReviewRating: 14.0,
-      })
-    ),
-  })
-);
+const routeEnv = useTestRouteEnvironment();
 
-const mockSupabase = { auth: { getUser: mockGetUser } };
-
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(() => Promise.resolve(mockSupabase)),
+const { mockValidatePlayerId, mockPlayerExists, mockFetchEnrichedStats } = vi.hoisted(() => ({
+  mockValidatePlayerId: vi.fn(() => true),
+  mockPlayerExists: vi.fn(() => Promise.resolve(true)),
+  mockFetchEnrichedStats: vi.fn(() =>
+    Promise.resolve({
+      totalPlayTime: 100.5,
+      favoriteGenre: { name: "RPG", playTime: 45.2 },
+      reviewCount: 5,
+      averageReviewRating: 14.0,
+    })
+  ),
 }));
 
 vi.mock("@/lib/services/playerService", () => ({
@@ -47,7 +41,6 @@ function makeParams(id = PLAYER_ID): { params: Promise<{ id: string }> } {
 
 describe("/api/players/[id]/stats", () => {
   beforeEach(() => {
-    mockGetUser.mockReset().mockResolvedValue({ data: { user: null }, error: null });
     mockValidatePlayerId.mockReset().mockReturnValue(true);
     mockPlayerExists.mockReset().mockResolvedValue(true);
     mockFetchEnrichedStats.mockReset().mockResolvedValue({
@@ -90,10 +83,11 @@ describe("/api/players/[id]/stats", () => {
 
   // Success case
   it("should return 200 with stats on success", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: VISITOR_ID } }, error: null });
+    routeEnv.signIn(testUser("user", { id: VISITOR_ID }));
     const req = new NextRequest(`http://localhost/api/players/${PLAYER_ID}/stats`);
     const res = await GET(req, makeParams());
     expect(res.status).toBe(200);
+    expect(mockFetchEnrichedStats).toHaveBeenCalledWith(PLAYER_ID, "fr", VISITOR_ID);
     const body = await res.json();
     expect(body.stats).toEqual({
       totalPlayTime: 100.5,

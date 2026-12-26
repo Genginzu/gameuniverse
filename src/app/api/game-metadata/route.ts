@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
+import { defineRoute } from "@/lib/api/route";
 import { parseArrayParam } from "@/lib/api-utils";
 import { logger } from "@/lib/logger";
 import { fetchMetadataFilterOptions } from "@/lib/services/gameMetadataFilters";
@@ -10,7 +11,7 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
  * listing metadata filters (themes, modes, perspectives) and names of the
  * requested engine / franchise slugs. Public catalogue data.
  */
-export async function GET(request: NextRequest) {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   try {
     const { searchParams } = new URL(request.url);
     const supabase = await createRouteHandlerClient();
@@ -25,4 +26,4 @@ export async function GET(request: NextRequest) {
     logger.error("Error in game metadata filters API", { error });
     return NextResponse.json({ error: "Failed to fetch game metadata" }, { status: 500 });
   }
-}
+});

@@ -1,6 +1,20 @@
 import type { User } from "@supabase/supabase-js";
 import type { UserRole } from "@/types/admin-auth";
 
+const ROLE_PERMISSIONS: Record<
+  UserRole,
+  { canCreate: boolean; canRead: boolean; canUpdate: boolean; canDelete: boolean }
+> = {
+  admin: { canCreate: true, canRead: true, canUpdate: true, canDelete: true },
+  contributor: { canCreate: true, canRead: true, canUpdate: true, canDelete: false },
+  user: { canCreate: false, canRead: false, canUpdate: false, canDelete: false },
+};
+
+/** Admin back-office permissions of a role; shared by the admin layout guard and `useAdminAuth`. */
+export function getPermissionsForRole(role: UserRole) {
+  return ROLE_PERMISSIONS[role];
+}
+
 /**
  * Resolve a user's role from `app_metadata.role`.
  *

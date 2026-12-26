@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { conflict, defineRoute, notFound } from "@/lib/api/route";
+import { revalidateFranchisePages } from "@/lib/isr/revalidatePages";
 import {
   deleteAdminFranchise,
   getAdminFranchise,
@@ -22,9 +23,11 @@ export const PUT = defineRoute(
   { auth: "admin", body: adminFranchiseFormSchema },
   async ({ params, body }) => {
     const supabase = await createRouteHandlerClient();
-    if (!(await getAdminFranchise(supabase, params.id))) throw notFound("Franchise not found");
+    const existing = await getAdminFranchise(supabase, params.id);
+    if (!existing) throw notFound("Franchise not found");
     const franchise = await saveAdminFranchise(supabase, body, params.id);
     if (!franchise) throw conflict("A franchise with this slug already exists");
+    revalidateFranchisePages([existing.slug, franchise.slug]);
     return NextResponse.json({ franchise });
   }
 );
@@ -32,7 +35,9 @@ export const PUT = defineRoute(
 /** DELETE /api/admin/franchises/[id] — game links and descriptions cascade. */
 export const DELETE = defineRoute({ auth: "admin" }, async ({ params }) => {
   const supabase = await createRouteHandlerClient();
-  if (!(await getAdminFranchise(supabase, params.id))) throw notFound("Franchise not found");
+  const existing = await getAdminFranchise(supabase, params.id);
+  if (!existing) throw notFound("Franchise not found");
   await deleteAdminFranchise(supabase, params.id);
+  revalidateFranchisePages([existing.slug]);
   return NextResponse.json({ success: true });
 });

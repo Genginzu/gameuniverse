@@ -1,3 +1,4 @@
+import "server-only";
 /**
  * Supabase admin client using service role key.
  * Used for server-side operations that don't have user context

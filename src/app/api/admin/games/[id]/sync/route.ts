@@ -3,8 +3,7 @@ import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { isTrackableField } from "@/lib/services/igdb-fields/registry";
-import { syncGameField, syncAllGameFields } from "@/lib/services/igdb-sync";
-import { fetchMetacriticScore } from "@/lib/services/metacriticService";
+import { syncAdminGame } from "@/lib/services/admin-games/syncAdminGame";
 import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 
 const syncGameSchema = z.object({
@@ -31,79 +30,30 @@ export const POST = defineRoute(
     }
 
     const { field } = body;
-
-    // Validate field name if provided
     const requestedField = isTrackableField(field) ? field : null;
     if (field && !requestedField) {
       throw validationError(undefined, `Invalid field: ${field}`);
     }
 
     const supabase = await createRouteHandlerClient();
+    const outcome = await syncAdminGame(supabase, gameId, requestedField);
 
-    // Fetch game to check igdb_id
-    const { data: game, error: fetchError } = await supabase
-      .from("games")
-      .select("id, igdb_id")
-      .eq("id", gameId)
-      .single();
-
-    if (fetchError || !game) {
-      throw notFound("Game not found");
-    }
-
-    if (!game.igdb_id) {
+    if (outcome.status === "not_found") throw notFound("Game not found");
+    if (outcome.status === "not_linked") {
       throw validationError(undefined, "Ce jeu n'est pas lié à IGDB");
     }
-
-    // Sync single field or all fields (forced — no override protection)
-    let result;
-    if (field === "metascore") {
-      // Use Metacritic for metascore instead of IGDB
-      const { data: gameData } = await supabase
-        .from("games")
-        .select("slug")
-        .eq("id", gameId)
-        .single();
-
-      const slug = gameData?.slug;
-      if (slug) {
-        const score = await fetchMetacriticScore(slug);
-        if (score !== null) {
-          await supabase.from("games").update({ metascore: score }).eq("id", gameId);
-          result = { success: true, syncedFields: ["metascore"] };
-        } else {
-          // Fallback to IGDB if Metacritic has no score
-          result = await syncGameField(supabase as never, gameId, game.igdb_id, "metascore");
-        }
-      } else {
-        result = await syncGameField(supabase as never, gameId, game.igdb_id, "metascore");
-      }
-    } else {
-      result = requestedField
-        ? await syncGameField(supabase as never, gameId, game.igdb_id, requestedField)
-        : await syncAllGameFields(supabase as never, gameId, game.igdb_id);
+    if (outcome.status === "failed") {
+      return NextResponse.json({ error: outcome.error }, { status: 502 });
     }
 
-    if (!result.success) {
-      // IGDB fetch failure → 502
-      return NextResponse.json({ error: result.error }, { status: 502 });
-    }
-
-    // Fetch updated game data to return
-    const { data: updatedGame, error: updatedError } = await supabase
-      .from("games")
-      .select("id, slug, igdb_id, last_synced_at, updated_at")
-      .eq("id", gameId)
-      .single();
-
-    if (updatedGame?.slug) {
-      revalidateGamePages([updatedGame.slug]);
+    if (outcome.updatedSlug) {
+      revalidateGamePages([outcome.updatedSlug]);
     }
 
     return NextResponse.json({
       success: true,
-      syncedFields: result.syncedFields,
-      game: updatedError ? null : updatedGame,
+      syncedFields: outcome.syncedFields,
+      game: outcome.game,
     });
   }
 );

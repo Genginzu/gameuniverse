@@ -2,6 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 import type { BulkGame, GameSyncStatus } from "@/hooks/useBulkImport";
 
 const STATUS_CONFIG: Record<GameSyncStatus, { icon: string; className: string }> = {
@@ -40,9 +41,11 @@ export function BulkImportGameRow({
         </div>
       ) : (
         <div className="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
-          <img
+          <AppImage
             src={game.coverImage || "/assets/no-cover.png"}
             alt={game.title}
+            width={40}
+            height={56}
             className="size-full object-cover"
           />
         </div>

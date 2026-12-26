@@ -1,22 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getTeamDetail } from "@/lib/services/esportTeamService";
+import { NextResponse } from "next/server";
+
+import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
+import { getTeamDetail } from "@/lib/services/esportTeamService";
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
+  const teamId = parseInt(params.id, 10);
+  if (isNaN(teamId)) throw validationError(undefined, "Invalid team ID");
+
+  let team: Awaited<ReturnType<typeof getTeamDetail>>;
   try {
-    const { id } = await params;
-    const teamId = parseInt(id, 10);
-    if (isNaN(teamId)) {
-      return NextResponse.json({ error: "Invalid team ID" }, { status: 400 });
-    }
-
-    const team = await getTeamDetail(teamId);
-    if (!team) {
-      return NextResponse.json({ error: "Team not found" }, { status: 404 });
-    }
-    return NextResponse.json({ team });
+    team = await getTeamDetail(teamId);
   } catch (error) {
     logger.error("Error in esport team detail API", { error });
     return NextResponse.json({ error: "Failed to fetch team" }, { status: 500 });
   }
-}
+  if (!team) throw notFound("Team not found");
+  return NextResponse.json({ team });
+});

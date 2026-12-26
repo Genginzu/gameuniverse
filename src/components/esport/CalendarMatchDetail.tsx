@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { AppImage } from "@/components/ui/app-image";
 import { useAuth } from "@/hooks/useAuth";
 
 interface MatchTeam {
@@ -225,7 +226,13 @@ function TeamDisplay({ team, score }: { team: MatchTeam | null; score: number | 
   return (
     <div className="flex flex-col items-center gap-2">
       {team.image_url ? (
-        <img src={team.image_url} alt="" className="size-10 rounded-lg object-contain" />
+        <AppImage
+          src={team.image_url}
+          alt=""
+          width={40}
+          height={40}
+          className="size-10 rounded-lg object-contain"
+        />
       ) : (
         <div className="flex size-10 items-center justify-center rounded-lg bg-white/10">
           <Icon icon="mdi:account-group" className="text-editorial-muted size-5" />

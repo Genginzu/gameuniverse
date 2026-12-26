@@ -294,7 +294,6 @@ Squelettes disponibles pour toutes les sections majeures :
 | `GameGridSkeleton`     | Grille de cartes           |
 | `FiltersSkeleton`      | Section de filtres         |
 | `SearchSkeleton`       | Page de recherche complète |
-| `GameDetailsSkeleton`  | Page de détails d'un jeu   |
 | `MediaGallerySkeleton` | Galerie de médias          |
 | `LibrarySkeleton`      | Bibliothèque utilisateur   |
 | `DashboardSkeleton`    | Dashboard                  |
@@ -305,8 +304,22 @@ Squelettes disponibles pour toutes les sections majeures :
   pendant pagination/filtrage, transitions fluides entre états
 - `UserLibraryContent` — `LibrarySkeleton` pendant chargement, gestion gracieuse
   des états vides, affichage d'erreur avec retry
-- `GameDetailsContent` — SSR avec loading states, lazy loading images avec
-  placeholders, chargement progressif du contenu
+- `GameDetailsContent` — rendu serveur complet (pas de squelette, voir
+  ci-dessous), lazy loading images avec placeholders
+
+## 404 et streaming
+
+Un `loading.tsx` ou un `<Suspense>` au-dessus d'une page démarre le streaming :
+le statut 200 part avant que `notFound()` ne s'exécute.
+
+- ✅ Les pages détail (`games/[slug]`, `characters/[slug]`, `players/[id]`,
+  `franchises/[slug]`) lisent leur entité sans `loading.tsx` ni `<Suspense>`
+  au-dessus, pour répondre un vrai 404.
+- ✅ Les squelettes des listings vivent dans un route group `(listing)/`
+  (`games/(listing)/loading.tsx`…), qui n'enveloppe pas le segment détail voisin.
+- ✅ Un `try/catch` autour d'une lecture qui peut appeler `notFound()` ou
+  `redirect()` commence son `catch` par `unstable_rethrow(error)`.
+- ❌ Pas de `loading.tsx` à la racine de `[locale]/`.
 
 ## Bonnes pratiques (récapitulatif)
 

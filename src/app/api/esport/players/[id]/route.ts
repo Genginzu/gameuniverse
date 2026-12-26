@@ -1,22 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getPlayerDetail } from "@/lib/services/esportPlayerService";
+import { NextResponse } from "next/server";
+
+import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
+import { getPlayerDetail } from "@/lib/services/esportPlayerService";
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
+  const playerId = parseInt(params.id, 10);
+  if (isNaN(playerId)) throw validationError(undefined, "Invalid player ID");
+
+  let player: Awaited<ReturnType<typeof getPlayerDetail>>;
   try {
-    const { id } = await params;
-    const playerId = parseInt(id, 10);
-    if (isNaN(playerId)) {
-      return NextResponse.json({ error: "Invalid player ID" }, { status: 400 });
-    }
-
-    const player = await getPlayerDetail(playerId);
-    if (!player) {
-      return NextResponse.json({ error: "Player not found" }, { status: 404 });
-    }
-    return NextResponse.json({ player });
+    player = await getPlayerDetail(playerId);
   } catch (error) {
     logger.error("Error in esport player detail API", { error });
     return NextResponse.json({ error: "Failed to fetch player" }, { status: 500 });
   }
-}
+  if (!player) throw notFound("Player not found");
+  return NextResponse.json({ player });
+});

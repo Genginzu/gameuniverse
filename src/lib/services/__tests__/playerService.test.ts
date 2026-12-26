@@ -7,6 +7,12 @@ vi.mock("@/lib/internal-api/callInternalApi", () => ({
   callInternalApi: (path: string) => mockApi(path),
 }));
 
+const mockDetails = vi.fn();
+vi.mock("@/lib/services/playerService.queries", () => ({
+  fetchPlayersFromDB: vi.fn(),
+  fetchPlayerDetailsFromDB: (id: string, locale: string) => mockDetails(id, locale),
+}));
+
 function apiResult(body: unknown, status = 200) {
   return { status, ok: status >= 200 && status < 300, body };
 }
@@ -65,6 +71,7 @@ describe("PlayerService", () => {
 
   beforeEach(() => {
     mockApi.mockReset();
+    mockDetails.mockReset();
     originalFetch = globalThis.fetch;
     consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -222,7 +229,7 @@ describe("PlayerService", () => {
 
   describe("playerExists", () => {
     it("should return true when player exists", async () => {
-      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
+      mockDetails.mockResolvedValue(mockPlayerDetails);
 
       const result = await PlayerService.playerExists("player-uuid-1234");
 
@@ -230,7 +237,7 @@ describe("PlayerService", () => {
     });
 
     it("should return false when player does not exist", async () => {
-      mockApi.mockResolvedValue(apiResult({ error: "error" }, 404));
+      mockDetails.mockResolvedValue(null);
 
       const result = await PlayerService.playerExists("non-existent");
 
@@ -238,7 +245,7 @@ describe("PlayerService", () => {
     });
 
     it("should return false on error", async () => {
-      mockApi.mockRejectedValue(new Error("Network error"));
+      mockDetails.mockRejectedValue(new Error("Network error"));
 
       const result = await PlayerService.playerExists("player-uuid-1234");
 
@@ -248,7 +255,7 @@ describe("PlayerService", () => {
 
   describe("generatePlayerMetadata", () => {
     it("should generate metadata for existing player", async () => {
-      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
+      mockDetails.mockResolvedValue(mockPlayerDetails);
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "en");
 
@@ -258,7 +265,7 @@ describe("PlayerService", () => {
     });
 
     it("should generate French metadata when locale is fr", async () => {
-      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
+      mockDetails.mockResolvedValue(mockPlayerDetails);
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "fr");
 
@@ -268,7 +275,7 @@ describe("PlayerService", () => {
 
     it("should use default name for player without fullName", async () => {
       const playerWithoutName = { ...mockPlayerDetails, fullName: null };
-      mockApi.mockResolvedValue(apiResult({ player: playerWithoutName }));
+      mockDetails.mockResolvedValue(playerWithoutName);
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "en");
 
@@ -277,7 +284,7 @@ describe("PlayerService", () => {
 
     it("should use French default name when locale is fr", async () => {
       const playerWithoutName = { ...mockPlayerDetails, fullName: null };
-      mockApi.mockResolvedValue(apiResult({ player: playerWithoutName }));
+      mockDetails.mockResolvedValue(playerWithoutName);
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "fr");
 
@@ -285,7 +292,7 @@ describe("PlayerService", () => {
     });
 
     it("should include avatar in openGraph images", async () => {
-      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
+      mockDetails.mockResolvedValue(mockPlayerDetails);
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "en");
 
@@ -293,7 +300,7 @@ describe("PlayerService", () => {
     });
 
     it("should return not found metadata when player does not exist", async () => {
-      mockApi.mockResolvedValue(apiResult({ error: "error" }, 404));
+      mockDetails.mockResolvedValue(null);
 
       const result = await PlayerService.generatePlayerMetadata("non-existent", "en");
 
@@ -301,7 +308,7 @@ describe("PlayerService", () => {
     });
 
     it("should return error metadata on fetch error", async () => {
-      mockApi.mockRejectedValue(new Error("Network error"));
+      mockDetails.mockRejectedValue(new Error("Network error"));
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "en");
 

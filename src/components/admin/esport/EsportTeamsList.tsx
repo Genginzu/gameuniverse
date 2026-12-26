@@ -8,6 +8,7 @@ import { AdminTableSkeleton } from "@/components/admin/shared/AdminTableSkeleton
 import { Pagination } from "@/components/shared/Pagination";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
+import { AppImage } from "@/components/ui/app-image";
 
 export function EsportTeamsList() {
   const t = useTranslations("admin.esport");
@@ -53,7 +54,13 @@ export function EsportTeamsList() {
               <div key={team.id} className="glass-card flex items-center gap-3 rounded-2xl p-3">
                 <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
                   {team.image_url ? (
-                    <img src={team.image_url} alt={team.name} className="size-full object-cover" />
+                    <AppImage
+                      src={team.image_url}
+                      alt={team.name}
+                      width={40}
+                      height={40}
+                      className="size-full object-cover"
+                    />
                   ) : (
                     <div className="flex size-full items-center justify-center">
                       <Icon icon="mdi:account-group" className="size-4 text-gray-400" />
@@ -110,7 +117,13 @@ export function EsportTeamsList() {
                     <td className="px-4 py-3">
                       <div className="size-8 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
                         {team.image_url ? (
-                          <img src={team.image_url} alt="" className="size-full object-cover" />
+                          <AppImage
+                            src={team.image_url}
+                            alt=""
+                            width={32}
+                            height={32}
+                            className="size-full object-cover"
+                          />
                         ) : (
                           <div className="flex size-full items-center justify-center">
                             <Icon icon="mdi:account-group" className="size-3 text-gray-400" />

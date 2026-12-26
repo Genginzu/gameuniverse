@@ -3,9 +3,7 @@ import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { defineRoute, notFound } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnySupabase = any;
+import { deleteCoachGame, updateCoachGame } from "@/lib/services/coaching/coachGameService";
 
 const coachGameUpdateSchema = z.looseObject({
   rankLevel: z.unknown().optional(),
@@ -20,28 +18,14 @@ export const PATCH = defineRoute(
     const supabase = await createRouteHandlerClient();
     const { gameId } = params;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const updates: Record<string, any> = {};
-    if (body.rankLevel !== undefined) updates.rank_level = body.rankLevel;
-    if (body.hoursExperience !== undefined) updates.hours_experience = body.hoursExperience;
-    if (body.specialties !== undefined) updates.specialties = body.specialties;
-    if (body.isActive !== undefined) updates.is_active = body.isActive;
-
-    const { data: row, error } = await (supabase as AnySupabase)
-      .from("coach_games")
-      .update(updates)
-      .eq("id", gameId)
-      .select("*")
-      .maybeSingle();
-
-    if (error) {
-      logger.error("Error updating coach game", { error, gameId });
+    const result = await updateCoachGame(supabase, gameId, body);
+    if (!result.ok) {
+      logger.error("Error updating coach game", { error: result.error, gameId });
       return NextResponse.json({ error: "Internal server error" }, { status: 500 });
     }
-    // RLS only lets the owning coach update the row: no row = not found / not yours.
-    if (!row) throw notFound("Not found");
+    if (!result.value) throw notFound("Not found");
 
-    return NextResponse.json({ game: row });
+    return NextResponse.json({ game: result.value });
   }
 );
 
@@ -49,17 +33,12 @@ export const DELETE = defineRoute({ auth: "required" }, async ({ params }) => {
   const supabase = await createRouteHandlerClient();
   const { gameId } = params;
 
-  const { data: deleted, error } = await (supabase as AnySupabase)
-    .from("coach_games")
-    .delete()
-    .eq("id", gameId)
-    .select("id");
-
-  if (error) {
-    logger.error("Error deleting coach game", { error, gameId });
+  const result = await deleteCoachGame(supabase, gameId);
+  if (!result.ok) {
+    logger.error("Error deleting coach game", { error: result.error, gameId });
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-  if (!deleted || deleted.length === 0) throw notFound("Not found");
+  if (!result.value) throw notFound("Not found");
 
   return NextResponse.json({ success: true });
 });

@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 
 import { KickerLabel } from "@/components/shared/KickerLabel";
+import { AppImage } from "@/components/ui/app-image";
 import { useHomeHero } from "@/hooks/useHomeHero";
 import { HomeLevelProgress } from "./HomeLevelProgress";
 import { HomeShortcuts } from "./HomeShortcuts";
@@ -59,9 +60,11 @@ export function HomeHero({ user }: HomeHeroProps) {
 function Avatar({ url, name }: { url: string | null; name: string }) {
   if (url) {
     return (
-      <img
+      <AppImage
         src={url}
         alt={name}
+        width={80}
+        height={80}
         className="border-editorial-line size-14 shrink-0 rounded-lg border object-cover sm:size-20"
       />
     );

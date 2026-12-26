@@ -5,15 +5,13 @@ import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environm
 const routeEnv = useTestRouteEnvironment();
 
 // vi.hoisted ensures mock fns are available when vi.mock factories run
-const { mockGetUser, mockFrom, mockAddFavorite, mockRemoveFavorite } = vi.hoisted(() => ({
-  mockGetUser: vi.fn(() => Promise.resolve({ data: { user: null }, error: null })),
+const { mockFrom, mockAddFavorite, mockRemoveFavorite } = vi.hoisted(() => ({
   mockFrom: vi.fn(() => ({})),
   mockAddFavorite: vi.fn(() => Promise.resolve()),
   mockRemoveFavorite: vi.fn(() => Promise.resolve()),
 }));
 
 const mockSupabase = {
-  auth: { getUser: mockGetUser },
   from: mockFrom,
 };
 
@@ -53,20 +51,16 @@ function mockCharacterNotFound() {
   return chain;
 }
 
-// GET still authenticates through auth.getUser; POST and DELETE go through the route environment.
 function mockAuthenticatedUser(id = "user-123") {
   routeEnv.signIn(testUser("user", { id }));
-  mockGetUser.mockResolvedValue({ data: { user: { id } }, error: null });
 }
 
 function mockUnauthenticated() {
   routeEnv.signOut();
-  mockGetUser.mockResolvedValue({ data: { user: null }, error: new Error("Not authenticated") });
 }
 
 describe("/api/characters/[slug]/favorite", () => {
   beforeEach(() => {
-    mockGetUser.mockReset();
     mockFrom.mockReset();
     mockAddFavorite.mockReset();
     mockRemoveFavorite.mockReset();
@@ -202,7 +196,7 @@ describe("/api/characters/[slug]/favorite", () => {
       const req = new NextRequest("http://localhost/api/characters/mario/favorite");
       const res = await GET(req, PARAMS);
       expect(res.status).toBe(401);
-      expect((await res.json()).error).toBe("Unauthorized");
+      expect(await res.json()).toEqual({ error: "Authentication required", code: "unauthorized" });
     });
 
     it("should return 404 when character not found", async () => {

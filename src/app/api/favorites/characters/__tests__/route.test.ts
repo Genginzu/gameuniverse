@@ -1,17 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 // vi.hoisted ensures mock fns are available when vi.mock factories run
-const { mockGetUser, mockGetUserFavorites } = vi.hoisted(() => ({
-  mockGetUser: vi.fn(() => Promise.resolve({ data: { user: null }, error: null })),
+const { mockGetUserFavorites } = vi.hoisted(() => ({
   mockGetUserFavorites: vi.fn(() => Promise.resolve([])),
-}));
-
-const mockSupabase = { auth: { getUser: mockGetUser } };
-
-vi.mock("@/lib/supabase-server", () => ({
-  createServerClient: vi.fn(() => Promise.resolve(mockSupabase)),
-  createRouteHandlerClient: vi.fn(() => Promise.resolve(mockSupabase)),
 }));
 
 vi.mock("@/lib/services/characterFavoriteService", () => ({
@@ -20,14 +13,16 @@ vi.mock("@/lib/services/characterFavoriteService", () => ({
   },
 }));
 
+vi.mock("@/lib/logger", () => ({
+  logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+}));
+
 import { GET } from "@/app/api/favorites/characters/route";
 
-function mockAuthenticatedUser(id = "user-123") {
-  mockGetUser.mockResolvedValue({ data: { user: { id } }, error: null });
-}
+const routeEnv = useTestRouteEnvironment();
 
-function mockUnauthenticated() {
-  mockGetUser.mockResolvedValue({ data: { user: null }, error: new Error("Not authenticated") });
+function mockAuthenticatedUser(id = "user-123") {
+  routeEnv.signIn(testUser("user", { id }));
 }
 
 const SAMPLE_FAVORITES = [
@@ -55,17 +50,18 @@ const SAMPLE_FAVORITES = [
 
 describe("/api/favorites/characters", () => {
   beforeEach(() => {
-    mockGetUser.mockReset();
     mockGetUserFavorites.mockReset();
   });
 
   describe("GET", () => {
     it("should return 401 when not authenticated", async () => {
-      mockUnauthenticated();
       const req = new NextRequest("http://localhost/api/favorites/characters");
       const res = await GET(req);
       expect(res.status).toBe(401);
-      expect((await res.json()).error).toBe("Unauthorized");
+      expect(await res.json()).toEqual({
+        error: "Authentication required",
+        code: "unauthorized",
+      });
     });
 
     it("should return user favorites with default locale", async () => {

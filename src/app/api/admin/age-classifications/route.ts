@@ -5,101 +5,32 @@ import {
   adminRatingSystemFormSchema,
   ratingSystemQuerySchema,
 } from "@/lib/validations/admin-rating-system-form";
-import { logger } from "@/lib/logger";
-import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import {
+  createAdminRatingSystem,
+  listAdminRatingSystems,
+} from "@/lib/services/admin-age-classifications/ratingSystems";
 
 /**
  * GET /api/admin/age-classifications - List rating systems with pagination, search, and sort
  */
 export const GET = defineRoute(
   { auth: "admin", query: ratingSystemQuerySchema },
-  async ({ query: listQuery }) => {
-    const { page, limit, search, sort_by, sort_order } = listQuery;
-
+  async ({ query }) => {
+    const { page, limit } = query;
     const supabase = await createRouteHandlerClient();
-    const offset = (page - 1) * limit;
-
-    // Build count query
-    let countQuery = supabase.from("rating_systems").select("id", { count: "exact", head: true });
-
-    if (search?.trim()) {
-      countQuery = countQuery.or(ilikeAnyFilter(["code", "name"], search));
+    const result = await listAdminRatingSystems(supabase, query);
+    if (result.status === "failed") {
+      return NextResponse.json({ error: result.message }, { status: 500 });
     }
 
-    const { count: totalCount, error: countError } = await countQuery;
-
-    if (countError) {
-      logger.error("Error counting rating systems", { error: countError });
-      return NextResponse.json({ error: "Failed to count rating systems" }, { status: 500 });
-    }
-
-    // Build data query
-    let query = supabase
-      .from("rating_systems")
-      .select("id, code, name, description, country_codes, website_url");
-
-    if (search?.trim()) {
-      query = query.or(ilikeAnyFilter(["code", "name"], search));
-    }
-
-    const { data: systems, error } = await query
-      .order(sort_by, { ascending: sort_order === "asc" })
-      .range(offset, offset + limit - 1);
-
-    if (error) {
-      logger.error("Error fetching rating systems", { error });
-      return NextResponse.json({ error: "Failed to fetch rating systems" }, { status: 500 });
-    }
-
-    // Count ratings and descriptors per system — two batch queries instead of 2×N
-    const systemIds = (systems || []).map((s) => s.id);
-    const ratingsCountById = new Map<string, number>();
-    const descriptorsCountById = new Map<string, number>();
-
-    if (systemIds.length > 0) {
-      const [{ data: ratingRows }, { data: descriptorRows }] = await Promise.all([
-        supabase.from("ratings").select("rating_system_id").in("rating_system_id", systemIds),
-        supabase
-          .from("content_descriptors")
-          .select("rating_system_id")
-          .in("rating_system_id", systemIds),
-      ]);
-
-      for (const row of ratingRows || []) {
-        if (!row.rating_system_id) continue;
-        ratingsCountById.set(
-          row.rating_system_id,
-          (ratingsCountById.get(row.rating_system_id) || 0) + 1
-        );
-      }
-      for (const row of descriptorRows || []) {
-        if (!row.rating_system_id) continue;
-        descriptorsCountById.set(
-          row.rating_system_id,
-          (descriptorsCountById.get(row.rating_system_id) || 0) + 1
-        );
-      }
-    }
-
-    const systemsWithCounts = (systems || []).map((system) => ({
-      id: system.id,
-      code: system.code,
-      name: system.name,
-      description: system.description,
-      country_codes: system.country_codes || [],
-      website_url: system.website_url,
-      ratingsCount: ratingsCountById.get(system.id) || 0,
-      descriptorsCount: descriptorsCountById.get(system.id) || 0,
-    }));
-
-    const totalPages = Math.ceil((totalCount || 0) / limit);
-
+    const { ratingSystems, totalCount } = result;
+    const totalPages = Math.ceil(totalCount / limit);
     return NextResponse.json({
-      ratingSystems: systemsWithCounts,
+      ratingSystems,
       pagination: {
         currentPage: page,
         totalPages,
-        totalCount: totalCount || 0,
+        totalCount,
         limit,
         hasNextPage: page < totalPages,
         hasPreviousPage: page > 1,
@@ -114,41 +45,14 @@ export const GET = defineRoute(
 export const POST = defineRoute(
   { auth: "admin", body: adminRatingSystemFormSchema },
   async ({ body }) => {
-    const { code, name, description, country_codes, website_url } = body;
-
     const supabase = await createRouteHandlerClient();
-
-    const { data: ratingSystem, error } = await supabase
-      .from("rating_systems")
-      .insert([
-        {
-          code,
-          name,
-          description: description || null,
-          country_codes: country_codes || [],
-          website_url: website_url || null,
-        },
-      ])
-      .select("id, code, name, description, country_codes, website_url")
-      .single();
-
-    if (error) {
-      // Unique constraint violation (code already exists)
-      if (error.code === "23505") throw conflict("A rating system with this code already exists");
-      logger.error("Error creating rating system", { error });
-      return NextResponse.json({ error: "Failed to create rating system" }, { status: 500 });
+    const result = await createAdminRatingSystem(supabase, body);
+    if (result.status === "conflict") {
+      throw conflict("A rating system with this code already exists");
     }
-
-    return NextResponse.json(
-      {
-        ratingSystem: {
-          ...ratingSystem,
-          country_codes: ratingSystem.country_codes || [],
-          ratingsCount: 0,
-          descriptorsCount: 0,
-        },
-      },
-      { status: 201 }
-    );
+    if (result.status === "failed") {
+      return NextResponse.json({ error: result.message }, { status: 500 });
+    }
+    return NextResponse.json({ ratingSystem: result.ratingSystem }, { status: 201 });
   }
 );

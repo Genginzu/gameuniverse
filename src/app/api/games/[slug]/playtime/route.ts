@@ -1,187 +1,38 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+
+import { defineRoute, notFound, validationError } from "@/lib/api/route";
+import { logger } from "@/lib/logger";
+import { rewardActivity } from "@/lib/services/activityRewards";
+import { savePlaytime, type PlaytimeSaveResult } from "@/lib/services/game-catalog/gamePlaytimeSave";
+import { fetchPlaytimeStats } from "@/lib/services/game-catalog/gamePlaytimeStats";
+import { resolveGameId } from "@/lib/services/game-catalog/lookupGame";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { playerPlaytimeSchema } from "@/lib/validations/player-playtime";
-import { computePlaytimeAverage } from "@/lib/services/player-playtime-utils";
-import { rewardActivity } from "@/lib/services/activityRewards";
-import type { PlayerPlaytimeEntry, PlayerPlaytimeContributor } from "@/types/game";
-import { logger } from "@/lib/logger";
-import { defineRoute, notFound, validationError } from "@/lib/api/route";
 
-/**
- * Resolve a game slug to its id. Returns the game id or null.
- */
-async function resolveGameId(
-  supabase: Awaited<ReturnType<typeof createRouteHandlerClient>>,
-  slug: string
-): Promise<string | null> {
-  const { data, error } = await supabase.from("games").select("id").eq("slug", slug).single();
-
-  if (error || !data) return null;
-  return data.id;
-}
-
-/** Parse a DB playtime value to number | null */
-function parsePlaytime(val: unknown): number | null {
-  const n = Number(val);
-  return n > 0 ? n : null;
-}
-
-/** Check if a row has at least one playtime value */
-function hasAnyPlaytime(row: {
-  play_time_hastily: unknown;
-  play_time_normally: unknown;
-  play_time_completely: unknown;
-}): boolean {
-  return (
-    Number(row.play_time_hastily) > 0 ||
-    Number(row.play_time_normally) > 0 ||
-    Number(row.play_time_completely) > 0
-  );
-}
-
-/**
- * Fetch profiles (username, avatar) for a list of user IDs.
- * Returns a Map keyed by user_id for O(1) lookup.
- */
-async function fetchProfilesMap(
-  supabase: Awaited<ReturnType<typeof createRouteHandlerClient>>,
-  userIds: string[]
-): Promise<Map<string, { username: string | null; avatar_url: string | null }>> {
-  const map = new Map<string, { username: string | null; avatar_url: string | null }>();
-
-  if (userIds.length === 0) return map;
-
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("id, username, avatar_url")
-    .in("id", userIds);
-
-  if (error || !data) return map;
-
-  for (const row of data) {
-    map.set(row.id, {
-      username: row.username ?? null,
-      avatar_url: row.avatar_url ?? null,
-    });
-  }
-
-  return map;
-}
-
-/**
- * Fetch aggregated player playtime stats + individual contributors.
- */
-async function fetchPlaytimeStats(
-  supabase: Awaited<ReturnType<typeof createRouteHandlerClient>>,
-  gameId: string,
-  userId: string | null
-) {
-  // Fetch playtime entries (sans jointure profiles — la FK indirecte via auth.users ne fonctionne pas)
-  const { data: entries, error } = await supabase
-    .from("user_library")
-    .select("user_id, play_time_hastily, play_time_normally, play_time_completely")
-    .eq("game_id", gameId);
-
-  if (error) {
-    throw new Error("Failed to fetch playtime stats");
-  }
-
-  const rows = (entries ?? []) as Array<{
-    user_id: string;
-    play_time_hastily: unknown;
-    play_time_normally: unknown;
-    play_time_completely: unknown;
-  }>;
-
-  const activeRows = rows.filter(hasAnyPlaytime);
-
-  // Fetch profiles séparément pour les contributeurs actifs
-  const profilesMap = await fetchProfilesMap(
-    supabase,
-    activeRows.map((r) => r.user_id)
-  );
-
-  // Compute averages per field
-  const hastilyValues = activeRows.map((e) => Number(e.play_time_hastily)).filter((v) => v > 0);
-  const normallyValues = activeRows.map((e) => Number(e.play_time_normally)).filter((v) => v > 0);
-  const completelyValues = activeRows
-    .map((e) => Number(e.play_time_completely))
-    .filter((v) => v > 0);
-
-  const averages: PlayerPlaytimeEntry = {
-    hastily: computePlaytimeAverage(hastilyValues).average,
-    normally: computePlaytimeAverage(normallyValues).average,
-    completely: computePlaytimeAverage(completelyValues).average,
-  };
-
-  // Build contributors list
-  const contributors: PlayerPlaytimeContributor[] = activeRows.map((row) => {
-    const profile = profilesMap.get(row.user_id);
-    return {
-      userId: row.user_id,
-      username: profile?.username ?? null,
-      avatarUrl: profile?.avatar_url ?? null,
-      playtime: {
-        hastily: parsePlaytime(row.play_time_hastily),
-        normally: parsePlaytime(row.play_time_normally),
-        completely: parsePlaytime(row.play_time_completely),
-      },
-    };
-  });
-
-  // Current user's playtime
-  let userPlaytime: PlayerPlaytimeEntry | null = null;
-  if (userId) {
-    const match = activeRows.find((e) => e.user_id === userId);
-    if (match) {
-      userPlaytime = {
-        hastily: parsePlaytime(match.play_time_hastily),
-        normally: parsePlaytime(match.play_time_normally),
-        completely: parsePlaytime(match.play_time_completely),
-      };
-    }
-  }
-
-  return {
-    averages,
-    count: activeRows.length,
-    userPlaytime,
-    contributors,
-  };
-}
+const SAVE_FAILURES: Record<Exclude<PlaytimeSaveResult, "saved">, [string, number]> = {
+  update_failed: ["Failed to update playtime", 500],
+  insert_failed: ["Failed to save playtime", 500],
+  unavailable: ["Feature not available", 503],
+};
 
 /**
  * GET /api/games/[slug]/playtime
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ slug: string }> }
-): Promise<NextResponse> {
+export const GET = defineRoute({ auth: "optional" }, async ({ user, params }) => {
+  if (!params.slug) throw validationError(undefined, "Game slug is required");
+
+  let stats: Awaited<ReturnType<typeof fetchPlaytimeStats>> | null;
   try {
-    const { slug } = await params;
-
-    if (!slug) {
-      return NextResponse.json({ error: "Game slug is required" }, { status: 400 });
-    }
-
     const supabase = await createRouteHandlerClient();
-
-    const gameId = await resolveGameId(supabase, slug);
-    if (!gameId) {
-      return NextResponse.json({ error: "Game not found" }, { status: 404 });
-    }
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    const stats = await fetchPlaytimeStats(supabase, gameId, user?.id ?? null);
-    return NextResponse.json(stats);
+    const gameId = await resolveGameId(supabase, params.slug);
+    stats = gameId ? await fetchPlaytimeStats(supabase, gameId, user?.id ?? null) : null;
   } catch (error) {
     logger.error("Error fetching player playtime stats", { error });
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+  if (!stats) throw notFound("Game not found");
+  return NextResponse.json(stats);
+});
 
 /**
  * POST /api/games/[slug]/playtime
@@ -189,74 +40,20 @@ export async function GET(
 export const POST = defineRoute(
   { auth: "required", rateLimit: "gameSession", body: playerPlaytimeSchema },
   async ({ user, params, body }) => {
-    const { slug } = params;
-
-    if (!slug) {
+    if (!params.slug) {
       throw validationError(undefined, "Game slug is required");
     }
 
     const supabase = await createRouteHandlerClient();
-
-    const { playTimeHastily, playTimeNormally, playTimeCompletely } = body;
-
-    const gameId = await resolveGameId(supabase, slug);
+    const gameId = await resolveGameId(supabase, params.slug);
     if (!gameId) {
       throw notFound("Game not found");
     }
 
-    const updateFields: Record<string, number | null> = {};
-    if (playTimeHastily !== undefined) updateFields.play_time_hastily = playTimeHastily ?? null;
-    if (playTimeNormally !== undefined) updateFields.play_time_normally = playTimeNormally ?? null;
-    if (playTimeCompletely !== undefined)
-      updateFields.play_time_completely = playTimeCompletely ?? null;
-
-    // Fetch existing record to merge playtime values for play_time_hours sync
-    const { data: existing } = await supabase
-      .from("user_library")
-      .select("id, play_time_hastily, play_time_normally, play_time_completely")
-      .eq("user_id", user.id)
-      .eq("game_id", gameId)
-      .single();
-
-    // Merge submitted values with existing DB values for accurate sync
-    const mergedNormally =
-      playTimeNormally ?? (existing ? parsePlaytime(existing.play_time_normally) : null);
-    const mergedCompletely =
-      playTimeCompletely ?? (existing ? parsePlaytime(existing.play_time_completely) : null);
-    const mergedHastily =
-      playTimeHastily ?? (existing ? parsePlaytime(existing.play_time_hastily) : null);
-
-    // Sync play_time_hours (INTEGER column) with the highest available value
-    // (represents actual time spent), rounded: the three fields keep 1 decimal.
-    updateFields.play_time_hours =
-      Math.round(Math.max(mergedCompletely ?? 0, mergedNormally ?? 0, mergedHastily ?? 0)) || null;
-
-    if (existing) {
-      const { error: updateError } = await supabase
-        .from("user_library")
-        .update(updateFields as Record<string, never>)
-        .eq("user_id", user.id)
-        .eq("game_id", gameId);
-
-      if (updateError) {
-        logger.error("Failed to update playtime", { error: updateError });
-        return NextResponse.json({ error: "Failed to update playtime" }, { status: 500 });
-      }
-    } else {
-      const { error: insertError } = await supabase.from("user_library").insert({
-        user_id: user.id,
-        game_id: gameId,
-        status: "playing",
-        ...updateFields,
-      });
-
-      if (insertError) {
-        if (insertError.code === "PGRST205") {
-          return NextResponse.json({ error: "Feature not available" }, { status: 503 });
-        }
-        logger.error("Failed to insert playtime", { error: insertError });
-        return NextResponse.json({ error: "Failed to save playtime" }, { status: 500 });
-      }
+    const result = await savePlaytime(supabase, user.id, gameId, body);
+    if (result !== "saved") {
+      const [error, status] = SAVE_FAILURES[result];
+      return NextResponse.json({ error }, { status });
     }
 
     const stats = await fetchPlaytimeStats(supabase, gameId, user.id);

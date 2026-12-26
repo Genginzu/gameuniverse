@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { PlayerDetailsContent } from "@/components/players/PlayerDetailsContent";
@@ -62,7 +62,8 @@ export default async function PlayerDetailsPage({ params }: PlayerDetailsPagePro
         </DynamicAccent>
       </EditorialShell>
     );
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return (
       <EditorialShell>
         <ErrorFallback

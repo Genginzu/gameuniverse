@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { conflict, defineRoute, notFound } from "@/lib/api/route";
+import {
+  deleteAdminPlatform,
+  getAdminPlatform,
+  updateAdminPlatform,
+} from "@/lib/services/adminPlatformDetailService";
 import { platformTranslationSchema } from "@/lib/validations/admin-platform-form";
-import { logger } from "@/lib/logger";
 
 // Validation schema for PUT body
 const updatePlatformSchema = z.object({
@@ -21,43 +25,10 @@ const updatePlatformSchema = z.object({
  * GET /api/admin/platforms/[slug] - Get a single platform with translations and game count
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
-  const { slug } = params;
-
   const supabase = await createRouteHandlerClient();
-
-  const { data: platform, error } = await supabase
-    .from("platforms")
-    .select(
-      "id, slug, icon_url, platform_translations(platform_id, language_code, name, abbreviation)"
-    )
-    .eq("slug", slug)
-    .single();
-
-  if (error || !platform) throw notFound("Platform not found");
-
-  // Get game count
-  const { count: gameCount, error: countError } = await supabase
-    .from("game_platforms")
-    .select("game_id", { count: "exact", head: true })
-    .eq("platform_id", platform.id);
-
-  if (countError) {
-    logger.error("Error counting platform games", { error: countError });
-  }
-
-  return NextResponse.json({
-    platform: {
-      id: platform.id,
-      slug: platform.slug,
-      iconUrl: platform.icon_url || undefined,
-      gameCount: gameCount || 0,
-      translations: (platform.platform_translations || []).map((t) => ({
-        language_code: t.language_code,
-        name: t.name,
-        abbreviation: t.abbreviation || undefined,
-      })),
-    },
-  });
+  const platform = await getAdminPlatform(supabase, params.slug);
+  if (!platform) throw notFound("Platform not found");
+  return NextResponse.json({ platform });
 });
 
 /**
@@ -66,91 +37,14 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
 export const PUT = defineRoute(
   { auth: "admin", body: updatePlatformSchema },
   async ({ params, body }) => {
-    const { slug } = params;
-    const { slug: newSlug, iconUrl, translations } = body;
-
     const supabase = await createRouteHandlerClient();
-
-    // Check if platform exists
-    const { data: existing, error: checkError } = await supabase
-      .from("platforms")
-      .select("id")
-      .eq("slug", slug)
-      .single();
-
-    if (checkError || !existing) throw notFound("Platform not found");
-
-    // Update platform fields if slug or icon changed
-    const updateFields: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (newSlug && newSlug !== slug) updateFields.slug = newSlug;
-    if (iconUrl !== undefined) updateFields.icon_url = iconUrl || null;
-
-    const { error: updateError } = await supabase
-      .from("platforms")
-      .update(updateFields as Record<string, never>)
-      .eq("id", existing.id);
-
-    if (updateError) {
-      if (updateError.code === "23505") {
-        throw conflict("A platform with this slug already exists");
-      }
-      logger.error("Error updating platform", { error: updateError });
-      return NextResponse.json({ error: "Failed to update platform" }, { status: 500 });
+    const result = await updateAdminPlatform(supabase, params.slug, body);
+    if (result.status === "not_found") throw notFound("Platform not found");
+    if (result.status === "conflict") throw conflict("A platform with this slug already exists");
+    if (result.status === "failed") {
+      return NextResponse.json({ error: result.message }, { status: 500 });
     }
-
-    // Upsert translations
-    const translationRows = translations.map((t) => ({
-      platform_id: existing.id,
-      language_code: t.language_code,
-      name: t.name,
-      abbreviation: t.abbreviation || null,
-    }));
-
-    const { error: upsertError } = await supabase
-      .from("platform_translations")
-      .upsert(translationRows, { onConflict: "platform_id,language_code" });
-
-    if (upsertError) {
-      logger.error("Error upserting platform translations", { error: upsertError });
-      return NextResponse.json(
-        { error: "Failed to update platform translations" },
-        { status: 500 }
-      );
-    }
-
-    // Fetch updated platform
-    const finalSlug = newSlug || slug;
-    const { data: updated, error: fetchError } = await supabase
-      .from("platforms")
-      .select(
-        "id, slug, icon_url, platform_translations(platform_id, language_code, name, abbreviation)"
-      )
-      .eq("slug", finalSlug)
-      .single();
-
-    if (fetchError || !updated) {
-      return NextResponse.json({ error: "Failed to fetch updated platform" }, { status: 500 });
-    }
-
-    // Get game count
-    const { count: gameCount } = await supabase
-      .from("game_platforms")
-      .select("game_id", { count: "exact", head: true })
-      .eq("platform_id", existing.id);
-
-    return NextResponse.json({
-      platform: {
-        id: updated.id,
-        slug: updated.slug,
-        iconUrl: updated.icon_url || undefined,
-        gameCount: gameCount || 0,
-        translations: (updated.platform_translations || []).map((t) => ({
-          language_code: t.language_code,
-          name: t.name,
-          abbreviation: t.abbreviation || undefined,
-        })),
-      },
-    });
+    return NextResponse.json({ platform: result.platform });
   }
 );
 
@@ -159,78 +53,20 @@ export const PUT = defineRoute(
  * Supports ?force=true to delete even if the platform is used by games
  */
 export const DELETE = defineRoute({ auth: "admin" }, async ({ request, params }) => {
-  const { slug } = params;
-
-  const { searchParams } = new URL(request.url);
-  const force = searchParams.get("force") === "true";
-
+  const force = new URL(request.url).searchParams.get("force") === "true";
   const supabase = await createRouteHandlerClient();
+  const result = await deleteAdminPlatform(supabase, params.slug, force);
 
-  // Check if platform exists
-  const { data: existing, error: checkError } = await supabase
-    .from("platforms")
-    .select("id, slug")
-    .eq("slug", slug)
-    .single();
-
-  if (checkError || !existing) throw notFound("Platform not found");
-
-  // Check usage in game_platforms
-  const { count: usageCount, error: usageError } = await supabase
-    .from("game_platforms")
-    .select("game_id", { count: "exact", head: true })
-    .eq("platform_id", existing.id);
-
-  if (usageError) {
-    logger.error("Error checking platform usage", { error: usageError });
-    return NextResponse.json({ error: "Failed to check platform usage" }, { status: 500 });
-  }
-
-  const gameCount = usageCount || 0;
-
-  // If platform is in use and force is not set, return 409
-  if (gameCount > 0 && !force) {
+  if (result.status === "not_found") throw notFound("Platform not found");
+  if (result.status === "in_use") {
     throw conflict("Platform is in use", {
       type: "IN_USE",
-      usageCount: gameCount,
-      message: `This platform is used by ${gameCount} game(s). Use ?force=true to delete anyway.`,
+      usageCount: result.usageCount,
+      message: `This platform is used by ${result.usageCount} game(s). Use ?force=true to delete anyway.`,
     });
   }
-
-  // If force is set and platform is in use, delete game_platforms references first
-  if (gameCount > 0 && force) {
-    const { error: cleanupError } = await supabase
-      .from("game_platforms")
-      .delete()
-      .eq("platform_id", existing.id);
-
-    if (cleanupError) {
-      logger.error("Error cleaning up game_platforms", { error: cleanupError });
-      return NextResponse.json(
-        { error: "Failed to remove platform references from games" },
-        { status: 500 }
-      );
-    }
+  if (result.status === "failed") {
+    return NextResponse.json({ error: result.message }, { status: 500 });
   }
-
-  // Delete translations first
-  const { error: translationDeleteError } = await supabase
-    .from("platform_translations")
-    .delete()
-    .eq("platform_id", existing.id);
-
-  if (translationDeleteError) {
-    logger.error("Error deleting platform translations", { error: translationDeleteError });
-    return NextResponse.json({ error: "Failed to delete platform translations" }, { status: 500 });
-  }
-
-  // Delete the platform
-  const { error: deleteError } = await supabase.from("platforms").delete().eq("id", existing.id);
-
-  if (deleteError) {
-    logger.error("Error deleting platform", { error: deleteError });
-    return NextResponse.json({ error: "Failed to delete platform" }, { status: 500 });
-  }
-
   return NextResponse.json({ success: true });
 });

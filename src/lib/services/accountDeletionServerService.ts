@@ -1,3 +1,4 @@
+import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { computeDeletionSchedule } from "@/lib/utils/accountDeletion";
 import type {

@@ -3,9 +3,7 @@ import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { defineRoute, forbidden, notFound, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type S = any;
+import { respondToReview } from "@/lib/services/coaching/coachReviewService";
 
 const reviewResponseSchema = z.looseObject({ response: z.any().optional() });
 
@@ -13,35 +11,17 @@ const reviewResponseSchema = z.looseObject({ response: z.any().optional() });
 export const PATCH = defineRoute(
   { auth: "required", rateLimit: "comment", writesContent: true, body: reviewResponseSchema },
   async ({ user, params, body }) => {
-    const supabase: S = await createRouteHandlerClient();
+    const supabase = await createRouteHandlerClient();
 
     const { id } = params;
     const { response } = body;
     if (!response) throw validationError(undefined, "response required");
 
-    // Verify user is the coach
-    const { data: review } = await supabase
-      .from("coaching_reviews")
-      .select("id, coach_id")
-      .eq("id", id)
-      .single();
-    if (!review) throw notFound("Review not found");
-
-    const { data: coach } = await supabase
-      .from("coach_profiles")
-      .select("id")
-      .eq("id", review.coach_id)
-      .eq("player_id", user.id)
-      .single();
-    if (!coach) throw forbidden("Forbidden");
-
-    const { error } = await supabase
-      .from("coaching_reviews")
-      .update({ coach_response: response, coach_responded_at: new Date().toISOString() })
-      .eq("id", id);
-
-    if (error) {
-      logger.error("Error responding to review", { error });
+    const result = await respondToReview(supabase, user.id, id, response);
+    if (!result.ok) {
+      if (result.reason === "review_not_found") throw notFound("Review not found");
+      if (result.reason === "forbidden") throw forbidden("Forbidden");
+      logger.error("Error responding to review", { error: result.error });
       return NextResponse.json({ error: "Failed to respond" }, { status: 500 });
     }
 

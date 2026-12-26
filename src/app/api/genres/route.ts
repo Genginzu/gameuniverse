@@ -1,76 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { NextResponse } from "next/server";
+
+import { defineRoute } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
-import { fetchGameFilterCounts } from "@/lib/services/gameFilterCounts";
+import { listGenres, type GenreListingResult } from "@/lib/services/game-catalog/genreListing";
+import { createRouteHandlerClient } from "@/lib/supabase-server";
 
-export async function GET(request: NextRequest) {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
+  let result: GenreListingResult;
   try {
-    const { searchParams } = new URL(request.url);
-    const locale = searchParams.get("locale") || "fr";
-
+    const locale = new URL(request.url).searchParams.get("locale") || "fr";
     const supabase = await createRouteHandlerClient();
-
-    // First, get all genres with their translations
-    const { data: genres, error: genresError } = await supabase
-      .from("genres")
-      .select(
-        `
-        id,
-        slug,
-        created_at,
-        genre_translations!inner(
-          name,
-          description
-        )
-      `
-      )
-      .eq("genre_translations.language_code", locale);
-
-    if (genresError) {
-      logger.error("Error fetching genres", { error: genresError });
-      return NextResponse.json(
-        { error: "Failed to fetch genres", details: genresError },
-        { status: 500 }
-      );
-    }
-
-    if (!genres || genres.length === 0) {
-      return NextResponse.json({
-        genres: [],
-        locale,
-        message: "No genres found",
-      });
-    }
-
-    const counts = await fetchGameFilterCounts(supabase);
-
-    // Transform the data
-    interface GenreRow {
-      id: string;
-      slug: string;
-      created_at: string | null;
-      genre_translations?: Array<{ name: string; description?: string | null }>;
-    }
-
-    const transformedGenres = (genres as GenreRow[]).map((genre) => {
-      const translation = genre.genre_translations?.[0];
-      return {
-        id: genre.id,
-        slug: genre.slug,
-        name: translation?.name || "Unknown",
-        description: translation?.description,
-        gameCount: counts.genre.get(genre.id) ?? 0,
-        createdAt: genre.created_at,
-      };
-    });
-
-    // Sort by name
-    transformedGenres.sort((a, b) => a.name.localeCompare(b.name));
-
-    return NextResponse.json({
-      genres: transformedGenres,
-      locale,
-    });
+    result = await listGenres(supabase, locale);
   } catch (error) {
     logger.error("Error in genres API", { error });
     return NextResponse.json(
@@ -81,4 +21,12 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+
+  if (result.status === "error") {
+    return NextResponse.json(
+      { error: "Failed to fetch genres", details: result.error },
+      { status: 500 }
+    );
+  }
+  return NextResponse.json(result.body);
+});

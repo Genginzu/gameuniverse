@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
 import { CommunitiesEditorial } from "@/components/communities/CommunitiesEditorial";
@@ -39,7 +40,10 @@ export default async function CommunitiesPage({ params }: CommunitiesPageProps) 
           />
         }
       >
-        <CommunitiesEditorial />
+        {/* Reads the query string: without a boundary the whole page bails out to client rendering. */}
+        <Suspense fallback={null}>
+          <CommunitiesEditorial />
+        </Suspense>
       </ErrorBoundary>
     </EditorialShell>
   );

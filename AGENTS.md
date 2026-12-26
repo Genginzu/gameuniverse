@@ -183,10 +183,8 @@ real perimeter.
   idempotent (`stripe_webhook_events`).
 - **User HTML**: sanitize with `sanitizeRichText()` on write and on read.
 - **Rate limiting**: every user-generated write and anonymous search declares
-  `rateLimit: action` in `defineRoute` (legacy routes still call
-  `enforceRateLimit(action, identity)` from
-  `src/lib/services/rateLimitService.ts`). Add new actions to `RATE_LIMITS`.
-  Docs: `docs/systems/rate-limiting.md`.
+  `rateLimit: action` in `defineRoute`. Add new actions to `RATE_LIMITS` in
+  `src/lib/services/rateLimitService.ts`. Docs: `docs/systems/rate-limiting.md`.
 - **Privacy**: `profiles.stats_private` hides library, sessions, activity,
   friends and subscriptions (RLS via `is_stats_private()`).
 
@@ -470,3 +468,21 @@ rtk init --global       # Add RTK to ~/.claude/CLAUDE.md
 
 Overall average: **60-90% token reduction** on common development operations.
 <!-- /rtk-instructions -->
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

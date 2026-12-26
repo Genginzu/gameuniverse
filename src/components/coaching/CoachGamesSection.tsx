@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { fetcher } from "@/lib/swr/fetcher";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 import { COACH_SPECIALTY_GROUPS, type CoachGame } from "@/types/coaching";
 
 export function CoachGamesSection() {
@@ -103,7 +104,13 @@ export function CoachGamesSection() {
               className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-white/40 dark:hover:bg-slate-700/40"
             >
               {game.coverImage && (
-                <img src={game.coverImage} alt="" className="h-10 w-7 rounded object-cover" />
+                <AppImage
+                  src={game.coverImage}
+                  alt=""
+                  width={28}
+                  height={40}
+                  className="h-10 w-7 rounded object-cover"
+                />
               )}
               <span className="text-sm text-gray-900 dark:text-white">{game.title}</span>
             </button>
@@ -126,9 +133,11 @@ export function CoachGamesSection() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {game.game?.coverImage && (
-                    <img
+                    <AppImage
                       src={game.game.coverImage}
                       alt=""
+                      width={40}
+                      height={56}
                       className="h-14 w-10 rounded-lg object-cover"
                     />
                   )}

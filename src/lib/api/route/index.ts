@@ -5,6 +5,7 @@ export {
   conflict,
   forbidden,
   notFound,
+  unauthorized,
   validationError,
   type RouteErrorCode,
 } from "./routeErrors";

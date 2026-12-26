@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { SearchResultsDropdown } from "./SearchResultsDropdown";
 import { SearchInputField, type SearchInputVariant } from "./SearchInputField";
 import type { SearchResultItem } from "@/types/search";
@@ -70,14 +70,14 @@ export function GameSearchBar({
         hybrid.close();
         setSearchQuery("");
         if (onNavigateToGame) onNavigateToGame(item.slug);
-        else router.push(`/${locale}/games/${item.slug}`);
+        else router.push(`/games/${item.slug}`);
       } else {
         if (!item.igdbId) return;
         // Logged-out users cannot import (route returns 401): send them to the
         // login page instead of calling it. Issue #376.
         if (!authLoading && !user) {
           hybrid.close();
-          router.push(`/${locale}/auth`);
+          router.push("/auth");
           return;
         }
         setImportingId(item.id);
@@ -97,14 +97,14 @@ export function GameSearchBar({
           setImportingId(null);
           if (data.game?.slug) {
             if (onNavigateToGame) onNavigateToGame(data.game.slug);
-            else router.push(`/${locale}/games/${data.game.slug}`);
+            else router.push(`/games/${data.game.slug}`);
           }
         } catch {
           setImportingId(null);
         }
       }
     },
-    [locale, router, onNavigateToGame, hybrid, user, authLoading]
+    [router, onNavigateToGame, hybrid, user, authLoading]
   );
 
   const handleSubmit = () => {
@@ -112,7 +112,7 @@ export function GameSearchBar({
       onSearch(searchQuery);
     } else if (searchQuery.length >= 2) {
       hybrid.close();
-      router.push(`/${locale}/games?search=${encodeURIComponent(searchQuery)}`);
+      router.push(`/games?search=${encodeURIComponent(searchQuery)}`);
     }
   };
 

@@ -9,6 +9,7 @@ import { Icon } from "@iconify/react";
 import { Link } from "@/i18n/navigation";
 import { EditorialSelectMenu } from "@/components/shared/EditorialSelectMenu";
 import { EditorialPageHeader } from "@/components/shared/EditorialPageHeader";
+import { AppImage } from "@/components/ui/app-image";
 
 const STATUS_ICONS: Record<string, string> = {
   requested: "lucide:clock",
@@ -195,9 +196,11 @@ export function CoachingSessionsContent() {
             >
               <div className="flex items-center gap-3">
                 {s.gameCoverImage && (
-                  <img
+                  <AppImage
                     src={s.gameCoverImage}
                     alt=""
+                    width={40}
+                    height={56}
                     className="h-14 w-10 shrink-0 rounded-lg object-cover"
                   />
                 )}

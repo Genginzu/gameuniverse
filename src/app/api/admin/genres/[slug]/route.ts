@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { conflict, defineRoute, notFound } from "@/lib/api/route";
+import { conflict, defineRoute } from "@/lib/api/route";
+import { failureResponse } from "@/lib/api/adminGameResponse";
 import { genreTranslationSchema } from "@/lib/validations/admin-genre-form";
-import { logger } from "@/lib/logger";
+import {
+  deleteAdminGenre,
+  getAdminGenre,
+  updateAdminGenreTranslations,
+} from "@/lib/services/admin-genres/adminGenreDetail";
 
 // Validation schema for PUT body (slug is immutable, not in body)
 const updateGenreSchema = z.object({
@@ -14,40 +19,10 @@ const updateGenreSchema = z.object({
  * GET /api/admin/genres/[slug] - Get a single genre with all translations and game count
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
-  const { slug } = params;
-
   const supabase = await createRouteHandlerClient();
-
-  const { data: genre, error } = await supabase
-    .from("genres")
-    .select("id, slug, genre_translations(genre_id, language_code, name, description)")
-    .eq("slug", slug)
-    .single();
-
-  if (error || !genre) throw notFound("Genre not found");
-
-  // Get game count
-  const { count: gameCount, error: countError } = await supabase
-    .from("game_genres")
-    .select("game_id", { count: "exact", head: true })
-    .eq("genre_id", genre.id);
-
-  if (countError) {
-    logger.error("Error counting genre games", { error: countError });
-  }
-
-  return NextResponse.json({
-    genre: {
-      id: genre.id,
-      slug: genre.slug,
-      gameCount: gameCount || 0,
-      translations: (genre.genre_translations || []).map((t) => ({
-        language_code: t.language_code,
-        name: t.name,
-        description: t.description || "",
-      })),
-    },
-  });
+  const result = await getAdminGenre(supabase, params.slug);
+  if (!result.ok) return failureResponse(result);
+  return NextResponse.json({ genre: result.value });
 });
 
 /**
@@ -56,66 +31,10 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
 export const PUT = defineRoute(
   { auth: "admin", body: updateGenreSchema },
   async ({ params, body }) => {
-    const { slug } = params;
-    const { translations } = body;
-
     const supabase = await createRouteHandlerClient();
-
-    // Check if genre exists
-    const { data: existing, error: checkError } = await supabase
-      .from("genres")
-      .select("id")
-      .eq("slug", slug)
-      .single();
-
-    if (checkError || !existing) throw notFound("Genre not found");
-
-    // Upsert translations
-    const translationRows = translations.map((t) => ({
-      genre_id: existing.id,
-      language_code: t.language_code,
-      name: t.name,
-      description: t.description || null,
-    }));
-
-    const { error: upsertError } = await supabase
-      .from("genre_translations")
-      .upsert(translationRows, { onConflict: "genre_id,language_code" });
-
-    if (upsertError) {
-      logger.error("Error upserting genre translations", { error: upsertError });
-      return NextResponse.json({ error: "Failed to update genre translations" }, { status: 500 });
-    }
-
-    // Fetch updated genre with translations
-    const { data: updated, error: fetchError } = await supabase
-      .from("genres")
-      .select("id, slug, genre_translations(genre_id, language_code, name, description)")
-      .eq("slug", slug)
-      .single();
-
-    if (fetchError || !updated) {
-      return NextResponse.json({ error: "Failed to fetch updated genre" }, { status: 500 });
-    }
-
-    // Get game count
-    const { count: gameCount } = await supabase
-      .from("game_genres")
-      .select("game_id", { count: "exact", head: true })
-      .eq("genre_id", existing.id);
-
-    return NextResponse.json({
-      genre: {
-        id: updated.id,
-        slug: updated.slug,
-        gameCount: gameCount || 0,
-        translations: (updated.genre_translations || []).map((t) => ({
-          language_code: t.language_code,
-          name: t.name,
-          description: t.description || "",
-        })),
-      },
-    });
+    const result = await updateAdminGenreTranslations(supabase, params.slug, body.translations);
+    if (!result.ok) return failureResponse(result);
+    return NextResponse.json({ genre: result.value });
   }
 );
 
@@ -124,77 +43,20 @@ export const PUT = defineRoute(
  * Supports ?force=true to delete even if the genre is used by games
  */
 export const DELETE = defineRoute({ auth: "admin" }, async ({ request, params }) => {
-  const { slug } = params;
-
   const { searchParams } = new URL(request.url);
   const force = searchParams.get("force") === "true";
 
   const supabase = await createRouteHandlerClient();
+  const result = await deleteAdminGenre(supabase, params.slug, force);
+  if (!result.ok) return failureResponse(result);
 
-  // Check if genre exists
-  const { data: existing, error: checkError } = await supabase
-    .from("genres")
-    .select("id, slug")
-    .eq("slug", slug)
-    .single();
-
-  if (checkError || !existing) throw notFound("Genre not found");
-
-  // Check usage in game_genres
-  const { count: usageCount, error: usageError } = await supabase
-    .from("game_genres")
-    .select("game_id", { count: "exact", head: true })
-    .eq("genre_id", existing.id);
-
-  if (usageError) {
-    logger.error("Error checking genre usage", { error: usageError });
-    return NextResponse.json({ error: "Failed to check genre usage" }, { status: 500 });
-  }
-
-  const gameCount = usageCount || 0;
-
-  // If genre is in use and force is not set, return 409
-  if (gameCount > 0 && !force) {
+  if (result.value.status === "in_use") {
+    const { usageCount } = result.value;
     throw conflict("Genre is in use", {
       type: "IN_USE",
-      usageCount: gameCount,
-      message: `This genre is used by ${gameCount} game(s). Use ?force=true to delete anyway.`,
+      usageCount,
+      message: `This genre is used by ${usageCount} game(s). Use ?force=true to delete anyway.`,
     });
-  }
-
-  // If force is set and genre is in use, delete game_genres references first
-  if (gameCount > 0 && force) {
-    const { error: cleanupError } = await supabase
-      .from("game_genres")
-      .delete()
-      .eq("genre_id", existing.id);
-
-    if (cleanupError) {
-      logger.error("Error cleaning up game_genres", { error: cleanupError });
-      return NextResponse.json(
-        { error: "Failed to remove genre references from games" },
-        { status: 500 }
-      );
-    }
-  }
-
-  // Delete translations first
-  const { error: translationDeleteError } = await supabase
-    .from("genre_translations")
-    .delete()
-    .eq("genre_id", existing.id);
-
-  if (translationDeleteError) {
-    logger.error("Error deleting genre translations", { error: translationDeleteError });
-    return NextResponse.json({ error: "Failed to delete genre translations" }, { status: 500 });
-  }
-
-  // Delete the genre
-  const { error: deleteError } = await supabase.from("genres").delete().eq("id", existing.id);
-
-  if (deleteError) {
-    logger.error("Error deleting genre", { error: deleteError });
-    return NextResponse.json({ error: "Failed to delete genre" }, { status: 500 });
   }
 
   return NextResponse.json({ success: true });

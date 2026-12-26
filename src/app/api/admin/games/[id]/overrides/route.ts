@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import { defineRoute, validationError } from "@/lib/api/route";
+import { resultResponse } from "@/lib/api/adminGameResponse";
+import { listGameFieldOverrides } from "@/lib/services/admin-games/gameFieldOverridesList";
 
 /**
  * GET /api/admin/games/[id]/overrides
@@ -15,17 +15,5 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
   }
 
   const supabase = await createRouteHandlerClient();
-
-  const { data: overrides, error } = await untypedTable(supabase, "game_field_overrides")
-    .select("id, game_id, field_name, modified_by, modified_at")
-    .eq("game_id", gameId);
-
-  if (error) {
-    return NextResponse.json(
-      { error: `Failed to fetch overrides: ${error.message}` },
-      { status: 500 }
-    );
-  }
-
-  return NextResponse.json({ overrides: overrides ?? [] });
+  return resultResponse(await listGameFieldOverrides(supabase, gameId));
 });

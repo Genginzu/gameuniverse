@@ -45,8 +45,10 @@ vi.mock("@/lib/utils/reviewVoteQueries", () => ({
   ),
 }));
 
-const { GET, POST, PUT, computeAverageRating, sortReviewsByHelpfulVotes } =
-  await import("@/app/api/reviews/route");
+const { GET, POST, PUT } = await import("@/app/api/reviews/route");
+const { computeAverageRating, sortReviewsByHelpfulVotes } = await import(
+  "@/lib/utils/reviewRanking"
+);
 
 function makeRequest(url: string, init?: RequestInit) {
   const req = new Request(url, init) as unknown as import("next/server").NextRequest;

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import { Link } from "@/i18n/navigation";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { AppImage } from "@/components/ui/app-image";
 import { Badge } from "@/components/ui/badge";
 import { CalendarMatchDetail } from "@/components/esport/CalendarMatchDetail";
 
@@ -180,7 +181,13 @@ function TeamDisplay({
   return (
     <div className="flex flex-col items-center gap-1.5">
       {team.image_url ? (
-        <img src={team.image_url} alt="" className="size-10 rounded-lg object-contain sm:size-12" />
+        <AppImage
+          src={team.image_url}
+          alt=""
+          width={48}
+          height={48}
+          className="size-10 rounded-lg object-contain sm:size-12"
+        />
       ) : (
         <div className="flex size-10 items-center justify-center rounded-lg bg-white/10 sm:size-12">
           <Icon icon="mdi:account-group" className="text-editorial-muted size-5" />

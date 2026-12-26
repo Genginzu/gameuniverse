@@ -1,3 +1,4 @@
+import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import {

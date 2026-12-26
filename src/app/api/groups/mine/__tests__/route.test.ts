@@ -1,19 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const PLAYER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 
-const { mockFetchMyGroups, mockGetUser } = vi.hoisted(() => ({
+const { mockFetchMyGroups } = vi.hoisted(() => ({
   mockFetchMyGroups: vi.fn(),
-  mockGetUser: vi.fn(),
 }));
 
 vi.mock("@/lib/services/groupServerService", () => ({
   GroupServerService: { fetchMyGroups: mockFetchMyGroups },
-}));
-
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(async () => ({ auth: { getUser: mockGetUser } })),
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -22,10 +18,11 @@ vi.mock("@/lib/logger", () => ({
 
 import { GET } from "@/app/api/groups/mine/route";
 
+const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", { id: PLAYER_ID }) });
+
 describe("/api/groups/mine — GET", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockGetUser.mockResolvedValue({ data: { user: { id: PLAYER_ID } }, error: null });
     mockFetchMyGroups.mockResolvedValue([{ id: "g1", name: "Alpha Guild", slug: "alpha-guild" }]);
   });
 
@@ -40,7 +37,7 @@ describe("/api/groups/mine — GET", () => {
   });
 
   it("returns 401 when not authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+    routeEnv.signOut();
     const req = new NextRequest("http://localhost/api/groups/mine");
     const res = await GET(req);
 

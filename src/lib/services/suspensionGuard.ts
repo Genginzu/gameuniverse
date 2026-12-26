@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 
@@ -27,14 +26,4 @@ export async function getActiveSuspension(
     logger.error("Failed to read suspension status", { error, userId });
     return null;
   }
-}
-
-/** 403 response for suspended accounts, or null when the user may write content. */
-export async function suspendedResponse(userId: string): Promise<NextResponse | null> {
-  const suspension = await getActiveSuspension(userId);
-  if (!suspension) return null;
-  return NextResponse.json(
-    { error: "Account suspended", code: "suspended", suspendedUntil: suspension.until },
-    { status: 403 }
-  );
 }

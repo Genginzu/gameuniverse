@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import { Badge } from "@/components/ui/badge";
+import { AppImage } from "@/components/ui/app-image";
 import type { EsportCalendarTournament as CalendarTournament } from "@/types/esport";
 
 export const GAME_LOGOS: Record<string, string> = {
@@ -70,9 +71,11 @@ export function TournamentCard({
       <div className="text-editorial-muted space-y-2 text-xs">
         <div className="flex items-center gap-1.5">
           {GAME_LOGOS[tournament.game] ? (
-            <img
+            <AppImage
               src={GAME_LOGOS[tournament.game]}
               alt=""
+              width={16}
+              height={16}
               className="h-4 w-4 rounded-sm object-contain"
             />
           ) : (

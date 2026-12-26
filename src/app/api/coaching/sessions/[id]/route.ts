@@ -3,10 +3,8 @@ import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { defineRoute, forbidden, notFound } from "@/lib/api/route";
 import { getCoachingLifecycle } from "@/lib/services/coaching-lifecycle";
+import { getSessionForParticipant } from "@/lib/services/coaching/coachSessionService";
 import type { ApplyActionResult, SessionAction } from "@/types/coaching-lifecycle";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnySupabase = any;
 
 const FAILURE_STATUS: Record<Extract<ApplyActionResult, { ok: false }>["reason"], number> = {
   invalid_action: 400,
@@ -21,42 +19,20 @@ const sessionUpdateSchema = z.looseObject({
   cancellationReason: z.unknown().optional(),
 });
 
-/** Check if user is the coach (via coach_profiles) or the student. */
-async function getUserRole(
-  supabase: AnySupabase,
-  session: AnySupabase,
-  userId: string
-): Promise<"coach" | "student" | null> {
-  if (session.student_id === userId) return "student";
-  const { data } = await supabase
-    .from("coach_profiles")
-    .select("player_id")
-    .eq("id", session.coach_id)
-    .single();
-  return data?.player_id === userId ? "coach" : null;
-}
-
 /**
  * GET /api/coaching/sessions/[id]
  * Get session detail. Auth required, must be coach or student.
  */
 export const GET = defineRoute({ auth: "required" }, async ({ user, params }) => {
-  const supabase: AnySupabase = await createRouteHandlerClient();
+  const supabase = await createRouteHandlerClient();
 
-  const { id } = params;
+  const result = await getSessionForParticipant(supabase, params.id, user.id);
+  if (!result.ok) {
+    if (result.reason === "not_found") throw notFound("Session not found");
+    throw forbidden("Forbidden");
+  }
 
-  const { data: session, error } = await supabase
-    .from("coaching_sessions")
-    .select("*")
-    .eq("id", id)
-    .single();
-
-  if (error || !session) throw notFound("Session not found");
-
-  const role = await getUserRole(supabase, session, user.id);
-  if (!role) throw forbidden("Forbidden");
-
-  return NextResponse.json({ session, role });
+  return NextResponse.json({ session: result.session, role: result.role });
 });
 
 /**
