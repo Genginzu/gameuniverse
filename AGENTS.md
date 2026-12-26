@@ -183,10 +183,8 @@ real perimeter.
   idempotent (`stripe_webhook_events`).
 - **User HTML**: sanitize with `sanitizeRichText()` on write and on read.
 - **Rate limiting**: every user-generated write and anonymous search declares
-  `rateLimit: action` in `defineRoute` (legacy routes still call
-  `enforceRateLimit(action, identity)` from
-  `src/lib/services/rateLimitService.ts`). Add new actions to `RATE_LIMITS`.
-  Docs: `docs/systems/rate-limiting.md`.
+  `rateLimit: action` in `defineRoute`. Add new actions to `RATE_LIMITS` in
+  `src/lib/services/rateLimitService.ts`. Docs: `docs/systems/rate-limiting.md`.
 - **Privacy**: `profiles.stats_private` hides library, sessions, activity,
   friends and subscriptions (RLS via `is_stats_private()`).
 
