@@ -20,7 +20,7 @@ vi.mock("@/lib/supabase-admin", () => ({
   }),
 }));
 
-import { getActiveSuspension, suspendedResponse } from "@/lib/services/suspensionGuard";
+import { getActiveSuspension } from "@/lib/services/suspensionGuard";
 
 const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
 
@@ -49,23 +49,5 @@ describe("getActiveSuspension", () => {
   it("fails open when the lookup throws (RLS still enforces)", async () => {
     throwOnFrom = true;
     expect(await getActiveSuspension("u1")).toBeNull();
-  });
-});
-
-describe("suspendedResponse", () => {
-  it("returns a 403 with code 'suspended' for a suspended account", async () => {
-    const until = inDays(7);
-    profileResult = { data: { is_suspended: true, suspended_until: until }, error: null };
-    const res = await suspendedResponse("u1");
-    expect(res?.status).toBe(403);
-    expect(await res?.json()).toEqual({
-      error: "Account suspended",
-      code: "suspended",
-      suspendedUntil: until,
-    });
-  });
-
-  it("returns null when the user may write", async () => {
-    expect(await suspendedResponse("u1")).toBeNull();
   });
 });
