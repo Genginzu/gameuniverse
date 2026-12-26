@@ -1,4 +1,5 @@
 import type { CollectionItem } from "@/types/collection";
+import { toAsciiSlug } from "@/lib/utils/slug-utils";
 
 // Re-export CRUD functions for a single import point
 export { fetchCollections, fetchCollectionDetail } from "./collectionQueries";
@@ -12,38 +13,11 @@ export {
   reorderItems,
 } from "./collectionMutations";
 
-/**
- * Génère un slug URL-safe à partir d'un nom de collection.
- *
- * Le slug est composé uniquement de caractères alphanumériques minuscules
- * et de tirets. Les caractères accentués sont translittérés, les espaces
- * et caractères spéciaux sont remplacés par des tirets, et les tirets
- * consécutifs sont fusionnés.
- *
- * @param name - Le nom de la collection
- * @returns Un slug URL-safe, non vide et déterministe
- */
 export function generateSlug(name: string): string {
-  const slug = name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "") // Supprime les diacritiques
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-") // Remplace les non-alphanumériques par des tirets
-    .replace(/^-+|-+$/g, ""); // Supprime les tirets en début/fin
-
-  // Garantir un slug non vide pour tout input
-  return slug || "collection";
+  return toAsciiSlug(name, "collection");
 }
 
-/**
- * Calcule la prochaine position pour un nouvel élément dans une collection.
- *
- * La position correspond au nombre d'éléments existants (index 0-based),
- * ce qui place le nouvel élément à la fin de la liste.
- *
- * @param items - Les éléments actuels de la collection
- * @returns La position du prochain élément (= items.length)
- */
+/** Next 0-based position, which appends the item at the end. */
 export function calculateNextPosition(items: CollectionItem[]): number {
   return items.length;
 }
