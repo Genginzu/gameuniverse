@@ -98,23 +98,6 @@ export async function buildLookupMap<T extends Record<string, unknown>>(
   return map;
 }
 
-/** Build a multi-value lookup Map (one key → many rows) */
-export async function buildMultiLookupMap<T extends Record<string, unknown>>(
-  filePath: string,
-  keyField: string
-): Promise<Map<number, T[]>> {
-  const rows = await parseCsvFile<T>(filePath);
-  const map = new Map<number, T[]>();
-  for (const row of rows) {
-    const key = Number(row[keyField]);
-    if (isNaN(key)) continue;
-    const existing = map.get(key) ?? [];
-    existing.push(row);
-    map.set(key, existing);
-  }
-  return map;
-}
-
 /**
  * Parse an IGDB CSV line respecting:
  * - Quoted strings (double quotes, with "" escape)

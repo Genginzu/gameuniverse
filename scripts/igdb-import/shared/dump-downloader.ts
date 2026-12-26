@@ -12,15 +12,33 @@ import { writeFile } from "fs/promises";
 import { join } from "path";
 
 const IGDB_API_URL = "https://api.igdb.com/v4";
-const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const DAY_MS = 24 * 60 * 60 * 1000;
+const MAX_AGE_MS = 30 * DAY_MS;
 
-export interface DumpInfo {
-  endpoint: string;
-  file_name: string;
-  updated_at: number;
-}
+const GAME_DUMP_ENDPOINTS = [
+  "games",
+  "covers",
+  "screenshots",
+  "artworks",
+  "genres",
+  "involved_companies",
+  "companies",
+  "platforms",
+  "game_videos",
+  "age_ratings",
+  "language_supports",
+  "languages",
+  "language_support_types",
+];
 
-export interface DumpDownloadInfo {
+const CHARACTER_DUMP_ENDPOINTS = [
+  "characters",
+  "character_mug_shots",
+  "character_genders",
+  "character_species",
+];
+
+interface DumpDownloadInfo {
   s3_url: string;
   endpoint: string;
   file_name: string;
@@ -30,43 +48,14 @@ export interface DumpDownloadInfo {
   schema: Record<string, string>;
 }
 
-/** Fetch the list of available dumps from IGDB */
-export async function listAvailableDumps(verbose: boolean): Promise<DumpInfo[]> {
-  const accessToken = await IGDBService.getAccessToken();
-  const clientId = process.env.IGDB_CLIENT_ID!;
-
-  const response = await fetch(`${IGDB_API_URL}/dumps`, {
-    method: "GET",
-    headers: {
-      "Client-ID": clientId,
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  if (!response.ok) {
-    const text = await response.text();
-    throw new Error(`Failed to list dumps: ${response.status} - ${text}`);
-  }
-
-  const dumps = (await response.json()) as DumpInfo[];
-  if (verbose) {
-    console.log(`[DumpDownloader] ${dumps.length} dumps available`);
-  }
-  return dumps;
-}
-
 /** Get the S3 download URL for a specific endpoint dump */
-export async function getDumpDownloadUrl(
-  endpoint: string,
-  verbose: boolean
-): Promise<DumpDownloadInfo> {
+async function getDumpDownloadUrl(endpoint: string, verbose: boolean): Promise<DumpDownloadInfo> {
   const accessToken = await IGDBService.getAccessToken();
-  const clientId = process.env.IGDB_CLIENT_ID!;
 
   const response = await fetch(`${IGDB_API_URL}/dumps/${endpoint}`, {
     method: "GET",
     headers: {
-      "Client-ID": clientId,
+      "Client-ID": process.env.IGDB_CLIENT_ID!,
       Authorization: `Bearer ${accessToken}`,
     },
   });
@@ -84,10 +73,57 @@ export async function getDumpDownloadUrl(
   return info;
 }
 
+/** Dump files of one endpoint, named `{endpoint}_{YYYY-MM-DD}.csv`. */
+function listDumpFiles(endpoint: string, dumpsDir: string): string[] {
+  const prefix = `${endpoint}_`;
+  return readdirSync(dumpsDir).filter((f) => f.startsWith(prefix) && f.endsWith(".csv"));
+}
+
+/** Find an existing dump file for an endpoint that is less than 30 days old. */
+function findExistingDump(
+  endpoint: string,
+  dumpsDir: string
+): { path: string; fileName: string; ageInDays: number } | null {
+  if (!existsSync(dumpsDir)) return null;
+
+  for (const fileName of listDumpFiles(endpoint, dumpsDir)) {
+    const fileDate = new Date(fileName.slice(endpoint.length + 1, -4));
+    if (isNaN(fileDate.getTime())) continue;
+
+    const ageMs = Date.now() - fileDate.getTime();
+    if (ageMs < MAX_AGE_MS) {
+      return {
+        path: join(dumpsDir, fileName),
+        fileName,
+        ageInDays: Math.floor(ageMs / DAY_MS),
+      };
+    }
+  }
+
+  return null;
+}
+
+/** Delete old dump files for an endpoint, keeping only the current one */
+function cleanOldDumps(
+  endpoint: string,
+  dumpsDir: string,
+  keepFileName: string,
+  verbose: boolean
+): void {
+  for (const oldFile of listDumpFiles(endpoint, dumpsDir)) {
+    if (oldFile === keepFileName) continue;
+    try {
+      unlinkSync(join(dumpsDir, oldFile));
+      if (verbose) console.log(`[DumpDownloader] Deleted old dump: ${oldFile}`);
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 /**
  * Download a CSV dump from S3 and save it with a date suffix.
- * If a recent file (< 30 days) already exists, reuse it.
- * Old files for the same endpoint are deleted.
+ * A cached file younger than 30 days is reused; older files are deleted.
  * Returns the local file path.
  */
 export async function downloadDumpCsv(
@@ -99,7 +135,6 @@ export async function downloadDumpCsv(
     mkdirSync(dumpsDir, { recursive: true });
   }
 
-  // Check for existing cached file
   const existing = findExistingDump(endpoint, dumpsDir);
   if (existing) {
     if (verbose) {
@@ -110,7 +145,6 @@ export async function downloadDumpCsv(
     return existing.path;
   }
 
-  // Download fresh dump
   const info = await getDumpDownloadUrl(endpoint, verbose);
   const today = new Date().toISOString().split("T")[0];
   const fileName = `${endpoint}_${today}.csv`;
@@ -127,8 +161,6 @@ export async function downloadDumpCsv(
 
   const buffer = Buffer.from(await response.arrayBuffer());
   await writeFile(localPath, buffer);
-
-  // Clean up old files for this endpoint
   cleanOldDumps(endpoint, dumpsDir, fileName, verbose);
 
   if (verbose) {
@@ -139,91 +171,19 @@ export async function downloadDumpCsv(
   return localPath;
 }
 
-/**
- * Find an existing dump file for an endpoint that is less than 30 days old.
- * Files are named: {endpoint}_{YYYY-MM-DD}.csv
- */
-function findExistingDump(
-  endpoint: string,
-  dumpsDir: string
-): { path: string; fileName: string; ageInDays: number } | null {
-  if (!existsSync(dumpsDir)) return null;
-
-  const prefix = `${endpoint}_`;
-  const files = readdirSync(dumpsDir).filter((f) => f.startsWith(prefix) && f.endsWith(".csv"));
-
-  for (const fileName of files) {
-    // Extract date from filename: endpoint_YYYY-MM-DD.csv
-    const dateStr = fileName.slice(prefix.length, -4); // remove prefix and .csv
-    const fileDate = new Date(dateStr);
-    if (isNaN(fileDate.getTime())) continue;
-
-    const ageMs = Date.now() - fileDate.getTime();
-    if (ageMs < MAX_AGE_MS) {
-      return {
-        path: join(dumpsDir, fileName),
-        fileName,
-        ageInDays: Math.floor(ageMs / (24 * 60 * 60 * 1000)),
-      };
-    }
-  }
-
-  return null;
-}
-
-/** Delete old dump files for an endpoint, keeping only the current one */
-function cleanOldDumps(
-  endpoint: string,
-  dumpsDir: string,
-  keepFileName: string,
-  verbose: boolean
-): void {
-  const prefix = `${endpoint}_`;
-  const files = readdirSync(dumpsDir).filter(
-    (f) => f.startsWith(prefix) && f.endsWith(".csv") && f !== keepFileName
-  );
-
-  for (const oldFile of files) {
-    try {
-      unlinkSync(join(dumpsDir, oldFile));
-      if (verbose) console.log(`[DumpDownloader] Deleted old dump: ${oldFile}`);
-    } catch {
-      /* ignore */
-    }
-  }
-}
-
-/**
- * Download all CSV dumps needed for game import.
- * Returns a map of endpoint → local file path.
- */
-export async function downloadGameDumps(
+/** Download each endpoint's dump, skipping failures. Returns endpoint → local path. */
+async function downloadDumps(
+  endpoints: string[],
+  kind: string,
   dumpsDir: string,
   verbose: boolean
 ): Promise<Map<string, string>> {
-  const endpoints = [
-    "games",
-    "covers",
-    "screenshots",
-    "artworks",
-    "genres",
-    "involved_companies",
-    "companies",
-    "platforms",
-    "game_videos",
-    "age_ratings",
-    "language_supports",
-    "languages",
-    "language_support_types",
-  ];
-
-  console.log(`[DumpDownloader] Downloading ${endpoints.length} game-related dumps...`);
+  console.log(`[DumpDownloader] Downloading ${endpoints.length} ${kind}-related dumps...`);
   const paths = new Map<string, string>();
 
   for (const endpoint of endpoints) {
     try {
-      const path = await downloadDumpCsv(endpoint, dumpsDir, verbose);
-      paths.set(endpoint, path);
+      paths.set(endpoint, await downloadDumpCsv(endpoint, dumpsDir, verbose));
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       console.warn(`[DumpDownloader] Skipping ${endpoint}: ${msg}`);
@@ -234,29 +194,10 @@ export async function downloadGameDumps(
   return paths;
 }
 
-/**
- * Download all CSV dumps needed for character import.
- * Returns a map of endpoint → local file path.
- */
-export async function downloadCharacterDumps(
-  dumpsDir: string,
-  verbose: boolean
-): Promise<Map<string, string>> {
-  const endpoints = ["characters", "character_mug_shots", "character_genders", "character_species"];
+export function downloadGameDumps(dumpsDir: string, verbose: boolean) {
+  return downloadDumps(GAME_DUMP_ENDPOINTS, "game", dumpsDir, verbose);
+}
 
-  console.log(`[DumpDownloader] Downloading ${endpoints.length} character-related dumps...`);
-  const paths = new Map<string, string>();
-
-  for (const endpoint of endpoints) {
-    try {
-      const path = await downloadDumpCsv(endpoint, dumpsDir, verbose);
-      paths.set(endpoint, path);
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      console.warn(`[DumpDownloader] Skipping ${endpoint}: ${msg}`);
-    }
-  }
-
-  console.log(`[DumpDownloader] Downloaded ${paths.size}/${endpoints.length} dumps`);
-  return paths;
+export function downloadCharacterDumps(dumpsDir: string, verbose: boolean) {
+  return downloadDumps(CHARACTER_DUMP_ENDPOINTS, "character", dumpsDir, verbose);
 }

@@ -43,10 +43,3 @@ export function createScriptClient(): SupabaseClient<Database> {
 
   return supabaseClient;
 }
-
-/**
- * Reset the client (useful for testing)
- */
-export function resetScriptClient(): void {
-  supabaseClient = null;
-}
