@@ -45,7 +45,8 @@ const nextConfig = {
       beforeFiles: [{ source: "/assets/no-cover.png", destination: "/assets/no-cover.webp" }],
     };
   },
-  // Security headers for all routes + CORS for API routes only
+  // Security headers for all routes. No CORS headers: the API only serves this
+  // origin, so other sites must not read its responses.
   async headers() {
     return [
       {
@@ -62,14 +63,6 @@ const nextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
-        ],
-      },
-      {
-        source: "/api/:path*",
-        headers: [
-          { key: "Access-Control-Allow-Origin", value: "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET, POST, PUT, DELETE, OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
         ],
       },
     ];
