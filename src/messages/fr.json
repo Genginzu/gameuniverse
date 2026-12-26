@@ -1862,7 +1862,7 @@
       "connectOnlyDescription": "Compte lié pour le profil — la synchronisation de bibliothèque n'est pas disponible",
       "manualTitle": "Pseudos manuels",
       "manualDescription": "Plateformes sans API : votre pseudo est affiché sur votre profil",
-      "lastSyncedAt": "Synchronisé il y a {when}",
+      "lastSyncedAt": "Synchronisé {when}",
       "makePublic": "Rendre public",
       "makePrivate": "Rendre privé",
       "suggestionsTitle": "Comptes détectés via Discord — à lier ?",

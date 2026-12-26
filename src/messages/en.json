@@ -1862,7 +1862,7 @@
       "connectOnlyDescription": "Account linked for your profile — library sync isn't available",
       "manualTitle": "Manual usernames",
       "manualDescription": "Platforms without an API: your username is just displayed on your profile",
-      "lastSyncedAt": "Synced {when} ago",
+      "lastSyncedAt": "Synced {when}",
       "makePublic": "Make public",
       "makePrivate": "Make private",
       "suggestionsTitle": "Accounts detected on Discord — link them?",
