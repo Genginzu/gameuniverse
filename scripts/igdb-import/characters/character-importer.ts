@@ -28,8 +28,7 @@ export async function ensureGender(
 
   try {
     // Tables genders/gender_translations are not in generated Supabase types yet
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supabase = createScriptClient() as any;
+    const supabase = createScriptClient();
     const slug = igdbGender.name.toLowerCase().replace(/\s+/g, "-");
 
     // Check if gender already exists by igdb_id
@@ -94,8 +93,7 @@ export async function ensureSpecies(
 
   try {
     // Tables species/species_translations are not in generated Supabase types yet
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supabase = createScriptClient() as any;
+    const supabase = createScriptClient();
     const slug = igdbSpecies.name.toLowerCase().replace(/\s+/g, "-");
 
     // Check if species already exists by igdb_id
@@ -159,9 +157,7 @@ export async function importCharacterFromIGDB(
   verbose: boolean = false
 ): Promise<CharacterImportResult> {
   try {
-    // gender_id/species_id columns are not yet in generated Supabase types
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const supabase = createScriptClient() as any;
+    const supabase = createScriptClient();
 
     // Check if character already exists by igdb_id
     const { data: existing } = await supabase
@@ -230,8 +226,7 @@ export async function importCharacterFromIGDB(
 }
 
 async function createTranslation(characterId: string, igdbCharacter: IGDBCharacter): Promise<void> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const supabase = createScriptClient() as any;
+  const supabase = createScriptClient();
 
   const genderName = igdbCharacter.character_gender?.name ?? null;
   const speciesName = igdbCharacter.character_species?.name ?? null;
@@ -260,8 +255,7 @@ async function linkGames(
 ): Promise<void> {
   if (igdbGameIds.length === 0) return;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const supabase = createScriptClient() as any;
+  const supabase = createScriptClient();
 
   // Find which of these IGDB game IDs exist in our games table
   const { data: matchedGames } = await supabase
@@ -276,7 +270,7 @@ async function linkGames(
     return;
   }
 
-  const rows = matchedGames.map((game: { id: string; igdb_id: number }, index: number) => ({
+  const rows = matchedGames.map((game, index) => ({
     character_id: characterId,
     game_id: game.id,
     is_primary: index === 0,

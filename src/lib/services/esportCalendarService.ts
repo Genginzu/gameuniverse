@@ -1,9 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 export interface CalendarTournament {
   id: number;
   name: string;
@@ -29,7 +26,7 @@ export async function getCalendarTournaments(filters?: {
 
   try {
     let query = supabase
-      .from("esport_tournaments" as UntypedFrom)
+      .from("esport_tournaments")
       .select("*")
       .or(`end_at.is.null,end_at.gte.${now}`)
       .order("begin_at", { ascending: true })

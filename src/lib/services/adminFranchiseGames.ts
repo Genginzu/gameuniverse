@@ -7,7 +7,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { upsertFieldOverrides, type SupabaseClientLike } from "@/lib/utils/field-tracking";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { AdminFranchiseGame } from "@/types/admin-franchises";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -28,7 +27,8 @@ export async function listAdminFranchiseGames(
   franchiseId: string,
   locale: string
 ): Promise<AdminFranchiseGame[]> {
-  const { data, error } = await untypedTable(supabase, "game_franchises")
+  const { data, error } = await supabase
+    .from("game_franchises")
     .select(
       "games(id, slug, cover_image_url, release_date, game_translations(title, language_code))"
     )
@@ -69,10 +69,12 @@ export async function addAdminFranchiseGame(
   gameId: string,
   userId: string
 ): Promise<void> {
-  const { error } = await untypedTable(supabase, "game_franchises").upsert(
-    { franchise_id: franchiseId, game_id: gameId },
-    { onConflict: "game_id,franchise_id", ignoreDuplicates: true }
-  );
+  const { error } = await supabase
+    .from("game_franchises")
+    .upsert(
+      { franchise_id: franchiseId, game_id: gameId },
+      { onConflict: "game_id,franchise_id", ignoreDuplicates: true }
+    );
   if (error) throw new Error(`game_franchises: ${error.message}`);
   await recordOverride(supabase, gameId, userId);
 }
@@ -83,7 +85,8 @@ export async function removeAdminFranchiseGame(
   gameId: string,
   userId: string
 ): Promise<void> {
-  const { error } = await untypedTable(supabase, "game_franchises")
+  const { error } = await supabase
+    .from("game_franchises")
     .delete()
     .eq("franchise_id", franchiseId)
     .eq("game_id", gameId);

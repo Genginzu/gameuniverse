@@ -6,7 +6,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
 import { BRAND_COLORS } from "@/lib/utils/brand-colors";
 import { pickTranslationWithName } from "@/lib/utils/pickTranslation";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 import {
   fetchGender,
@@ -56,7 +55,8 @@ export async function getCharacterDetail(
   slug: string,
   locale: string
 ): Promise<CharacterDetailResult> {
-  const { data, error } = await untypedTable(supabase, "characters")
+  const { data, error } = await supabase
+    .from("characters")
     .select(CHARACTER_DETAIL_SELECT)
     .eq("slug", slug)
     .single();

@@ -114,7 +114,7 @@ tests continuent de le mocker (`createSupabaseQueryMock`).
 - ✅ Tranche 3 : toutes les routes GET publiques ou authentifiées passent par
   `defineRoute` (`none` pour les lectures publiques, `optional` quand la route
   lit l'utilisateur), `views` et `search` limités par IP (`rateLimit`).
-  - Plus aucun `.from(` / `.rpc(` / `untypedTable(` dans un `route.ts` : l'accès
+  - Plus aucun `.from(` / `.rpc(` / `tableByName(` dans un `route.ts` : l'accès
     aux données vit dans `src/lib/services/` (le client Supabase est passé en
     paramètre, la route garde sa fabrique de client).
   - Restent hors `defineRoute`, avec leur propre contrôle : cron, internal,

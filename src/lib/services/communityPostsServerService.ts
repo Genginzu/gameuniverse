@@ -3,10 +3,6 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { CommunityPost } from "@/types/community";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 interface CommunityPostRow {
   id: string;
   community_id: string;
@@ -26,7 +22,7 @@ export class CommunityPostsServerService {
   static async fetchPosts(communityId: string): Promise<CommunityPost[]> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("community_posts" as UntypedFrom)
+      .from("community_posts")
       .select(
         `id, community_id, author_id, content, created_at, updated_at,
          author:profiles!community_posts_author_id_fkey(id, username, avatar_url)`
@@ -51,7 +47,7 @@ export class CommunityPostsServerService {
   ): Promise<CommunityPost> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("community_posts" as UntypedFrom)
+      .from("community_posts")
       .insert({ community_id: communityId, author_id: authorId, content })
       .select(
         `id, community_id, author_id, content, created_at, updated_at,
@@ -73,7 +69,7 @@ export class CommunityPostsServerService {
   ): Promise<{ communityId: string; authorId: string | null } | null> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("community_posts" as UntypedFrom)
+      .from("community_posts")
       .select("community_id, author_id")
       .eq("id", postId)
       .maybeSingle();
@@ -86,10 +82,7 @@ export class CommunityPostsServerService {
   /** Delete a post. Caller must have verified author/owner/moderator role beforehand. */
   static async deletePost(postId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
-    const { error } = await supabase
-      .from("community_posts" as UntypedFrom)
-      .delete()
-      .eq("id", postId);
+    const { error } = await supabase.from("community_posts").delete().eq("id", postId);
 
     if (error) {
       logger.error("Failed to delete community post", { error: error.message, postId });

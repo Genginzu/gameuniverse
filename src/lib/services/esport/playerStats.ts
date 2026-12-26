@@ -19,9 +19,6 @@ import {
   type TournamentForStats,
 } from "./playerStatsCalc";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const cache = new TtlCache(5 * 60 * 1000);
 
 export interface PlayerStats {
@@ -155,7 +152,7 @@ export async function getPlayerStats(pandascoreId: number): Promise<PlayerStats>
 
     const supabase = getSupabaseAdmin();
     const { data: memberships, error: memErr } = await supabase
-      .from("esport_player_team_history" as UntypedFrom)
+      .from("esport_player_team_history")
       .select("team_id, started_at, ended_at")
       .eq("player_id", playerLocalId);
     if (memErr) throw memErr;
@@ -173,20 +170,20 @@ export async function getPlayerStats(pandascoreId: number): Promise<PlayerStats>
     // Fetch finished matches and tournaments in parallel — both keyed by team.
     const [matchRes, tournamentRes] = await Promise.all([
       supabase
-        .from("esport_matches" as UntypedFrom)
+        .from("esport_matches")
         .select(MATCH_SELECT)
         .eq("status", "finished")
         .or(`opponent1_id.in.(${teamIds.join(",")}),opponent2_id.in.(${teamIds.join(",")})`)
         .order("begin_at", { ascending: false, nullsFirst: false }),
       supabase
-        .from("esport_tournaments" as UntypedFrom)
+        .from("esport_tournaments")
         .select("begin_at, end_at, winner_id")
         .in("winner_id", teamIds),
     ]);
     if (matchRes.error) throw matchRes.error;
     if (tournamentRes.error) throw tournamentRes.error;
 
-    const matchRows = ((matchRes.data as MatchRow[] | null) ?? []).map(flattenRow);
+    const matchRows = ((matchRes.data as unknown as MatchRow[] | null) ?? []).map(flattenRow);
     const attributed = buildAttributedMatches(matchRows, periods, teamIdSet);
 
     const wins = attributed.filter((a) => a.outcome === "win").length;

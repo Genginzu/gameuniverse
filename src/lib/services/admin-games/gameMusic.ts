@@ -9,12 +9,20 @@ function hasMusicData(music: GameMusicInput) {
   return music?.composer || music?.spotify_embed_url || music?.youtube_video_url;
 }
 
-/** Reads the soundtrack row of a game; the table may not exist yet (best-effort). */
+function toMusicRow(gameId: string, music: NonNullable<GameMusicInput>) {
+  return {
+    game_id: gameId,
+    composer: music.composer ?? null,
+    spotify_embed_url: music.spotify_embed_url ?? null,
+    youtube_video_url: music.youtube_video_url ?? null,
+  };
+}
+
+/** Reads the soundtrack row of a game (best-effort). */
 export async function loadGameMusic(supabase: AdminGamesClient, gameId: string) {
   try {
-    const { data: musicData } = await (
-      supabase.from("game_music") as ReturnType<typeof supabase.from>
-    )
+    const { data: musicData } = await supabase
+      .from("game_music")
       .select("composer, spotify_embed_url, youtube_video_url")
       .eq("game_id", gameId)
       .single();
@@ -32,19 +40,14 @@ export async function insertGameMusic(
   music: GameMusicInput
 ) {
   try {
-    if (music && hasMusicData(music)) {
-      const { error: musicError } = await (
-        supabase.from("game_music") as ReturnType<typeof supabase.from>
-      ).insert({
-        game_id: gameId,
-        composer: music.composer ?? null,
-        spotify_embed_url: music.spotify_embed_url ?? null,
-        youtube_video_url: music.youtube_video_url ?? null,
-      } as Record<string, unknown>);
+    if (!music || !hasMusicData(music)) return;
 
-      if (musicError) {
-        logger.warn("Failed to create music data", { error: musicError });
-      }
+    const { error: musicError } = await supabase
+      .from("game_music")
+      .insert(toMusicRow(gameId, music));
+
+    if (musicError) {
+      logger.warn("Failed to create music data", { error: musicError });
     }
   } catch (musicErr) {
     logger.warn("Music insert failed (non-critical)", { error: musicErr });
@@ -57,37 +60,28 @@ export async function saveGameMusic(
   gameId: string,
   music: GameMusicInput
 ) {
-  // Non-critical: the game_music table may not exist yet — never block the main save
+  // Non-critical: never block the main save
   try {
     if (music === undefined) return;
 
-    if (hasMusicData(music)) {
-      const { error: musicError } = await (
-        supabase.from("game_music") as ReturnType<typeof supabase.from>
-      ).upsert(
-        {
-          game_id: gameId,
-          composer: music.composer ?? null,
-          spotify_embed_url: music.spotify_embed_url ?? null,
-          youtube_video_url: music.youtube_video_url ?? null,
-          updated_at: new Date().toISOString(),
-        } as Record<string, unknown>,
-        { onConflict: "game_id" }
-      );
+    if (music && hasMusicData(music)) {
+      const { error: musicError } = await supabase
+        .from("game_music")
+        .upsert(
+          { ...toMusicRow(gameId, music), updated_at: new Date().toISOString() },
+          { onConflict: "game_id" }
+        );
 
       if (musicError) {
         logger.warn("Error updating music", { error: musicError });
       }
-    } else {
-      const { error: deleteError } = await (
-        supabase.from("game_music") as ReturnType<typeof supabase.from>
-      )
-        .delete()
-        .eq("game_id", gameId);
+      return;
+    }
 
-      if (deleteError) {
-        logger.warn("Error deleting music row", { error: deleteError });
-      }
+    const { error: deleteError } = await supabase.from("game_music").delete().eq("game_id", gameId);
+
+    if (deleteError) {
+      logger.warn("Error deleting music row", { error: deleteError });
     }
   } catch (musicErr) {
     logger.warn("Music operation failed (non-critical)", { error: musicErr });

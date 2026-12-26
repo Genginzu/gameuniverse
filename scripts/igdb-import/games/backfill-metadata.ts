@@ -58,9 +58,8 @@ async function fetchQueuePage(afterId: string | null): Promise<LocalGame[]> {
   const anyFieldMissing = Object.values(SYNCED_COLUMNS)
     .map((column) => `${column}.is.null`)
     .join(",");
-  // Columns added by migration 20261026000001, not yet in generated types.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let query = (createScriptClient().from("games") as any)
+  let query = createScriptClient()
+    .from("games")
     .select("id, igdb_id")
     .or(anyFieldMissing)
     .not("igdb_id", "is", null)

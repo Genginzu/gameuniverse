@@ -4,10 +4,6 @@ import { logger } from "@/lib/logger";
 import { generateSlug } from "./collectionService";
 import type { LibrarySuggestionGame } from "@/types/smartCollection";
 
-// Tables/relations not yet in generated Supabase types.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 interface GenreTranslationRow {
   name: string;
   language_code: string;
@@ -115,7 +111,7 @@ export class SmartCollectionServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data: cols, error: colError } = await supabase
-      .from("game_collections" as UntypedFrom)
+      .from("game_collections")
       .select("id")
       .eq("user_id", userId);
 
@@ -129,7 +125,7 @@ export class SmartCollectionServerService {
     if (collectionIds.length === 0) return new Set();
 
     const { data: items, error: itemsError } = await supabase
-      .from("game_collection_items" as UntypedFrom)
+      .from("game_collection_items")
       .select("game_id")
       .in("collection_id", collectionIds);
 
@@ -156,7 +152,7 @@ export class SmartCollectionServerService {
     const slug = generateSlug(name);
 
     const { data: created, error: createError } = await supabase
-      .from("game_collections" as UntypedFrom)
+      .from("game_collections")
       .insert({ user_id: userId, name, slug, is_public: isPublic })
       .select("id, slug")
       .single();
@@ -180,9 +176,7 @@ export class SmartCollectionServerService {
         position: index,
       }));
 
-      const { error: itemsError } = await supabase
-        .from("game_collection_items" as UntypedFrom)
-        .insert(items);
+      const { error: itemsError } = await supabase.from("game_collection_items").insert(items);
 
       if (itemsError) {
         logger.error("Failed to insert suggestion items", {

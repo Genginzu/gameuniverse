@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 
 interface UsageReference {
   table: string;
@@ -26,7 +26,7 @@ export async function countAdminUsage(
   key: string
 ): Promise<number | null> {
   const refColumn = spec.refColumn ?? "id";
-  const { data: entity, error: lookupError } = await untypedTable(supabase, spec.table)
+  const { data: entity, error: lookupError } = await tableByName(supabase, spec.table)
     .select(refColumn)
     .eq(spec.keyColumn, key)
     .maybeSingle();
@@ -37,7 +37,7 @@ export async function countAdminUsage(
   const refValue = (entity as unknown as Record<string, unknown>)[refColumn];
   const counts = await Promise.all(
     spec.references.map(({ table, column }) =>
-      untypedTable(supabase, table)
+      tableByName(supabase, table)
         .select(column, { count: "exact", head: true })
         .eq(column, refValue)
     )

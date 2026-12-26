@@ -8,10 +8,6 @@ import { logger } from "@/lib/logger";
 import { fetchUserEmails } from "@/lib/services/userEmailsServerService";
 import type { AdminCommunity } from "@/types/admin-communities";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 interface AdminCommunityRow {
   id: string;
   name: string;
@@ -41,7 +37,7 @@ export async function listAdminCommunities(
   { page, limit, search, sortBy, sortOrder }: AdminCommunityQuery
 ): Promise<AdminCommunityListResult> {
   const offset = (page - 1) * limit;
-  let query = supabase.from("communities" as UntypedFrom).select(
+  let query = supabase.from("communities").select(
     `id, name, slug, visibility, created_at, owner_id,
          community_members(id),
          owner:profiles!communities_owner_id_fkey(username)`,
@@ -80,7 +76,7 @@ export async function listAdminCommunities(
 
 export async function communityExists(supabase: SupabaseClient, id: string): Promise<boolean> {
   const { data, error } = await supabase
-    .from("communities" as UntypedFrom)
+    .from("communities")
     .select("id")
     .eq("id", id)
     .maybeSingle();
@@ -93,20 +89,14 @@ export async function setCommunityVisibility(
   id: string,
   visibility: "public" | "private"
 ): Promise<boolean> {
-  const { error } = await supabase
-    .from("communities" as UntypedFrom)
-    .update({ visibility })
-    .eq("id", id);
+  const { error } = await supabase.from("communities").update({ visibility }).eq("id", id);
   if (error) logger.error("Error updating community visibility", { error });
   return !error;
 }
 
 /** Members and posts are removed by cascade. */
 export async function deleteAdminCommunity(supabase: SupabaseClient, id: string): Promise<boolean> {
-  const { error } = await supabase
-    .from("communities" as UntypedFrom)
-    .delete()
-    .eq("id", id);
+  const { error } = await supabase.from("communities").delete().eq("id", id);
   if (error) logger.error("Error deleting community", { error });
   return !error;
 }

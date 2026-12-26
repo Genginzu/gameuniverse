@@ -22,9 +22,9 @@ async function insertVersionTranslations(
 
   if (translationRows.length === 0) return;
 
-  const { error: trError } = await (
-    supabase.from("game_version_translations") as ReturnType<typeof supabase.from>
-  ).insert(translationRows);
+  const { error: trError } = await supabase
+    .from("game_version_translations")
+    .insert(translationRows);
 
   if (trError) {
     logger.warn("Error inserting version translations", { error: trError });
@@ -37,16 +37,13 @@ export async function replaceVersions(
   gameId: string,
   versions: VersionInput[]
 ) {
-  // Delete existing version translations first (cascade will handle it via FK)
-  await (supabase.from("game_versions") as ReturnType<typeof supabase.from>)
-    .delete()
-    .eq("game_id", gameId);
+  // Version translations are removed by the FK cascade
+  await supabase.from("game_versions").delete().eq("game_id", gameId);
 
   for (const v of versions) {
     const { translations: versionTranslations, ...versionData } = v;
-    const { data: inserted, error: versionError } = await (
-      supabase.from("game_versions") as ReturnType<typeof supabase.from>
-    )
+    const { data: inserted, error: versionError } = await supabase
+      .from("game_versions")
       .insert({
         ...versionData,
         game_id: gameId,
@@ -60,13 +57,8 @@ export async function replaceVersions(
       continue;
     }
 
-    // Insert translations for this version
     if (versionTranslations && versionTranslations.length > 0) {
-      await insertVersionTranslations(
-        supabase,
-        (inserted as { id: string }).id,
-        versionTranslations
-      );
+      await insertVersionTranslations(supabase, inserted.id, versionTranslations);
     }
   }
 }

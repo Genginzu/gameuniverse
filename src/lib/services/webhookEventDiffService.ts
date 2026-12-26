@@ -4,7 +4,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { untypedTable } from "@/lib/utils/untypedTable";
 import {
   fetchLocalArtworks,
   fetchLocalCompanies,
@@ -31,7 +30,8 @@ interface GameTranslation {
 }
 
 async function fetchOverrides(supabase: SupabaseClient, gameId: string) {
-  const { data: overrides } = await untypedTable(supabase, "game_field_overrides")
+  const { data: overrides } = await supabase
+    .from("game_field_overrides")
     .select("field_name")
     .eq("game_id", gameId);
   return new Set((overrides ?? []).map((o: { field_name: string }) => o.field_name as string));
@@ -73,7 +73,8 @@ export async function computeWebhookEventDiff(
   supabase: SupabaseClient,
   eventId: string
 ): Promise<WebhookDiffOutcome> {
-  const { data: event, error: eventError } = await untypedTable(supabase, "igdb_webhook_events")
+  const { data: event, error: eventError } = await supabase
+    .from("igdb_webhook_events")
     .select("*")
     .eq("id", eventId)
     .single();

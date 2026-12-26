@@ -2,10 +2,6 @@ import { createServerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { CollectionSummary, CollectionDetail, CollectionItem } from "@/types/collection";
 
-// Tables not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /** Raw row from the collections list query */
 interface CollectionRow {
   id: string;
@@ -116,7 +112,7 @@ export async function fetchCollections(
   const supabase = await createServerClient();
 
   let query = supabase
-    .from("game_collections" as UntypedFrom)
+    .from("game_collections")
     .select(
       `
       id, name, slug, description, is_public, updated_at, cover_image_url,
@@ -159,7 +155,7 @@ export async function fetchCollectionDetail(
   const supabase = await createServerClient();
 
   let query = supabase
-    .from("game_collections" as UntypedFrom)
+    .from("game_collections")
     .select(
       `
       id, user_id, name, slug, description, is_public, cover_image_url, created_at, updated_at,

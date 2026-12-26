@@ -5,7 +5,7 @@ import { ACHIEVEMENT_DEFINITIONS, type AchievementData, type AchievementDefiniti
 // prettier-ignore
 import { computeOverviewMetrics, computeGenreDistribution, computeCompletionStats, computeReviewDistribution, computeReviewStatistics, computeActivityByMonth, computeAveragePlaytime, computeTopGame, computeAchievementProgress, computeSessionFrequency, computePlatformDistribution } from "@/lib/services/dashboardStatsCompute";
 import { computeDailySessions } from "@/lib/services/sessionDailyStats";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import { computeGoalProgress } from "@/lib/utils/playerGoalProgress";
 import { fetchGoalProgressSources } from "@/lib/services/playerGoalSources";
 
@@ -23,7 +23,7 @@ async function countWhere(
   filters: Record<string, string>,
   or?: string
 ): Promise<number> {
-  let q = untypedTable(supabase, table).select("id", { count: "exact", head: true });
+  let q = tableByName(supabase, table).select("id", { count: "exact", head: true });
   for (const [k, v] of Object.entries(filters)) q = q.eq(k, v);
   if (or) q = q.or(or);
   const { count } = await q;
@@ -108,7 +108,8 @@ export class DashboardStatsService {
     const ratings = reviews.map((r) => r.rating);
     let helpfulVotesReceived = 0;
     if (reviews.length > 0) {
-      const { count } = await untypedTable(supabase, "review_votes")
+      const { count } = await supabase
+        .from("review_votes")
         .select("id", { count: "exact", head: true })
         .in(
           "review_id",
@@ -195,7 +196,8 @@ export class DashboardStatsService {
     const supabase = await createRouteHandlerClient();
     const orFriend = `user_id.eq.${playerId},friend_id.eq.${playerId}`;
     const [achRes, libRes, revCount, frdCount, colCount] = await Promise.all([
-      untypedTable(supabase, "player_achievements")
+      supabase
+        .from("player_achievements")
         .select("achievement_key, unlocked_at")
         .eq("user_id", playerId),
       supabase.from("user_library").select("play_time_hours").eq("user_id", playerId),
@@ -221,7 +223,8 @@ export class DashboardStatsService {
   /** Req 12 — Session stats */
   static async fetchSessionStats(playerId: string): Promise<SessionStatsData> {
     const supabase = await createRouteHandlerClient();
-    const { data, error } = await untypedTable(supabase, "game_sessions")
+    const { data, error } = await supabase
+      .from("game_sessions")
       .select("started_at, duration_minutes")
       .eq("user_id", playerId);
     if (error && error.code !== "PGRST205") throw logAndThrow("fetchSessionStats", error);
@@ -254,7 +257,8 @@ export class DashboardStatsService {
   static async fetchPlayerGoals(playerId: string): Promise<PlayerGoal[]> {
     const supabase = await createRouteHandlerClient();
     const [{ data, error }, sources] = await Promise.all([
-      untypedTable(supabase, "player_goals")
+      supabase
+        .from("player_goals")
         .select("id, goal_type, target_value, created_at, deadline")
         .eq("user_id", playerId)
         .order("created_at", { ascending: false }),

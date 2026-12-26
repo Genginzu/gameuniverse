@@ -8,10 +8,6 @@ import {
   type OwnerLibraryEntry,
 } from "./collectionAdvancedStats";
 
-// game_collections tables are not yet in generated Supabase types.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 interface TranslationRow {
   name: string;
   language_code: string | null;
@@ -91,7 +87,7 @@ export class CollectionAdvancedStatsService {
     const supabase = await createRouteHandlerClient();
 
     let query = supabase
-      .from("game_collections" as UntypedFrom)
+      .from("game_collections")
       .select("is_public, game_collection_items(game_id)")
       .eq("user_id", playerId);
 

@@ -3,10 +3,6 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { CommunityMember, CommunityMemberRole } from "@/types/community";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /**
  * Server-side service for community membership: list, join, leave, role management.
  * Used by API routes under /api/communities/[slug]/join and member management.
@@ -16,7 +12,7 @@ export class CommunityMembersServerService {
   static async fetchMembers(communityId: string): Promise<CommunityMember[]> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("community_members" as UntypedFrom)
+      .from("community_members")
       .select(
         `id, community_id, player_id, role, joined_at,
          player:profiles!community_members_player_id_fkey(id, username, avatar_url)`
@@ -60,7 +56,7 @@ export class CommunityMembersServerService {
   ): Promise<CommunityMemberRole | null> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("community_members" as UntypedFrom)
+      .from("community_members")
       .select("role")
       .eq("community_id", communityId)
       .eq("player_id", playerId)
@@ -74,7 +70,7 @@ export class CommunityMembersServerService {
   static async joinCommunity(communityId: string, playerId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
     const { error } = await supabase
-      .from("community_members" as UntypedFrom)
+      .from("community_members")
       .insert({ community_id: communityId, player_id: playerId, role: "member" });
 
     if (error) {
@@ -87,7 +83,7 @@ export class CommunityMembersServerService {
   static async leaveCommunity(communityId: string, playerId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
     const { error } = await supabase
-      .from("community_members" as UntypedFrom)
+      .from("community_members")
       .delete()
       .eq("community_id", communityId)
       .eq("player_id", playerId);
@@ -110,7 +106,7 @@ export class CommunityMembersServerService {
   ): Promise<void> {
     const supabase = await createRouteHandlerClient();
     const { error } = await supabase
-      .from("community_members" as UntypedFrom)
+      .from("community_members")
       .update({ role })
       .eq("community_id", communityId)
       .eq("player_id", playerId);

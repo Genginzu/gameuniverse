@@ -10,10 +10,6 @@ import type {
   GroupInvitationWithGroup,
 } from "@/types/group";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const MAX_GROUP_MEMBERS = 50;
 
 interface GroupInvitationRow {
@@ -55,7 +51,7 @@ export class GroupInvitationsServerService {
 
     if (input.username) {
       const { data: profile, error } = await supabase
-        .from("profiles" as UntypedFrom)
+        .from("profiles")
         .select("id")
         .eq("username", input.username)
         .maybeSingle();
@@ -83,7 +79,7 @@ export class GroupInvitationsServerService {
     }
 
     const { data, error } = await supabase
-      .from("group_invitations" as UntypedFrom)
+      .from("group_invitations")
       .insert({
         group_id: groupId,
         invited_by: invitedBy,
@@ -128,7 +124,7 @@ export class GroupInvitationsServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data, error } = await supabase
-      .from("group_invitations" as UntypedFrom)
+      .from("group_invitations")
       .select(
         `id, group_id, invited_by, invited_email, invited_player_id, status, token,
          created_at, expires_at,
@@ -160,7 +156,7 @@ export class GroupInvitationsServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data, error } = await supabase
-      .from("group_invitations" as UntypedFrom)
+      .from("group_invitations")
       .select("id, group_id, invited_player_id, status, expires_at")
       .eq("token", token)
       .maybeSingle();
@@ -188,7 +184,7 @@ export class GroupInvitationsServerService {
     }
 
     const { count, error: countError } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .select("id", { count: "exact", head: true })
       .eq("group_id", invitation.group_id);
 
@@ -203,7 +199,7 @@ export class GroupInvitationsServerService {
     }
 
     const { error: memberError } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .insert({ group_id: invitation.group_id, player_id: playerId, role: "member" });
 
     if (memberError) {
@@ -214,7 +210,7 @@ export class GroupInvitationsServerService {
     }
 
     const { error: updateError } = await supabase
-      .from("group_invitations" as UntypedFrom)
+      .from("group_invitations")
       .update({ status: "accepted" })
       .eq("id", invitation.id);
 
@@ -229,7 +225,7 @@ export class GroupInvitationsServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data, error } = await supabase
-      .from("group_invitations" as UntypedFrom)
+      .from("group_invitations")
       .select("id, invited_player_id, status")
       .eq("token", token)
       .maybeSingle();
@@ -252,7 +248,7 @@ export class GroupInvitationsServerService {
     }
 
     const { error: updateError } = await supabase
-      .from("group_invitations" as UntypedFrom)
+      .from("group_invitations")
       .update({ status: "declined" })
       .eq("id", invitation.id);
 

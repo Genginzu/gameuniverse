@@ -12,7 +12,7 @@ export type CharacterUpdateResult =
   | { status: "duplicate_slug" }
   | { status: "failed"; error: string };
 
-// Character tables are not yet in generated Supabase types (database.types.ts)
+// Relation tables are chosen at runtime, which the typed client can't express
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type CharacterDb = any;
 

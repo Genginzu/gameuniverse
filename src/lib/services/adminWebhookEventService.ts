@@ -5,7 +5,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 export interface WebhookEventFilters {
   entityType: string | null;
@@ -31,7 +30,10 @@ async function fetchGameNames(supabase: SupabaseClient, gameIds: string[]) {
     slug: string;
     game_translations: { title: string }[];
   }[]) {
-    gameMap.set(game.id, { name: game.game_translations?.[0]?.title ?? game.slug, slug: game.slug });
+    gameMap.set(game.id, {
+      name: game.game_translations?.[0]?.title ?? game.slug,
+      slug: game.slug,
+    });
   }
   return gameMap;
 }
@@ -104,14 +106,13 @@ async function enrichOrFallback(supabase: SupabaseClient, events: EventRow[]) {
 export async function listWebhookEvents(
   supabase: SupabaseClient,
   filters: WebhookEventFilters
-): Promise<
-  { ok: true; events: EventRow[]; total: number } | { ok: false; details: string }
-> {
+): Promise<{ ok: true; events: EventRow[]; total: number } | { ok: false; details: string }> {
   const { entityType, eventType, status, notImported, page, limit } = filters;
   const offset = (page - 1) * limit;
 
   // count "estimated" avoids a full COUNT(*) that can hit statement_timeout on this table.
-  let query = untypedTable(supabase, "igdb_webhook_events")
+  let query = supabase
+    .from("igdb_webhook_events")
     .select("*", { count: "estimated" })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
@@ -134,7 +135,8 @@ export async function linkWebhookEventsToGame(
   igdbId: number,
   gameId: string
 ): Promise<void> {
-  await untypedTable(admin, "igdb_webhook_events")
+  await admin
+    .from("igdb_webhook_events")
     .update({ game_id: gameId })
     .eq("igdb_id", igdbId)
     .is("game_id", null);
@@ -153,7 +155,8 @@ export async function listNotImportedIgdbIds(
   let hasMore = true;
 
   while (hasMore && uniqueIds.length < limit) {
-    const { data, error } = await untypedTable(supabase, "igdb_webhook_events")
+    const { data, error } = await supabase
+      .from("igdb_webhook_events")
       .select("igdb_id")
       .eq("entity_type", "games")
       .is("game_id", null)

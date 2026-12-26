@@ -3,9 +3,6 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { TtlCache } from "./esport/ttlCache";
 import { resolvePlayerLocalId } from "./esport/resolvePlayer";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const cache = new TtlCache(5 * 60 * 1000);
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
@@ -181,7 +178,7 @@ export async function getPlayerRecentMatches(
 
     // 1. Fetch all team memberships in one query.
     const { data: memberships, error: memErr } = await supabase
-      .from("esport_player_team_history" as UntypedFrom)
+      .from("esport_player_team_history")
       .select("team_id, started_at, ended_at")
       .eq("player_id", playerLocalId);
     if (memErr) throw memErr;
@@ -199,14 +196,14 @@ export async function getPlayerRecentMatches(
 
     // 2. Fetch matches where any of the player's teams played, paginated.
     const { data, count, error } = await supabase
-      .from("esport_matches" as UntypedFrom)
+      .from("esport_matches")
       .select(MATCH_SELECT, { count: "exact" })
       .or(`opponent1_id.in.(${teamIds.join(",")}),opponent2_id.in.(${teamIds.join(",")})`)
       .order("begin_at", { ascending: false, nullsFirst: false })
       .range(from, to);
     if (error) throw error;
 
-    const rows = (data as MatchRow[] | null) ?? [];
+    const rows = (data as unknown as MatchRow[] | null) ?? [];
 
     // 3. Filter rows that don't intersect any membership period for this team
     //    (e.g. the player's old team played a match before the player joined).

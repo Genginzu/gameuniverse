@@ -2,16 +2,12 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { GroupInvitationWithGroup } from "@/types/group";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /** List pending invitations addressed to the given player, newest first. */
 export async function fetchMyInvitations(playerId: string): Promise<GroupInvitationWithGroup[]> {
   const supabase = await createRouteHandlerClient();
 
   const { data, error } = await supabase
-    .from("group_invitations" as UntypedFrom)
+    .from("group_invitations")
     .select(
       `id, status, token, created_at, expires_at,
        group:groups!group_invitations_group_id_fkey(id, name, slug, image_url, group_members(id)),

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 
 const MAX_LINK_ROWS = 10000;
 
@@ -58,7 +58,7 @@ function narrow(current: string[] | null, next: string[]): string[] {
 /** Games linked to any of the given reference ids. */
 async function gameIdsLinkedTo(supabase: SupabaseClient, filter: SlugFilter, refIds: string[]) {
   if (refIds.length === 0) return [];
-  const { data, error } = await untypedTable(supabase, filter.linkTable)
+  const { data, error } = await tableByName(supabase, filter.linkTable)
     .select("game_id")
     .in(filter.fkColumn, refIds)
     .limit(MAX_LINK_ROWS);
@@ -68,7 +68,7 @@ async function gameIdsLinkedTo(supabase: SupabaseClient, filter: SlugFilter, ref
 
 /** Games linked to any reference row (theme, engine…) whose slug is listed. */
 async function gameIdsForSlugs(supabase: SupabaseClient, filter: SlugFilter, slugs: string[]) {
-  const { data, error } = await untypedTable(supabase, filter.refTable)
+  const { data, error } = await tableByName(supabase, filter.refTable)
     .select("id")
     .in("slug", slugs);
   if (error) throw new Error(`${filter.refTable}: ${error.message}`);
@@ -80,7 +80,8 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${ch
 
 /** Games tagged with an IGDB keyword named exactly like the search (case-insensitive). */
 async function gameIdsForKeyword(supabase: SupabaseClient, search: string) {
-  const { data, error } = await untypedTable(supabase, "keywords")
+  const { data, error } = await supabase
+    .from("keywords")
     .select("id")
     .ilike("name", escapeLike(search))
     .limit(20);

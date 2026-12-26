@@ -5,7 +5,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { PostMention, PostWithAuthor, TagPostsResponse, TrendingTag } from "@/types/post";
 
 type Client = SupabaseClient<Database>;
@@ -66,7 +65,8 @@ function postsPage(rows: unknown, page: number, totalCount: number): TagPostsRes
 }
 
 async function fetchPostsByIds(supabase: Client, postIds: string[]) {
-  return untypedTable(supabase, "player_posts")
+  return supabase
+    .from("player_posts")
     .select(POST_SELECT)
     .in("id", postIds)
     .order("created_at", { ascending: false });
@@ -79,7 +79,8 @@ export async function listPostsByTag(
   page: number
 ): Promise<TagPostsResponse | null> {
   const offset = (page - 1) * POSTS_PAGE_SIZE;
-  const { count, error: countError } = await untypedTable(supabase, "post_tags")
+  const { count, error: countError } = await supabase
+    .from("post_tags")
     .select("id", { count: "exact", head: true })
     .eq("tag", tag);
 
@@ -91,7 +92,8 @@ export async function listPostsByTag(
   const totalCount = count ?? 0;
   if (totalCount === 0) return emptyPostsPage(page);
 
-  const { data: tagRows, error: tagError } = await untypedTable(supabase, "post_tags")
+  const { data: tagRows, error: tagError } = await supabase
+    .from("post_tags")
     .select("post_id")
     .eq("tag", tag)
     .order("post_id", { ascending: false })
@@ -120,7 +122,8 @@ export async function searchPostsByTag(
   const offset = (page - 1) * POSTS_PAGE_SIZE;
   // Escape LIKE wildcards so `_` / `%` are matched literally.
   const escaped = search.replace(/[%_]/g, (c) => `\\${c}`);
-  const { data: matchRows, error: matchError } = await untypedTable(supabase, "post_tags")
+  const { data: matchRows, error: matchError } = await supabase
+    .from("post_tags")
     .select("post_id")
     .ilike("tag", `%${escaped}%`)
     .limit(1000);
@@ -150,7 +153,7 @@ export async function listRecentPosts(
   page: number
 ): Promise<TagPostsResponse | null> {
   const offset = (page - 1) * POSTS_PAGE_SIZE;
-  const { count, error: countError } = await untypedTable(supabase, "player_posts").select("id", {
+  const { count, error: countError } = await supabase.from("player_posts").select("id", {
     count: "exact",
     head: true,
   });
@@ -163,7 +166,8 @@ export async function listRecentPosts(
   const totalCount = count ?? 0;
   if (totalCount === 0) return emptyPostsPage(page);
 
-  const { data, error } = await untypedTable(supabase, "player_posts")
+  const { data, error } = await supabase
+    .from("player_posts")
     .select(POST_SELECT)
     .order("created_at", { ascending: false })
     .range(offset, offset + POSTS_PAGE_SIZE - 1);

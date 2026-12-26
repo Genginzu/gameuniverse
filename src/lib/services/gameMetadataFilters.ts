@@ -8,7 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { fetchGameFilterCounts } from "@/lib/services/gameFilterCounts";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { GameMetadataFilterOptions, MetadataFilterOption } from "@/types/game-metadata";
 
 const MAX_RESOLVED_SLUGS = 20;
@@ -38,7 +38,7 @@ async function referenceRows(
   slugs?: string[]
 ): Promise<ReferenceRow[]> {
   if (slugs && slugs.length === 0) return [];
-  let query = untypedTable(supabase, table).select("id, igdb_id, slug, name");
+  let query = tableByName(supabase, table).select("id, igdb_id, slug, name");
   if (slugs) query = query.in("slug", slugs.slice(0, MAX_RESOLVED_SLUGS));
   const { data, error } = await query;
   if (error) throw new Error(`${table}: ${error.message}`);

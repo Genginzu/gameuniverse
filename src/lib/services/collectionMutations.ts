@@ -1,4 +1,5 @@
 import { createServerClient } from "@/lib/supabase-server";
+import type { TablesUpdate } from "@/lib/database.types";
 import type {
   CollectionItem,
   CreateCollectionInput,
@@ -6,10 +7,6 @@ import type {
   AddCollectionItemInput,
 } from "@/types/collection";
 import { generateSlug, calculateNextPosition } from "./collectionService";
-
-// Tables not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
 
 /**
  * Résout l'id d'une collection à partir du slug et du propriétaire.
@@ -20,7 +17,7 @@ async function resolveCollectionId(
   slug: string
 ): Promise<string> {
   const { data, error } = await supabase
-    .from("game_collections" as UntypedFrom)
+    .from("game_collections")
     .select("id")
     .eq("user_id", userId)
     .eq("slug", slug)
@@ -41,7 +38,7 @@ export async function createCollection(
   const slug = generateSlug(input.name);
 
   const { data, error } = await supabase
-    .from("game_collections" as UntypedFrom)
+    .from("game_collections")
     .insert({
       user_id: userId,
       name: input.name,
@@ -67,7 +64,7 @@ export async function updateCollection(
 ): Promise<{ id: string; slug: string }> {
   const supabase = await createServerClient();
 
-  const updatePayload: Record<string, unknown> = {};
+  const updatePayload: TablesUpdate<"game_collections"> = {};
   if (input.name !== undefined) updatePayload.name = input.name;
   if (input.description !== undefined) updatePayload.description = input.description;
   if (input.isPublic !== undefined) updatePayload.is_public = input.isPublic;
@@ -75,7 +72,7 @@ export async function updateCollection(
     updatePayload.cover_image_url = input.coverImageUrl || null;
 
   const { data, error } = await supabase
-    .from("game_collections" as UntypedFrom)
+    .from("game_collections")
     .update(updatePayload)
     .eq("user_id", userId)
     .eq("slug", slug)
@@ -93,7 +90,7 @@ export async function deleteCollection(userId: string, slug: string): Promise<vo
   const supabase = await createServerClient();
 
   const { error } = await supabase
-    .from("game_collections" as UntypedFrom)
+    .from("game_collections")
     .delete()
     .eq("user_id", userId)
     .eq("slug", slug);
@@ -115,7 +112,7 @@ export async function addItem(
 
   // Count existing items to determine next position
   const { data: existingItems, error: itemsError } = await supabase
-    .from("game_collection_items" as UntypedFrom)
+    .from("game_collection_items")
     .select("id")
     .eq("collection_id", collectionId);
 
@@ -123,14 +120,12 @@ export async function addItem(
 
   const position = calculateNextPosition((existingItems || []) as unknown as CollectionItem[]);
 
-  const { error: insertError } = await supabase
-    .from("game_collection_items" as UntypedFrom)
-    .insert({
-      collection_id: collectionId,
-      game_id: input.gameId,
-      position,
-      note: input.note || null,
-    });
+  const { error: insertError } = await supabase.from("game_collection_items").insert({
+    collection_id: collectionId,
+    game_id: input.gameId,
+    position,
+    note: input.note || null,
+  });
 
   if (insertError) throw insertError;
 }
@@ -147,7 +142,7 @@ export async function removeItem(
   const collectionId = await resolveCollectionId(supabase, userId, collectionSlug);
 
   const { error: deleteError } = await supabase
-    .from("game_collection_items" as UntypedFrom)
+    .from("game_collection_items")
     .delete()
     .eq("collection_id", collectionId)
     .eq("game_id", gameId);
@@ -156,7 +151,7 @@ export async function removeItem(
 
   // Reorder remaining items to maintain contiguous positions (0, 1, 2, ...)
   const { data: remainingItems, error: remainingError } = await supabase
-    .from("game_collection_items" as UntypedFrom)
+    .from("game_collection_items")
     .select("id, position")
     .eq("collection_id", collectionId)
     .order("position", { ascending: true });
@@ -168,7 +163,7 @@ export async function removeItem(
   ).entries()) {
     if (item.position !== index) {
       const { error } = await supabase
-        .from("game_collection_items" as UntypedFrom)
+        .from("game_collection_items")
         .update({ position: index })
         .eq("id", item.id);
       if (error) throw error;
@@ -189,7 +184,7 @@ export async function updateItemNote(
   const collectionId = await resolveCollectionId(supabase, userId, collectionSlug);
 
   const { error } = await supabase
-    .from("game_collection_items" as UntypedFrom)
+    .from("game_collection_items")
     .update({ note: note && note.trim() ? note.trim() : null })
     .eq("collection_id", collectionId)
     .eq("game_id", gameId);
@@ -210,7 +205,7 @@ export async function reorderItems(
 
   for (const item of items) {
     const { error } = await supabase
-      .from("game_collection_items" as UntypedFrom)
+      .from("game_collection_items")
       .update({ position: item.position })
       .eq("collection_id", collectionId)
       .eq("game_id", item.gameId);

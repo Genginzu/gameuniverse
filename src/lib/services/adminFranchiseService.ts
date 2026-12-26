@@ -7,7 +7,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 
 import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type {
   FranchiseFormData,
   franchiseQuerySchema,
@@ -34,7 +33,8 @@ export async function listAdminFranchises(
   query: z.infer<typeof franchiseQuerySchema>
 ): Promise<{ franchises: AdminFranchiseListItem[]; totalCount: number }> {
   const offset = (query.page - 1) * query.limit;
-  let request = untypedTable(supabase, "franchises")
+  let request = supabase
+    .from("franchises")
     .select("id, igdb_id, slug, name, game_franchises(count)", { count: "exact" })
     .order(query.sort_by, { ascending: query.sort_order === "asc" })
     .range(offset, offset + query.limit - 1);
@@ -70,7 +70,8 @@ export async function getAdminFranchise(
   supabase: Client,
   id: string
 ): Promise<AdminFranchise | null> {
-  const { data, error } = await untypedTable(supabase, "franchises")
+  const { data, error } = await supabase
+    .from("franchises")
     .select(DETAIL_COLUMNS)
     .eq("id", id)
     .maybeSingle();
@@ -85,7 +86,7 @@ async function saveDescriptions(supabase: Client, franchiseId: string, form: Fra
     description: translation.description?.trim() || null,
   }));
   if (rows.length === 0) return;
-  const { error } = await untypedTable(supabase, "franchise_translations").upsert(rows, {
+  const { error } = await supabase.from("franchise_translations").upsert(rows, {
     onConflict: "franchise_id,language_code",
   });
   if (error) throw new Error(`franchise_translations: ${error.message}`);
@@ -99,8 +100,8 @@ export async function saveAdminFranchise(
 ): Promise<AdminFranchise | null> {
   const values = { name: form.name.trim(), slug: form.slug, updated_at: new Date().toISOString() };
   const request = id
-    ? untypedTable(supabase, "franchises").update(values).eq("id", id)
-    : untypedTable(supabase, "franchises").insert(values);
+    ? supabase.from("franchises").update(values).eq("id", id)
+    : supabase.from("franchises").insert(values);
   const { data, error } = await request.select("id").single();
   if (error?.code === "23505") return null;
   if (error) throw new Error(`franchises: ${error.message}`);
@@ -110,6 +111,6 @@ export async function saveAdminFranchise(
 }
 
 export async function deleteAdminFranchise(supabase: Client, id: string): Promise<void> {
-  const { error } = await untypedTable(supabase, "franchises").delete().eq("id", id);
+  const { error } = await supabase.from("franchises").delete().eq("id", id);
   if (error) throw new Error(`franchises: ${error.message}`);
 }

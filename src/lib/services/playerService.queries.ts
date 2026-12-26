@@ -83,6 +83,7 @@ export async function fetchPlayersFromDB(
       logger.warn("Error fetching review counts", { error: reviewError });
     } else if (reviewData) {
       for (const entry of reviewData) {
+        if (!entry.user_id) continue;
         reviewCounts[entry.user_id] = (reviewCounts[entry.user_id] || 0) + 1;
       }
     }

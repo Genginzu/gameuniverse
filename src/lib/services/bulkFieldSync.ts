@@ -1,6 +1,5 @@
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { extractColorsFromCover } from "@/lib/utils/color-extraction";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import { logger } from "@/lib/logger";
 import {
   BULK_FIELD_TO_OVERRIDE,
@@ -23,7 +22,7 @@ async function readSyncedValue(
   gameId: string,
   column: string
 ): Promise<unknown> {
-  const { data } = await untypedTable(supabase, "games").select(column).eq("id", gameId).single();
+  const { data } = await supabase.from("games").select(column).eq("id", gameId).single();
   return (data as Record<string, unknown> | null)?.[column] ?? null;
 }
 

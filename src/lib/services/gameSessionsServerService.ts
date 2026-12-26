@@ -3,10 +3,6 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { GamingSession } from "@/types/gaming-session";
 
-// game_sessions is not yet in the generated Supabase types.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const PAGE_SIZE = 20;
 
 /** Library statuses switched to "playing" when the player logs a session. */
@@ -74,7 +70,7 @@ export class GameSessionsServerService {
     const offset = (page - 1) * PAGE_SIZE;
 
     const { count, error: countError } = await supabase
-      .from("game_sessions" as UntypedFrom)
+      .from("game_sessions")
       .select("id", { count: "exact", head: true })
       .eq("user_id", playerId);
 
@@ -87,7 +83,7 @@ export class GameSessionsServerService {
     if (totalCount === 0) return { sessions: [], totalCount: 0 };
 
     const { data, error } = await supabase
-      .from("game_sessions" as UntypedFrom)
+      .from("game_sessions")
       .select(SELECT)
       .eq("user_id", playerId)
       .order("created_at", { ascending: false })
@@ -119,7 +115,7 @@ export class GameSessionsServerService {
     const ended = new Date(started.getTime() + input.durationMinutes * 60 * 1000);
 
     const { data, error } = await supabase
-      .from("game_sessions" as UntypedFrom)
+      .from("game_sessions")
       .insert({
         user_id: playerId,
         game_id: input.gameId,
@@ -147,10 +143,7 @@ export class GameSessionsServerService {
   static async deleteSession(sessionId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
 
-    const { error } = await supabase
-      .from("game_sessions" as UntypedFrom)
-      .delete()
-      .eq("id", sessionId);
+    const { error } = await supabase.from("game_sessions").delete().eq("id", sessionId);
 
     if (error) {
       logger.error("Failed to delete gaming session", { error: error.message, sessionId });
@@ -163,7 +156,7 @@ export class GameSessionsServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data, error } = await supabase
-      .from("game_sessions" as UntypedFrom)
+      .from("game_sessions")
       .select("id, user_id")
       .eq("id", sessionId)
       .maybeSingle();

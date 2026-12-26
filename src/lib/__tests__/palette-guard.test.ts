@@ -72,7 +72,8 @@ function findViolations(): string[] {
 }
 
 describe("palette guard", () => {
+  // Reads every source file synchronously: slow when the suite runs in parallel
   it("uses palette tokens instead of hard-coded cool colours", () => {
     expect(findViolations()).toEqual([]);
-  });
+  }, 20_000);
 });

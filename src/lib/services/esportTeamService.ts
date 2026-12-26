@@ -1,9 +1,6 @@
 import { logger } from "@/lib/logger";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 interface CacheEntry<T> {
@@ -106,7 +103,7 @@ export async function getTeamsList(filters?: {
   try {
     const supabase = getSupabaseAdmin();
     let query = supabase
-      .from("esport_teams" as UntypedFrom)
+      .from("esport_teams")
       .select("id, pandascore_id, name, slug, acronym, image_url, location, game")
       .order("name", { ascending: true })
       .limit(perPage);
@@ -142,7 +139,7 @@ export async function getTeamDetail(id: number): Promise<EsportTeamDetail | null
     const supabase = getSupabaseAdmin();
 
     const { data: teamRows, error: teamError } = await supabase
-      .from("esport_teams" as UntypedFrom)
+      .from("esport_teams")
       .select("id, pandascore_id, name, slug, acronym, image_url, location, game")
       .eq("pandascore_id", id)
       .limit(1);
@@ -156,7 +153,7 @@ export async function getTeamDetail(id: number): Promise<EsportTeamDetail | null
     if (!summary) return null;
 
     const { data: playerRows, error: playerError } = await supabase
-      .from("esport_players" as UntypedFrom)
+      .from("esport_players")
       .select("id, pandascore_id, name, first_name, last_name, image_url, role, nationality")
       .eq("team_id", teamRow.id)
       .order("name", { ascending: true });

@@ -9,7 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { pickTranslation, pickTranslationWithName } from "@/lib/utils/pickTranslation";
 import { enrichReviewsWithVotes, fetchVoteCountsMap } from "@/lib/utils/reviewVoteQueries";
 import { toReviewExcerptHtml } from "@/lib/utils/reviewExcerpt";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { CharacterSummary } from "@/types/character";
 import type { HomeReviewPreview, HomeStats } from "@/types/home";
 import type { Review, VoteType } from "@/types/review";
@@ -48,7 +48,7 @@ interface ProfilePreviewRow {
 }
 
 async function countRows(supabase: AnySupabaseClient, table: string): Promise<number | null> {
-  const { count, error } = await untypedTable(supabase, table).select("id", {
+  const { count, error } = await tableByName(supabase, table).select("id", {
     count: "exact",
     head: true,
   });
@@ -97,7 +97,8 @@ export async function fetchPopularCharacters(
   locale: string,
   limit = 4
 ): Promise<CharacterSummary[]> {
-  const { data, error } = await untypedTable(supabase, "characters")
+  const { data, error } = await supabase
+    .from("characters")
     .select(
       `id, slug, main_image, background_color, created_at,
        character_translations(language_code, name, role, description),
@@ -123,7 +124,8 @@ async function fetchProfiles(
   const profiles = new Map<string, ProfilePreviewRow>();
   if (userIds.length === 0) return profiles;
 
-  const { data } = await untypedTable(supabase, "profiles")
+  const { data } = await supabase
+    .from("profiles")
     .select("id, username, avatar_url")
     .in("id", userIds);
 
@@ -154,7 +156,8 @@ export async function fetchRecentReviews(
   locale: string,
   limit = 2
 ): Promise<HomeReviewPreview[]> {
-  const { data, error } = await untypedTable(supabase, "game_reviews")
+  const { data, error } = await supabase
+    .from("game_reviews")
     .select(
       `id, user_id, game_id, rating, content, positive_points, negative_points,
        created_at, updated_at, games(slug, game_translations(language_code, title))`

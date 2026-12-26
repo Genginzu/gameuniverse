@@ -10,7 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
 import { translateFields } from "@/lib/services/aiTranslateService";
 import { getSourceText, upsertTranslation } from "@/lib/services/translationService";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import { ENTITY_TABLE_MAP, type EntityType } from "@/types/admin-translations";
 
 export async function translationEntityExists(
@@ -18,7 +18,7 @@ export async function translationEntityExists(
   entityType: EntityType,
   entityId: string
 ): Promise<boolean> {
-  const { data: entity, error } = await untypedTable(supabase, ENTITY_TABLE_MAP[entityType])
+  const { data: entity, error } = await tableByName(supabase, ENTITY_TABLE_MAP[entityType])
     .select("id")
     .eq("id", entityId)
     .single();
@@ -45,9 +45,9 @@ export interface TranslationStat {
 export async function readTranslationStats(
   supabase: SupabaseClient
 ): Promise<{ stats: TranslationStat[]; error: null } | { stats: null; error: unknown }> {
-  const { data, error } = await untypedTable(supabase, "translation_stats_cache").select(
-    "entity_type, language_code, total, complete, partial, missing, percentage"
-  );
+  const { data, error } = await supabase
+    .from("translation_stats_cache")
+    .select("entity_type, language_code, total, complete, partial, missing, percentage");
   if (error) return { stats: null, error };
   const stats = ((data || []) as Record<string, unknown>[]).map((row) => ({
     entityType: row.entity_type,
@@ -96,7 +96,13 @@ export async function translateEntity(
     fields: source.fields,
   });
   if (input.saveToDb) {
-    await upsertTranslation({ supabase, entityType, entityId, targetLang, fields: translatedFields });
+    await upsertTranslation({
+      supabase,
+      entityType,
+      entityId,
+      targetLang,
+      fields: translatedFields,
+    });
   }
   return { status: "translated", translatedFields };
 }

@@ -1,8 +1,6 @@
 /** Public coach pages: profile with games and pricing, and bookable slots of a day. */
 import "server-only";
 
-import { untypedTable } from "@/lib/utils/untypedTable";
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnySupabase = any;
 
@@ -22,7 +20,8 @@ async function enrichCoachGame(supabase: AnySupabase, cg: Record<string, unknown
     .eq("id", cg.game_id as string)
     .single();
 
-  const { data: pricing } = await untypedTable(supabase, "coach_pricing")
+  const { data: pricing } = await supabase
+    .from("coach_pricing")
     .select("id, session_type, price_amount, price_currency, duration_minutes, is_active")
     .eq("coach_game_id", cg.id as string)
     .eq("is_active", true);
@@ -61,7 +60,8 @@ export async function getPublicCoachProfile(
 
   if (profileError || !profile) return { ok: false, reason: "player_not_found" };
 
-  const { data: coach, error: coachError } = await untypedTable(supabase, "coach_profiles")
+  const { data: coach, error: coachError } = await supabase
+    .from("coach_profiles")
     .select(
       "id, bio, experience, languages, is_verified, average_rating, total_reviews, total_sessions"
     )
@@ -71,7 +71,8 @@ export async function getPublicCoachProfile(
 
   if (coachError || !coach) return { ok: false, reason: "coach_not_found" };
 
-  const { data: coachGames } = await untypedTable(supabase, "coach_games")
+  const { data: coachGames } = await supabase
+    .from("coach_games")
     .select("id, game_id, rank_level, hours_experience, specialties, is_active")
     .eq("coach_id", coach.id)
     .eq("is_active", true);

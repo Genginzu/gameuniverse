@@ -6,7 +6,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
 import { reviewVoted } from "@/lib/services/notifications";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { VoteType } from "@/types/review";
 
 type Client = SupabaseClient<Database>;
@@ -30,13 +29,14 @@ async function applyVote(
   existingVote: ExistingVoteRow | null
 ): Promise<boolean> {
   if (existingVote) {
-    const { error } = await untypedTable(supabase, "review_votes")
+    const { error } = await supabase
+      .from("review_votes")
       .update({ vote_type: voteType })
       .eq("id", existingVote.id);
     if (error) logger.error("Error updating vote", { error });
     return !error;
   }
-  const { error } = await untypedTable(supabase, "review_votes").insert({
+  const { error } = await supabase.from("review_votes").insert({
     user_id: userId,
     review_id: reviewId,
     vote_type: voteType,
@@ -64,7 +64,8 @@ export async function toggleReviewVote(
   if (reviewError || !review) return { status: "review_not_found" };
   if (review.user_id === userId) return { status: "own_review" };
 
-  const { data: existingVoteData } = await untypedTable(supabase, "review_votes")
+  const { data: existingVoteData } = await supabase
+    .from("review_votes")
     .select("id, vote_type")
     .eq("user_id", userId)
     .eq("review_id", reviewId)
@@ -72,9 +73,7 @@ export async function toggleReviewVote(
   const existingVote = existingVoteData as ExistingVoteRow | null;
 
   if (existingVote && existingVote.vote_type === voteType) {
-    const { error } = await untypedTable(supabase, "review_votes")
-      .delete()
-      .eq("id", existingVote.id);
+    const { error } = await supabase.from("review_votes").delete().eq("id", existingVote.id);
     if (error) {
       logger.error("Error deleting vote", { error });
       return { status: "error" };
@@ -98,7 +97,8 @@ export async function deleteReviewVote(
   userId: string,
   reviewId: string
 ): Promise<boolean> {
-  const { error } = await untypedTable(supabase, "review_votes")
+  const { error } = await supabase
+    .from("review_votes")
     .delete()
     .eq("user_id", userId)
     .eq("review_id", reviewId);

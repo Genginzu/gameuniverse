@@ -5,14 +5,14 @@
  * game cards shared with the similar games section.
  *
  * Metadata tables come from migration 20261026000001 (not yet in the
- * generated types, hence `untypedTable`). Every query is best-effort: a
+ * generated types, hence `tableByName`). Every query is best-effort: a
  * failure yields empty lists rather than breaking the page.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type {
   GameDetailMetadata,
   GameFranchiseLink,
@@ -62,7 +62,7 @@ async function linkedRows(
   refTable: string,
   gameId: string
 ): Promise<NamedRow[]> {
-  const { data, error } = await untypedTable(supabase, linkTable)
+  const { data, error } = await tableByName(supabase, linkTable)
     .select(`${refTable}(id, igdb_id, slug, name)`)
     .eq("game_id", gameId);
   if (error) throw new Error(`${linkTable}: ${error.message}`);
@@ -78,7 +78,8 @@ function toTags(rows: NamedRow[]): GameTaxonomyTag[] {
 }
 
 async function fetchWebsites(supabase: Client, gameId: string): Promise<GameWebsite[]> {
-  const { data, error } = await untypedTable(supabase, "game_websites")
+  const { data, error } = await supabase
+    .from("game_websites")
     .select("url, type_id, trusted")
     .eq("game_id", gameId)
     .order("position");
@@ -109,7 +110,8 @@ async function platformNames(
   locale: string
 ): Promise<Map<number, string>> {
   if (igdbIds.length === 0) return new Map();
-  const { data } = await untypedTable(supabase, "platforms")
+  const { data } = await supabase
+    .from("platforms")
     .select("igdb_id, slug, platform_translations(name, language_code)")
     .in("igdb_id", igdbIds);
   const rows = (data ?? []) as Array<{
@@ -130,7 +132,8 @@ async function fetchMultiplayerModes(
   gameId: string,
   locale: string
 ): Promise<GameMultiplayerMode[]> {
-  const { data, error } = await untypedTable(supabase, "game_multiplayer_modes")
+  const { data, error } = await supabase
+    .from("game_multiplayer_modes")
     .select(
       "igdb_platform_id, campaign_coop, drop_in, lan_coop, offline_coop, offline_coop_max, offline_max, online_coop, online_coop_max, online_max, splitscreen, splitscreen_online"
     )
@@ -197,7 +200,8 @@ export async function fetchRelatedGameCards(
   options: { excludeAdult?: boolean } = {}
 ): Promise<Map<string, RelatedGameCard>> {
   if (gameIds.length === 0) return new Map();
-  let query = untypedTable(supabase, "games")
+  let query = supabase
+    .from("games")
     .select(
       `id, slug, cover_image_url, metascore, release_date,
        game_translations(title, language_code),
@@ -220,7 +224,7 @@ async function gameIdsLinkedTo(
   ids: string[]
 ): Promise<string[]> {
   if (ids.length === 0) return [];
-  const { data } = await untypedTable(supabase, linkTable)
+  const { data } = await tableByName(supabase, linkTable)
     .select("game_id")
     .in(column, ids)
     .limit(200);

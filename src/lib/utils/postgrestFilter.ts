@@ -15,3 +15,9 @@ export function ilikeAnyFilter(columns: readonly string[], search: string): stri
   const pattern = quoteFilterValue(`%${search.trim()}%`);
   return columns.map((column) => `${column}.ilike.${pattern}`).join(",");
 }
+
+/** A PostgREST filter builder supporting the `or` / `ilike` filters used by admin searches. */
+export interface SearchableQuery<Q> {
+  or(filters: string): Q;
+  ilike(column: string, pattern: string): Q;
+}

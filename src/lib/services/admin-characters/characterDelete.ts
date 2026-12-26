@@ -4,17 +4,13 @@ import { logger } from "@/lib/logger";
 import { revalidateCharacterPages } from "@/lib/isr/revalidatePages";
 
 export type CharacterDeleteResult =
-  | { status: "ok"; slug: string }
-  | { status: "not_found" }
-  | { status: "error" };
+  { status: "ok"; slug: string } | { status: "not_found" } | { status: "error" };
 
 /** Deletes a character; CASCADE removes all related data. */
 export async function deleteAdminCharacter(characterId: string): Promise<CharacterDeleteResult> {
   const supabase = await createRouteHandlerClient();
 
-  // Character tables are not yet in generated Supabase types (database.types.ts)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const db = supabase as any;
+  const db = supabase;
 
   const { data: existing, error: checkError } = await db
     .from("characters")

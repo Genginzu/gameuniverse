@@ -42,7 +42,7 @@ export async function createAdminCharacter(
   supabase: SupabaseClient,
   payload: CharacterPayload
 ): Promise<CharacterCreateResult> {
-  // Character tables are not yet in generated Supabase types (database.types.ts)
+  // Untyped: relation tables are chosen at runtime by insertRelations
   const db: Db = supabase;
   const { data: created, error: charError } = await db
     .from("characters")

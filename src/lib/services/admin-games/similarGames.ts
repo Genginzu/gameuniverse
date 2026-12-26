@@ -1,7 +1,6 @@
 /** Admin CRUD of the similar games of a game (`/api/admin/games/[id]/similar-games`). */
 import "server-only";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { AdminGamesClient } from "@/lib/services/admin-games/result";
 
 interface SimilarGameRow {
@@ -64,7 +63,8 @@ export async function listSimilarGames(
   supabase: AdminGamesClient,
   gameId: string
 ): Promise<ResolvedSimilarGame[] | null> {
-  const { data, error } = await untypedTable(supabase, "game_similar_games")
+  const { data, error } = await supabase
+    .from("game_similar_games")
     .select("id, similar_igdb_id, similar_game_id, display_order")
     .eq("game_id", gameId)
     .order("display_order", { ascending: true });
@@ -89,7 +89,8 @@ export async function listSimilarGames(
 }
 
 async function nextDisplayOrder(supabase: AdminGamesClient, gameId: string): Promise<number> {
-  const { data: existing } = await untypedTable(supabase, "game_similar_games")
+  const { data: existing } = await supabase
+    .from("game_similar_games")
     .select("display_order")
     .eq("game_id", gameId)
     .order("display_order", { ascending: false })
@@ -114,7 +115,8 @@ export async function addSimilarGame(
   if (findError || !targetGame) return { status: "not_found" };
   if (targetGame.id === gameId) return { status: "self" };
 
-  const { data: inserted, error: insertError } = await untypedTable(supabase, "game_similar_games")
+  const { data: inserted, error: insertError } = await supabase
+    .from("game_similar_games")
     .insert({
       game_id: gameId,
       similar_igdb_id: targetGame.igdb_id ?? 0,
@@ -137,7 +139,8 @@ export async function removeSimilarGame(
   gameId: string,
   entryId: string
 ): Promise<boolean> {
-  const { error } = await untypedTable(supabase, "game_similar_games")
+  const { error } = await supabase
+    .from("game_similar_games")
     .delete()
     .eq("id", entryId)
     .eq("game_id", gameId);

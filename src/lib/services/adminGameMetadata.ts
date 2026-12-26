@@ -6,7 +6,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { AdminGameMetadataFormData } from "@/lib/utils/game-api-transform";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -50,7 +50,7 @@ const MULTIPLAYER_COLUMNS =
 const EROTIC_THEME_IGDB_ID = 42;
 
 async function loadLinks(supabase: Client, spec: LinkSpec, gameId: string) {
-  const { data, error } = await untypedTable(supabase, spec.table)
+  const { data, error } = await tableByName(supabase, spec.table)
     .select(`${spec.fk}, ${spec.ref}(name)`)
     .eq("game_id", gameId);
   if (error) throw new Error(`${spec.table}: ${error.message}`);
@@ -67,14 +67,14 @@ export async function loadAdminGameMetadata(
 ): Promise<AdminGameMetadataFormData> {
   const [links, websites, multiplayer, rating] = await Promise.all([
     Promise.all(LINKS.map((spec) => loadLinks(supabase, spec, gameId))),
-    untypedTable(supabase, "game_websites")
+    supabase
+      .from("game_websites")
       .select("url, type_id, trusted")
       .eq("game_id", gameId)
       .order("position"),
-    untypedTable(supabase, "game_multiplayer_modes")
-      .select(MULTIPLAYER_COLUMNS)
-      .eq("game_id", gameId),
-    untypedTable(supabase, "games")
+    supabase.from("game_multiplayer_modes").select(MULTIPLAYER_COLUMNS).eq("game_id", gameId),
+    supabase
+      .from("games")
       .select("igdb_total_rating, igdb_total_rating_count")
       .eq("id", gameId)
       .maybeSingle(),
@@ -98,18 +98,16 @@ export async function loadAdminGameMetadata(
 }
 
 async function replaceRows(supabase: Client, table: string, gameId: string, rows: object[]) {
-  const { error: deleteError } = await untypedTable(supabase, table).delete().eq("game_id", gameId);
+  const { error: deleteError } = await tableByName(supabase, table).delete().eq("game_id", gameId);
   if (deleteError) throw new Error(`${table}: ${deleteError.message}`);
   if (rows.length === 0) return;
-  const { error } = await untypedTable(supabase, table).insert(rows);
+  const { error } = await tableByName(supabase, table).insert(rows);
   if (error) throw new Error(`${table}: ${error.message}`);
 }
 
 async function isAdultFromThemes(supabase: Client, themeIds: string[]): Promise<boolean> {
   if (themeIds.length === 0) return false;
-  const { data, error } = await untypedTable(supabase, "themes")
-    .select("igdb_id")
-    .in("id", themeIds);
+  const { data, error } = await supabase.from("themes").select("igdb_id").in("id", themeIds);
   if (error) throw new Error(`themes: ${error.message}`);
   return ((data ?? []) as Array<{ igdb_id: number }>).some(
     (row) => row.igdb_id === EROTIC_THEME_IGDB_ID
@@ -174,7 +172,7 @@ export async function saveAdminGameMetadata(
     );
   }
   if (Object.keys(gameUpdate).length > 0) {
-    const { error } = await untypedTable(supabase, "games").update(gameUpdate).eq("id", gameId);
+    const { error } = await supabase.from("games").update(gameUpdate).eq("id", gameId);
     if (error) throw new Error(`games: ${error.message}`);
   }
 }

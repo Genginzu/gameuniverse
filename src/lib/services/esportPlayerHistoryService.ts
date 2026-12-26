@@ -3,9 +3,6 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { TtlCache } from "./esport/ttlCache";
 import { resolvePlayerLocalId } from "./esport/resolvePlayer";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const cache = new TtlCache(5 * 60 * 1000);
 
 export interface PlayerTeamMembership {
@@ -52,14 +49,14 @@ export async function getPlayerTeamHistory(pandascoreId: number): Promise<Player
 
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("esport_player_team_history" as UntypedFrom)
+      .from("esport_player_team_history")
       .select("id, started_at, ended_at, esport_teams(name, image_url, pandascore_id)")
       .eq("player_id", playerLocalId)
       .order("started_at", { ascending: false });
 
     if (error) throw error;
 
-    const rows = (data as MembershipRow[] | null) ?? [];
+    const rows = (data as unknown as MembershipRow[] | null) ?? [];
     const memberships: PlayerTeamMembership[] = rows.map((row) => ({
       id: row.id,
       teamId: row.esport_teams?.pandascore_id ?? null,

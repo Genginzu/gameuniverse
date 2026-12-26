@@ -4,7 +4,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { pickTranslation, pickTranslationWithName } from "@/lib/utils/pickTranslation";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Client = SupabaseClient<any>;
@@ -21,7 +21,8 @@ export async function fetchGenderSpeciesIds(
   characterId: string
 ): Promise<{ genderId: string | null; speciesId: string | null } | null> {
   try {
-    const { data } = await untypedTable(supabase, "characters")
+    const { data } = await supabase
+      .from("characters")
       .select("gender_id, species_id")
       .eq("id", characterId)
       .single();
@@ -42,7 +43,7 @@ async function fetchTranslatedRef(
   if (!id) return undefined;
   const translations = table === "genders" ? "gender_translations" : "species_translations";
   try {
-    const { data } = await untypedTable(supabase, table)
+    const { data } = await tableByName(supabase, table)
       .select(`id, slug, ${translations}(language_code, name)`)
       .eq("id", id)
       .single();
@@ -79,7 +80,8 @@ interface RelatedCharacterRow {
 }
 
 export async function fetchRelationships(supabase: Client, characterId: string, locale: string) {
-  const { data: rels } = await untypedTable(supabase, "character_relationships")
+  const { data: rels } = await supabase
+    .from("character_relationships")
     .select("id, relationship_type, description, related_character_id")
     .eq("character_id", characterId);
 
@@ -87,7 +89,8 @@ export async function fetchRelationships(supabase: Client, characterId: string, 
 
   const typedRels = rels as RelationshipRow[];
   const relatedIds = typedRels.map((r) => r.related_character_id);
-  const { data: relatedCharsRaw } = await untypedTable(supabase, "characters")
+  const { data: relatedCharsRaw } = await supabase
+    .from("characters")
     .select("id, slug, main_image, character_translations(name, role, language_code)")
     .in("id", relatedIds);
 

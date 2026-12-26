@@ -1,9 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /**
  * Reconcile the team history table when a player's current team changes.
  *
@@ -35,7 +32,7 @@ export async function reconcilePlayerTeamHistory(
   // 1. Read all current memberships (ended_at IS NULL) for the affected players
   //    in one round trip. Map: playerId → { id, team_id }.
   const { data: openMemberships, error: readError } = await supabase
-    .from("esport_player_team_history" as UntypedFrom)
+    .from("esport_player_team_history")
     .select("id, player_id, team_id")
     .in("player_id", playerIds)
     .is("ended_at", null);
@@ -82,7 +79,7 @@ export async function reconcilePlayerTeamHistory(
 
   if (toClose.length > 0) {
     const { error: closeError } = await supabase
-      .from("esport_player_team_history" as UntypedFrom)
+      .from("esport_player_team_history")
       .update({ ended_at: now })
       .in("id", toClose);
     if (closeError) {
@@ -95,9 +92,7 @@ export async function reconcilePlayerTeamHistory(
   }
 
   if (toOpen.length > 0) {
-    const { error: openError } = await supabase
-      .from("esport_player_team_history" as UntypedFrom)
-      .insert(toOpen);
+    const { error: openError } = await supabase.from("esport_player_team_history").insert(toOpen);
     if (openError) {
       logger.error("Failed to open player memberships", { error: openError, count: toOpen.length });
       errors += toOpen.length;

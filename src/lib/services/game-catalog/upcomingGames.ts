@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { calculateOffset } from "@/lib/api-utils";
 import { logger } from "@/lib/logger";
 import { transformGames } from "@/lib/services/gameListingHelpers";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { GameRowWithRelations } from "@/types/supabase-queries";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,15 +36,14 @@ export interface UpcomingGamesParams {
 }
 
 export type UpcomingGamesResult =
-  | { status: "ok"; body: Record<string, unknown> }
-  | { status: "error" };
+  { status: "ok"; body: Record<string, unknown> } | { status: "error" };
 
 /** Games linked to the slug; null when the slug matches nothing (the filter is then ignored). */
 async function gameIdsForSlug(supabase: Client, facet: keyof typeof FACETS, slug: string) {
   const { refTable, linkTable, refColumn } = FACETS[facet];
-  const { data: refs } = await untypedTable(supabase, refTable).select("id").eq("slug", slug);
+  const { data: refs } = await tableByName(supabase, refTable).select("id").eq("slug", slug);
   if (!refs || refs.length === 0) return null;
-  const { data: links } = await untypedTable(supabase, linkTable)
+  const { data: links } = await tableByName(supabase, linkTable)
     .select("game_id")
     .in(
       refColumn,
@@ -67,7 +66,8 @@ export async function listUpcomingGames(
   const offset = calculateOffset(page, limit);
   const empty = { games: [], pagination: { currentPage: page, totalPages: 0, totalCount: 0 } };
 
-  let query = untypedTable(supabase, "games")
+  let query = supabase
+    .from("games")
     .select(GAME_SELECT, { count: "exact" })
     .gt("release_date", new Date().toISOString().split("T")[0])
     .not("release_date", "is", null);

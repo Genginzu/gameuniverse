@@ -3,8 +3,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { untypedTable } from "@/lib/utils/untypedTable";
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Client = SupabaseClient<any>;
 
@@ -26,7 +24,8 @@ function monthRange(month: string) {
 
 async function fetchTeamsMap(supabase: Client, teamIds: Set<string>) {
   if (teamIds.size === 0) return {};
-  const { data: teams } = await untypedTable(supabase, "esport_teams")
+  const { data: teams } = await supabase
+    .from("esport_teams")
     .select("id, name, acronym, image_url, pandascore_id")
     .in("id", [...teamIds]);
   if (!teams) return {};
@@ -45,7 +44,8 @@ async function fetchTeamsMap(supabase: Client, teamIds: Set<string>) {
 
 export async function getCalendarMonthMatches(supabase: Client, month: string) {
   const { start, end } = monthRange(month);
-  const { data: matches, error } = await untypedTable(supabase, "esport_matches")
+  const { data: matches, error } = await supabase
+    .from("esport_matches")
     .select(MATCH_COLUMNS)
     .gte("begin_at", start)
     .lt("begin_at", end)

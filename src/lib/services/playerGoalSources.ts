@@ -1,5 +1,4 @@
 import type { createRouteHandlerClient } from "@/lib/supabase-server";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { GoalProgressSources } from "@/lib/utils/playerGoalProgress";
 
 type SupabaseClient = Awaited<ReturnType<typeof createRouteHandlerClient>>;
@@ -10,9 +9,7 @@ export async function fetchGoalProgressSources(
   playerId: string
 ): Promise<GoalProgressSources> {
   const [sessionsRes, libraryRes, reviewsRes, collectionsRes] = await Promise.all([
-    untypedTable(supabase, "game_sessions")
-      .select("started_at, duration_minutes")
-      .eq("user_id", playerId),
+    supabase.from("game_sessions").select("started_at, duration_minutes").eq("user_id", playerId),
     supabase
       .from("user_library")
       .select("added_at")

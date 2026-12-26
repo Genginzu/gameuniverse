@@ -64,9 +64,8 @@ async function main() {
 
       try {
         const primitives = await IGDBService.getPopularityPrimitives(igdbId);
-        // Columns added by migration 20260420000001 but not yet in generated types.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { error: updateError } = await (supabase.from("games") as any)
+        const { error: updateError } = await supabase
+          .from("games")
           .update({
             igdb_pop_visits: primitives?.visits ?? null,
             igdb_pop_want_to_play: primitives?.wantToPlay ?? null,

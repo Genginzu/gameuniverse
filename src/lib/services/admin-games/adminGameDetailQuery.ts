@@ -1,5 +1,4 @@
 import "server-only";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { AdminGamesClient } from "@/lib/services/admin-games/result";
 
 const ADMIN_GAME_DETAIL_SELECT = `
@@ -138,10 +137,7 @@ const ADMIN_GAME_DETAIL_SELECT = `
 
 /** Complete game data for the admin edit form, with every relation. */
 export function queryAdminGameDetail(supabase: AdminGamesClient, gameId: string) {
-  return untypedTable(supabase, "games")
-    .select(ADMIN_GAME_DETAIL_SELECT)
-    .eq("id", gameId)
-    .single();
+  return supabase.from("games").select(ADMIN_GAME_DETAIL_SELECT).eq("id", gameId).single();
 }
 
 export type AdminGameDetailRow = NonNullable<

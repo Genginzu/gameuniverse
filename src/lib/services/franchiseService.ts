@@ -7,7 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { fetchRelatedGameCards } from "@/lib/services/gameDetailMetadata";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { FranchiseDetail, FranchiseKind, FranchisesApiResponse } from "@/types/franchise";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,7 +68,7 @@ const SOURCES: Array<{ kind: FranchiseKind; table: string; linkTable: string; fk
 
 async function findEntry(supabase: Client, slug: string) {
   for (const source of SOURCES) {
-    const { data, error } = await untypedTable(supabase, source.table)
+    const { data, error } = await tableByName(supabase, source.table)
       .select("id, slug, name")
       .eq("slug", slug)
       .limit(1)
@@ -81,7 +81,8 @@ async function findEntry(supabase: Client, slug: string) {
 }
 
 async function franchiseDescription(supabase: Client, franchiseId: string, locale: string) {
-  const { data } = await untypedTable(supabase, "franchise_translations")
+  const { data } = await supabase
+    .from("franchise_translations")
     .select("language_code, description")
     .eq("franchise_id", franchiseId);
   const rows = (data ?? []) as Array<{ language_code: string; description: string | null }>;
@@ -99,7 +100,7 @@ export async function getFranchiseDetail(
   const entry = await findEntry(supabase, slug);
   if (!entry) return null;
 
-  const { data, error } = await untypedTable(supabase, entry.source.linkTable)
+  const { data, error } = await tableByName(supabase, entry.source.linkTable)
     .select("game_id")
     .eq(entry.source.fk, entry.row.id)
     .limit(MAX_FRANCHISE_GAMES);
@@ -130,7 +131,8 @@ export async function getFranchiseDetail(
 /** Same visual as the listing: cover of the most popular non-adult game. */
 async function mostPopularCover(supabase: Client, gameIds: string[]): Promise<string | null> {
   if (gameIds.length === 0) return null;
-  const { data } = await untypedTable(supabase, "games")
+  const { data } = await supabase
+    .from("games")
     .select("cover_image_url")
     .in("id", gameIds)
     .eq("is_adult", false)
