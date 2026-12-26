@@ -24,6 +24,7 @@ export function cropCanvas(
         return reject(new Error("Failed to get canvas 2d context"));
       }
 
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(
         image,
         cropParams.sourceX,

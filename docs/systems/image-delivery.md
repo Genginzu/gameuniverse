@@ -12,12 +12,12 @@ l'optimiseur répond alors `402` : les images restent vides. Une image est donc
 redimensionnée par le CDN de sa source quand c'est possible, sinon servie telle
 quelle.
 
-| Stratégie     | Hôtes                                                         | Traitement                                       |
-| ------------- | ------------------------------------------------------------- | ------------------------------------------------ |
-| `igdb`        | `images.igdb.com` (avec preset `t_*`)                         | Réécrit le preset `t_{size}` selon la largeur    |
-| `unsplash`    | `images.unsplash.com`                                         | Params CDN `w`, `q`, `auto=format`               |
-| `wikimedia`   | `upload.wikimedia.org` (jpg, png, gif, webp, svg)             | Vignette Wikimedia à une largeur standard        |
-| `passthrough` | Tout le reste : assets locaux, uploads Supabase, PandaScore…  | `unoptimized` : servi tel quel, garder petit     |
+| Stratégie     | Hôtes                                                        | Traitement                                    |
+| ------------- | ------------------------------------------------------------ | --------------------------------------------- |
+| `igdb`        | `images.igdb.com` (avec preset `t_*`)                        | Réécrit le preset `t_{size}` selon la largeur |
+| `unsplash`    | `images.unsplash.com`                                        | Params CDN `w`, `q`, `auto=format`            |
+| `wikimedia`   | `upload.wikimedia.org` (jpg, png, gif, webp, svg)            | Vignette Wikimedia à une largeur standard     |
+| `passthrough` | Tout le reste : assets locaux, uploads Supabase, PandaScore… | `unoptimized` : servi tel quel, garder petit  |
 
 Politique et loaders : `src/lib/utils/imageLoader.ts` et
 `src/lib/utils/wikimediaImage.ts`.
@@ -52,11 +52,11 @@ donc un seul cache). Une URL IGDB sans preset `t_*` est servie telle quelle.
 ## Vignettes Wikimedia
 
 Wikimedia ne génère ses vignettes qu'à des largeurs standard. Le loader prend la
-première largeur couvrant la demande parmi 120, 250, 330, 500, 960, 1280 et
-1920 px, et réécrit l'URL en
-`/wikipedia/<projet>/thumb/<h>/<hh>/<fichier>/<largeur>px-<fichier>`. Un SVG
-est rastérisé en PNG (suffixe `.png`). Une largeur supérieure à l'original
-reste servie (200).
+première largeur couvrant la demande parmi 120, 250, 330, 500, 960, 1280 et 1920
+px, et réécrit l'URL en
+`/wikipedia/<projet>/thumb/<h>/<hh>/<fichier>/<largeur>px-<fichier>`. Un SVG est
+rastérisé en PNG (suffixe `.png`). Une largeur supérieure à l'original reste
+servie (200).
 
 ## Image « jaquette indisponible »
 
@@ -64,9 +64,9 @@ reste servie (200).
   `bun scripts/dev/recolor-no-cover.ts`, qui régénère aussi
   `public/assets/no-cover.webp` (600 px, ~100 Ko).
 - `DEFAULT_GAME_COVER` pointe sur le WebP.
-- La base stocke encore `/assets/no-cover.png` pour certains jeux et
-  personnages : une réécriture `beforeFiles` de `next.config.js` sert le WebP
-  pour cette URL.
+- La base stocke encore `/assets/no-cover.png` pour certains jeux et personnages
+  : une réécriture `beforeFiles` de `next.config.js` sert le WebP pour cette
+  URL.
 
 ## Utilisation
 
@@ -89,6 +89,25 @@ import { AppImage } from "@/components/ui/app-image";
 - Un nouvel hôte capable de redimensionner (paramètres d'URL ou presets) mérite
   un loader dans `imageLoader.ts`. Sinon il est servi tel quel : redimensionner
   les fichiers à l'upload.
+
+## Uploads Supabase
+
+Les uploads sont servis tels quels : ils sont donc dimensionnés dans le
+navigateur avant l'envoi.
+
+| Contexte                             | Traitement                                         | Sortie                        |
+| ------------------------------------ | -------------------------------------------------- | ----------------------------- |
+| Avatar, bannière, groupe, communauté | Recadrage `CropEditor` → `cropCanvas`              | `OUTPUT_DIMENSIONS`, WebP 0,9 |
+| Image de post                        | `resizeImageFile` (`src/lib/utils/resizeImage.ts`) | 1280 px max, WebP 0,85        |
+
+- Une image de post n'est jamais agrandie. Un GIF reste tel quel (animation).
+- Le fichier d'origine est gardé si le ré-encodage n'est pas plus léger.
+- La limite de 5 Mo s'applique au fichier redimensionné : une photo de téléphone
+  plus lourde passe si sa version réduite tient dans la limite.
+- Sans encodeur WebP (anciens Safari), le navigateur produit du JPEG
+  (`resizeImageFile`) ou du PNG (`cropCanvas`) ; le `Content-Type` envoyé suit
+  le fichier réellement produit.
+- Les fichiers déjà en ligne avant ce changement ne sont pas retraités.
 
 ## Pourquoi un wrapper et pas `images.loaderFile`
 
