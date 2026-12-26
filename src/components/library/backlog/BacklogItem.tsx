@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { AppImage } from "@/components/ui/app-image";
 import { formatPlayTime } from "@/lib/utils/formatPlayTime";
 import type { BacklogGame } from "@/types/backlog";
 
@@ -62,11 +63,12 @@ export function BacklogItem({
       <Link href={`/games/${game.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
         <span className="bg-editorial-3 relative h-16 w-12 shrink-0 overflow-hidden rounded-md">
           {game.coverImage ? (
-            <img
+            <AppImage
               src={game.coverImage}
               alt={game.title}
+              width={48}
+              height={64}
               className="h-full w-full object-cover"
-              loading="lazy"
             />
           ) : null}
         </span>

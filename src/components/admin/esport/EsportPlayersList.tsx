@@ -8,6 +8,7 @@ import { AdminTableSkeleton } from "@/components/admin/shared/AdminTableSkeleton
 import { Pagination } from "@/components/shared/Pagination";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
+import { AppImage } from "@/components/ui/app-image";
 
 export function EsportPlayersList() {
   const t = useTranslations("admin.esport");
@@ -53,9 +54,11 @@ export function EsportPlayersList() {
               <div key={player.id} className="glass-card flex items-center gap-3 rounded-2xl p-3">
                 <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
                   {player.image_url ? (
-                    <img
+                    <AppImage
                       src={player.image_url}
                       alt={player.name}
+                      width={40}
+                      height={40}
                       className="size-full object-cover"
                     />
                   ) : (
@@ -107,7 +110,13 @@ export function EsportPlayersList() {
                       <div className="flex items-center gap-3">
                         <div className="size-8 shrink-0 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
                           {player.image_url ? (
-                            <img src={player.image_url} alt="" className="size-full object-cover" />
+                            <AppImage
+                              src={player.image_url}
+                              alt=""
+                              width={32}
+                              height={32}
+                              className="size-full object-cover"
+                            />
                           ) : (
                             <div className="flex size-full items-center justify-center">
                               <Icon icon="mdi:account" className="size-3 text-gray-400" />

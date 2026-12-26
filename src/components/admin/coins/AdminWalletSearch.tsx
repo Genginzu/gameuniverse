@@ -4,6 +4,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -56,7 +57,15 @@ export function AdminWalletSearch({ onSelectPlayer }: AdminWalletSearchProps) {
               className="flex w-full items-center gap-3 rounded-xl p-3 text-left transition-all hover:bg-white/10"
             >
               <div className="size-8 shrink-0 overflow-hidden rounded-full bg-slate-700">
-                {w.avatarUrl && <img src={w.avatarUrl} alt="" className="size-full object-cover" />}
+                {w.avatarUrl && (
+                  <AppImage
+                    src={w.avatarUrl}
+                    alt=""
+                    width={32}
+                    height={32}
+                    className="size-full object-cover"
+                  />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-slate-900 dark:text-white">

@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 
 const IGDB_IMAGE_BASE = "https://images.igdb.com/igdb/image/upload";
 
@@ -29,7 +30,13 @@ export function GlobalSyncEntryRow({
     <div className="glass-card flex items-center gap-3 rounded-xl p-3 md:gap-4 md:p-4">
       <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 md:size-12 dark:bg-gray-700">
         {coverUrl ? (
-          <img src={coverUrl} alt={entry.name} className="size-full object-cover" loading="lazy" />
+          <AppImage
+            src={coverUrl}
+            alt={entry.name}
+            width={48}
+            height={48}
+            className="size-full object-cover"
+          />
         ) : (
           <div className="flex size-full items-center justify-center">
             <Icon icon="fa:gamepad" className="size-4 text-gray-400" />

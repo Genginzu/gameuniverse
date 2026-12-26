@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 
 interface CoachCardProps {
   coach: {
@@ -31,7 +32,13 @@ export function CoachCard({ coach }: CoachCardProps) {
       <div className="flex items-start gap-3">
         <div className="from-cta-from to-cta-to flex size-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white">
           {coach.avatarUrl ? (
-            <img src={coach.avatarUrl} alt="" className="size-12 rounded-full object-cover" />
+            <AppImage
+              src={coach.avatarUrl}
+              alt=""
+              width={48}
+              height={48}
+              className="size-12 rounded-full object-cover"
+            />
           ) : (
             coach.username[0].toUpperCase()
           )}

@@ -4,6 +4,7 @@ import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
+import { AppImage } from "@/components/ui/app-image";
 import { formatPlayTime } from "@/lib/utils/formatPlayTime";
 import {
   BACKLOG_MOODS,
@@ -90,9 +91,11 @@ export function PlayNextSection({
           >
             <span className="bg-editorial-3 relative h-24 w-18 shrink-0 overflow-hidden rounded-lg">
               {top.game.coverImage ? (
-                <img
+                <AppImage
                   src={top.game.coverImage}
                   alt={top.game.title}
+                  width={72}
+                  height={96}
                   className="h-full w-full object-cover"
                 />
               ) : null}

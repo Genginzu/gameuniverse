@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/shared/Pagination";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 import { SyncProgressBar } from "./SyncProgressBar";
 
 const IGDB_IMG = "https://images.igdb.com/igdb/image/upload";
@@ -163,11 +164,12 @@ export function SyncTabLayout(p: SyncTabLayoutProps) {
             >
               <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 md:size-12 dark:bg-gray-700">
                 {cover(entry.cover_image_id) ? (
-                  <img
+                  <AppImage
                     src={cover(entry.cover_image_id)!}
                     alt={entry.name}
+                    width={48}
+                    height={48}
                     className="size-full object-cover"
-                    loading="lazy"
                   />
                 ) : (
                   <div className="flex size-full items-center justify-center">

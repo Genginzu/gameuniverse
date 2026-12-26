@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import useSWR from "swr";
 import { fetcher } from "@/lib/swr/fetcher";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 
 interface Review {
   id: string;
@@ -53,9 +54,11 @@ export function CoachReviewsSection({ coachId }: { coachId: string }) {
               <div className="flex items-center gap-2">
                 <div className="from-cta-from to-cta-to flex size-7 items-center justify-center rounded-full bg-linear-to-br text-xs font-bold text-white">
                   {r.student.avatarUrl ? (
-                    <img
+                    <AppImage
                       src={r.student.avatarUrl}
                       alt=""
+                      width={28}
+                      height={28}
                       className="size-7 rounded-full object-cover"
                     />
                   ) : r.student.username ? (

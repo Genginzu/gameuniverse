@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FilterChip } from "@/components/shared/FilterChip";
+import { AppImage } from "@/components/ui/app-image";
 import { PredictionDialog } from "@/components/esport/PredictionDialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useEsportGameOptions } from "@/hooks/useEsportGameOptions";
@@ -45,7 +46,13 @@ export function EsportTournamentsContent({ initialData }: EsportTournamentsConte
               label={game}
               icon={
                 GAME_LOGOS[game] ? (
-                  <img src={GAME_LOGOS[game]} alt="" className="size-4 rounded-sm object-contain" />
+                  <AppImage
+                    src={GAME_LOGOS[game]}
+                    alt=""
+                    width={16}
+                    height={16}
+                    className="size-4 rounded-sm object-contain"
+                  />
                 ) : undefined
               }
               selected={selectedGame === game}

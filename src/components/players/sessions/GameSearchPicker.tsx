@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 import type { GameSummary } from "@/types/game";
 import { SESSION_INPUT_CLASS } from "./session-field-classes";
 
@@ -120,9 +121,11 @@ export function GameSearchPicker({
                 className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm text-white transition-colors hover:bg-white/[0.06]"
               >
                 {game.coverImage ? (
-                  <img
+                  <AppImage
                     src={game.coverImage}
                     alt=""
+                    width={32}
+                    height={40}
                     className="h-10 w-8 shrink-0 rounded object-cover"
                   />
                 ) : (

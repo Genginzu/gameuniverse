@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
+import { AppImage } from "@/components/ui/app-image";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
@@ -126,9 +127,11 @@ export function GameLinkDialog({ open, initialQuery, onClose, onSelect }: GameLi
                     className="flex w-full items-center gap-3 bg-white px-4 py-3 text-left hover:bg-gray-50 disabled:opacity-50 dark:bg-gray-800 dark:hover:bg-gray-700"
                   >
                     {g.coverUrl ? (
-                      <img
+                      <AppImage
                         src={g.coverUrl}
                         alt=""
+                        width={64}
+                        height={96}
                         className="h-24 w-16 shrink-0 rounded-md border border-gray-200 object-cover dark:border-gray-600"
                       />
                     ) : (
