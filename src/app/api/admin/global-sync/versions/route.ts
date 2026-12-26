@@ -1,71 +1,8 @@
-import { NextResponse } from "next/server";
 import { defineRoute } from "@/lib/api/route";
+import { phaseResponse } from "@/lib/api/globalSyncPhaseResponse";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { IGDBService } from "@/lib/services/igdbService";
-import { logger } from "@/lib/logger";
+import { syncVersionsBatch } from "@/lib/services/global-sync/mediaPhases";
 
-const BATCH_SIZE = 200;
-
-export const POST = defineRoute({ auth: "admin" }, async () => {
-  const supabase = getSupabaseAdmin();
-
-  const { data: entries, error: fetchError } = await supabase
-    .from("igdb_global_sync")
-    .select("id, igdb_id, name, matched_game_id")
-    .eq("is_synced", true)
-    .eq("is_versions_synced", false)
-    .not("matched_game_id", "is", null)
-    .order("igdb_id", { ascending: true })
-    .limit(BATCH_SIZE);
-
-  if (fetchError) {
-    logger.error("Error fetching for versions sync", { fetchError });
-    return NextResponse.json({ error: "Failed to fetch" }, { status: 500 });
-  }
-  if (!entries || entries.length === 0) {
-    return NextResponse.json({ results: [], done: true, remaining: 0 });
-  }
-
-  const igdbIds = entries.map((e) => e.igdb_id);
-  const versionsMap = await IGDBService.getVersionsBatch(igdbIds);
-
-  const gameIds = entries.map((e) => e.matched_game_id);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await (supabase as any).from("game_versions").delete().in("game_id", gameIds);
-
-  const allRows: Array<Record<string, unknown>> = [];
-  for (const entry of entries) {
-    const versions = versionsMap.get(entry.igdb_id) ?? [];
-    for (let i = 0; i < versions.length; i++) {
-      const v = versions[i];
-      allRows.push({
-        game_id: entry.matched_game_id,
-        igdb_id: v.id,
-        version_title: v.version_title || v.name,
-        description: v.summary || null,
-        cover_image_url: v.cover?.image_id
-          ? IGDBService.buildImageUrl(v.cover.image_id, "cover_big")
-          : null,
-        display_order: i,
-      });
-    }
-  }
-
-  if (allRows.length > 0) {
-    await supabase.from("game_versions").insert(allRows);
-  }
-
-  const syncIds = entries.map((e) => e.id);
-  await supabase.from("igdb_global_sync").update({ is_versions_synced: true }).in("id", syncIds);
-
-  const results = entries.map((e) => ({ igdbId: e.igdb_id, name: e.name, success: true }));
-
-  const { count: remaining } = await supabase
-    .from("igdb_global_sync")
-    .select("id", { count: "exact", head: true })
-    .eq("is_synced", true)
-    .eq("is_versions_synced", false)
-    .not("matched_game_id", "is", null);
-
-  return NextResponse.json({ results, done: false, remaining: remaining ?? 0 });
-});
+export const POST = defineRoute({ auth: "admin" }, async () =>
+  phaseResponse(await syncVersionsBatch(getSupabaseAdmin()))
+);

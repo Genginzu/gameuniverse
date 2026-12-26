@@ -19,8 +19,8 @@
 import { NextResponse } from "next/server";
 import { conflict, defineRoute } from "@/lib/api/route";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { logger } from "@/lib/logger";
 import { isSyncJobEntity } from "@/lib/pandascore/sync-progress";
+import { startFullSync } from "@/lib/services/esport/adminSyncJobs";
 
 export const dynamic = "force-dynamic";
 
@@ -31,76 +31,17 @@ export const POST = defineRoute({ auth: "admin" }, async ({ request }) => {
   const rawEntity: unknown = body.entity;
   const entity = isSyncJobEntity(rawEntity) ? rawEntity : null;
 
-  const supabase = getSupabaseAdmin();
+  const result = await startFullSync(getSupabaseAdmin(), { game, entity });
 
-  // Reject if a non-terminal job already exists. Two parallel full syncs
-  // would both upsert the same rows (idempotent) but waste budget and
-  // confuse the admin UI.
-  const { data: active } = await supabase
-    .from("pandascore_sync_jobs")
-    .select("id, status")
-    .in("status", ["pending", "running"])
-    .order("created_at", { ascending: false })
-    .limit(1);
-
-  if (active && active.length > 0) {
+  if (result.status === "in_progress") {
     throw conflict("A sync job is already in progress", {
-      existingJobId: active[0].id,
-      existingStatus: active[0].status,
+      existingJobId: result.existingJobId,
+      existingStatus: result.existingStatus,
     });
   }
-
-  const { data: job, error } = await supabase
-    .from("pandascore_sync_jobs")
-    .insert({
-      kind: entity ? "entity" : "full",
-      entity,
-      game,
-      status: "pending",
-    })
-    .select("id")
-    .single();
-
-  if (error || !job) {
-    logger.error("Failed to insert sync job", { error });
+  if (result.status === "failed") {
     return NextResponse.json({ error: "Failed to create sync job" }, { status: 500 });
   }
 
-  logger.info("Sync job created", {
-    jobId: job.id,
-    kind: entity ? "entity" : "full",
-    entity,
-    game,
-  });
-
-  // Fire-and-forget the first chunk. The Edge Function self-reschedules
-  // after each chunk, so we don't need to await this. If the call fails
-  // the job stays in `pending` and a manual re-trigger from the admin
-  // UI will pick it up.
-  triggerFirstChunk(job.id as string).catch((err) => {
-    logger.warn("Failed to trigger first chunk", { jobId: job.id, error: err });
-  });
-
-  return NextResponse.json({ jobId: job.id }, { status: 201 });
+  return NextResponse.json({ jobId: result.jobId }, { status: 201 });
 });
-
-async function triggerFirstChunk(jobId: string): Promise<void> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceKey) {
-    logger.warn("triggerFirstChunk: Supabase URL or service key missing");
-    return;
-  }
-
-  const url = `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/pandascore-full-sync`;
-
-  // Don't await the body — we just want the function to start.
-  await fetch(url, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      Authorization: `Bearer ${serviceKey}`,
-    },
-    body: JSON.stringify({ jobId }),
-  });
-}

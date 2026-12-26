@@ -1,96 +1,12 @@
-import { NextResponse } from "next/server";
 import { defineRoute } from "@/lib/api/route";
+import { phaseResponse } from "@/lib/api/globalSyncPhaseResponse";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { extractColorsFromCover } from "@/lib/utils/color-extraction";
-import { logger } from "@/lib/logger";
-
-const IGDB_IMAGE_BASE = "https://images.igdb.com/igdb/image/upload";
-const BATCH_SIZE = 5;
+import { syncColorsBatch } from "@/lib/services/global-sync/colorsPhase";
 
 /**
  * POST /api/admin/global-sync/colors
  * Extracts colors from cover images. 5 in parallel (no IGDB rate limit).
  */
-export const POST = defineRoute({ auth: "admin" }, async () => {
-  const supabase = getSupabaseAdmin();
-
-  const { data: entries, error: fetchError } = await supabase
-    .from("igdb_global_sync")
-    .select("id, igdb_id, name, cover_image_id, matched_game_id")
-    .eq("is_synced", true)
-    .eq("is_colors_synced", false)
-    .not("matched_game_id", "is", null)
-    .order("igdb_id", { ascending: true })
-    .limit(BATCH_SIZE);
-
-  if (fetchError) {
-    logger.error("Error fetching games for color sync", { fetchError });
-    return NextResponse.json({ error: "Failed to fetch" }, { status: 500 });
-  }
-
-  if (!entries || entries.length === 0) {
-    return NextResponse.json({ results: [], done: true, remaining: 0 });
-  }
-
-  const results = await Promise.all(entries.map((e) => extractOneColor(supabase, e)));
-
-  const { count: remaining } = await supabase
-    .from("igdb_global_sync")
-    .select("id", { count: "exact", head: true })
-    .eq("is_synced", true)
-    .eq("is_colors_synced", false)
-    .not("matched_game_id", "is", null);
-
-  return NextResponse.json({ results, done: false, remaining: remaining ?? 0 });
-});
-
-interface ColorEntry {
-  id: number;
-  igdb_id: number;
-  name: string;
-  cover_image_id: string | null;
-  matched_game_id: string;
-}
-
-interface ColorResult {
-  success: boolean;
-  igdbId: number;
-  name: string;
-  hasColors: boolean;
-  error?: string;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function extractOneColor(supabase: any, entry: ColorEntry): Promise<ColorResult> {
-  const base = { igdbId: entry.igdb_id, name: entry.name };
-  try {
-    if (!entry.cover_image_id) {
-      await supabase.from("igdb_global_sync").update({ is_colors_synced: true }).eq("id", entry.id);
-      return { ...base, success: true, hasColors: false };
-    }
-
-    const coverUrl = `${IGDB_IMAGE_BASE}/t_cover_big/${entry.cover_image_id}.jpg`;
-    const colors = await extractColorsFromCover(coverUrl);
-
-    if (colors) {
-      await supabase
-        .from("games")
-        .update({
-          background_color: colors.background_color,
-          accent_color: colors.accent_color,
-          label_color: colors.label_color,
-          text_color: colors.text_color,
-        })
-        .eq("id", entry.matched_game_id);
-    }
-
-    await supabase.from("igdb_global_sync").update({ is_colors_synced: true }).eq("id", entry.id);
-    return { ...base, success: true, hasColors: !!colors };
-  } catch (error) {
-    const msg = error instanceof Error ? error.message : "Unknown error";
-    logger.warn("Color extraction failed", { igdbId: entry.igdb_id, error: msg });
-    // Mark as synced even on failure to prevent infinite retry loop
-    await supabase.from("igdb_global_sync").update({ is_colors_synced: true }).eq("id", entry.id);
-    return { ...base, success: false, hasColors: false, error: msg };
-  }
-}
+export const POST = defineRoute({ auth: "admin" }, async () =>
+  phaseResponse(await syncColorsBatch(getSupabaseAdmin()))
+);
