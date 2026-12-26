@@ -4,7 +4,7 @@ import { defineRoute, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
 import { getTournamentMatches } from "@/lib/services/esport/tournamentMatches";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   const id = parseInt(params.tournamentId, 10);
   if (isNaN(id)) throw validationError(undefined, "Invalid tournament ID");
 

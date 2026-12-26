@@ -9,7 +9,7 @@ const TAG_REGEX = /^[a-z0-9_-]+$/;
  * GET /api/posts/tags/[tag] — posts carrying a tag, 20 per page (`?page=n`).
  * Also read in-process by the tag page (`src/lib/internal-api/routes.ts`) as a signed-out visitor.
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const normalizedTag = params.tag.toLowerCase();
   if (!TAG_REGEX.test(normalizedTag)) {
     throw validationError(undefined, "Invalid tag format");

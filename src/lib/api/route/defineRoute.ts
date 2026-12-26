@@ -15,7 +15,11 @@ import {
   unauthorized,
 } from "./routeErrors";
 
-export type RouteAuth = "required" | "optional" | "admin";
+/**
+ * `none`: public route that never reads the caller. No session lookup, so no
+ * cookies() call and no Supabase auth request; `user` is always null.
+ */
+export type RouteAuth = "required" | "optional" | "admin" | "none";
 type Schema = z.ZodType | undefined;
 type Infer<S extends Schema, Fallback> = S extends z.ZodType ? z.output<S> : Fallback;
 
@@ -42,7 +46,7 @@ export interface RouteContext<
   P extends Schema = undefined,
 > {
   request: NextRequest;
-  user: A extends "optional" ? User | null : User;
+  user: A extends "none" ? null : A extends "optional" ? User | null : User;
   body: Infer<B, undefined>;
   query: Infer<Q, undefined>;
   params: Infer<P, Record<string, string>>;
@@ -59,6 +63,7 @@ export type RouteHandler<
 type NextRouteContext = { params: Promise<Record<string, string | string[]>> };
 
 async function authenticate(auth: RouteAuth): Promise<User | null> {
+  if (auth === "none") return null;
   const user = await currentRouteEnvironment().getUser();
   if (!user) {
     if (auth === "optional") return null;

@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger";
 import { getCoachSlots } from "@/lib/services/coaching/coachPublicProfileService";
 
 /** GET /api/coaching/[username]/slots?date=YYYY-MM-DD — a coach's slots for that day. */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const { username } = params;
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date");

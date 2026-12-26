@@ -4,7 +4,7 @@ import { defineRoute, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
 import { getPlayerRecentMatches } from "@/lib/services/esportPlayerMatchesService";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const playerId = parseInt(params.id, 10);
   if (isNaN(playerId)) throw validationError(undefined, "Invalid player ID");
 

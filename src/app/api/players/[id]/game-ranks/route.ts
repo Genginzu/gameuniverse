@@ -3,7 +3,7 @@ import { getPlayerGameRanks } from "@/lib/services/gameRankService";
 import { defineRoute } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   try {
     // In a real implementation, fetch linked accounts from the database
     // For now, return empty ranks since no accounts are linked yet

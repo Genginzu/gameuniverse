@@ -50,9 +50,9 @@ function nonEmptyParams(searchParams: URLSearchParams): Record<string, string> {
  *   `proPlayersLimit` / `coachesLimit` (optional): Per-group cap.
  *   Games are not capped (returned in full from local DB + IGDB).
  *
- * Search fans out to IGDB + DB: rate limited per user, else per client IP.
+ * Search fans out to IGDB + DB: rate limited per client IP.
  */
-export const GET = defineRoute({ auth: "optional", rateLimit: "search" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none", rateLimit: "search" }, async ({ request }) => {
   const parsed = QuerySchema.safeParse(nonEmptyParams(request.nextUrl.searchParams));
   if (!parsed.success) {
     throw validationError(undefined, parsed.error.issues[0]?.message ?? "Invalid query parameters");

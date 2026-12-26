@@ -7,8 +7,8 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import type { ViewTrackingResult } from "@/types/view-tracking";
 
-// view_count drives the default listing order: rate limited per caller (user id, else client IP).
-export const POST = defineRoute({ auth: "optional", rateLimit: "view" }, async ({ params }) => {
+// view_count drives the default listing order: rate limited per client IP.
+export const POST = defineRoute({ auth: "none", rateLimit: "view" }, async ({ params }) => {
   if (!params.slug) throw validationError(undefined, "Slug is required");
 
   let result: ViewTrackingResult;

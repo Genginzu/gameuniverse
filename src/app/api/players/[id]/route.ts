@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { PlayerService } from "@/lib/services/playerService";
 import { defineRoute, notFound, validationError } from "@/lib/api/route";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const locale = new URL(request.url).searchParams.get("locale") || "fr";
   const { id: playerId } = params;
 

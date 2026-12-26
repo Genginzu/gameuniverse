@@ -7,7 +7,7 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 
 const DEFAULT_LIMIT = 12;
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   try {
     const { searchParams } = new URL(request.url);
     const locale = searchParams.get("locale") || "fr";

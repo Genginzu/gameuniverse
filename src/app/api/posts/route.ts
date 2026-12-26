@@ -15,7 +15,7 @@ const TAG_REGEX = /^[a-z0-9_-]+$/;
  * Optional `?tag=xxx` filters posts by an exact normalized tag.
  * `?page=n` paginates (20 per page).
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   const searchParams = request.nextUrl.searchParams;
   const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10) || 1);
   const rawTag = searchParams.get("tag");

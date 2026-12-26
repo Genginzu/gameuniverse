@@ -6,7 +6,7 @@ import { logger } from "@/lib/logger";
 import { listCoaches } from "@/lib/services/coaching/coachListingService";
 
 /** GET /api/coaching — public coach directory with filters, pagination and featured sections. */
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   const { searchParams } = new URL(request.url);
   const { page, limit } = parsePaginationParams(searchParams);
 

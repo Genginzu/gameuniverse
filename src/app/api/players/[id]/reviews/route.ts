@@ -44,7 +44,7 @@ function parseSort(searchParams: URLSearchParams): ReviewSortOption {
  *  - sort   (ReviewSortOption)         — sort order, default "date_desc"
  *  - locale (string, default "fr")     — language for game translations
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const { id: playerId } = params;
 
   if (!PlayerService.validatePlayerId(playerId)) {

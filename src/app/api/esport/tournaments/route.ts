@@ -4,7 +4,7 @@ import { defineRoute } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
 import { getCalendarGames, getCalendarTournaments } from "@/lib/services/esportCalendarService";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   try {
     const { searchParams } = new URL(request.url);
     if (searchParams.get("games_only") === "true") {

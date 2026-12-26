@@ -11,7 +11,7 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
  * listing metadata filters (themes, modes, perspectives) and names of the
  * requested engine / franchise slugs. Public catalogue data.
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   try {
     const { searchParams } = new URL(request.url);
     const supabase = await createRouteHandlerClient();

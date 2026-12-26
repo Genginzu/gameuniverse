@@ -10,7 +10,7 @@ import {
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import type { PriceHistoryPeriod } from "@/types/price-history";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const { searchParams } = new URL(request.url);
   const period = searchParams.get("period") || "1y";
   if (!PRICE_HISTORY_PERIODS.includes(period as PriceHistoryPeriod)) {

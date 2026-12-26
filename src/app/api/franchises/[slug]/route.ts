@@ -6,7 +6,7 @@ import { getFranchiseDetail } from "@/lib/services/franchiseService";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
 /** GET /api/franchises/[slug]?locale= — a franchise (or IGDB collection) with its games in release order. */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   let franchise: Awaited<ReturnType<typeof getFranchiseDetail>>;
   try {
     const locale = new URL(request.url).searchParams.get("locale") || "fr";

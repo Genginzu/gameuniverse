@@ -8,7 +8,7 @@ import { defineRoute } from "@/lib/api/route";
  * GET /api/players/[id]/library — Paginated library for a player.
  * Returns games sorted by added_at desc with locale-aware titles.
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const { searchParams } = new URL(request.url);
   const { page, limit } = parsePaginationParams(searchParams);
   const locale = searchParams.get("locale") || "fr";

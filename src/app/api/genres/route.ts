@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger";
 import { listGenres, type GenreListingResult } from "@/lib/services/game-catalog/genreListing";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   let result: GenreListingResult;
   try {
     const locale = new URL(request.url).searchParams.get("locale") || "fr";

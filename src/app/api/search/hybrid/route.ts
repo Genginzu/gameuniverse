@@ -21,9 +21,9 @@ function clampedLimit(value: string | null, fallback: number, max: number): numb
  * - localLimit (optional): Maximum local results (default: 5, max: 500)
  * - igdbLimit (optional): Maximum IGDB results (default: 5, max: 499, to allow the hasMore check)
  *
- * Search fans out to IGDB + DB: rate limited per user, else per client IP.
+ * Search fans out to IGDB + DB: rate limited per client IP.
  */
-export const GET = defineRoute({ auth: "optional", rateLimit: "search" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none", rateLimit: "search" }, async ({ request }) => {
   const searchParams = request.nextUrl.searchParams;
   const query = searchParams.get("query")?.trim() || "";
   if (query.length < 2) {

@@ -5,7 +5,7 @@ import { parsePaginationParams, handleApiError } from "@/lib/api-utils";
 import { defineRoute, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   const { searchParams } = new URL(request.url);
   const search = searchParams.get("search") || "";
   const gameCountRange = searchParams.get("gameCountRange") || undefined;

@@ -7,7 +7,7 @@ import { defineRoute, validationError } from "@/lib/api/route";
  * GET /api/players/[id]/subscriptions/count — Retourne les compteurs
  * d'abonnés (followers) et d'abonnements (following) de [id]. Publique.
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   const { id: playerId } = params;
 
   if (!PlayerService.validatePlayerId(playerId)) {

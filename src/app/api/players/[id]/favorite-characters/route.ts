@@ -7,7 +7,7 @@ import { defineRoute, validationError } from "@/lib/api/route";
  * Pas d'authentification requise.
  * Retourne : { characters: CharacterFavoriteSummary[] }
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const { id: playerId } = params;
 
   if (!playerId) throw validationError(undefined, "Player ID is required");

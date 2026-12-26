@@ -8,7 +8,7 @@ import {
 } from "@/lib/services/character-catalog/characterDetail";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const locale = new URL(request.url).searchParams.get("locale") || "fr";
   if (!params.slug) throw validationError(undefined, "Character slug is required");
 

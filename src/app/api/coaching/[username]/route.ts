@@ -4,7 +4,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { getPublicCoachProfile } from "@/lib/services/coaching/coachPublicProfileService";
 
 /** GET /api/coaching/[username] — Public coach profile by username. */
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   const { username } = params;
   if (!username) throw validationError(undefined, "Username is required");
 

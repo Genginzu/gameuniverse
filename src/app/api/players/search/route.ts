@@ -9,7 +9,7 @@ import { logger } from "@/lib/logger";
  * Lightweight player search for mention autocomplete.
  * Returns id, username, avatar_url for matching profiles.
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   try {
     const query = request.nextUrl.searchParams.get("q")?.trim() || "";
 

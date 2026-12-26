@@ -46,7 +46,7 @@ function parseTypeFilter(searchParams: URLSearchParams): ActivityEventType | und
  *  - type   (ActivityEventType)  — filtre optionnel par type d'événement
  *  - locale (string, default "fr") — langue pour les traductions
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const { id: playerId } = params;
 
   if (!PlayerService.validatePlayerId(playerId)) {

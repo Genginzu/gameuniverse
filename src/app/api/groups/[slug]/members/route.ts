@@ -8,7 +8,7 @@ import { GroupMembersServerService } from "@/lib/services/groupMembersServerServ
  * Access follows the group's RLS visibility (public groups: anyone; private: members only,
  * enforced at the DB level by group_members RLS policies).
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   const access = await GroupServerService.getGroupAccess(params.slug);
   if (!access) throw notFound("Group not found");
 

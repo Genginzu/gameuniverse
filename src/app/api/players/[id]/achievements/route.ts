@@ -12,7 +12,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
  * Query params:
  *  - locale (string, default "fr") — langue pour les traductions
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ request, params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request, params }) => {
   const { id: playerId } = params;
 
   if (!PlayerService.validatePlayerId(playerId)) {

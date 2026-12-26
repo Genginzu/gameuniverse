@@ -34,6 +34,29 @@ describe("defineRoute authentication", () => {
 
     expect(await (await GET(request())).json()).toEqual({ user: "anonymous" });
   });
+
+  it("never reads the session on a public route, even for a signed-in caller", async () => {
+    routeEnv.signIn("user");
+    const GET = defineRoute({ auth: "none" }, ({ user }) =>
+      NextResponse.json({ user: user ?? "anonymous" })
+    );
+
+    expect(await (await GET(request())).json()).toEqual({ user: "anonymous" });
+  });
+
+  it("charges a public route by client IP, even for a signed-in caller", async () => {
+    routeEnv.signIn(testUser("user", { id: "u-42" }));
+    const POST = defineRoute({ auth: "none", rateLimit: "view" }, ok);
+
+    await POST(
+      new NextRequest("http://localhost/api/sample", {
+        method: "POST",
+        headers: { "x-forwarded-for": "203.0.113.7" },
+      })
+    );
+
+    expect(routeEnv.rateLimitHits).toEqual(["view:ip:203.0.113.7"]);
+  });
 });
 
 describe("defineRoute admin guard", () => {

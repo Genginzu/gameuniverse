@@ -7,7 +7,7 @@ import { listFranchises } from "@/lib/services/franchiseService";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
 /** GET /api/franchises?search=&page=&limit= — franchises and IGDB collections, most popular first. */
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   try {
     const { searchParams } = new URL(request.url);
     const search = (searchParams.get("search") ?? "").slice(0, 100);

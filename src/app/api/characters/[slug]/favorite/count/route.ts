@@ -6,7 +6,7 @@ import { getCharacterFavoriteCount } from "@/lib/services/character-catalog/char
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
 // GET /api/characters/[slug]/favorite/count — Compteur public de favoris
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   let count: number | null;
   try {
     const supabase = await createRouteHandlerClient();

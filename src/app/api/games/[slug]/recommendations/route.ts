@@ -11,7 +11,7 @@ import { recommendationQuerySchema } from "@/lib/validations/recommendation";
 // Signed-in callers do not get games from their library or dismissed ones
 // (filtered by recommend_similar_games through auth.uid()).
 export const GET = defineRoute(
-  { auth: "optional", query: recommendationQuerySchema },
+  { auth: "none", query: recommendationQuerySchema },
   async ({ params, query }) => {
     const supabase = await createRouteHandlerClient();
     const gameId = await resolveGameId(supabase, params.slug);

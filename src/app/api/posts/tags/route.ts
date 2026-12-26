@@ -7,7 +7,7 @@ import type { TrendingTagsResponse } from "@/types/post";
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   const parsed = parseInt(request.nextUrl.searchParams.get("limit") ?? "", 10);
   const limit = Number.isNaN(parsed) ? DEFAULT_LIMIT : Math.min(Math.max(1, parsed), MAX_LIMIT);
 

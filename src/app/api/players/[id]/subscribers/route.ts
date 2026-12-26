@@ -7,7 +7,7 @@ import { defineRoute, validationError } from "@/lib/api/route";
  * GET /api/players/[id]/subscribers — Liste des joueurs abonnés à [id].
  * Publique (RLS autorise SELECT pour tous).
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   const { id: playerId } = params;
 
   if (!PlayerService.validatePlayerId(playerId)) {

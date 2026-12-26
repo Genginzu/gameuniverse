@@ -9,7 +9,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
  * Retourne les stats XP/niveau d'un joueur :
  * xpTotal, level, currentLevelXp, nextLevelXp, progressPercent.
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   const { id: playerId } = params;
 
   if (!PlayerService.validatePlayerId(playerId)) {

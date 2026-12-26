@@ -5,7 +5,7 @@ import { logger } from "@/lib/logger";
 import { getCalendarMonthMatches } from "@/lib/services/esport/calendarMatches";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   const month = new URL(request.url).searchParams.get("month");
   if (!month || !/^\d{4}-\d{2}$/.test(month)) {
     throw validationError(undefined, "Parameter 'month' is required (format: YYYY-MM)");

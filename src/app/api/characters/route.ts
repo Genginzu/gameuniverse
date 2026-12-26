@@ -9,7 +9,7 @@ import {
 } from "@/lib/services/character-catalog/characterListing";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   let result: CharacterListingResult;
   try {
     const { searchParams } = new URL(request.url);

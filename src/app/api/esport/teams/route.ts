@@ -4,7 +4,7 @@ import { defineRoute } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
 import { getTeamsList } from "@/lib/services/esportTeamService";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   try {
     const search = new URL(request.url).searchParams.get("search") || undefined;
     const teams = await getTeamsList({ search });

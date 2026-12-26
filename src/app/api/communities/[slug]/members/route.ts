@@ -8,7 +8,7 @@ import { CommunityMembersServerService } from "@/lib/services/communityMembersSe
  * Access follows the community's RLS visibility (public communities: anyone; private:
  * members only, enforced at the DB level by community_members RLS policies).
  */
-export const GET = defineRoute({ auth: "optional" }, async ({ params }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ params }) => {
   const access = await CommunityServerService.getCommunityAccess(params.slug);
   if (!access) throw notFound("Community not found");
 

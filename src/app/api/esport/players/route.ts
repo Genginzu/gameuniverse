@@ -4,7 +4,7 @@ import { defineRoute, validationError } from "@/lib/api/route";
 import { logger } from "@/lib/logger";
 import { getPlayersGames, getPlayersList } from "@/lib/services/esportPlayerService";
 
-export const GET = defineRoute({ auth: "optional" }, async ({ request }) => {
+export const GET = defineRoute({ auth: "none" }, async ({ request }) => {
   const { searchParams } = new URL(request.url);
   const gamesOnly = searchParams.get("games_only") === "true";
 
