@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { EditorialShell } from "@/components/layout/editorial/EditorialShell";
 import { HomeContent } from "@/components/home/HomeContent";
+import { ScopedIntlProvider } from "@/components/providers/ScopedIntlProvider";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { ErrorFallback } from "@/components/shared/ErrorFallback";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -54,13 +55,15 @@ export default async function Home({ params }: HomePageProps) {
           },
         }}
       />
-      <EditorialShell>
-        <ErrorBoundary
-          fallback={<ErrorFallback description={tErrors("home")} showRefresh={true} />}
-        >
-          <HomeContent initialHomeData={initialHomeData} />
-        </ErrorBoundary>
-      </EditorialShell>
+      <ScopedIntlProvider locale={locale} scope="home">
+        <EditorialShell>
+          <ErrorBoundary
+            fallback={<ErrorFallback description={tErrors("home")} showRefresh={true} />}
+          >
+            <HomeContent initialHomeData={initialHomeData} />
+          </ErrorBoundary>
+        </EditorialShell>
+      </ScopedIntlProvider>
     </>
   );
 }

@@ -1,7 +1,8 @@
-import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { NextIntlClientProvider, hasLocale, type AbstractIntlMessages } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { pickClientMessages } from "@/i18n/client-messages";
 import type { Metadata, Viewport } from "next";
 import { AuthErrorHandler } from "@/components/auth/AuthErrorHandler";
 import { AccountDeletionGate } from "@/components/auth/AccountDeletionGate";
@@ -71,8 +72,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   // Enable static rendering
   setRequestLocale(locale);
 
-  // Providing all messages to the client side
-  const messages = await getMessages();
+  // Only what the layout itself renders client-side: each route section
+  // nests its own scoped provider (src/i18n/client-namespaces.ts).
+  const messages = pickClientMessages((await getMessages()) as AbstractIntlMessages, "root");
 
   return (
     <ErrorProvider>

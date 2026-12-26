@@ -125,6 +125,7 @@
 | [coin-ledger.md](systems/coin-ledger.md)                               | Ledger GU Coins (atomique)                 |
 | [dismissable-layer.md](systems/dismissable-layer.md)                   | Menus & overlays refermables               |
 | [image-delivery.md](systems/image-delivery.md)                         | Images : loaders & quota Vercel            |
+| [client-translations.md](systems/client-translations.md)               | Traductions envoyées au client par section |
 | [test-runner.md](systems/test-runner.md)                               | Exécution des tests (bun test)             |
 
 ### 💰 Pricing
