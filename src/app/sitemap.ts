@@ -12,11 +12,12 @@ const LOCALES = ["fr", "en"] as const;
 /** PostgREST returns at most 1000 rows per request. */
 const PAGE_SIZE = 1000;
 /**
- * Most popular games listed. Every listed page invites crawlers to render
- * it, and each cold render costs Vercel ISR writes (Hobby: 200K / 30 days).
- * Raise it once the quota allows.
+ * Games listed. A sitemap holds at most 50,000 URLs; this leaves room for
+ * characters, players and static pages. Every listed page invites crawlers
+ * to render it, and each cold render costs Vercel ISR writes (Hobby: 200K /
+ * 30 days): lower it if that quota runs short.
  */
-const MAX_GAMES = 5000;
+const MAX_GAMES = 45_000;
 
 type Frequency = MetadataRoute.Sitemap[number]["changeFrequency"];
 
@@ -83,7 +84,8 @@ function loadDynamicPaths() {
           .from("games")
           .select("slug, updated_at")
           .eq("is_adult", false)
-          .order("popularity_score", { ascending: false, nullsFirst: false })
+          // Primary-key order: sorting on popularity hit the anon statement
+          // timeout past a few thousand rows.
           .order("id")
           .range(from, to),
       (game) => `/games/${game.slug}`,
