@@ -120,9 +120,10 @@ import { Link, useRouter, usePathname } from "@/i18n/navigation";
 
 - CommonJS, chaîné : next-intl/plugin → @sentry/nextjs
 - `reactStrictMode: true`
-- `images.formats: ["image/webp", "image/avif"]`
-- `images.remotePatterns` : IGDB, Wikipedia, Steam, GOG, Epic, Nintendo,
-  Supabase Storage, etc.
+- `images.remotePatterns: []` et `localPatterns: []` : l'optimiseur Vercel est
+  verrouillé, toutes les images passent par `AppImage` (loaders par source ou
+  `unoptimized`). Voir `docs/systems/image-delivery.md`.
+- `rewrites().beforeFiles` : `/assets/no-cover.png` → `/assets/no-cover.webp`.
 
 ## Patterns communs
 

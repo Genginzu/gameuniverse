@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import type { ImageProps } from "next/image";
 import { AppImage } from "@/components/ui/app-image";
 import { igdbImageLoader, unsplashImageLoader } from "@/lib/utils/imageLoader";
+import { wikimediaImageLoader } from "@/lib/utils/wikimediaImage";
 
 const received: ImageProps[] = [];
 
@@ -50,10 +51,19 @@ describe("AppImage", () => {
     expect(props.loader).toBeUndefined();
   });
 
-  it("keeps the default optimizer for uploads and local assets", () => {
+  it("never sends uploads and local assets to the Vercel optimizer", () => {
     const props = renderAndCapture({ src: "/assets/no-cover.png", alt: "", fill: true });
     expect(props.loader).toBeUndefined();
-    expect(props.unoptimized).toBeUndefined();
+    expect(props.unoptimized).toBe(true);
+  });
+
+  it("wires the Wikimedia loader for Wikimedia files", () => {
+    const props = renderAndCapture({
+      src: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg",
+      alt: "",
+      fill: true,
+    });
+    expect(props.loader).toBe(wikimediaImageLoader);
   });
 
   it("respects an explicit unoptimized prop", () => {

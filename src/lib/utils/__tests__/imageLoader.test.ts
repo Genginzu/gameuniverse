@@ -23,14 +23,23 @@ describe("getImageStrategy", () => {
     expect(getImageStrategy("https://cdn.discordapp.com/avatars/1/a.png")).toBe("passthrough");
   });
 
-  it("keeps the Vercel optimizer for local assets, uploads and unknown hosts", () => {
-    expect(getImageStrategy("/assets/no-cover.png")).toBe("optimize");
+  it("routes resizable Wikimedia files to its thumbnail service", () => {
+    expect(
+      getImageStrategy("https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg")
+    ).toBe("wikimedia");
+    expect(getImageStrategy("https://upload.wikimedia.org/a.png")).toBe("passthrough");
+  });
+
+  it("never uses the Vercel optimizer for local assets, uploads and unknown hosts", () => {
+    expect(getImageStrategy("/assets/no-cover.png")).toBe("passthrough");
     expect(getImageStrategy("https://abc.supabase.co/storage/v1/object/public/avatars/a.png")).toBe(
-      "optimize"
+      "passthrough"
     );
-    expect(getImageStrategy("https://upload.wikimedia.org/a.png")).toBe("optimize");
-    expect(getImageStrategy({ src: "/static.png", width: 1, height: 1 })).toBe("optimize");
-    expect(getImageStrategy("not a url")).toBe("optimize");
+    expect(getImageStrategy("https://cdn-api.pandascore.co/images/team/image/1/a.png")).toBe(
+      "passthrough"
+    );
+    expect(getImageStrategy({ src: "/static.png", width: 1, height: 1 })).toBe("passthrough");
+    expect(getImageStrategy("not a url")).toBe("passthrough");
   });
 });
 

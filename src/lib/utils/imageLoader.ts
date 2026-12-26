@@ -1,37 +1,22 @@
 import type { ImageLoaderProps } from "next/image";
+import { isResizableWikimediaUrl, WIKIMEDIA_HOST } from "@/lib/utils/wikimediaImage";
 
 /**
- * Image delivery policy. Every remote image is routed to the cheapest path that
- * still yields a correctly sized file, so the Vercel optimizer quota is only
- * spent on images that have no sized variants at their source.
+ * Image delivery policy. The Vercel optimizer is never used: its Hobby quota
+ * (5K transformations / month) is exhausted by crawlers and then answers 402,
+ * which leaves images blank. Each image is resized by its own CDN when it can
+ * be, and served as-is otherwise.
  *
  * - `igdb`: IGDB CDN exposes fixed size presets (`t_{size}`), picked per width.
  * - `unsplash`: Unsplash CDN resizes on the fly via query params.
- * - `passthrough`: hosts serving small, pre-compressed files (avatars, video
- *   thumbnails, store logos); served as-is.
- * - `optimize`: everything else (local assets, Supabase uploads, Wikimedia,
- *   esport logos) goes through the Next.js / Vercel optimizer.
+ * - `wikimedia`: Wikimedia thumbnail service, at its standard widths.
+ * - `passthrough`: everything else (local assets, Supabase uploads, esport
+ *   logos, avatars, store logos); served as-is, so keep these files small.
  */
-export type ImageStrategy = "igdb" | "unsplash" | "passthrough" | "optimize";
+export type ImageStrategy = "igdb" | "unsplash" | "wikimedia" | "passthrough";
 
 const IGDB_HOST = "images.igdb.com";
 const UNSPLASH_HOST = "images.unsplash.com";
-
-const PASSTHROUGH_HOSTS = new Set([
-  "i.ytimg.com",
-  "img.youtube.com",
-  "avatars.steamstatic.com",
-  "avatars.akamai.steamstatic.com",
-  "avatars.cloudflare.steamstatic.com",
-  "images-eds-ssl.xboxlive.com",
-  "cdn.discordapp.com",
-  "store.playstation.com",
-  "store.steampowered.com",
-  "www.gog.com",
-  "www.microsoft.com",
-  "static-assets-prod.epicgames.com",
-  "www.nintendo.com",
-]);
 
 function getHostname(src: string): string | null {
   if (src.startsWith("//")) {
@@ -49,12 +34,9 @@ function getHostname(src: string): string | null {
 
 export function getImageStrategy(src: unknown): ImageStrategy {
   if (typeof src !== "string") {
-    return "optimize";
+    return "passthrough";
   }
   const hostname = getHostname(src);
-  if (!hostname) {
-    return "optimize";
-  }
   if (hostname === IGDB_HOST) {
     // URLs without a size preset cannot be resized: serve them as-is.
     return IGDB_SIZE_SEGMENT.test(src) ? "igdb" : "passthrough";
@@ -62,7 +44,10 @@ export function getImageStrategy(src: unknown): ImageStrategy {
   if (hostname === UNSPLASH_HOST) {
     return "unsplash";
   }
-  return PASSTHROUGH_HOSTS.has(hostname) ? "passthrough" : "optimize";
+  if (hostname === WIKIMEDIA_HOST && isResizableWikimediaUrl(src)) {
+    return "wikimedia";
+  }
+  return "passthrough";
 }
 
 interface IgdbPreset {

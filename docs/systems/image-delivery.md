@@ -4,18 +4,33 @@
 
 Toutes les images passent par `AppImage` (`src/components/ui/app-image.tsx`), un
 remplaçant de `next/image`. Il choisit, selon l'hôte, la voie la moins coûteuse
-qui livre quand même une image à la bonne taille. L'optimiseur Vercel (facturé
-par transformation) n'est utilisé que pour les images sans variantes à la
-source.
+qui livre quand même une image à la bonne taille.
 
-| Stratégie     | Hôtes                                                        | Traitement                                    |
-| ------------- | ------------------------------------------------------------ | --------------------------------------------- |
-| `igdb`        | `images.igdb.com`                                            | Réécrit le preset `t_{size}` selon la largeur |
-| `unsplash`    | `images.unsplash.com`                                        | Params CDN `w`, `q`, `auto=format`            |
-| `passthrough` | YouTube, avatars Steam/Xbox/Discord, logos de stores         | `unoptimized` : servi tel quel (déjà petit)   |
-| `optimize`    | Assets locaux, uploads Supabase, Wikimedia, PandaScore, etc. | Optimiseur Next/Vercel (WebP/AVIF)            |
+**L'optimiseur Vercel (`/_next/image`) n'est plus utilisé.** Sur le plan Hobby,
+son quota (5 000 transformations / mois) a été épuisé par des robots, et
+l'optimiseur répond alors `402` : les images restent vides. Une image est donc
+redimensionnée par le CDN de sa source quand c'est possible, sinon servie telle
+quelle.
 
-Politique et loaders : `src/lib/utils/imageLoader.ts`.
+| Stratégie     | Hôtes                                                         | Traitement                                       |
+| ------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| `igdb`        | `images.igdb.com` (avec preset `t_*`)                         | Réécrit le preset `t_{size}` selon la largeur    |
+| `unsplash`    | `images.unsplash.com`                                         | Params CDN `w`, `q`, `auto=format`               |
+| `wikimedia`   | `upload.wikimedia.org` (jpg, png, gif, webp, svg)             | Vignette Wikimedia à une largeur standard        |
+| `passthrough` | Tout le reste : assets locaux, uploads Supabase, PandaScore…  | `unoptimized` : servi tel quel, garder petit     |
+
+Politique et loaders : `src/lib/utils/imageLoader.ts` et
+`src/lib/utils/wikimediaImage.ts`.
+
+## Verrou côté configuration
+
+`next.config.js` déclare `images.remotePatterns: []` et `localPatterns: []`.
+`/_next/image` refuse donc toute URL (400), y compris les anciennes URL de
+`srcset` que les robots rejouent. Les images `unoptimized` et celles qui ont un
+`loader` ne sont pas concernées par ces listes.
+
+Conséquence : une image rendue par `next/image` sans `loader` ni `unoptimized`
+s'affiche cassée. Toujours passer par `AppImage`.
 
 ## Presets IGDB
 
@@ -33,6 +48,25 @@ Le paramètre `?w=` ajouté par le loader est ignoré par le CDN IGDB. Il évite
 l'avertissement Next « loader does not implement width » quand le preset choisi
 est déjà celui stocké, et vaut la largeur du preset (une seule URL par preset,
 donc un seul cache). Une URL IGDB sans preset `t_*` est servie telle quelle.
+
+## Vignettes Wikimedia
+
+Wikimedia ne génère ses vignettes qu'à des largeurs standard. Le loader prend la
+première largeur couvrant la demande parmi 120, 250, 330, 500, 960, 1280 et
+1920 px, et réécrit l'URL en
+`/wikipedia/<projet>/thumb/<h>/<hh>/<fichier>/<largeur>px-<fichier>`. Un SVG
+est rastérisé en PNG (suffixe `.png`). Une largeur supérieure à l'original
+reste servie (200).
+
+## Image « jaquette indisponible »
+
+- `public/assets/no-cover.png` est le master (1024×1536), retouché par
+  `bun scripts/dev/recolor-no-cover.ts`, qui régénère aussi
+  `public/assets/no-cover.webp` (600 px, ~100 Ko).
+- `DEFAULT_GAME_COVER` pointe sur le WebP.
+- La base stocke encore `/assets/no-cover.png` pour certains jeux et
+  personnages : une réécriture `beforeFiles` de `next.config.js` sert le WebP
+  pour cette URL.
 
 ## Utilisation
 
@@ -52,12 +86,11 @@ import { AppImage } from "@/components/ui/app-image";
 - `unoptimized` ou `loader` explicites sont respectés tels quels.
 - Importer `next/image` directement est bloqué par `bun lint`
   (`no-restricted-imports`), sauf dans `app-image.tsx`.
-- Un nouvel hôte va dans `remotePatterns` (`next.config.js`). S'il sert déjà des
-  fichiers petits ou dimensionnés, l'ajouter aussi à `PASSTHROUGH_HOSTS`.
+- Un nouvel hôte capable de redimensionner (paramètres d'URL ou presets) mérite
+  un loader dans `imageLoader.ts`. Sinon il est servi tel quel : redimensionner
+  les fichiers à l'upload.
 
 ## Pourquoi un wrapper et pas `images.loaderFile`
 
-Un `loaderFile` global désactive l'API d'optimisation sur Vercel
-([vercel/next.js#53415](https://github.com/vercel/next.js/issues/53415)), ce qui
-supprimerait la voie `optimize`. Une fonction `loader` ne peut pas non plus être
-passée depuis un Server Component : le wrapper client la résout lui-même.
+Une fonction `loader` ne peut pas être passée depuis un Server Component : le
+wrapper client la résout lui-même, par hôte.
