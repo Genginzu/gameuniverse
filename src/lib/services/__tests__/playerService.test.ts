@@ -222,7 +222,7 @@ describe("PlayerService", () => {
 
   describe("playerExists", () => {
     it("should return true when player exists", async () => {
-      mockApi.mockResolvedValue(apiResult(mockPlayerDetails));
+      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
 
       const result = await PlayerService.playerExists("player-uuid-1234");
 
@@ -248,7 +248,7 @@ describe("PlayerService", () => {
 
   describe("generatePlayerMetadata", () => {
     it("should generate metadata for existing player", async () => {
-      mockApi.mockResolvedValue(apiResult(mockPlayerDetails));
+      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "en");
 
@@ -258,7 +258,7 @@ describe("PlayerService", () => {
     });
 
     it("should generate French metadata when locale is fr", async () => {
-      mockApi.mockResolvedValue(apiResult(mockPlayerDetails));
+      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "fr");
 
@@ -268,7 +268,7 @@ describe("PlayerService", () => {
 
     it("should use default name for player without fullName", async () => {
       const playerWithoutName = { ...mockPlayerDetails, fullName: null };
-      mockApi.mockResolvedValue(apiResult(playerWithoutName));
+      mockApi.mockResolvedValue(apiResult({ player: playerWithoutName }));
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "en");
 
@@ -277,7 +277,7 @@ describe("PlayerService", () => {
 
     it("should use French default name when locale is fr", async () => {
       const playerWithoutName = { ...mockPlayerDetails, fullName: null };
-      mockApi.mockResolvedValue(apiResult(playerWithoutName));
+      mockApi.mockResolvedValue(apiResult({ player: playerWithoutName }));
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "fr");
 
@@ -285,7 +285,7 @@ describe("PlayerService", () => {
     });
 
     it("should include avatar in openGraph images", async () => {
-      mockApi.mockResolvedValue(apiResult(mockPlayerDetails));
+      mockApi.mockResolvedValue(apiResult({ player: mockPlayerDetails }));
 
       const result = await PlayerService.generatePlayerMetadata("player-uuid-1234", "en");
 

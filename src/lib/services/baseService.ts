@@ -49,6 +49,14 @@ export abstract class BaseService<TDetails, TSummary> {
   protected abstract readonly apiPath: string;
 
   /**
+   * Extracts the entity from the detail route's JSON. Override when the
+   * route wraps it (e.g. `{ player }`).
+   */
+  protected unwrapDetails(body: unknown): TDetails | null {
+    return (body as TDetails | null) ?? null;
+  }
+
+  /**
    * Fetches the details of a single entity by its identifier.
    *
    * @param identifier - The unique identifier (slug or ID) of the entity
@@ -58,7 +66,7 @@ export abstract class BaseService<TDetails, TSummary> {
   async fetchDetails(identifier: string, locale: string = "fr"): Promise<TDetails | null> {
     try {
       const path = `${this.apiPath}/${identifier}?locale=${locale}`;
-      const { ok, status, body } = await callInternalApi<TDetails>(path);
+      const { ok, status, body } = await callInternalApi<unknown>(path);
 
       if (!ok) {
         if (status === 404) {
@@ -68,7 +76,7 @@ export abstract class BaseService<TDetails, TSummary> {
         throw new Error(`Failed to fetch ${this.entityName} details: ${status}`);
       }
 
-      return body;
+      return this.unwrapDetails(body);
     } catch (error) {
       logger.error(`Error fetching ${this.entityName} details`, { identifier, error });
       throw error;

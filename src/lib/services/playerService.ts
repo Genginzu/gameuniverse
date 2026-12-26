@@ -17,6 +17,11 @@ class PlayerServiceImpl extends BaseService<PlayerDetails, PlayerSummary> {
   protected readonly entityName = "player";
   protected readonly apiPath = "/api/players";
 
+  /** `/api/players/[id]` answers `{ player }`, not the player itself. */
+  protected unwrapDetails(body: unknown): PlayerDetails | null {
+    return (body as { player?: PlayerDetails } | null)?.player ?? null;
+  }
+
   protected buildMetadata(player: PlayerDetails, locale: string): EntityMetadata {
     const displayName = player.fullName || (locale === "fr" ? "Joueur" : "Player");
     const totalGames = player.stats?.totalGames ?? 0;
