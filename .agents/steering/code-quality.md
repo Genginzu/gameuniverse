@@ -137,9 +137,15 @@ Page Server Component (async)
 
 | Type de données         | Revalidate | Exemple                        |
 | ----------------------- | ---------- | ------------------------------ |
-| Données très dynamiques | 60s        | Détail d'un jeu, personnage    |
-| Listings / trending     | 300s (5m)  | Liste jeux, trending, upcoming |
+| Contenu utilisateur     | 60s        | Posts par tag                  |
+| Catalogue (détail)      | 3600s (1h) | Détail d'un jeu, franchise     |
+| Listings / trending     | 3600s (1h) | Liste jeux, trending, upcoming |
 | Données peu volatiles   | 3600s (1h) | Esport (rafraîchi 1x/jour)     |
+
+Le quota Vercel Hobby d'ISR Writes (200 K / 30 jours) impose des durées
+longues. Après une écriture admin sur un jeu, appeler `invalidateGameCache(ids)`
+ou `revalidateGamePages(slugs)` (`src/lib/isr/revalidateGamePages.ts`) plutôt
+que de raccourcir `revalidate`.
 
 ### Règles
 

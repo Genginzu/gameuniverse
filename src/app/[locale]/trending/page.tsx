@@ -6,7 +6,7 @@ import { trendingListing } from "@/lib/listing/resources/games";
 import { fetchListingDefault } from "@/lib/listing/server";
 import type { TrendingGamesData } from "@/types/game";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface TrendingPageProps {
   params: Promise<{ locale: string }>;

@@ -37,7 +37,7 @@ interface GamesResponse {
 class GameServiceImpl extends BaseService<GameDetails, GameSummary> {
   protected readonly entityName = "game";
   protected readonly apiPath = "/api/games";
-  protected readonly revalidate = 60;
+  protected readonly revalidate = 3600;
 
   /**
    * Builds SEO metadata from a game entity
@@ -138,7 +138,7 @@ export class GameService {
     try {
       const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
       const res = await fetch(`${baseUrl}/api/games/${slug}?fields=colors`, {
-        next: { revalidate: 60 },
+        next: { revalidate: 3600 },
       });
       if (!res.ok) return null;
       const data = await res.json();

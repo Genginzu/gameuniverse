@@ -45,11 +45,11 @@ Ajouter un listing : créer la ressource, l'utiliser dans la page
 
 | Page                 | Route                           | Revalidate | Données pré-rendues                       |
 | -------------------- | ------------------------------- | ---------- | ----------------------------------------- |
-| Accueil              | `/[locale]`                     | 5 min      | Jeux récents (8)                          |
-| Jeux                 | `/[locale]/games`               | 5 min      | Liste page 1 (20 jeux, avec descriptions) |
-| Personnages          | `/[locale]/characters`          | 5 min      | Liste page 1 (20 personnages)             |
-| Trending             | `/[locale]/trending`            | 5 min      | 4 sections (12 jeux chacune)              |
-| Upcoming             | `/[locale]/upcoming`            | 5 min      | Jeux à venir page 1 (24)                  |
+| Accueil              | `/[locale]`                     | 1h         | Jeux récents (8)                          |
+| Jeux                 | `/[locale]/games`               | 1h         | Liste page 1 (20 jeux, avec descriptions) |
+| Personnages          | `/[locale]/characters`          | 1h         | Liste page 1 (20 personnages)             |
+| Trending             | `/[locale]/trending`            | 1h         | 4 sections (12 jeux chacune)              |
+| Upcoming             | `/[locale]/upcoming`            | 1h         | Jeux à venir page 1 (24)                  |
 | Posts par tag        | `/[locale]/posts/tags/[tag]`    | 1 min      | Page 1 des posts du tag                   |
 | Esport Teams         | `/[locale]/esport/teams`        | 1h         | Liste complète                            |
 | Esport Players       | `/[locale]/esport/players`      | 1h         | Liste complète                            |
@@ -61,8 +61,9 @@ Ajouter un listing : créer la ressource, l'utiliser dans la page
 
 ## Pages déjà en ISR (non modifiées)
 
-- `/[locale]/games/[slug]` — Server Component avec `revalidate: 60` via
-  `GameService`
+- `/[locale]/games/[slug]` — Server Component avec `revalidate: 3600` via
+  `GameService`. Les écritures admin (`invalidateGameCache`,
+  `revalidateGamePages`) revalident la fiche à la demande dans chaque locale.
 - `/[locale]/characters/[slug]` — Server Component avec `revalidate: 600` via
   `CharacterService`
 

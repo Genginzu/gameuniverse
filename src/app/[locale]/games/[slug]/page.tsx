@@ -1,4 +1,4 @@
-export const revalidate = 60;
+export const revalidate = 3600;
 
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -105,7 +105,7 @@ export async function generateMetadata({ params }: GameDetailsPageProps) {
   return await GameService.generateGameMetadata(slug, locale);
 }
 
-// Return empty array: pages are generated on-demand with ISR (revalidate: 60s)
+// Return empty array: pages are generated on-demand with ISR (revalidate: 1 h, plus on-demand revalidation after admin edits)
 export async function generateStaticParams() {
   return [];
 }

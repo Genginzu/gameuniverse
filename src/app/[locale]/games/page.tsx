@@ -9,7 +9,7 @@ import { gamesListing } from "@/lib/listing/resources/games";
 import { fetchListingDefault } from "@/lib/listing/server";
 import type { GamesApiResponse } from "@/types/game";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface AllGamesPageProps {
   params: Promise<{ locale: string }>;

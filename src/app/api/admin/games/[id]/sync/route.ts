@@ -5,6 +5,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { isTrackableField } from "@/lib/services/igdb-fields/registry";
 import { syncGameField, syncAllGameFields } from "@/lib/services/igdb-sync";
 import { fetchMetacriticScore } from "@/lib/services/metacriticService";
+import { invalidateGameCache } from "@/lib/realtime-updates";
 
 const syncGameSchema = z.object({
   field: z.string().optional(),
@@ -87,6 +88,8 @@ export const POST = defineRoute(
       // IGDB fetch failure → 502
       return NextResponse.json({ error: result.error }, { status: 502 });
     }
+
+    await invalidateGameCache(gameId);
 
     // Fetch updated game data to return
     const { data: updatedGame, error: updatedError } = await supabase

@@ -33,7 +33,7 @@ export const GAMES_URL_FILTER_KEYS = [
 
 export const gamesListing: ListingResource<GamesListingFilters> = {
   path: "/api/games",
-  revalidate: 300,
+  revalidate: 3600,
   defaultFilters: {
     genres: [],
     platforms: [],
@@ -79,7 +79,7 @@ export function gamesFiltersFromSearchParams(
 
 export const trendingListing: ListingResource<Record<string, never>> = {
   path: "/api/games/trending",
-  revalidate: 300,
+  revalidate: 3600,
   defaultFilters: {},
   toParams: (_state, { locale }) => ({ locale, limit: TRENDING_SECTION_SIZE }),
   swr: { dedupingInterval: 60_000 },
@@ -87,7 +87,7 @@ export const trendingListing: ListingResource<Record<string, never>> = {
 
 export const upcomingListing: ListingResource<{ month: string }> = {
   path: "/api/games/upcoming",
-  revalidate: 300,
+  revalidate: 3600,
   defaultFilters: { month: "" },
   toParams: ({ filters, page }, { locale }) => ({
     locale,

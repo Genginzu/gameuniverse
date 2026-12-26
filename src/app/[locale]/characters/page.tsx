@@ -8,7 +8,7 @@ import { charactersListing } from "@/lib/listing/resources/characters";
 import { fetchListingDefault } from "@/lib/listing/server";
 import type { CharactersApiResponse } from "@/types/character";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface AllCharactersPageProps {
   params: Promise<{ locale: string }>;

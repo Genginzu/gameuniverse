@@ -11,7 +11,7 @@ export interface CharactersListingFilters {
 
 export const charactersListing: ListingResource<CharactersListingFilters> = {
   path: "/api/characters",
-  revalidate: 300,
+  revalidate: 3600,
   defaultFilters: { roles: [], platforms: [] },
   toParams: ({ filters, page }, { locale }) => ({
     locale,

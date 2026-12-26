@@ -8,6 +8,7 @@ import {
   invalidateGameCache,
   verifyGameDeletionConsistency,
 } from "@/lib/realtime-updates";
+import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
 import { upsertFieldOverrides, type SupabaseClientLike } from "@/lib/utils/field-tracking";
 import { detectChangedFields } from "@/lib/services/igdb-fields/registry";
 import type { CurrentGameData } from "@/types/admin-games";
@@ -931,7 +932,7 @@ export const DELETE = defineRoute({ auth: "admin" }, async ({ params }) => {
 
   // Send real-time notification for successful deletion
   await notifyGameDeleted(gameId, existingGame.slug);
-  await invalidateGameCache(gameId);
+  revalidateGamePages([existingGame.slug]);
 
   // Enhanced response with deletion summary
   return NextResponse.json({

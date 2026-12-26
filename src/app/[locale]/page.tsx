@@ -11,7 +11,7 @@ import { fetchInternalApi } from "@/lib/listing/server";
 import { getSiteUrl } from "@/lib/utils/siteUrl";
 import type { HomeApiResponse } from "@/types/home";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;

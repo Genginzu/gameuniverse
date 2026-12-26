@@ -4,7 +4,7 @@ export const FRANCHISES_PAGE_SIZE = 24;
 
 export const franchisesListing: ListingResource<{ search: string }> = {
   path: "/api/franchises",
-  revalidate: 300,
+  revalidate: 3600,
   defaultFilters: { search: "" },
   toParams: ({ filters, page }) => ({
     page,

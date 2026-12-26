@@ -6,7 +6,7 @@ import { upcomingListing } from "@/lib/listing/resources/games";
 import { fetchListingDefault } from "@/lib/listing/server";
 import type { UpcomingGamesResponse } from "@/types/game";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface UpcomingPageProps {
   params: Promise<{ locale: string }>;

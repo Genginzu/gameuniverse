@@ -1,5 +1,6 @@
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
+import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
 
 /**
  * Real-time update types
@@ -104,71 +105,22 @@ export async function notifyBulkOperation(
 }
 
 /**
- * Invalidate cache entries for updated games and ensure search consistency
- * This helps ensure that cached data is refreshed when games are modified
+ * Refreshes the public ISR pages of the given games after an admin write.
+ * Slugs are looked up by id, so call it before deleting the rows or pass the
+ * known slugs to `revalidateGamePages` directly.
  */
 export async function invalidateGameCache(gameIds: string | string[]) {
   try {
     const ids = Array.isArray(gameIds) ? gameIds : [gameIds];
+    if (ids.length === 0) return;
 
-    // In a production environment, you might want to:
-    // 1. Clear Redis cache entries
-    // 2. Invalidate CDN cache
-    // 3. Update search indexes
-    // 4. Refresh materialized views
-    // 5. Clear application-level caches
+    const supabase = await createRouteHandlerClient();
+    const { data, error } = await supabase.from("games").select("slug").in("id", ids);
+    if (error) throw error;
 
-    // Simulate comprehensive cache invalidation
-    const _cacheInvalidationTasks = [
-      // Clear game detail caches
-      ...ids.map((id) => `game:${id}`),
-      // Clear game list caches (pagination, search results, filters)
-      "games:list:*",
-      "games:search:*",
-      "games:filter:*",
-      // Clear genre-specific caches
-      "genres:games:*",
-      // Clear company-specific caches
-      "companies:games:*",
-      // Clear media caches
-      ...ids.flatMap((id) => [`game:${id}:screenshots`, `game:${id}:artwork`, `game:${id}:videos`]),
-      // Clear pricing caches
-      ...ids.map((id) => `game:${id}:prices`),
-    ];
-
-    // For now, we'll just log the cache invalidation
-    // In the future, this could integrate with Redis, CDN APIs, etc.
-
-    // Simulate search index updates
-    await updateSearchIndexes(ids);
+    revalidateGamePages((data ?? []).map((game) => game.slug).filter(Boolean));
   } catch (error) {
     logger.error("Error invalidating game cache", { error });
-  }
-}
-
-/**
- * Update search indexes to ensure deleted games are removed from all search results
- */
-async function updateSearchIndexes(_gameIds: string[]) {
-  try {
-    // In a real implementation, this would:
-    // 1. Remove games from Elasticsearch/Algolia indexes
-    // 2. Update full-text search indexes in PostgreSQL
-    // 3. Clear any cached search results
-    // 4. Rebuild genre/company aggregations
-
-    // For now, we simulate this process
-    const _indexUpdateTasks = [
-      "elasticsearch:games:remove",
-      "postgresql:fts:refresh",
-      "aggregations:genres:rebuild",
-      "aggregations:companies:rebuild",
-    ];
-
-    // Simulate async index updates
-    await Promise.resolve();
-  } catch (error) {
-    logger.error("Error updating search indexes", { error });
   }
 }
 

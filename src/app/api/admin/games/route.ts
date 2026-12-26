@@ -13,6 +13,7 @@ import {
   invalidateGameCache,
   verifyGameDeletionConsistency,
 } from "@/lib/realtime-updates";
+import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
 import { logger } from "@/lib/logger";
 import { untypedTable } from "@/lib/utils/untypedTable";
 
@@ -357,7 +358,7 @@ export const PATCH = defineRoute(
 
       // Send real-time notification for bulk delete
       await notifyBulkOperation("delete", game_ids);
-      await invalidateGameCache(game_ids);
+      revalidateGamePages(gamesToDelete.map((game) => game.slug));
 
       return NextResponse.json({
         message: `Successfully deleted ${game_ids.length} games with complete cleanup`,
