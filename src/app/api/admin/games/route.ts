@@ -13,7 +13,7 @@ import {
   invalidateGameCache,
   verifyGameDeletionConsistency,
 } from "@/lib/realtime-updates";
-import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
+import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 import { logger } from "@/lib/logger";
 import { untypedTable } from "@/lib/utils/untypedTable";
 

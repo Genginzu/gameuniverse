@@ -5,7 +5,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { isTrackableField } from "@/lib/services/igdb-fields/registry";
 import { syncGameField, syncAllGameFields } from "@/lib/services/igdb-sync";
 import { fetchMetacriticScore } from "@/lib/services/metacriticService";
-import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
+import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 
 const syncGameSchema = z.object({
   field: z.string().optional(),

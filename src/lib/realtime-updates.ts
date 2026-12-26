@@ -1,6 +1,6 @@
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
-import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
+import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 
 /**
  * Real-time update types

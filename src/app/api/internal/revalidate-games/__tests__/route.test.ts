@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
-vi.mock("@/lib/isr/revalidateGamePages", () => ({ revalidateGamePages: vi.fn() }));
+vi.mock("@/lib/isr/revalidatePages", () => ({ revalidateGamePages: vi.fn() }));
 
 import { POST } from "@/app/api/internal/revalidate-games/route";
-import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
+import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 
 function request(body: unknown, secret?: string) {
   return new NextRequest("http://localhost/api/internal/revalidate-games", {

@@ -3,19 +3,28 @@ import { routing } from "@/i18n/routing";
 import { logger } from "@/lib/logger";
 
 /**
- * Marks the ISR detail page of each game stale in every locale, so an edit
- * shows up on the next visit instead of after the hourly revalidation.
- * Only the listed slugs are invalidated: a broader path would rewrite every
- * game page and cost ISR writes for nothing.
+ * Marks the ISR pages `/{locale}/{section}/{slug}` stale in every locale, so
+ * an edit shows up on the next visit instead of after the hourly
+ * revalidation. Only the listed slugs are invalidated: a broader path would
+ * rewrite every page of the section and cost ISR writes for nothing.
  */
-export function revalidateGamePages(slugs: readonly string[]): void {
-  for (const slug of slugs) {
+function revalidateLocalizedPages(section: string, slugs: readonly (string | null | undefined)[]) {
+  for (const slug of new Set(slugs)) {
+    if (!slug) continue;
     for (const locale of routing.locales) {
       try {
-        revalidatePath(`/${locale}/games/${slug}`);
+        revalidatePath(`/${locale}/${section}/${slug}`);
       } catch (error) {
-        logger.warn("Failed to revalidate game page", { slug, locale, error });
+        logger.warn("Failed to revalidate page", { section, slug, locale, error });
       }
     }
   }
+}
+
+export function revalidateGamePages(slugs: readonly (string | null | undefined)[]): void {
+  revalidateLocalizedPages("games", slugs);
+}
+
+export function revalidateCharacterPages(slugs: readonly (string | null | undefined)[]): void {
+  revalidateLocalizedPages("characters", slugs);
 }

@@ -8,7 +8,7 @@ import {
   invalidateGameCache,
   verifyGameDeletionConsistency,
 } from "@/lib/realtime-updates";
-import { revalidateGamePages } from "@/lib/isr/revalidateGamePages";
+import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 import { upsertFieldOverrides, type SupabaseClientLike } from "@/lib/utils/field-tracking";
 import { detectChangedFields } from "@/lib/services/igdb-fields/registry";
 import type { CurrentGameData } from "@/types/admin-games";

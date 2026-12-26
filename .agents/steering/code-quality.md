@@ -144,7 +144,7 @@ Page Server Component (async)
 
 Le quota Vercel Hobby d'ISR Writes (200 K / 30 jours) impose des durées
 longues. Après une écriture admin sur un jeu, appeler `invalidateGameCache(ids)`
-ou `revalidateGamePages(slugs)` (`src/lib/isr/revalidateGamePages.ts`) plutôt
+ou `revalidateGamePages(slugs)` (`src/lib/isr/revalidatePages.ts`) plutôt
 que de raccourcir `revalidate`.
 
 ### Règles

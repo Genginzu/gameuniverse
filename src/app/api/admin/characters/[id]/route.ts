@@ -4,6 +4,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { adminCharacterFormSchema } from "@/lib/validations/admin-character-form";
 import { characterFormToPayload } from "@/lib/utils/character-form-utils";
 import { logger } from "@/lib/logger";
+import { revalidateCharacterPages } from "@/lib/isr/revalidatePages";
 
 // Supabase nested select result type (Supabase infers `never` for deeply nested joins)
 interface CharacterDetailRow {
@@ -168,7 +169,7 @@ export const PUT = defineRoute(
     // Check if character exists
     const { data: existing, error: checkError } = await db
       .from("characters")
-      .select("id")
+      .select("id, slug")
       .eq("id", characterId)
       .single();
 
@@ -281,6 +282,9 @@ export const PUT = defineRoute(
       }
     }
 
+    // The old slug too: a renamed character leaves its previous page cached.
+    revalidateCharacterPages([existing.slug, payload.character.slug]);
+
     return NextResponse.json({
       message: "Character updated successfully",
       characterId,
@@ -316,6 +320,8 @@ export const DELETE = defineRoute({ auth: "admin" }, async ({ params }) => {
     logger.error("Error deleting character", { error: deleteError });
     return NextResponse.json({ error: "Failed to delete character" }, { status: 500 });
   }
+
+  revalidateCharacterPages([existing.slug]);
 
   return NextResponse.json({
     message: "Character deleted successfully",

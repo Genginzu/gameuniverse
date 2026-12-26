@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { defineRoute, notFound, validationError } from "@/lib/api/route";
+import { revalidateCharacterPages } from "@/lib/isr/revalidatePages";
 import type { CharacterTrackableField } from "@/types/admin-characters";
 import {
   CHARACTER_TRACKABLE_FIELDS,
@@ -42,7 +43,7 @@ export const POST = defineRoute(
     // Fetch character to check igdb_id
     const { data: character, error: fetchError } = await db
       .from("characters")
-      .select("id, igdb_id")
+      .select("id, igdb_id, slug")
       .eq("id", characterId)
       .single();
 
@@ -64,6 +65,8 @@ export const POST = defineRoute(
     if (!result.success) {
       return NextResponse.json({ error: result.error }, { status: 502 });
     }
+
+    revalidateCharacterPages([character.slug]);
 
     return NextResponse.json({
       success: true,
