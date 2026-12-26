@@ -1,7 +1,7 @@
 export const revalidate = 3600;
 
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { GameDetailsContent } from "@/components/games/details/GameDetailsContent";
 import { GameDetailsSkeleton } from "@/components/games/details/GameDetailsSkeleton";
 import { GameService } from "@/lib/services/gameService";
@@ -74,7 +74,8 @@ async function GameDetailsLoader({ slug, locale }: { slug: string; locale: strin
         </ErrorBoundary>
       </>
     );
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return (
       <ErrorFallback
         title={t("loadingTitle")}

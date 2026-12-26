@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { CharacterDetailsContent } from "@/components/characters/details/CharacterDetailsContent";
 import { CharacterService } from "@/lib/services/characterService";
 import { EditorialShell } from "@/components/layout/editorial/EditorialShell";
@@ -51,7 +51,8 @@ export default async function CharacterDetailsPage({ params }: CharacterDetailsP
         </DynamicAccent>
       </EditorialShell>
     );
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return (
       <EditorialShell>
         <ErrorFallback
