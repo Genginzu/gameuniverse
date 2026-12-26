@@ -11,7 +11,7 @@ immédiat sans skeleton.
 
 ```
 Page Server Component (async)
-  → fetch données avec next: { revalidate }
+  → lit sa route API publique en processus (pas de seconde fonction Vercel)
   → passe initialData au Client Component
     → SWR utilise fallbackData pour rendu immédiat
     → SWR revalide en arrière-plan (stale-while-revalidate)
@@ -32,8 +32,15 @@ SWR côté client et l'URL ISR côté serveur sont identiques :
 - `state.ts` — reducer : tout changement de filtre remet la page à 1 dans le
   setter (pas de `useEffect`).
 - `server.ts` — `fetchListingDefault(resource, context)` pour les pages ISR,
-  `fetchInternalApi(path, revalidate)` pour les pages de détail ; loggent et
-  renvoient `undefined` en cas d'échec.
+  `fetchInternalApi(path)` pour les pages de détail ; loggent et renvoient
+  `undefined` en cas d'échec.
+- `src/lib/internal-api/` — `callInternalApi(path)` exécute le handler `GET`
+  de la route dans le même processus, en visiteur anonyme (`runAsAnonymous` :
+  les clients Supabase à cookies renvoient alors un client anonyme sans lire
+  `cookies()`, la page reste statique). Mémoïsé par requête : la page et son
+  `generateMetadata` partagent un seul appel. Les routes lisibles ainsi sont
+  listées dans `routes.ts`. `BaseService` (jeux, personnages, joueurs) passe
+  aussi par là.
 - `src/hooks/useListingQuery.ts` — hook client (SWR + fetcher partagé
   `@/lib/swr/fetcher`, `keepPreviousData`, scroll en haut au changement de
   page).

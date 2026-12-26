@@ -2,14 +2,15 @@ import {
   createServerClient as createSupabaseServerClient,
   type CookieOptions,
 } from "@supabase/ssr";
-import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
+import { isAnonymousScope } from "./internal-api/anonymousScope";
 
 // Client pour les composants côté serveur
 // In Server Components, cookies are read-only. set/remove must be no-ops
 // to avoid "Cookies can only be modified in a Server Action or Route Handler" errors.
 export const createServerClient = async () => {
+  if (isAnonymousScope()) return createAnonymousServerClient();
   const cookieStore = await cookies();
 
   return createSupabaseServerClient<Database>(
@@ -33,6 +34,7 @@ export const createServerClient = async () => {
 
 // Client pour les API routes
 export const createRouteHandlerClient = async () => {
+  if (isAnonymousScope()) return createAnonymousServerClient();
   const cookieStore = await cookies();
 
   return createSupabaseServerClient<Database>(
@@ -57,11 +59,19 @@ export const createRouteHandlerClient = async () => {
 /**
  * Anonymous client without cookies, for public data in statically rendered
  * routes (sitemap, ISR pages): reading cookies would make them dynamic.
- * RLS applies as for a signed-out visitor.
+ * RLS applies as for a signed-out visitor. Same client type as the cookie
+ * factories, which return it inside `runAsAnonymous`.
  */
-export const createAnonymousServerClient = () =>
-  createClient<Database>(
+export function createAnonymousServerClient() {
+  return createSupabaseServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { autoRefreshToken: false, persistSession: false } }
+    {
+      cookies: {
+        get: () => undefined,
+        set() {},
+        remove() {},
+      },
+    }
   );
+}

@@ -7,6 +7,7 @@
  */
 
 import { logger } from "@/lib/logger";
+import { callInternalApi } from "@/lib/internal-api/callInternalApi";
 export interface FetchOptions {
   search?: string;
   page?: number;
@@ -48,20 +49,6 @@ export abstract class BaseService<TDetails, TSummary> {
   protected abstract readonly apiPath: string;
 
   /**
-   * ISR revalidation period in seconds. Override in subclasses for custom values.
-   * Set to 0 or false to disable caching (equivalent to no-store).
-   */
-  protected readonly revalidate: number | false = 600;
-
-  /**
-   * Gets the base URL for API requests.
-   * Uses NEXT_PUBLIC_BASE_URL environment variable or defaults to localhost.
-   */
-  protected static getBaseUrl(): string {
-    return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-  }
-
-  /**
    * Fetches the details of a single entity by its identifier.
    *
    * @param identifier - The unique identifier (slug or ID) of the entity
@@ -70,30 +57,18 @@ export abstract class BaseService<TDetails, TSummary> {
    */
   async fetchDetails(identifier: string, locale: string = "fr"): Promise<TDetails | null> {
     try {
-      const baseUrl = BaseService.getBaseUrl();
-      const url = `${baseUrl}${this.apiPath}/${identifier}?locale=${locale}`;
-      const response = await fetch(url, {
-        next: { revalidate: this.revalidate || undefined },
-        ...(this.revalidate === false && { cache: "no-store" as const }),
-      });
+      const path = `${this.apiPath}/${identifier}?locale=${locale}`;
+      const { ok, status, body } = await callInternalApi<TDetails>(path);
 
-      if (!response.ok) {
-        if (response.status === 404) {
+      if (!ok) {
+        if (status === 404) {
           return null;
         }
-        const errorText = await response.text();
-        logger.error(`${this.entityName} fetch failed`, {
-          identifier,
-          status: response.status,
-          body: errorText,
-        });
-        throw new Error(
-          `Failed to fetch ${this.entityName} details: ${response.status} ${response.statusText}`
-        );
+        logger.error(`${this.entityName} fetch failed`, { identifier, status, body });
+        throw new Error(`Failed to fetch ${this.entityName} details: ${status}`);
       }
 
-      const details: TDetails = await response.json();
-      return details;
+      return body;
     } catch (error) {
       logger.error(`Error fetching ${this.entityName} details`, { identifier, error });
       throw error;
@@ -108,7 +83,6 @@ export abstract class BaseService<TDetails, TSummary> {
    */
   async fetchList(options: FetchOptions = {}): Promise<PaginatedResponse<TSummary>> {
     try {
-      const baseUrl = BaseService.getBaseUrl();
       const searchParams = new URLSearchParams();
 
       // Add all options to search params
@@ -122,18 +96,15 @@ export abstract class BaseService<TDetails, TSummary> {
         }
       }
 
-      const response = await fetch(`${baseUrl}${this.apiPath}?${searchParams.toString()}`, {
-        next: { revalidate: this.revalidate || undefined },
-        ...(this.revalidate === false && { cache: "no-store" as const }),
-      });
+      const { ok, status, body } = await callInternalApi<PaginatedResponse<TSummary>>(
+        `${this.apiPath}?${searchParams.toString()}`
+      );
 
-      if (!response.ok) {
-        throw new Error(
-          `Failed to fetch ${this.entityName} list: ${response.status} ${response.statusText}`
-        );
+      if (!ok || body === null) {
+        throw new Error(`Failed to fetch ${this.entityName} list: ${status}`);
       }
 
-      return await response.json();
+      return body;
     } catch (error) {
       logger.error(`Error fetching ${this.entityName} list`, { error });
       throw error;

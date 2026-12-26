@@ -9,6 +9,9 @@ import { ErrorFallback } from "@/components/shared/ErrorFallback";
 import { getTranslations } from "next-intl/server";
 
 export const dynamicParams = true;
+// Character data is read in-process (no fetch carrying a revalidate period),
+// so the page sets its own: on-demand ISR, refreshed hourly.
+export const revalidate = 3600;
 
 interface CharacterDetailsPageProps {
   params: Promise<{
@@ -70,8 +73,7 @@ export async function generateMetadata({ params }: CharacterDetailsPageProps) {
   return await CharacterService.generateCharacterMetadata(slug, locale);
 }
 
-// Characters are always rendered dynamically (no-store fetch),
-// so pre-rendering at build time is pointless and generates noise.
+// Pages are generated on demand (ISR, hourly), not at build time.
 export async function generateStaticParams() {
   return [];
 }

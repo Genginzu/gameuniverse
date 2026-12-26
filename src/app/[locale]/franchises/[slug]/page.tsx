@@ -15,8 +15,7 @@ interface FranchisePageProps {
 
 function fetchFranchise(slug: string, locale: string) {
   return fetchInternalApi<FranchiseDetail>(
-    `/api/franchises/${encodeURIComponent(slug)}?locale=${locale}`,
-    revalidate
+    `/api/franchises/${encodeURIComponent(slug)}?locale=${locale}`
   );
 }
 

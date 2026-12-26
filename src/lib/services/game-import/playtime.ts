@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { IGDBService } from "../igdbService";
 import { logger } from "@/lib/logger";
+import { callInternalApi } from "@/lib/internal-api/callInternalApi";
 import { GameDetails } from "@/types/game";
 
 /**
@@ -46,16 +47,15 @@ export async function fetchAndSavePlaytime(gameId: string, igdbId: number): Prom
 }
 
 /**
- * Fetches complete game details by slug via the API.
+ * Fetches complete game details by slug through the public API route, run
+ * in-process (no HTTP round trip to the deployment).
  */
 export async function fetchGameDetails(slug: string): Promise<GameDetails | null> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const response = await fetch(`${baseUrl}/api/games/${slug}?locale=en`, {
-      cache: "no-store",
-    });
-    if (!response.ok) return null;
-    return await response.json();
+    const { ok, body } = await callInternalApi<GameDetails>(
+      `/api/games/${encodeURIComponent(slug)}?locale=en`
+    );
+    return ok ? body : null;
   } catch (error) {
     logger.error("Error fetching game details", { slug, error });
     return null;

@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 export default async function Home({ params }: HomePageProps) {
   const { locale } = await params;
   const [initialHomeData, tErrors] = await Promise.all([
-    fetchInternalApi<HomeApiResponse>(`/api/home?locale=${locale}`, revalidate),
+    fetchInternalApi<HomeApiResponse>(`/api/home?locale=${locale}`),
     getTranslations({ locale, namespace: "errors.pageLoad" }),
   ]);
 
