@@ -22,9 +22,6 @@ vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-const mockNextPush = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockNextPush }) }));
-
 function makeItem(overrides: Partial<TranslationMissingItem> = {}): TranslationMissingItem {
   return {
     entityId: "uuid-1",
@@ -125,7 +122,7 @@ describe("TranslationTable", () => {
   it("opens the entity editor from the edit button on the complete tab", () => {
     render(<TranslationTable {...makeProps({ status: "complete" })} />);
     fireEvent.click(screen.getByText("buttons.edit"));
-    expect(mockNextPush).toHaveBeenCalledWith("/admin/translations/games/uuid-1");
+    expect(mockPush).toHaveBeenCalledWith("/admin/translations/games/uuid-1");
   });
 
   it("navigates to search URL when Enter is pressed in search input", () => {

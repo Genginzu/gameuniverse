@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import { AuthCard, AUTH_PRIMARY_BTN_CLASS } from "@/components/auth/AuthCard";
 import { EmailLinkConfirmCard } from "@/components/auth/EmailLinkConfirmCard";
@@ -46,7 +45,7 @@ export default async function ConfirmPage({ searchParams }: ConfirmPageProps) {
   }
 
   if (!params.token) {
-    redirect("/auth");
+    return redirect({ href: "/auth", locale: await getLocale() });
   }
 
   return (

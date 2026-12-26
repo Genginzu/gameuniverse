@@ -5,7 +5,7 @@ import { TranslationTableRow } from "@/components/admin/translations/Translation
 import type { TranslationMissingItem } from "@/types/admin-translations";
 
 const mockPush = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
+vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
 
 function makeItem(overrides: Partial<TranslationMissingItem> = {}): TranslationMissingItem {
   return {
