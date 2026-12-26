@@ -1,26 +1,9 @@
 import { z } from "zod";
-import { syncSingleField } from "@/lib/services/bulkFieldSync";
-import { BULK_IMPORTABLE_COLUMNS, isBulkFieldAlias } from "@/lib/services/igdb-fields/registry";
+import { isBulkFieldAlias } from "@/lib/services/igdb-fields/registry";
+import { createGameFieldSyncStream } from "@/lib/services/admin-bulk-import/gameFieldSyncStream";
+import { SSE_HEADERS } from "@/lib/services/admin-bulk-import/sseStream";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { logger } from "@/lib/logger";
 import { defineRoute, validationError } from "@/lib/api/route";
-
-const WORKERS = 2;
-// With 2 workers each waiting 500ms per sync, combined throughput stays at ~4
-// IGDB requests/s — the documented rate limit. Increase WORKERS only if
-// DELAY_MS is raised proportionally.
-const DELAY_MS = 500;
-const PAGE_SIZE = 1000;
-const NO_COVER_FALLBACK = "/assets/no-cover.png";
-const NO_BACKGROUND_FALLBACK = "none";
-
-const FIELD_FALLBACKS: Record<string, { column: string; fallback: string | number | null }> = {
-  cover: { column: "cover_image_url", fallback: NO_COVER_FALLBACK },
-  background: { column: "background_image_url", fallback: NO_BACKGROUND_FALLBACK },
-  metascore: { column: "metascore", fallback: null },
-  releaseDate: { column: "release_date", fallback: "1970-01-01" },
-  playtime: { column: "playtime_normally", fallback: null },
-};
 
 const bulkSyncSchema = z.object({
   field: z.string().optional(),
@@ -31,142 +14,23 @@ const bulkSyncSchema = z.object({
 /**
  * POST /api/admin/bulk-import/sync
  * Two modes:
- * - Normal: { gameIds: [...], field } — sync provided games
- * - All:    { all: true, field }      — server fetches & syncs all missing games
+ * - Normal: { gameIds: [...], field } syncs the provided games
+ * - All:    { all: true, field } fetches and syncs every game missing the field
  */
 export const POST = defineRoute({ auth: "admin", body: bulkSyncSchema }, async ({ body }) => {
-  let gameIds: Array<{ id: string; igdbId: number }> | null = null;
-  const field = body.field;
   const allMode = body.all === true;
+  const gameIds = allMode ? null : (body.gameIds ?? null);
 
-  if (!allMode) {
-    gameIds = body.gameIds ?? null;
-    if (!gameIds || gameIds.length === 0) {
-      throw validationError(undefined, "gameIds array is required");
-    }
+  if (!allMode && (!gameIds || gameIds.length === 0)) {
+    throw validationError(undefined, "gameIds array is required");
   }
-
-  if (allMode && !isBulkFieldAlias(field)) {
+  if (allMode && !isBulkFieldAlias(body.field)) {
     throw validationError(undefined, "field is required for all mode");
   }
 
-  const fallbackConfig = field ? FIELD_FALLBACKS[field] : undefined;
-
-  const stream = new ReadableStream({
-    async start(controller) {
-      const encoder = new TextEncoder();
-      let successCount = 0;
-      let failCount = 0;
-
-      const send = (data: Record<string, unknown>) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
-      };
-
-      const syncGame = async (id: string, igdbId: number) => {
-        send({ type: "syncing", igdbId, gameId: id });
-        try {
-          const result = await syncSingleField(id, igdbId, field || "cover");
-          if (fallbackConfig && result.value === null) {
-            await applyFallback(id, fallbackConfig.column, fallbackConfig.fallback);
-          }
-          if (result.success) {
-            successCount++;
-            send({ type: "success", igdbId, gameId: id });
-          } else {
-            failCount++;
-            send({ type: "error", igdbId, gameId: id, error: result.error });
-          }
-        } catch (error) {
-          failCount++;
-          const message = error instanceof Error ? error.message : "Unknown error";
-          send({ type: "error", igdbId, gameId: id, error: message });
-          logger.error("Bulk sync failed for game", { igdbId, error });
-        }
-        await new Promise((r) => setTimeout(r, DELAY_MS));
-      };
-
-      /**
-       * Drain a queue with N concurrent workers. Each worker pops from the
-       * same array via .shift() — safe in single-threaded JS between awaits.
-       */
-      const drainQueue = async (queue: Array<{ id: string; igdbId: number }>) => {
-        const worker = async () => {
-          for (;;) {
-            const next = queue.shift();
-            if (!next) return;
-            await syncGame(next.id, next.igdbId);
-          }
-        };
-        await Promise.all(Array.from({ length: WORKERS }, () => worker()));
-      };
-
-      if (allMode && isBulkFieldAlias(field)) {
-        // Server-side pagination: fetch and process page by page.
-        // Pages are sequential but games within a page drain in parallel.
-        const column = BULK_IMPORTABLE_COLUMNS[field];
-        let offset = 0;
-
-        while (true) {
-          const supabase = await createRouteHandlerClient();
-          let query = supabase.from("games").select("id, igdb_id").not("igdb_id", "is", null);
-
-          if (field === "metascore") {
-            query = query.is("metascore", null);
-          } else {
-            query = query.is(column, null);
-          }
-
-          const { data } = await query
-            .order("view_count", { ascending: false })
-            .range(offset, offset + PAGE_SIZE - 1);
-
-          if (!data || data.length === 0) {
-            break;
-          }
-
-          const pageQueue = data
-            .filter((g): g is { id: string; igdb_id: number } => g.igdb_id !== null)
-            .map((g) => ({ id: g.id, igdbId: g.igdb_id }));
-          await drainQueue(pageQueue);
-
-          offset += data.length;
-          if (data.length < PAGE_SIZE) break;
-        }
-      } else if (gameIds) {
-        // Normal mode: sync provided list with N parallel workers
-        await drainQueue([...gameIds]);
-      }
-
-      send({
-        type: "done",
-        total: successCount + failCount,
-        success: successCount,
-        failed: failCount,
-      });
-
-      controller.close();
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-    },
-  });
+  const stream = createGameFieldSyncStream(
+    { field: body.field, gameIds },
+    createRouteHandlerClient
+  );
+  return new Response(stream, { headers: SSE_HEADERS });
 });
-
-async function applyFallback(gameId: string, column: string, fallback: string | number | null) {
-  try {
-    const supabase = await createRouteHandlerClient();
-    await supabase
-      .from("games")
-      // @ts-expect-error — column is dynamic; the caller guarantees a valid games column
-      .update({ [column]: fallback })
-      .eq("id", gameId)
-      .is(column, null);
-  } catch (error) {
-    logger.warn("Failed to apply fallback", { gameId, column, error });
-  }
-}

@@ -9,6 +9,7 @@ import {
   syncCharacterField,
   syncAllCharacterFields,
 } from "@/lib/services/igdb-character-sync";
+import { findCharacterSyncTarget } from "@/lib/services/admin-characters/characterSyncTarget";
 
 const syncBodySchema = z.object({ field: z.string().optional() });
 
@@ -35,24 +36,16 @@ export const POST = defineRoute(
     }
 
     const supabase = await createRouteHandlerClient();
-
-    // Character tables are not yet in generated Supabase types
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const db = supabase as any;
-
-    // Fetch character to check igdb_id
-    const { data: character, error: fetchError } = await db
-      .from("characters")
-      .select("id, igdb_id, slug")
-      .eq("id", characterId)
-      .single();
-
-    if (fetchError || !character) throw notFound("Character not found");
+    const character = await findCharacterSyncTarget(supabase, characterId);
+    if (!character) throw notFound("Character not found");
 
     if (!character.igdb_id) {
       throw validationError(undefined, "Ce personnage n'est pas lié à IGDB");
     }
 
+    // Character tables are not yet in generated Supabase types
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const db = supabase as any;
     const result = field
       ? await syncCharacterField(
           db,

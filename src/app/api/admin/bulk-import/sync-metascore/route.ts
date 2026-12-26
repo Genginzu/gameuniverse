@@ -1,102 +1,24 @@
 import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { IGDBService } from "@/lib/services/igdbService";
-import { logger } from "@/lib/logger";
+import {
+  type MetascoreSyncGame,
+  createMetascoreSyncStream,
+} from "@/lib/services/admin-bulk-import/metascoreSyncStream";
+import { SSE_HEADERS } from "@/lib/services/admin-bulk-import/sseStream";
 import { defineRoute } from "@/lib/api/route";
 
-const CONCURRENCY = 1;
-const DELAY_MS = 300;
-
 const syncMetascoreSchema = z.object({
-  games: z.array(z.custom<{ id: string; igdbId: number; slug: string }>()).min(1),
+  games: z.array(z.custom<MetascoreSyncGame>()).min(1),
 });
 
 /**
  * POST /api/admin/bulk-import/sync-metascore
  * Dedicated metascore sync: uses IGDB aggregated_rating only.
- * Streams progress via SSE with worker pool (2 concurrent, rate-limited).
+ * Streams progress via SSE with a rate-limited worker pool.
  *
  * Body: { games: Array<{ id: string; igdbId: number; slug: string }> }
  */
 export const POST = defineRoute({ auth: "admin", body: syncMetascoreSchema }, async ({ body }) => {
-  const { games } = body;
-
-  const stream = new ReadableStream({
-    async start(controller) {
-      const encoder = new TextEncoder();
-      let successCount = 0;
-      let failCount = 0;
-      let nextIndex = 0;
-
-      const send = (data: Record<string, unknown>) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
-      };
-
-      const syncGame = async (game: { id: string; igdbId: number; slug: string }) => {
-        send({ type: "syncing", gameId: game.id, igdbId: game.igdbId });
-
-        try {
-          let score: number | null = null;
-
-          // Try IGDB aggregated_rating
-          const igdbGame = await IGDBService.getGameDetails(game.igdbId);
-          if (igdbGame?.aggregated_rating) {
-            score = Math.round(igdbGame.aggregated_rating);
-          }
-
-          if (score !== null) {
-            await updateMetascore(game.id, score);
-            successCount++;
-            send({ type: "success", gameId: game.id, igdbId: game.igdbId, score });
-          } else {
-            // No score available — mark as checked (sentinel -1), still a success
-            await updateMetascore(game.id, null);
-            successCount++;
-            send({ type: "success", gameId: game.id, igdbId: game.igdbId, score: null });
-          }
-        } catch (error) {
-          failCount++;
-          const message = error instanceof Error ? error.message : "Unknown error";
-          send({ type: "error", gameId: game.id, igdbId: game.igdbId, error: message });
-          logger.error("Metascore sync failed", { gameId: game.id, error });
-        }
-      };
-
-      const runWorker = async () => {
-        while (nextIndex < games.length) {
-          const idx = nextIndex++;
-          await syncGame(games[idx]);
-          await new Promise((r) => setTimeout(r, DELAY_MS));
-        }
-      };
-
-      const workers = Array.from({ length: Math.min(CONCURRENCY, games.length) }, () =>
-        runWorker()
-      );
-
-      await Promise.all(workers);
-
-      send({
-        type: "done",
-        total: games.length,
-        success: successCount,
-        failed: failCount,
-      });
-
-      controller.close();
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-    },
-  });
+  const stream = createMetascoreSyncStream(body.games, createRouteHandlerClient);
+  return new Response(stream, { headers: SSE_HEADERS });
 });
-
-async function updateMetascore(gameId: string, score: number | null) {
-  const supabase = await createRouteHandlerClient();
-  await supabase.from("games").update({ metascore: score }).eq("id", gameId);
-}

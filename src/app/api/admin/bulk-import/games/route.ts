@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import {
-  BULK_FIELD_TO_OVERRIDE,
-  BULK_IMPORTABLE_COLUMNS,
-  isBulkFieldAlias,
-} from "@/lib/services/igdb-fields/registry";
-import { logger } from "@/lib/logger";
+import { BULK_IMPORTABLE_COLUMNS, isBulkFieldAlias } from "@/lib/services/igdb-fields/registry";
+import { listGamesMissingField } from "@/lib/services/admin-bulk-import/gameFieldGaps";
 import { defineRoute, validationError } from "@/lib/api/route";
 
 /**
@@ -27,60 +23,7 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   }
 
   const supabase = await createRouteHandlerClient();
-  const column = BULK_IMPORTABLE_COLUMNS[field];
-
-  // Fetch overridden game IDs for this field
-  const { data: overrides } = await supabase
-    .from("game_field_overrides")
-    .select("game_id")
-    .eq("field_name", BULK_FIELD_TO_OVERRIDE[field]);
-  const excludedIds = (overrides ?? []).map((o) => o.game_id);
-
-  let query = supabase
-    .from("games")
-    .select("id, slug, igdb_id, cover_image_url, view_count, metascore", { count: "exact" })
-    .not("igdb_id", "is", null)
-    .is(column, null);
-
-  if (excludedIds.length > 0) {
-    query = query.not("id", "in", `(${excludedIds.join(",")})`);
-  }
-
-  const { data, count, error } = await query
-    .order("view_count", { ascending: false })
-    .order("metascore", { ascending: false, nullsFirst: false })
-    .range(offset, offset + limit - 1);
-
-  if (error) {
-    logger.error("Error fetching games for bulk import", { field, error });
-    return NextResponse.json({ error: "Failed to fetch games" }, { status: 500 });
-  }
-
-  // Fetch EN titles
-  const gameIds = (data || []).map((g) => g.id);
-  let titles: Record<string, string> = {};
-
-  if (gameIds.length > 0) {
-    const { data: translations } = await supabase
-      .from("game_translations")
-      .select("game_id, title")
-      .in("game_id", gameIds)
-      .eq("language_code", "en");
-
-    if (translations) {
-      titles = Object.fromEntries(translations.map((t) => [t.game_id, t.title]));
-    }
-  }
-
-  const games = (data || []).map((g) => ({
-    id: g.id,
-    slug: g.slug,
-    igdbId: g.igdb_id,
-    title: titles[g.id] || g.slug,
-    coverImage: g.cover_image_url,
-    viewCount: g.view_count ?? 0,
-    metascore: g.metascore ?? null,
-  }));
-
-  return NextResponse.json({ games, total: count ?? 0 });
+  const page = await listGamesMissingField(supabase, field, limit, offset);
+  if (!page) return NextResponse.json({ error: "Failed to fetch games" }, { status: 500 });
+  return NextResponse.json(page);
 });
