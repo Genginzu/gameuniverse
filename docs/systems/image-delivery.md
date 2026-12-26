@@ -94,3 +94,11 @@ import { AppImage } from "@/components/ui/app-image";
 
 Une fonction `loader` ne peut pas être passée depuis un Server Component : le
 wrapper client la résout lui-même, par hôte.
+
+## Robots
+
+Les robots qui collectent des données d'entraînement IA (`meta-externalagent`,
+GPTBot, ClaudeBot, CCBot, Bytespider…) sont exclus par `src/app/robots.ts` et
+bloqués par la règle de firewall Vercel « Block AI training crawlers ». Les
+robots de recherche IA et d'aperçu de liens (OAI-SearchBot, PerplexityBot,
+meta-webindexer, facebookexternalhit) restent autorisés.
