@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+useTestRouteEnvironment();
 
 // Mutable queue of query results consumed in call order by the builder mock.
 let resultsQueue: Array<Record<string, unknown>> = [];

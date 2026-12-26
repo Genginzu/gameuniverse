@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { createSupabaseQueryMock } from "@/test-helpers/supabase-query-mock";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const { db } = vi.hoisted(() => ({
   db: { current: null as ReturnType<typeof createSupabaseQueryMock> | null },
 }));
+
+useTestRouteEnvironment();
 
 vi.mock("@/lib/supabase-server", () => ({
   createRouteHandlerClient: vi.fn(async () => db.current!.client),

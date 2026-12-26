@@ -1,14 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
-// Create mock functions
-const mockGetUser = vi.fn(() => Promise.resolve({ data: { user: null }, error: null }));
 const mockRpc = vi.fn(() => Promise.resolve({ data: null, error: null }));
 
 const mockSupabase = {
-  auth: {
-    getUser: mockGetUser,
-  },
   rpc: mockRpc,
 };
 
@@ -21,34 +17,29 @@ vi.mock("@/lib/supabase-server", () => ({
 // Import after mocking
 import { GET } from "@/app/api/library/stats/route";
 
+const routeEnv = useTestRouteEnvironment();
+
 describe("/api/library/stats", () => {
   beforeEach(() => {
-    mockGetUser.mockReset();
     mockRpc.mockReset();
   });
 
   describe("GET", () => {
     it("should return 401 when user not authenticated", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: null },
-        error: new Error("Not authenticated"),
-      });
+      routeEnv.signOut();
 
       const request = new NextRequest("http://localhost:3000/api/library/stats");
       const response = await GET(request);
       const data = await response.json();
 
       expect(response.status).toBe(401);
-      expect(data.error).toBe("Unauthorized");
+      expect(data).toEqual({ error: "Authentication required", code: "unauthorized" });
     });
 
     it("should return default stats for user with no games", async () => {
       const mockUser = { id: "user-123", email: "test@example.com" };
 
-      mockGetUser.mockResolvedValue({
-        data: { user: mockUser },
-        error: null,
-      });
+      routeEnv.signIn(testUser("user", mockUser));
 
       mockRpc.mockResolvedValue({
         data: [
@@ -81,10 +72,7 @@ describe("/api/library/stats", () => {
     it("should return stats for user with games", async () => {
       const mockUser = { id: "user-123", email: "test@example.com" };
 
-      mockGetUser.mockResolvedValue({
-        data: { user: mockUser },
-        error: null,
-      });
+      routeEnv.signIn(testUser("user", mockUser));
 
       mockRpc.mockResolvedValue({
         data: [
@@ -114,10 +102,7 @@ describe("/api/library/stats", () => {
     it("should handle database error gracefully", async () => {
       const mockUser = { id: "user-123", email: "test@example.com" };
 
-      mockGetUser.mockResolvedValue({
-        data: { user: mockUser },
-        error: null,
-      });
+      routeEnv.signIn(testUser("user", mockUser));
 
       mockRpc.mockResolvedValue({
         data: null,

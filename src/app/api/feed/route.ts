@@ -1,7 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import { defineRoute } from "@/lib/api/route";
 import { FriendsFeedServerService } from "@/lib/services/friendsFeedServerService";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { logger } from "@/lib/logger";
 import type { FeedEventType } from "@/types/feed";
 
 const VALID_TYPES: FeedEventType[] = [
@@ -30,32 +29,13 @@ function parseType(searchParams: URLSearchParams): FeedEventType | null {
   return VALID_TYPES.includes(raw as FeedEventType) ? (raw as FeedEventType) : null;
 }
 
-export async function GET(request: NextRequest) {
-  try {
-    const supabase = await createRouteHandlerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const page = parsePage(searchParams);
-    const locale = searchParams.get("locale") || "fr";
-    const typeFilter = parseType(searchParams);
-
-    const feedResponse = await FriendsFeedServerService.fetchFriendsFeed(
-      user.id,
-      locale,
-      typeFilter,
-      page
-    );
-
-    return NextResponse.json(feedResponse);
-  } catch (error) {
-    logger.error("Error in friends feed API", { error });
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
-}
+export const GET = defineRoute({ auth: "required" }, async ({ request, user }) => {
+  const searchParams = request.nextUrl.searchParams;
+  const feedResponse = await FriendsFeedServerService.fetchFriendsFeed(
+    user.id,
+    searchParams.get("locale") || "fr",
+    parseType(searchParams),
+    parsePage(searchParams)
+  );
+  return NextResponse.json(feedResponse);
+});

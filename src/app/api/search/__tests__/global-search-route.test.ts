@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 import type { GlobalSearchResult } from "@/types/global-search";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+const routeEnv = useTestRouteEnvironment();
 
 const mockSearch = vi.fn();
 const mockToGlobalSearchResponse = vi.fn();
@@ -222,5 +225,32 @@ describe("GET /api/search/global — per-group limit cap", () => {
     const res = await GET(makeRequest({ query: "aa", playersLimit: "20" }));
     expect(res.status).toBe(200);
     expect(mockSearch).toHaveBeenCalledWith(expect.objectContaining({ playersLimit: 20 }));
+  });
+});
+
+describe("GET /api/search/global — rate limit", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("charges the search action to the client IP when signed out", async () => {
+    mockSearch.mockResolvedValue(emptySearchResult);
+    mockToGlobalSearchResponse.mockReturnValue(emptyResponse);
+
+    const res = await GET(makeRequest({ query: "zelda" }));
+
+    expect(res.status).toBe(200);
+    expect(routeEnv.rateLimitHits).toHaveLength(1);
+    expect(routeEnv.rateLimitHits[0]).toMatch(/^search:/);
+  });
+
+  it("returns 429 before searching when the limit is exceeded", async () => {
+    routeEnv.exceedRateLimit(30);
+
+    const res = await GET(makeRequest({ query: "zelda" }));
+
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({ code: "rate_limited", retryAfter: 30 });
+    expect(mockSearch).not.toHaveBeenCalled();
   });
 });

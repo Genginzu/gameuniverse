@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+
+useTestRouteEnvironment();
 
 const mockRpc = vi.fn(() => Promise.resolve({ data: null, error: null }));
 

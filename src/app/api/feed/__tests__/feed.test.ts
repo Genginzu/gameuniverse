@@ -1,43 +1,31 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { testUser, useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const USER_ID = "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa";
 
-const { mockGetUser, mockFetchFriendsFeed } = vi.hoisted(() => ({
-  mockGetUser: vi.fn(() =>
-    Promise.resolve({
-      data: { user: { id: USER_ID } },
-    })
-  ),
-  mockFetchFriendsFeed: vi.fn(() =>
-    Promise.resolve({
-      events: [
-        {
-          id: "evt-1",
-          type: "review",
-          date: "2024-03-01T12:00:00Z",
-          data: {
-            type: "review",
-            gameId: "g1",
-            gameSlug: "zelda",
-            gameName: "Zelda",
-            rating: 18,
-            contentExcerpt: "Excellent",
-            actor: { id: "u1", username: "alice", avatarUrl: null },
-          },
-        },
-      ],
-      pagination: { currentPage: 1, totalPages: 1, hasNextPage: false },
-    })
-  ),
-}));
+const FEED_RESPONSE = {
+  events: [
+    {
+      id: "evt-1",
+      type: "review",
+      date: "2024-03-01T12:00:00Z",
+      data: {
+        type: "review",
+        gameId: "g1",
+        gameSlug: "zelda",
+        gameName: "Zelda",
+        rating: 18,
+        contentExcerpt: "Excellent",
+        actor: { id: "u1", username: "alice", avatarUrl: null },
+      },
+    },
+  ],
+  pagination: { currentPage: 1, totalPages: 1, hasNextPage: false },
+};
 
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: vi.fn(() =>
-    Promise.resolve({
-      auth: { getUser: mockGetUser },
-    })
-  ),
+const { mockFetchFriendsFeed } = vi.hoisted(() => ({
+  mockFetchFriendsFeed: vi.fn(),
 }));
 
 vi.mock("@/lib/services/friendsFeedServerService", () => ({
@@ -52,32 +40,15 @@ vi.mock("@/lib/logger", () => ({
 
 import { GET } from "@/app/api/feed/route";
 
+const routeEnv = useTestRouteEnvironment({ signedInAs: testUser("user", { id: USER_ID }) });
+
 function makeRequest(url = "http://localhost/api/feed") {
   return new NextRequest(url);
 }
 
 describe("/api/feed", () => {
   beforeEach(() => {
-    mockGetUser.mockReset().mockResolvedValue({ data: { user: { id: USER_ID } } });
-    mockFetchFriendsFeed.mockReset().mockResolvedValue({
-      events: [
-        {
-          id: "evt-1",
-          type: "review",
-          date: "2024-03-01T12:00:00Z",
-          data: {
-            type: "review",
-            gameId: "g1",
-            gameSlug: "zelda",
-            gameName: "Zelda",
-            rating: 18,
-            contentExcerpt: "Excellent",
-            actor: { id: "u1", username: "alice", avatarUrl: null },
-          },
-        },
-      ],
-      pagination: { currentPage: 1, totalPages: 1, hasNextPage: false },
-    });
+    mockFetchFriendsFeed.mockReset().mockResolvedValue(FEED_RESPONSE);
   });
 
   it("should return 200 with feed events on success", async () => {
@@ -90,11 +61,11 @@ describe("/api/feed", () => {
   });
 
   it("should return 401 when unauthenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: null } });
+    routeEnv.signOut();
     const res = await GET(makeRequest());
     expect(res.status).toBe(401);
     const body = await res.json();
-    expect(body.error).toBe("Unauthorized");
+    expect(body).toEqual({ error: "Authentication required", code: "unauthorized" });
   });
 
   it("should return 500 on unexpected error", async () => {

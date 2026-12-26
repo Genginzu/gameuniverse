@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
-import { sortCommentsByDateDesc } from "@/app/api/comments/route";
+import { sortCommentsByDateDesc } from "@/lib/utils/commentSort";
 
 /**
  * Feature: character-comments, Property 4: Tri par date décroissante

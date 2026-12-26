@@ -1,10 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { defineRoute, validationError } from "@/lib/api/route";
 import { GlobalSearchService } from "@/lib/services/globalSearchService";
-import type { GlobalSearchResponse } from "@/types/global-search";
 import { logger } from "@/lib/logger";
-import { enforceRateLimit } from "@/lib/services/rateLimitService";
 
 /** Upper bound per result group, so anonymous callers cannot bulk-scrape players. */
 const MAX_GROUP_LIMIT = 20;
@@ -27,6 +26,15 @@ const QuerySchema = z.object({
   coachesLimit: z.coerce.number().int().positive().max(MAX_GROUP_LIMIT).optional(),
 });
 
+/** Single-valued query string without empty values, fed to Zod. */
+function nonEmptyParams(searchParams: URLSearchParams): Record<string, string> {
+  const raw: Record<string, string> = {};
+  for (const [key, value] of searchParams.entries()) {
+    if (value !== "") raw[key] = value;
+  }
+  return raw;
+}
+
 /**
  * GET /api/search/global
  *
@@ -42,44 +50,22 @@ const QuerySchema = z.object({
  *   `proPlayersLimit` / `coachesLimit` (optional): Per-group cap.
  *   Games are not capped (returned in full from local DB + IGDB).
  *
- * Requirements: 1.1, 1.4, 2.5, 8.1 + F0-07d (esport teams/pro players, coaches)
+ * Search fans out to IGDB + DB: rate limited per user, else per client IP.
  */
-export async function GET(
-  request: NextRequest
-): Promise<NextResponse<GlobalSearchResponse | { error: string }>> {
+export const GET = defineRoute({ auth: "optional", rateLimit: "search" }, async ({ request }) => {
+  const parsed = QuerySchema.safeParse(nonEmptyParams(request.nextUrl.searchParams));
+  if (!parsed.success) {
+    throw validationError(undefined, parsed.error.issues[0]?.message ?? "Invalid query parameters");
+  }
+
   try {
-    // Anonymous route: limit per client IP (search fans out to IGDB + DB).
-    const limited = await enforceRateLimit("search", { request });
-    if (limited) return limited as NextResponse<{ error: string }>;
-
-    const { searchParams } = new URL(request.url);
-
-    // Build a plain object from the URLSearchParams to feed Zod. Multi-valued
-    // params would be lost here, but our query-string contract is single-valued.
-    const raw: Record<string, string> = {};
-    for (const [key, value] of searchParams.entries()) {
-      if (value !== "") raw[key] = value;
-    }
-
-    const parsed = QuerySchema.safeParse(raw);
-    if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0];
-      return NextResponse.json(
-        { error: firstIssue?.message ?? "Invalid query parameters" },
-        { status: 400 }
-      );
-    }
-
     const result = await GlobalSearchService.search(parsed.data);
-
     if (result.errors.length > 0) {
       logger.warn("[GlobalSearch] Partial failures", { errors: result.errors });
     }
-
-    const response = GlobalSearchService.toGlobalSearchResponse(result);
-    return NextResponse.json(response);
+    return NextResponse.json(GlobalSearchService.toGlobalSearchResponse(result));
   } catch (error) {
     logger.error("Error in global search API", { error });
     return NextResponse.json({ error: "Internal server error during search" }, { status: 500 });
   }
-}
+});

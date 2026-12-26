@@ -35,14 +35,13 @@ describe("GET /api/notifications", () => {
   beforeEach(() => vi.clearAllMocks());
 
   test("returns 401 when not authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: null }, error: { message: "no auth" } });
+    routeEnv.signOut();
     const req = new NextRequest("http://localhost/api/notifications");
     const res = await GET(req);
     expect(res.status).toBe(401);
   });
 
   test("returns 200 with notifications when authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     const mockNotifications = [{ id: "n1", type: "post_comment" }];
     vi.mocked(NotificationServerService.getUnread).mockResolvedValue(mockNotifications as any);
     const req = new NextRequest("http://localhost/api/notifications");
@@ -52,7 +51,6 @@ describe("GET /api/notifications", () => {
   });
 
   test("center mode: paginated/filtered response includes total", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     vi.mocked(NotificationServerService.getAll).mockResolvedValue({
       notifications: [{ id: "n1" }] as any,
       total: 1,
@@ -72,7 +70,6 @@ describe("GET /api/notifications", () => {
   });
 
   test("center mode: unknown category falls back to all types (null)", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     vi.mocked(NotificationServerService.getAll).mockResolvedValue({ notifications: [], total: 0 });
     const req = new NextRequest("http://localhost/api/notifications?page=1&type=bogus");
     await GET(req);
@@ -132,15 +129,14 @@ describe("GET /api/notifications/count", () => {
   beforeEach(() => vi.clearAllMocks());
 
   test("returns 401 when not authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: null }, error: { message: "no auth" } });
-    const res = await GET_COUNT();
+    routeEnv.signOut();
+    const res = await GET_COUNT(new NextRequest("http://localhost/api/notifications/count"));
     expect(res.status).toBe(401);
   });
 
   test("returns 200 with count when authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     vi.mocked(NotificationServerService.getUnreadCount).mockResolvedValue(5);
-    const res = await GET_COUNT();
+    const res = await GET_COUNT(new NextRequest("http://localhost/api/notifications/count"));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ count: 5 });
   });

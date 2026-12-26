@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { untypedTable } from "@/lib/utils/untypedTable";
-import { logger } from "@/lib/logger";
 import { defineRoute, notFound, validationError } from "@/lib/api/route";
+import { updateBacklogPriority } from "@/lib/services/library-route/backlogOrdering";
 
 const updateSchema = z.object({
   // 0 none, 1 low, 2 medium, 3 high.
@@ -14,29 +13,17 @@ const updateSchema = z.object({
 export const PATCH = defineRoute(
   { auth: "required", body: updateSchema },
   async ({ user, params, body }) => {
-    const supabase = await createRouteHandlerClient();
-
     const { gameId } = params;
     if (!gameId) {
       throw validationError(undefined, "Game ID is required");
     }
 
-    const { data, error } = await untypedTable(supabase, "user_library")
-      .update({ priority: body.priority })
-      .eq("user_id", user.id)
-      .eq("game_id", gameId)
-      .select("id")
-      .maybeSingle();
-
-    if (error) {
-      logger.error("Error updating backlog priority", { error });
+    const supabase = await createRouteHandlerClient();
+    const result = await updateBacklogPriority(supabase, user.id, gameId, body.priority);
+    if (result === "error") {
       return NextResponse.json({ error: "Failed to update priority" }, { status: 500 });
     }
-
-    if (!data) {
-      throw notFound("Game not found in library");
-    }
-
+    if (result === "not_found") throw notFound("Game not found in library");
     return NextResponse.json({ success: true });
   }
 );
