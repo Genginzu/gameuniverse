@@ -7,7 +7,7 @@ import { useEntityCharacterFavorite } from "@/hooks/useEntityCharacterFavorite";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslations } from "next-intl";
 import { memo } from "react";
-import { Link } from "@/i18n/navigation";
+import { HoverPrefetchLink } from "@/components/shared/HoverPrefetchLink";
 
 import type { EntityCardProps } from "@/types/entity-card";
 import { getMetascoreColor } from "@/lib/utils/game-utils";
@@ -187,7 +187,7 @@ function EntityCardInner<T extends object>({
 
   return (
     <div className="group relative">
-      <Link href={config.linkTemplate(entity, locale)}>
+      <HoverPrefetchLink href={config.linkTemplate(entity, locale)}>
         <div
           className={`relative ${aspectRatioClass} hover:ring-neon-primary/30 bg-editorial-3 cursor-pointer overflow-hidden rounded-lg shadow-md transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_20px_rgb(var(--neon-primary)/0.3),0_0_40px_rgb(var(--neon-secondary)/0.15)] hover:ring-1 motion-reduce:transition-none motion-reduce:hover:scale-100`}
         >
@@ -255,7 +255,7 @@ function EntityCardInner<T extends object>({
             </h3>
           </div>
         )}
-      </Link>
+      </HoverPrefetchLink>
     </div>
   );
 }

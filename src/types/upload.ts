@@ -68,6 +68,17 @@ export const OUTPUT_DIMENSIONS: Record<CroppableUploadContext, { width: number; 
 export const CROP_OUTPUT_FORMAT = "image/webp";
 export const CROP_OUTPUT_QUALITY = 0.9;
 
+/**
+ * Post images are resized in the browser before upload: the feed shows them
+ * full column width (~640 px), doubled for retina screens.
+ */
+export const POST_IMAGE_RESIZE = {
+  maxWidth: 1280,
+  maxHeight: 1280,
+  format: "image/webp",
+  quality: 0.85,
+} as const;
+
 /** Limites de zoom */
 export const ZOOM_MIN = 1;
 export const ZOOM_MAX = 3;

@@ -1,14 +1,6 @@
 import { GameDetails, GameSummary } from "@/types/game";
 import { BaseService, FetchOptions, PaginatedResponse, EntityMetadata } from "./baseService";
 
-/** Couleurs minimales d'un jeu, pour le skeleton de chargement */
-export interface GameColorHints {
-  backgroundColor: string | null;
-  accentColor: string | null;
-  labelColor: string | null;
-  textColor: string | null;
-}
-
 /**
  * Game-specific fetch options extending base options
  */
@@ -37,7 +29,6 @@ interface GamesResponse {
 class GameServiceImpl extends BaseService<GameDetails, GameSummary> {
   protected readonly entityName = "game";
   protected readonly apiPath = "/api/games";
-  protected readonly revalidate = 60;
 
   /**
    * Builds SEO metadata from a game entity
@@ -128,28 +119,5 @@ export class GameService {
    */
   static async generateGameMetadata(slug: string, locale: string = "fr") {
     return gameServiceInstance.generateMetadata(slug, locale);
-  }
-
-  /**
-   * Fetch léger : uniquement les colonnes de couleurs d'un jeu.
-   * Utilisé pour colorer le skeleton avant que les données complètes arrivent.
-   */
-  static async fetchGameColors(slug: string): Promise<GameColorHints | null> {
-    try {
-      const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-      const res = await fetch(`${baseUrl}/api/games/${slug}?fields=colors`, {
-        next: { revalidate: 60 },
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      return {
-        backgroundColor: data.backgroundColor ?? data.background_color ?? null,
-        accentColor: data.accentColor ?? data.accent_color ?? null,
-        labelColor: data.labelColor ?? data.label_color ?? null,
-        textColor: data.textColor ?? data.text_color ?? null,
-      };
-    } catch {
-      return null;
-    }
   }
 }

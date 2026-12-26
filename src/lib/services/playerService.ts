@@ -6,7 +6,6 @@ import {
   PlayersResponse,
 } from "@/types/player";
 import { BaseService, PaginatedResponse, EntityMetadata } from "./baseService";
-import { logger } from "@/lib/logger";
 import type { PlayerFetchOptions } from "./playerService.types";
 import {
   fetchPlayersFromDB as fetchPlayersFromDBQuery,
@@ -17,6 +16,11 @@ import { calculatePlayerStats } from "./playerService.stats";
 class PlayerServiceImpl extends BaseService<PlayerDetails, PlayerSummary> {
   protected readonly entityName = "player";
   protected readonly apiPath = "/api/players";
+
+  /** `/api/players/[id]` answers `{ player }`, not the player itself. */
+  protected unwrapDetails(body: unknown): PlayerDetails | null {
+    return (body as { player?: PlayerDetails } | null)?.player ?? null;
+  }
 
   protected buildMetadata(player: PlayerDetails, locale: string): EntityMetadata {
     const displayName = player.fullName || (locale === "fr" ? "Joueur" : "Player");
@@ -41,10 +45,6 @@ const playerServiceInstance = new PlayerServiceImpl();
  * Service pour la gestion des joueurs (profils publics)
  */
 export class PlayerService {
-  private static getBaseUrl(): string {
-    return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-  }
-
   static async fetchPlayersFromDB(
     options: {
       search?: string;
@@ -65,29 +65,6 @@ export class PlayerService {
 
   static calculateStats(library: PlayerLibraryGame[]): PlayerStats {
     return calculatePlayerStats(library);
-  }
-
-  static async fetchPlayerDetails(
-    playerId: string,
-    locale: string = "fr"
-  ): Promise<PlayerDetails | null> {
-    try {
-      const baseUrl = this.getBaseUrl();
-      const response = await fetch(`${baseUrl}/api/players/${playerId}?locale=${locale}`, {
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        if (response.status === 404) return null;
-        throw new Error(
-          `Failed to fetch player details: ${response.status} ${response.statusText}`
-        );
-      }
-      const data = await response.json();
-      return data.player;
-    } catch (error) {
-      logger.error("Error fetching player details via API", { error });
-      throw error;
-    }
   }
 
   static async fetchPlayers(

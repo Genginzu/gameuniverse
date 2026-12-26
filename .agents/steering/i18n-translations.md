@@ -33,6 +33,10 @@ src/messages/
   français, puis est traduite en anglais.
 - ✅ Utiliser des namespaces cohérents dans les fichiers JSON (ex :
   `"games": { ... }`, `"admin": { ... }`).
+- ✅ Chaque section de route n'envoie au client que ses namespaces. Après un
+  nouveau `useTranslations("…")` client ou une nouvelle section, lancer
+  `bun scripts/dev/i18n-client-namespaces.ts --write` (voir
+  `docs/systems/client-translations.md`).
 - ✅ Dans les specs, chaque tâche impliquant du texte UI doit inclure la mise en
   place des traductions FR et EN.
 

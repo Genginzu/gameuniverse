@@ -8,6 +8,15 @@ import type {
   CharacterRelationship,
 } from "@/types/character";
 
+const mockApi = vi.fn();
+vi.mock("@/lib/internal-api/callInternalApi", () => ({
+  callInternalApi: (path: string) => mockApi(path),
+}));
+
+function apiResult(body: unknown, status = 200) {
+  return { status, ok: status >= 200 && status < 300, body };
+}
+
 describe("CharacterService", () => {
   let originalFetch: typeof fetch;
   let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
@@ -88,6 +97,7 @@ describe("CharacterService", () => {
   };
 
   beforeEach(() => {
+    mockApi.mockReset();
     originalFetch = globalThis.fetch;
     consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -101,24 +111,16 @@ describe("CharacterService", () => {
 
   describe("fetchCharacterDetails", () => {
     it("should fetch character details successfully", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharacterDetails,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(mockCharacterDetails));
 
       const result = await CharacterService.fetchCharacterDetails("test-character", "en");
 
       expect(result).toEqual(mockCharacterDetails);
-      expect(globalThis.fetch).toHaveBeenCalled();
+      expect(mockApi).toHaveBeenCalled();
     });
 
     it("should return null for 404 response", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: false,
-        status: 404,
-        text: async () => "Not found",
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult({ error: "error" }, 404));
 
       const result = await CharacterService.fetchCharacterDetails("non-existent", "en");
 
@@ -126,12 +128,7 @@ describe("CharacterService", () => {
     });
 
     it("should throw error for non-404 error responses", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: false,
-        status: 500,
-        statusText: "Internal Server Error",
-        text: async () => "Server error",
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult({ error: "error" }, 500));
 
       await expect(CharacterService.fetchCharacterDetails("test-character", "en")).rejects.toThrow(
         "Failed to fetch character details"
@@ -139,25 +136,15 @@ describe("CharacterService", () => {
     });
 
     it("should use default locale when not provided", async () => {
-      const mockFetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharacterDetails,
-      })) as typeof fetch;
-      globalThis.fetch = mockFetch;
+      mockApi.mockResolvedValue(apiResult(mockCharacterDetails));
 
       await CharacterService.fetchCharacterDetails("test-character");
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("locale=fr"),
-        expect.any(Object)
-      );
+      expect(mockApi).toHaveBeenCalledWith(expect.stringContaining("locale=fr"));
     });
 
     it("should handle network errors", async () => {
-      globalThis.fetch = vi.fn(async () => {
-        throw new Error("Network error");
-      }) as typeof fetch;
+      mockApi.mockRejectedValue(new Error("Network error"));
 
       await expect(CharacterService.fetchCharacterDetails("test-character", "en")).rejects.toThrow(
         "Network error"
@@ -178,11 +165,7 @@ describe("CharacterService", () => {
     };
 
     it("should fetch characters list successfully", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharactersResponse,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(mockCharactersResponse));
 
       const result = await CharacterService.fetchCharacters();
 
@@ -192,67 +175,35 @@ describe("CharacterService", () => {
     });
 
     it("should pass search parameter", async () => {
-      const mockFetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharactersResponse,
-      })) as typeof fetch;
-      globalThis.fetch = mockFetch;
+      mockApi.mockResolvedValue(apiResult(mockCharactersResponse));
 
       await CharacterService.fetchCharacters({ search: "test" });
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("search=test"),
-        expect.any(Object)
-      );
+      expect(mockApi).toHaveBeenCalledWith(expect.stringContaining("search=test"));
     });
 
     it("should pass games filter parameter", async () => {
-      const mockFetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharactersResponse,
-      })) as typeof fetch;
-      globalThis.fetch = mockFetch;
+      mockApi.mockResolvedValue(apiResult(mockCharactersResponse));
 
       await CharacterService.fetchCharacters({ games: ["game-1", "game-2"] });
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("games=game-1%2Cgame-2"),
-        expect.any(Object)
-      );
+      expect(mockApi).toHaveBeenCalledWith(expect.stringContaining("games=game-1%2Cgame-2"));
     });
 
     it("should pass roles filter parameter", async () => {
-      const mockFetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharactersResponse,
-      })) as typeof fetch;
-      globalThis.fetch = mockFetch;
+      mockApi.mockResolvedValue(apiResult(mockCharactersResponse));
 
       await CharacterService.fetchCharacters({ roles: ["Hero", "Villain"] });
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("roles=Hero%2CVillain"),
-        expect.any(Object)
-      );
+      expect(mockApi).toHaveBeenCalledWith(expect.stringContaining("roles=Hero%2CVillain"));
     });
 
     it("should pass pagination parameters", async () => {
-      const mockFetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharactersResponse,
-      })) as typeof fetch;
-      globalThis.fetch = mockFetch;
+      mockApi.mockResolvedValue(apiResult(mockCharactersResponse));
 
       await CharacterService.fetchCharacters({ page: 2, limit: 10 });
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringMatching(/page=2.*limit=10|limit=10.*page=2/),
-        expect.any(Object)
-      );
+      expect(mockApi).toHaveBeenCalledWith(expect.stringMatching(/page=2.*limit=10|limit=10.*page=2/));
     });
 
     it("should handle items format response", async () => {
@@ -260,11 +211,7 @@ describe("CharacterService", () => {
         items: [mockCharacterSummary],
         pagination: mockCharactersResponse.pagination,
       };
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => itemsResponse,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(itemsResponse));
 
       const result = await CharacterService.fetchCharacters();
 
@@ -273,11 +220,7 @@ describe("CharacterService", () => {
     });
 
     it("should throw error on failed fetch", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: false,
-        status: 500,
-        statusText: "Internal Server Error",
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult({ error: "error" }, 500));
 
       await expect(CharacterService.fetchCharacters()).rejects.toThrow(
         "Failed to fetch character list"
@@ -287,11 +230,7 @@ describe("CharacterService", () => {
 
   describe("characterExists", () => {
     it("should return true when character exists", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharacterDetails,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(mockCharacterDetails));
 
       const result = await CharacterService.characterExists("test-character", "en");
 
@@ -299,11 +238,7 @@ describe("CharacterService", () => {
     });
 
     it("should return false when character does not exist", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: false,
-        status: 404,
-        text: async () => "Not found",
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult({ error: "error" }, 404));
 
       const result = await CharacterService.characterExists("non-existent", "en");
 
@@ -311,9 +246,7 @@ describe("CharacterService", () => {
     });
 
     it("should return false on error", async () => {
-      globalThis.fetch = vi.fn(async () => {
-        throw new Error("Network error");
-      }) as typeof fetch;
+      mockApi.mockRejectedValue(new Error("Network error"));
 
       const result = await CharacterService.characterExists("test-character", "en");
 
@@ -321,29 +254,17 @@ describe("CharacterService", () => {
     });
 
     it("should use default locale when not provided", async () => {
-      const mockFetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharacterDetails,
-      })) as typeof fetch;
-      globalThis.fetch = mockFetch;
+      mockApi.mockResolvedValue(apiResult(mockCharacterDetails));
 
       await CharacterService.characterExists("test-character");
 
-      expect(mockFetch).toHaveBeenCalledWith(
-        expect.stringContaining("locale=fr"),
-        expect.any(Object)
-      );
+      expect(mockApi).toHaveBeenCalledWith(expect.stringContaining("locale=fr"));
     });
   });
 
   describe("generateCharacterMetadata", () => {
     it("should generate metadata for existing character", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharacterDetails,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(mockCharacterDetails));
 
       const result = await CharacterService.generateCharacterMetadata("test-character", "en");
 
@@ -353,11 +274,7 @@ describe("CharacterService", () => {
     });
 
     it("should generate metadata with main image", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => mockCharacterDetails,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(mockCharacterDetails));
 
       const result = await CharacterService.generateCharacterMetadata("test-character", "en");
 
@@ -366,11 +283,7 @@ describe("CharacterService", () => {
 
     it("should generate French metadata when locale is fr", async () => {
       const characterWithoutDescription = { ...mockCharacterDetails, description: undefined };
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => characterWithoutDescription,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(characterWithoutDescription));
 
       const result = await CharacterService.generateCharacterMetadata("test-character", "fr");
 
@@ -380,11 +293,7 @@ describe("CharacterService", () => {
 
     it("should generate English metadata when locale is en", async () => {
       const characterWithoutDescription = { ...mockCharacterDetails, description: undefined };
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => characterWithoutDescription,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(characterWithoutDescription));
 
       const result = await CharacterService.generateCharacterMetadata("test-character", "en");
 
@@ -394,11 +303,7 @@ describe("CharacterService", () => {
 
     it("should include primary game in description", async () => {
       const characterWithoutDescription = { ...mockCharacterDetails, description: undefined };
-      globalThis.fetch = vi.fn(async () => ({
-        ok: true,
-        status: 200,
-        json: async () => characterWithoutDescription,
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult(characterWithoutDescription));
 
       const result = await CharacterService.generateCharacterMetadata("test-character", "en");
 
@@ -406,11 +311,7 @@ describe("CharacterService", () => {
     });
 
     it("should return not found metadata when character does not exist", async () => {
-      globalThis.fetch = vi.fn(async () => ({
-        ok: false,
-        status: 404,
-        text: async () => "Not found",
-      })) as typeof fetch;
+      mockApi.mockResolvedValue(apiResult({ error: "error" }, 404));
 
       const result = await CharacterService.generateCharacterMetadata("non-existent", "en");
 
@@ -418,9 +319,7 @@ describe("CharacterService", () => {
     });
 
     it("should return error metadata on fetch error", async () => {
-      globalThis.fetch = vi.fn(async () => {
-        throw new Error("Network error");
-      }) as typeof fetch;
+      mockApi.mockRejectedValue(new Error("Network error"));
 
       const result = await CharacterService.generateCharacterMetadata("test-character", "en");
 
@@ -428,9 +327,7 @@ describe("CharacterService", () => {
     });
 
     it("should return French error metadata on fetch error with fr locale", async () => {
-      globalThis.fetch = vi.fn(async () => {
-        throw new Error("Network error");
-      }) as typeof fetch;
+      mockApi.mockRejectedValue(new Error("Network error"));
 
       const result = await CharacterService.generateCharacterMetadata("test-character", "fr");
 

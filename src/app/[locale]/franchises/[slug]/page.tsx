@@ -7,7 +7,7 @@ import { EditorialShell } from "@/components/layout/editorial/EditorialShell";
 import { fetchInternalApi } from "@/lib/listing/server";
 import type { FranchiseDetail } from "@/types/franchise";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface FranchisePageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -15,8 +15,7 @@ interface FranchisePageProps {
 
 function fetchFranchise(slug: string, locale: string) {
   return fetchInternalApi<FranchiseDetail>(
-    `/api/franchises/${encodeURIComponent(slug)}?locale=${locale}`,
-    revalidate
+    `/api/franchises/${encodeURIComponent(slug)}?locale=${locale}`
   );
 }
 

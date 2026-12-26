@@ -5,6 +5,7 @@ import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import { isTrackableField } from "@/lib/services/igdb-fields/registry";
 import { syncGameField, syncAllGameFields } from "@/lib/services/igdb-sync";
 import { fetchMetacriticScore } from "@/lib/services/metacriticService";
+import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 
 const syncGameSchema = z.object({
   field: z.string().optional(),
@@ -94,6 +95,10 @@ export const POST = defineRoute(
       .select("id, slug, igdb_id, last_synced_at, updated_at")
       .eq("id", gameId)
       .single();
+
+    if (updatedGame?.slug) {
+      revalidateGamePages([updatedGame.slug]);
+    }
 
     return NextResponse.json({
       success: true,

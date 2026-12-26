@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EsportPlayerDetailPage({ params }: Props) {
   const { locale, id } = await params;
   const [initialData, tErrors] = await Promise.all([
-    fetchInternalApi<EsportPlayerDetailData>(`/api/esport/players/${id}`, revalidate),
+    fetchInternalApi<EsportPlayerDetailData>(`/api/esport/players/${id}`),
     getTranslations({ locale, namespace: "errors.pageLoad" }),
   ]);
 

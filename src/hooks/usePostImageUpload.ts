@@ -3,7 +3,8 @@
 import { useState, useCallback, useRef } from "react";
 
 import { isAllowedMimeType, isValidFileSize } from "@/lib/validations/uploadValidation";
-import { MAX_FILE_SIZE_BYTES, type UploadResponse } from "@/types/upload";
+import { resizeImageFile } from "@/lib/utils/resizeImage";
+import { MAX_FILE_SIZE_BYTES, POST_IMAGE_RESIZE, type UploadResponse } from "@/types/upload";
 
 export interface UsePostImageUploadReturn {
   previewUrl: string | null;
@@ -36,7 +37,7 @@ export function usePostImageUpload(): UsePostImageUploadReturn {
     setProgress(0);
   }, [previewUrl]);
 
-  const uploadToStorage = useCallback((signedUrl: string, file: File): Promise<void> => {
+  const uploadToStorage = useCallback((signedUrl: string, image: Blob): Promise<void> => {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
       abortRef.current = xhr;
@@ -55,8 +56,8 @@ export function usePostImageUpload(): UsePostImageUploadReturn {
 
       xhr.addEventListener("error", () => reject(new Error("storageUploadFailed")));
       xhr.open("PUT", signedUrl);
-      xhr.setRequestHeader("Content-Type", file.type);
-      xhr.send(file);
+      xhr.setRequestHeader("Content-Type", image.type);
+      xhr.send(image);
     });
   }, []);
 
@@ -69,15 +70,18 @@ export function usePostImageUpload(): UsePostImageUploadReturn {
         return;
       }
 
-      if (!isValidFileSize(file.size) || file.size > MAX_FILE_SIZE_BYTES) {
+      // Resizing first lets large phone photos fit under the upload limit.
+      setUploading(true);
+      const image = await resizeImageFile(file, POST_IMAGE_RESIZE);
+      if (!isValidFileSize(image.size) || image.size > MAX_FILE_SIZE_BYTES) {
+        setUploading(false);
         setError("fileTooLarge");
         return;
       }
 
       // Show local preview immediately
-      const objectUrl = URL.createObjectURL(file);
+      const objectUrl = URL.createObjectURL(image);
       setPreviewUrl(objectUrl);
-      setUploading(true);
       setProgress(0);
 
       try {
@@ -87,8 +91,8 @@ export function usePostImageUpload(): UsePostImageUploadReturn {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             context: "post-images",
-            contentType: file.type,
-            fileSize: file.size,
+            contentType: image.type,
+            fileSize: image.size,
           }),
         });
 
@@ -97,7 +101,7 @@ export function usePostImageUpload(): UsePostImageUploadReturn {
         const { signedUrl, publicUrl }: UploadResponse = await response.json();
 
         // Step 2: Upload directly to Supabase Storage
-        await uploadToStorage(signedUrl, file);
+        await uploadToStorage(signedUrl, image);
 
         setUploadedUrl(publicUrl);
       } catch (err) {

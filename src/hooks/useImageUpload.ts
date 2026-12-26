@@ -181,7 +181,8 @@ export function useImageUpload({
       setProgress(0);
       setError(null);
 
-      const contentType = CROP_OUTPUT_FORMAT;
+      // Browsers without a WebP encoder return PNG: declare what was produced.
+      const contentType = blob.type || CROP_OUTPUT_FORMAT;
 
       try {
         const response = await fetch("/api/upload", {

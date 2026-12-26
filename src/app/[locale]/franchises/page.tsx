@@ -9,7 +9,7 @@ import { franchisesListing } from "@/lib/listing/resources/franchises";
 import { fetchListingDefault } from "@/lib/listing/server";
 import type { FranchisesApiResponse } from "@/types/franchise";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface FranchisesPageProps {
   params: Promise<{ locale: string }>;

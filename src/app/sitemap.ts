@@ -1,17 +1,41 @@
 import type { MetadataRoute } from "next";
-import { createServerClient } from "@/lib/supabase-server";
+import { createAnonymousServerClient } from "@/lib/supabase-server";
+import { logger } from "@/lib/logger";
 import { getSiteUrl } from "@/lib/utils/siteUrl";
+
+// Rebuilt once a day; the anonymous client reads no cookies, so the route
+// stays static instead of running a function on every crawler request.
+export const revalidate = 86400;
 
 const BASE_URL = getSiteUrl();
 const LOCALES = ["fr", "en"] as const;
+/** PostgREST returns at most 1000 rows per request. */
+const PAGE_SIZE = 1000;
+/**
+ * Games listed. A sitemap holds at most 50,000 URLs; this leaves room for
+ * characters, players and static pages. Every listed page invites crawlers
+ * to render it, and each cold render costs Vercel ISR writes (Hobby: 200K /
+ * 30 days): lower it if that quota runs short.
+ */
+const MAX_GAMES = 45_000;
 
 type Frequency = MetadataRoute.Sitemap[number]["changeFrequency"];
+
+interface SitemapRow {
+  path: string;
+  updatedAt: string | null;
+}
+
+interface PageResult<T> {
+  data: T[] | null;
+  error: { message: string } | null;
+}
 
 function entry(
   path: string,
   changeFrequency: Frequency,
   priority: number,
-  lastModified?: string | null | undefined
+  lastModified?: string | null
 ): MetadataRoute.Sitemap[number] {
   return {
     url: `${BASE_URL}/fr${path}`,
@@ -26,22 +50,69 @@ function entry(
   };
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = await createServerClient();
+/** Reads a query page by page; a failed page ends the list instead of failing the sitemap. */
+async function readAllPages<T extends { updated_at: string | null }>(
+  label: string,
+  fetchPage: (from: number, to: number) => PromiseLike<PageResult<T>>,
+  toPath: (row: T) => string,
+  limit = Number.POSITIVE_INFINITY
+): Promise<SitemapRow[]> {
+  const rows: SitemapRow[] = [];
+  while (rows.length < limit) {
+    const from = rows.length;
+    const to = Math.min(from + PAGE_SIZE, limit) - 1;
+    const { data, error } = await fetchPage(from, to);
+    if (error) {
+      logger.error("Sitemap query failed", { label, error });
+      break;
+    }
+    const page = data ?? [];
+    rows.push(...page.map((row) => ({ path: toPath(row), updatedAt: row.updated_at })));
+    if (page.length < to - from + 1) break;
+  }
+  return rows;
+}
 
-  const [{ data: games }, { data: rawCharacters }, { data: players }] = await Promise.all([
-    supabase
-      .from("games")
-      .select("slug, updated_at")
-      .eq("is_published" as string, true),
-    supabase.from("characters").select("slug, updated_at"),
-    supabase
-      .from("profiles")
-      .select("id, updated_at")
-      .eq("is_public" as string, true),
+function loadDynamicPaths() {
+  const supabase = createAnonymousServerClient();
+
+  return Promise.all([
+    readAllPages(
+      "games",
+      (from, to) =>
+        supabase
+          .from("games")
+          .select("slug, updated_at")
+          .eq("is_adult", false)
+          // Primary-key order: sorting on popularity hit the anon statement
+          // timeout past a few thousand rows.
+          .order("id")
+          .range(from, to),
+      (game) => `/games/${game.slug}`,
+      MAX_GAMES
+    ),
+    readAllPages(
+      "characters",
+      (from, to) =>
+        supabase.from("characters").select("slug, updated_at").order("id").range(from, to),
+      (character) => `/characters/${character.slug}`
+    ),
+    readAllPages(
+      "players",
+      (from, to) =>
+        supabase
+          .from("profiles")
+          .select("id, updated_at")
+          .is("deletion_requested_at", null)
+          .order("id")
+          .range(from, to),
+      (profile) => `/players/${profile.id}`
+    ),
   ]);
+}
 
-  const characters = (rawCharacters ?? []) as { slug: string; updated_at: string | null }[];
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [games, characters, players] = await loadDynamicPaths();
 
   const staticPages = [
     entry("", "daily", 1.0),
@@ -56,17 +127,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/cgu", "yearly", 0.2),
   ];
 
-  const gamePages = (games ?? []).map((g) =>
-    entry(`/games/${g.slug}`, "weekly", 0.8, g.updated_at)
-  );
-
-  const characterPages = (characters ?? []).map((c) =>
-    entry(`/characters/${c.slug}`, "weekly", 0.7, c.updated_at)
-  );
-
-  const playerPages = (players ?? []).map((p) =>
-    entry(`/players/${p.id}`, "monthly", 0.5, p.updated_at)
-  );
-
-  return [...staticPages, ...gamePages, ...characterPages, ...playerPages];
+  return [
+    ...staticPages,
+    ...games.map((row) => entry(row.path, "weekly", 0.8, row.updatedAt)),
+    ...characters.map((row) => entry(row.path, "weekly", 0.7, row.updatedAt)),
+    ...players.map((row) => entry(row.path, "monthly", 0.5, row.updatedAt)),
+  ];
 }

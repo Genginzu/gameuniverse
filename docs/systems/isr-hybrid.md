@@ -11,7 +11,7 @@ immédiat sans skeleton.
 
 ```
 Page Server Component (async)
-  → fetch données avec next: { revalidate }
+  → lit sa route API publique en processus (pas de seconde fonction Vercel)
   → passe initialData au Client Component
     → SWR utilise fallbackData pour rendu immédiat
     → SWR revalide en arrière-plan (stale-while-revalidate)
@@ -32,8 +32,15 @@ SWR côté client et l'URL ISR côté serveur sont identiques :
 - `state.ts` — reducer : tout changement de filtre remet la page à 1 dans le
   setter (pas de `useEffect`).
 - `server.ts` — `fetchListingDefault(resource, context)` pour les pages ISR,
-  `fetchInternalApi(path, revalidate)` pour les pages de détail ; loggent et
-  renvoient `undefined` en cas d'échec.
+  `fetchInternalApi(path)` pour les pages de détail ; loggent et renvoient
+  `undefined` en cas d'échec.
+- `src/lib/internal-api/` — `callInternalApi(path)` exécute le handler `GET`
+  de la route dans le même processus, en visiteur anonyme (`runAsAnonymous` :
+  les clients Supabase à cookies renvoient alors un client anonyme sans lire
+  `cookies()`, la page reste statique). Mémoïsé par requête : la page et son
+  `generateMetadata` partagent un seul appel. Les routes lisibles ainsi sont
+  listées dans `routes.ts`. `BaseService` (jeux, personnages, joueurs) passe
+  aussi par là.
 - `src/hooks/useListingQuery.ts` — hook client (SWR + fetcher partagé
   `@/lib/swr/fetcher`, `keepPreviousData`, scroll en haut au changement de
   page).
@@ -45,11 +52,11 @@ Ajouter un listing : créer la ressource, l'utiliser dans la page
 
 | Page                 | Route                           | Revalidate | Données pré-rendues                       |
 | -------------------- | ------------------------------- | ---------- | ----------------------------------------- |
-| Accueil              | `/[locale]`                     | 5 min      | Jeux récents (8)                          |
-| Jeux                 | `/[locale]/games`               | 5 min      | Liste page 1 (20 jeux, avec descriptions) |
-| Personnages          | `/[locale]/characters`          | 5 min      | Liste page 1 (20 personnages)             |
-| Trending             | `/[locale]/trending`            | 5 min      | 4 sections (12 jeux chacune)              |
-| Upcoming             | `/[locale]/upcoming`            | 5 min      | Jeux à venir page 1 (24)                  |
+| Accueil              | `/[locale]`                     | 1h         | Jeux récents (8)                          |
+| Jeux                 | `/[locale]/games`               | 1h         | Liste page 1 (20 jeux, avec descriptions) |
+| Personnages          | `/[locale]/characters`          | 1h         | Liste page 1 (20 personnages)             |
+| Trending             | `/[locale]/trending`            | 1h         | 4 sections (12 jeux chacune)              |
+| Upcoming             | `/[locale]/upcoming`            | 1h         | Jeux à venir page 1 (24)                  |
 | Posts par tag        | `/[locale]/posts/tags/[tag]`    | 1 min      | Page 1 des posts du tag                   |
 | Esport Teams         | `/[locale]/esport/teams`        | 1h         | Liste complète                            |
 | Esport Players       | `/[locale]/esport/players`      | 1h         | Liste complète                            |
@@ -61,8 +68,9 @@ Ajouter un listing : créer la ressource, l'utiliser dans la page
 
 ## Pages déjà en ISR (non modifiées)
 
-- `/[locale]/games/[slug]` — Server Component avec `revalidate: 60` via
-  `GameService`
+- `/[locale]/games/[slug]` — Server Component avec `revalidate: 3600` via
+  `GameService`. Les écritures admin (`invalidateGameCache`,
+  `revalidateGamePages`) revalident la fiche à la demande dans chaque locale.
 - `/[locale]/characters/[slug]` — Server Component avec `revalidate: 600` via
   `CharacterService`
 

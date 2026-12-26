@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { EditorialShell } from "@/components/layout/editorial/EditorialShell";
 import { HomeContent } from "@/components/home/HomeContent";
+import { ScopedIntlProvider } from "@/components/providers/ScopedIntlProvider";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { ErrorFallback } from "@/components/shared/ErrorFallback";
 import { JsonLd } from "@/components/shared/JsonLd";
@@ -10,7 +11,7 @@ import { fetchInternalApi } from "@/lib/listing/server";
 import { getSiteUrl } from "@/lib/utils/siteUrl";
 import type { HomeApiResponse } from "@/types/home";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 export default async function Home({ params }: HomePageProps) {
   const { locale } = await params;
   const [initialHomeData, tErrors] = await Promise.all([
-    fetchInternalApi<HomeApiResponse>(`/api/home?locale=${locale}`, revalidate),
+    fetchInternalApi<HomeApiResponse>(`/api/home?locale=${locale}`),
     getTranslations({ locale, namespace: "errors.pageLoad" }),
   ]);
 
@@ -54,13 +55,15 @@ export default async function Home({ params }: HomePageProps) {
           },
         }}
       />
-      <EditorialShell>
-        <ErrorBoundary
-          fallback={<ErrorFallback description={tErrors("home")} showRefresh={true} />}
-        >
-          <HomeContent initialHomeData={initialHomeData} />
-        </ErrorBoundary>
-      </EditorialShell>
+      <ScopedIntlProvider locale={locale} scope="home">
+        <EditorialShell>
+          <ErrorBoundary
+            fallback={<ErrorFallback description={tErrors("home")} showRefresh={true} />}
+          >
+            <HomeContent initialHomeData={initialHomeData} />
+          </ErrorBoundary>
+        </EditorialShell>
+      </ScopedIntlProvider>
     </>
   );
 }

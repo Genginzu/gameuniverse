@@ -127,7 +127,7 @@ hybrid pour améliorer le SEO et la performance perçue (FCP/LCP).
 
 ```
 Page Server Component (async)
-  → fetch données via API interne avec next: { revalidate }
+  → lit sa route API publique en processus (fetchInternalApi / fetchListingDefault)
   → passe initialData au Client Component
     → SWR utilise fallbackData pour rendu immédiat
     → Filtres/pagination restent côté client via SWR
@@ -137,16 +137,27 @@ Page Server Component (async)
 
 | Type de données         | Revalidate | Exemple                        |
 | ----------------------- | ---------- | ------------------------------ |
-| Données très dynamiques | 60s        | Détail d'un jeu, personnage    |
-| Listings / trending     | 300s (5m)  | Liste jeux, trending, upcoming |
+| Contenu utilisateur     | 60s        | Posts par tag                  |
+| Catalogue (détail)      | 3600s (1h) | Détail d'un jeu, franchise     |
+| Listings / trending     | 3600s (1h) | Liste jeux, trending, upcoming |
 | Données peu volatiles   | 3600s (1h) | Esport (rafraîchi 1x/jour)     |
+
+Le quota Vercel Hobby d'ISR Writes (200 K / 30 jours) impose des durées
+longues. Après une écriture admin sur un jeu, appeler `invalidateGameCache(ids)`
+ou `revalidateGamePages(slugs)` (`src/lib/isr/revalidatePages.ts`) plutôt
+que de raccourcir `revalidate`.
 
 ### Règles
 
 - ✅ Toute nouvelle page publique **doit** avoir `export const revalidate = N`
   avec une durée adaptée à la volatilité des données.
-- ✅ Fetch les données initiales côté serveur via un appel API interne
-  (`fetch(baseUrl + '/api/...')` avec `next: { revalidate }`).
+- ✅ Lire les données initiales avec `fetchInternalApi(path)` ou
+  `fetchListingDefault(resource, context)` (`src/lib/listing/server.ts`) : le
+  handler de la route API tourne dans le même processus, en visiteur anonyme
+  (`src/lib/internal-api/`). Enregistrer toute nouvelle route lue ainsi dans
+  `src/lib/internal-api/routes.ts`.
+- ❌ Ne **jamais** faire `fetch(NEXT_PUBLIC_BASE_URL + '/api/...')` côté
+  serveur : chaque appel facture une seconde fonction Vercel.
 - ✅ Passer les données en prop `initialData` / `initialGames` /
   `initialCharacters` au composant client.
 - ✅ Le composant client utilise `fallbackData` de SWR pour un rendu immédiat
@@ -154,7 +165,8 @@ Page Server Component (async)
 - ✅ Le `fallbackData` ne s'applique que sur la vue par défaut (page 1, pas de
   filtres). Dès que l'utilisateur filtre/pagine, SWR fetch normalement.
 - ❌ Ne **jamais** utiliser `createServerClient` (cookies) dans une page ISR —
-  cela force le rendu dynamique. Utiliser un appel API interne à la place.
+  cela force le rendu dynamique. Utiliser `fetchInternalApi` ou
+  `createAnonymousServerClient()` (sans cookies) à la place.
 - ❌ Ne **jamais** utiliser `export const dynamic = "force-dynamic"` sur une
   page publique sauf cas exceptionnel justifié (données temps réel, auth
   requise).
@@ -165,21 +177,13 @@ Page Server Component (async)
 
 ```tsx
 // page.tsx (Server Component)
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function MyPage({ params }) {
   const { locale } = await params;
-  let initialData;
-
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const res = await fetch(`${baseUrl}/api/my-data?locale=${locale}`, {
-      next: { revalidate: 300 },
-    });
-    if (res.ok) initialData = await res.json();
-  } catch (error) {
-    logger.error("Failed to fetch data server-side", { error });
-  }
+  // In-process call to /api/my-data (registered in src/lib/internal-api/routes.ts).
+  // Returns undefined on failure: the client then fetches through SWR.
+  const initialData = await fetchInternalApi<MyData>(`/api/my-data?locale=${locale}`);
 
   return <MyContent initialData={initialData} />;
 }

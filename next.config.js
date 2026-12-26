@@ -17,131 +17,17 @@ const nextConfig = {
   },
   // Keep server-only packages out of the bundle. Resend lazily imports the
   // optional `@react-email/render` dependency (only used for React email
-  // components, which we don't use — we send plain HTML), so bundling it makes
+  // components, which we don't use â€” we send plain HTML), so bundling it makes
   // the build fail to resolve that module. Externalizing loads it via Node's
   // native require at runtime instead.
   serverExternalPackages: ["resend"],
-  // Optimize images
+  // The Vercel optimizer is not used (see docs/systems/image-delivery.md):
+  // AppImage resizes through each source CDN or serves files as-is. Empty
+  // allowlists make /_next/image refuse every URL, so crawlers replaying old
+  // srcset URLs cannot consume the Hobby transformation quota.
   images: {
-    // Explicit allowlist (no "**"): the optimizer must not proxy arbitrary hosts.
-    // Rebuild it from prod data with scripts/db/image-hosts-inventory.sql.
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.igdb.com",
-        port: "",
-        pathname: "/igdb/image/upload/**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        port: "",
-        pathname: "/vi/**",
-      },
-      {
-        protocol: "https",
-        hostname: "avatars.steamstatic.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "avatars.akamai.steamstatic.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "avatars.cloudflare.steamstatic.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "images-eds-ssl.xboxlive.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.discordapp.com",
-        port: "",
-        pathname: "/avatars/**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn-api.pandascore.co",
-        port: "",
-        pathname: "/images/**",
-      },
-      {
-        protocol: "https",
-        hostname: "upload.wikimedia.org",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "store.playstation.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.gog.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "store.steampowered.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.microsoft.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "static-assets-prod.epicgames.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.nintendo.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "img.youtube.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "kwlomzswurveyywcoivy.supabase.co",
-        port: "",
-        pathname: "/storage/v1/object/public/**",
-      },
-      {
-        protocol: "https",
-        hostname: "vilgzbeifmimflyttwhr.supabase.co",
-        port: "",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
-    formats: ["image/webp", "image/avif"],
+    remotePatterns: [],
+    localPatterns: [],
   },
   // Enable compression
   compress: true,
@@ -151,6 +37,14 @@ const nextConfig = {
   poweredByHeader: false,
   // Disable trailing slashes
   trailingSlash: false,
+  async rewrites() {
+    return {
+      // Covers stored as "/assets/no-cover.png" in the database get the WebP
+      // build of the same artwork (99 KB). The PNG stays the master edited by
+      // scripts/dev/recolor-no-cover.ts.
+      beforeFiles: [{ source: "/assets/no-cover.png", destination: "/assets/no-cover.webp" }],
+    };
+  },
   // Security headers for all routes + CORS for API routes only
   async headers() {
     return [
