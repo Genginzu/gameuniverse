@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.0...gameuniverse-v0.6.1) (2026-12-26)
+
+
+### Performance
+
+* cut Vercel quota usage ([#482](https://github.com/Genginzu/gameuniverse/issues/482)) ([961e3de](https://github.com/Genginzu/gameuniverse/commit/961e3de8c11c15f0cce4cb12f8ec4a3afcee9ef4))
+
 ## [0.6.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.5.0...gameuniverse-v0.6.0) (2026-12-26)
 
 
