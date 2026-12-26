@@ -35,7 +35,7 @@ bun run lint         # Run Bun's built-in linter (bun lint)
 bun run lint:fix     # Fix lint issues automatically
 bun run format       # Format code with bun fmt
 bun run format:check # Check code formatting
-bun run type-check   # Run TypeScript type checking
+bun run type-check   # Run bun check (Bun's native TypeScript type checker)
 
 # Testing
 bun run test         # Run tests with Bun test runner

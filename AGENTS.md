@@ -46,7 +46,7 @@ bun run build            # Production build
 bun run lint             # bun lint, config in bunfig.toml [lint] (run before pushing)
 bun run lint:fix         # Autofix lint issues
 bun run format           # bun fmt (Prettier-compatible, config in bunfig.toml)
-bun run type-check       # tsc --noEmit
+bun run type-check       # bun check (Bun's native type checker, reads tsconfig.json)
 bun run test             # Full suite via bun test (~25 s — do not run during dev)
 bun run test <path>      # Targeted tests (preferred — see Testing below)
 bun run test:e2e         # Playwright E2E

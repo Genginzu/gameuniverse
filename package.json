@@ -16,7 +16,7 @@
     "lint:fix": "bun lint --fix",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "type-check": "bun tsc --noEmit",
+    "type-check": "bun check",
     "test": "bun scripts/dev/run-tests.ts",
     "test:watch": "bun scripts/dev/run-tests.ts --watch",
     "test:coverage": "bun scripts/dev/run-tests.ts --coverage",
