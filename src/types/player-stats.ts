@@ -55,13 +55,3 @@ export interface YearInReview {
   mostActiveMonth: MostActiveMonth | null;
   availableYears: number[];
 }
-
-/** Réponse API pour les stats enrichies */
-export interface EnrichedStatsResponse {
-  stats: EnrichedStats;
-}
-
-/** Réponse API pour le résumé annuel */
-export interface YearInReviewResponse {
-  yearReview: YearInReview;
-}

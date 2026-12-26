@@ -37,8 +37,8 @@ L'identité de l'éditeur est centralisée dans **un seul fichier** :
 
 ## Accès
 
-- Liens dans le footer éditorial (`EditorialFooter`) et `LegalFooterLinks`
-  (auth).
+- Liens dans le footer éditorial (`EditorialFooter`), y compris sur les pages
+  d'authentification (rendues dans le shell éditorial).
 - Lien « Médiation de la consommation » → `/cgv#mediation`.
 
 ## Renseigner les informations (issue #336)

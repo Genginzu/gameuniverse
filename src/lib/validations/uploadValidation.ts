@@ -18,9 +18,6 @@ export const uploadConfirmSchema = z.object({
     }),
 });
 
-export type UploadRequestInput = z.infer<typeof uploadRequestSchema>;
-export type UploadConfirmInput = z.infer<typeof uploadConfirmSchema>;
-
 /** Checks if the MIME type is in ALLOWED_MIME_TYPES */
 export function isAllowedMimeType(mimeType: string): mimeType is AllowedMimeType {
   return (ALLOWED_MIME_TYPES as readonly string[]).includes(mimeType);

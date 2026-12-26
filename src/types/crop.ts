@@ -1,11 +1,3 @@
-// Types partagés pour le système de crop d'images
-
-/** Dimensions d'une image en pixels */
-export interface ImageDimensions {
-  width: number;
-  height: number;
-}
-
 /** Paramètres de crop dans le référentiel de l'image source (pixels naturels) */
 export interface CropParams {
   sourceX: number;

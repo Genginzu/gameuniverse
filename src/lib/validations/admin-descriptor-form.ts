@@ -21,6 +21,4 @@ export const adminDescriptorFormSchema = z.object({
   icon_url: z.string().url("L'URL de l'icône est invalide").optional().or(z.literal("")),
   translations: z.array(descriptorTranslationSchema).min(1, "Au moins une traduction est requise"),
 });
-
-export type DescriptorTranslationData = z.infer<typeof descriptorTranslationSchema>;
 export type DescriptorFormData = z.infer<typeof adminDescriptorFormSchema>;

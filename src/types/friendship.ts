@@ -1,6 +1,3 @@
-/** Statut d'une relation d'amitié */
-export type FriendshipStatus = "pending" | "accepted" | "declined";
-
 /** Statut de relation entre le joueur courant et un joueur cible */
 export type RelationshipStatus =
   | "none"

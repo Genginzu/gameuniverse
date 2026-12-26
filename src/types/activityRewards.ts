@@ -14,5 +14,3 @@ export type ActivityEvent =
   | { kind: "character_favorited"; userId: string; characterId: string }
   | { kind: "discussion_message_sent"; userId: string; messageId: string }
   | { kind: "playtime_logged"; userId: string };
-
-export type ActivityEventKind = ActivityEvent["kind"];

@@ -1,7 +1,5 @@
 // Types partagés pour le système d'upload d'images (avatar, bannière)
 
-import type { Profile } from "@/types/profile";
-
 export type UploadContext =
   "avatars" | "banners" | "post-images" | "group-images" | "community-images";
 
@@ -31,25 +29,9 @@ export interface SignedUploadUrlResult {
   storagePath: string;
 }
 
-export interface UploadRequest {
-  context: UploadContext;
-  contentType: string;
-  fileSize: number;
-}
-
 export interface UploadResponse {
   signedUrl: string;
   publicUrl: string;
-}
-
-export interface UploadConfirmRequest {
-  context: UploadContext;
-  publicUrl: string;
-}
-
-export interface UploadConfirmResponse {
-  success: boolean;
-  profile: Profile;
 }
 
 /** Contextes d'upload utilisant l'éditeur de crop (avatar-like ou bannière). */

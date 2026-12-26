@@ -68,5 +68,3 @@ export const playerAchievementActionSchema = z.object({
   userId: z.string().uuid("L'identifiant du joueur doit être un UUID valide"),
   achievementKey: z.string().min(1, "La clé du succès est requise"),
 });
-
-export type PlayerAchievementActionData = z.infer<typeof playerAchievementActionSchema>;

@@ -10,5 +10,3 @@ export const adminReviewQuerySchema = z.object({
     .default("created_at"),
   sort_order: z.enum(["asc", "desc"]).default("desc"),
 });
-
-export type AdminReviewQuery = z.infer<typeof adminReviewQuerySchema>;

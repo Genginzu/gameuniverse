@@ -66,37 +66,11 @@ export interface GameCompanyRow {
 }
 
 /**
- * Game price row from game_prices table
- */
-export interface GamePriceRow {
-  price: number;
-  currency: string;
-  is_available: boolean;
-}
-
-/**
  * Rating row from ratings table
  */
 export interface RatingRow {
   display_name: string;
   minimum_age: number;
-}
-
-/**
- * Game-rating relationship row from game_ratings table
- */
-export interface GameRatingRow {
-  is_primary: boolean;
-  ratings: RatingRow | null;
-}
-
-/**
- * Game artwork row from game_artwork table
- */
-export interface GameArtworkRow {
-  url: string;
-  artwork_type: string;
-  is_featured: boolean;
 }
 
 /**
@@ -122,15 +96,6 @@ export interface GameRowWithRelations extends GameRow {
   game_translations: GameTranslationRow[] | null;
   game_genres: GameGenreRow[] | null;
   game_companies: GameCompanyRow[] | null;
-}
-
-/**
- * Game row with extended relations (for library queries)
- */
-export interface GameRowWithExtendedRelations extends GameRowWithRelations {
-  game_prices: GamePriceRow[] | null;
-  game_ratings: GameRatingRow[] | null;
-  game_artwork: GameArtworkRow[] | null;
 }
 
 // ============================================================================
@@ -206,27 +171,6 @@ export interface ProfileRow {
   updated_at: string | null;
 }
 
-/**
- * Library entry row from user_library table
- */
-export interface LibraryEntryRow {
-  id: string;
-  user_id: string;
-  game_id: string;
-  status: string;
-  play_time_hours: number | null;
-  rating: number | null;
-  notes?: string | null;
-  added_at: string;
-}
-
-/**
- * Library entry with game details (joined query result)
- */
-export interface LibraryEntryWithGame extends LibraryEntryRow {
-  games: GameRowWithExtendedRelations | null;
-}
-
 // ============================================================================
 // Player-related types (for completeness)
 // ============================================================================
@@ -236,18 +180,6 @@ export interface LibraryEntryWithGame extends LibraryEntryRow {
  */
 export interface PlayerRow extends ProfileRow {
   games_count?: number;
-}
-
-// ============================================================================
-// Utility types for API responses
-// ============================================================================
-
-/**
- * Generic paginated query result
- */
-export interface PaginatedQueryResult<T> {
-  data: T[];
-  count: number | null;
 }
 
 /**

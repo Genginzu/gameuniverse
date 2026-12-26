@@ -10,5 +10,3 @@ export const adminCommentQuerySchema = z.object({
     .default("created_at"),
   sort_order: z.enum(["asc", "desc"]).default("desc"),
 });
-
-export type AdminCommentQuery = z.infer<typeof adminCommentQuerySchema>;

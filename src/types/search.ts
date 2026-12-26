@@ -1,15 +1,3 @@
-/**
- * Hybrid Search Types
- * Types for the hybrid search system combining Supabase and IGDB results
- */
-
-export interface HybridSearchRequest {
-  query: string;
-  locale?: string;
-  localLimit?: number;
-  igdbLimit?: number;
-}
-
 export interface HybridSearchResponse {
   results: SearchResultItem[];
   localCount: number;

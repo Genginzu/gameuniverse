@@ -141,12 +141,6 @@ export interface DashboardStatsResponse {
   platformDistribution: PlatformDistributionEntry[];
 }
 
-/** Réponse API quand stats privées */
-export interface DashboardStatsPrivateResponse {
-  stats: null;
-  private: true;
-}
-
 /** Définitions des 10 succès disponibles (constante applicative) */
 export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   { key: "first_game", threshold: 1, category: "library" },

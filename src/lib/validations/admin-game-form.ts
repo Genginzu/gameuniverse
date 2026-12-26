@@ -162,15 +162,10 @@ export const adminGameFormSchema = z.object({
 });
 
 export type AdminGameFormData = z.infer<typeof adminGameFormSchema>;
-export type AdminGameTranslation = z.infer<typeof adminGameTranslationSchema>;
 export type AdminGameGenre = z.infer<typeof adminGameGenreSchema>;
 export type AdminGameCompany = z.infer<typeof adminGameCompanySchema>;
-export type AdminGameScreenshot = z.infer<typeof adminGameScreenshotSchema>;
-export type AdminGameArtwork = z.infer<typeof adminGameArtworkSchema>;
 export type AdminGameRating = z.infer<typeof adminGameRatingSchema>;
 export type AdminGameVersion = z.infer<typeof adminGameVersionSchema>;
-export type AdminGameVersionTranslation = z.infer<typeof adminGameVersionTranslationSchema>;
 export type AdminGameLanguage = z.infer<typeof adminGameLanguageSchema>;
 export type AdminGamePrice = z.infer<typeof adminGamePriceSchema>;
-export type AdminGameVideo = z.infer<typeof adminGameVideoSchema>;
 export type AdminGamePlatform = z.infer<typeof adminGamePlatformSchema>;

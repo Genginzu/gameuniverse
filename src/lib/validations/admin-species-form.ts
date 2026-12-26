@@ -21,7 +21,6 @@ export const adminSpeciesFormSchema = z.object({
 });
 
 export type SpeciesFormData = z.infer<typeof adminSpeciesFormSchema>;
-export type SpeciesTranslationData = z.infer<typeof speciesTranslationSchema>;
 
 // Query parameters validation for admin species list
 export const speciesQuerySchema = z.object({

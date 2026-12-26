@@ -99,15 +99,6 @@ export interface MyReportsResponse {
   reports: MyReport[];
 }
 
-/** Payload sent by an admin to resolve or dismiss a report. */
-export interface ResolveReportInput {
-  decision: ReportDecision;
-  actionTaken?: ReportAction;
-  adminNotes?: string;
-  /** Required range for author_suspended: SUSPENSION_DAYS.MIN..MAX. */
-  suspensionDays?: number;
-}
-
 /** Options applied when resolving a report. */
 export interface ModerationOptions {
   suspensionDays?: number;

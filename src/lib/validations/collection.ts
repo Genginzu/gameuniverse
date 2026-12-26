@@ -51,8 +51,6 @@ export const acceptSuggestionSchema = z.object({
   isPublic: z.boolean().optional().default(false),
 });
 
-export type AcceptSuggestionInput = z.infer<typeof acceptSuggestionSchema>;
-
 export type CreateCollectionInput = z.infer<typeof createCollectionSchema>;
 export type UpdateCollectionInput = z.infer<typeof updateCollectionSchema>;
 export type AddCollectionItemInput = z.infer<typeof addCollectionItemSchema>;

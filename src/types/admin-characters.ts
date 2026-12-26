@@ -80,19 +80,6 @@ export interface CharacterPayload {
   role_ids: string[];
 }
 
-/** Réponse API pour la liste des personnages */
-export interface CharacterListResponse {
-  characters: AdminCharacter[];
-  pagination: {
-    currentPage: number;
-    totalPages: number;
-    totalCount: number;
-    limit: number;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-  };
-}
-
 /** Catégories de champs synchronisables depuis IGDB pour les personnages */
 export type CharacterTrackableField =
   "translations" | "main_image" | "gender" | "species" | "games";

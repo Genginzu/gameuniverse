@@ -43,20 +43,3 @@ export interface AdminContentDescriptor {
   translations: ContentDescriptorTranslation[];
   gameCount: number;
 }
-
-export interface FetchRatingsParams {
-  ratingSystemId: string;
-  page?: number;
-  limit?: number;
-  search?: string;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
-}
-
-export interface FetchDescriptorsParams {
-  ratingSystemId: string;
-  page?: number;
-  limit?: number;
-  search?: string;
-  locale?: string;
-}
