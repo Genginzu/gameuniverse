@@ -296,7 +296,7 @@ describe("IGDBService", () => {
         callCount++;
         if (callCount === 1) {
           // Age ratings call
-          return { ok: true, text: async () => JSON.stringify(mockAgeRatings) };
+          return { ok: true, json: async () => mockAgeRatings };
         }
         // Content descriptions call
         return { ok: true, json: async () => mockContentDescriptions };
@@ -305,7 +305,10 @@ describe("IGDBService", () => {
       const result = await IGDBService.getAgeRatings([1]);
 
       expect(result).toHaveLength(1);
-      expect(result[0].content_descriptions).toHaveLength(2);
+      expect(result[0].content_descriptions).toEqual([
+        { category: 1, description: "Violence" },
+        { category: 2, description: "Language" },
+      ]);
     });
 
     it("should return empty array on API failure", async () => {
