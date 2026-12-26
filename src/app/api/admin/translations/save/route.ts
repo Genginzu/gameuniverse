@@ -4,7 +4,10 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { defineRoute, notFound } from "@/lib/api/route";
 import { saveTranslationBodySchema } from "@/lib/validations/admin-translation";
 import { upsertTranslation } from "@/lib/services/translationService";
-import { ENTITY_TABLE_MAP } from "@/types/admin-translations";
+import {
+  refreshTranslationStats,
+  translationEntityExists,
+} from "@/lib/services/translationEntityService";
 import { logger } from "@/lib/logger";
 
 /**
@@ -14,21 +17,12 @@ export const PUT = defineRoute(
   { auth: "admin", body: saveTranslationBodySchema },
   async ({ body }) => {
     const { entityType, entityId, targetLang, translations } = body;
-
     const supabase = await createRouteHandlerClient();
 
-    // Check entity exists
-    const entityTable = ENTITY_TABLE_MAP[entityType];
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: entity, error: entityError } = await (supabase as any)
-      .from(entityTable)
-      .select("id")
-      .eq("id", entityId)
-      .single();
+    if (!(await translationEntityExists(supabase, entityType, entityId))) {
+      throw notFound("Entity not found");
+    }
 
-    if (entityError || !entity) throw notFound("Entity not found");
-
-    // Save translation
     await upsertTranslation({
       supabase,
       entityType,
@@ -38,12 +32,7 @@ export const PUT = defineRoute(
     });
 
     // Refresh stats cache before responding so SWR reads fresh data.
-    // refresh_translation_stats is service_role only (migration 20261018000013).
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error: refreshError } = await (getSupabaseAdmin() as any).rpc(
-      "refresh_translation_stats"
-    );
-
+    const refreshError = await refreshTranslationStats(getSupabaseAdmin());
     if (refreshError) {
       logger.error("Stats refresh failed", { error: refreshError });
     }

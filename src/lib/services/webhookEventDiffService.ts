@@ -1,0 +1,109 @@
+/** Loads a webhook update event and the local game it targets, then diffs them. */
+
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { untypedTable } from "@/lib/utils/untypedTable";
+import {
+  fetchLocalArtworks,
+  fetchLocalCompanies,
+  fetchLocalGenres,
+  fetchLocalPlatforms,
+  fetchLocalScreenshots,
+  fetchLocalSimilarGamesCount,
+  fetchLocalVideos,
+} from "@/lib/services/webhook-diff-helpers";
+import { buildWebhookDiffFields, type LocalGameSnapshot } from "@/lib/services/webhookDiffFields";
+import type { WebhookDiffResult } from "@/types/webhook-diff";
+
+export type WebhookDiffOutcome =
+  | { status: "ok"; result: WebhookDiffResult }
+  | { status: "event_not_found" }
+  | { status: "not_update" }
+  | { status: "no_game" }
+  | { status: "game_not_found" };
+
+interface GameTranslation {
+  title: string;
+  description: string | null;
+  language_code: string;
+}
+
+async function fetchOverrides(supabase: SupabaseClient, gameId: string) {
+  const { data: overrides } = await untypedTable(supabase, "game_field_overrides")
+    .select("field_name")
+    .eq("game_id", gameId);
+  return new Set((overrides ?? []).map((o: { field_name: string }) => o.field_name as string));
+}
+
+async function loadLocalSnapshot(
+  supabase: SupabaseClient,
+  gameId: string,
+  game: Record<string, unknown>,
+  enTrans: GameTranslation | undefined
+): Promise<LocalGameSnapshot> {
+  const overrides = await fetchOverrides(supabase, gameId);
+  const [genres, platforms, companies, screenshots, artworks, videos, similarCount] =
+    await Promise.all([
+      fetchLocalGenres(supabase, gameId),
+      fetchLocalPlatforms(supabase, gameId),
+      fetchLocalCompanies(supabase, gameId),
+      fetchLocalScreenshots(supabase, gameId),
+      fetchLocalArtworks(supabase, gameId),
+      fetchLocalVideos(supabase, gameId),
+      fetchLocalSimilarGamesCount(supabase, gameId),
+    ]);
+  return {
+    game,
+    enTitle: enTrans?.title ?? null,
+    enDescription: enTrans?.description ?? null,
+    overrides,
+    genres,
+    platforms,
+    companies,
+    screenshots,
+    artworks,
+    videos,
+    similarCount,
+  };
+}
+
+export async function computeWebhookEventDiff(
+  supabase: SupabaseClient,
+  eventId: string
+): Promise<WebhookDiffOutcome> {
+  const { data: event, error: eventError } = await untypedTable(supabase, "igdb_webhook_events")
+    .select("*")
+    .eq("id", eventId)
+    .single();
+  if (eventError || !event) return { status: "event_not_found" };
+  if (event.event_type !== "update") return { status: "not_update" };
+  if (!event.game_id) return { status: "no_game" };
+
+  const gameId = event.game_id as string;
+  const { data: game, error: gameError } = await supabase
+    .from("games")
+    .select("*, game_translations(title, description, language_code)")
+    .eq("id", gameId)
+    .single();
+  if (gameError || !game) return { status: "game_not_found" };
+
+  const translations = (game.game_translations ?? []) as GameTranslation[];
+  const enTrans = translations.find((t) => t.language_code === "en");
+  const local = await loadLocalSnapshot(supabase, gameId, game, enTrans);
+  const fields = buildWebhookDiffFields(event.payload as Record<string, unknown>, local);
+
+  return {
+    status: "ok",
+    result: {
+      eventId,
+      gameId,
+      gameName: enTrans?.title ?? (game.slug as string) ?? "Unknown",
+      igdbId: event.igdb_id as number,
+      fields,
+      changedCount: fields.filter((f) => f.status !== "unchanged").length,
+      conflictCount: fields.filter((f) => f.status === "conflict").length,
+    },
+  };
+}

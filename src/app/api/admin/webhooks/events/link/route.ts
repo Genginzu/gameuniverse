@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { defineRoute, validationError } from "@/lib/api/route";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { linkWebhookEventsToGame } from "@/lib/services/adminWebhookEventService";
 
 const linkBodySchema = z.object({
   igdbId: z.number().optional(),
@@ -21,12 +21,7 @@ export const POST = defineRoute({ auth: "admin", body: linkBodySchema }, async (
     throw validationError(undefined, "igdbId and gameId required");
   }
 
-  const supabase = getSupabaseAdmin();
-
-  await untypedTable(supabase, "igdb_webhook_events")
-    .update({ game_id: gameId })
-    .eq("igdb_id", igdbId)
-    .is("game_id", null);
+  await linkWebhookEventsToGame(getSupabaseAdmin(), igdbId, gameId);
 
   return NextResponse.json({ success: true });
 });

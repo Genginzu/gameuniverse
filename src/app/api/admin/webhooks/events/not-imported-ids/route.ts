@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { defineRoute } from "@/lib/api/route";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { listNotImportedIgdbIds } from "@/lib/services/adminWebhookEventService";
 
 /**
  * GET /api/admin/webhooks/events/not-imported-ids?limit=20
@@ -12,39 +12,8 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   const limit = Math.min(10000, Math.max(1, parseInt(searchParams.get("limit") ?? "20", 10)));
 
   const supabase = await createRouteHandlerClient();
+  const result = await listNotImportedIgdbIds(supabase, limit);
+  if (!result.ok) return NextResponse.json({ error: result.message }, { status: 500 });
 
-  // Paginate to collect all distinct igdb_ids with no game_id
-  const seen = new Set<number>();
-  const uniqueIds: number[] = [];
-  const PAGE_SIZE = 1000;
-  let offset = 0;
-  let hasMore = true;
-
-  while (hasMore && uniqueIds.length < limit) {
-    const { data, error } = await untypedTable(supabase, "igdb_webhook_events")
-      .select("igdb_id")
-      .eq("entity_type", "games")
-      .is("game_id", null)
-      .order("created_at", { ascending: false })
-      .range(offset, offset + PAGE_SIZE - 1);
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    if (!data || data.length === 0) break;
-
-    for (const row of data) {
-      if (!seen.has(row.igdb_id)) {
-        seen.add(row.igdb_id);
-        uniqueIds.push(row.igdb_id);
-        if (uniqueIds.length >= limit) break;
-      }
-    }
-
-    offset += PAGE_SIZE;
-    if (data.length < PAGE_SIZE) hasMore = false;
-  }
-
-  return NextResponse.json({ igdbIds: uniqueIds, total: seen.size });
+  return NextResponse.json({ igdbIds: result.igdbIds, total: result.total });
 });
