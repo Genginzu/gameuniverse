@@ -17,6 +17,7 @@ quelle.
 | `igdb`        | `images.igdb.com` (avec preset `t_*`)                        | Réécrit le preset `t_{size}` selon la largeur |
 | `unsplash`    | `images.unsplash.com`                                        | Params CDN `w`, `q`, `auto=format`            |
 | `wikimedia`   | `upload.wikimedia.org` (jpg, png, gif, webp, svg)            | Vignette Wikimedia à une largeur standard     |
+| `local`       | Assets locaux avec copies pré-dimensionnées (`home-hero`)    | Copie `{nom}-{largeur}` la plus proche        |
 | `passthrough` | Tout le reste : assets locaux, uploads Supabase, PandaScore… | `unoptimized` : servi tel quel, garder petit  |
 
 Politique et loaders : `src/lib/utils/imageLoader.ts` et
@@ -57,6 +58,13 @@ px, et réécrit l'URL en
 `/wikipedia/<projet>/thumb/<h>/<hh>/<fichier>/<largeur>px-<fichier>`. Un SVG est
 rastérisé en PNG (suffixe `.png`). Une largeur supérieure à l'original reste
 servie (200).
+
+## Assets locaux pré-dimensionnés
+
+`src/lib/utils/localImageVariants.ts` liste les images locales livrées avec des
+copies `{nom}-{largeur}.{ext}` (ex. `home-hero-640.webp`, `home-hero-1080.webp`,
+l'original faisant 1536 px). La stratégie `local` sert la plus petite copie qui
+couvre la largeur demandée. Régénérer les copies si l'original change.
 
 ## Image « jaquette indisponible »
 
@@ -107,7 +115,9 @@ navigateur avant l'envoi.
 - Sans encodeur WebP (anciens Safari), le navigateur produit du JPEG
   (`resizeImageFile`) ou du PNG (`cropCanvas`) ; le `Content-Type` envoyé suit
   le fichier réellement produit.
-- Les fichiers déjà en ligne avant ce changement ne sont pas retraités.
+- Les fichiers envoyés avant ce changement se retraitent avec
+  `bun scripts/db/resize-post-images.ts` (aperçu) puis `--apply` (réécriture sur
+  place, même chemin, en WebP 1280 px ; `SUPABASE_SERVICE_ROLE_KEY` requis).
 
 ## Pourquoi un wrapper et pas `images.loaderFile`
 
