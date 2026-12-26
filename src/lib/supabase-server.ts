@@ -2,6 +2,7 @@ import {
   createServerClient as createSupabaseServerClient,
   type CookieOptions,
 } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
 
@@ -52,3 +53,15 @@ export const createRouteHandlerClient = async () => {
     }
   );
 };
+
+/**
+ * Anonymous client without cookies, for public data in statically rendered
+ * routes (sitemap, ISR pages): reading cookies would make them dynamic.
+ * RLS applies as for a signed-out visitor.
+ */
+export const createAnonymousServerClient = () =>
+  createClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } }
+  );
