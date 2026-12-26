@@ -2,12 +2,16 @@
 
 ## Bun Runtime Configuration
 
-The project requires **Bun 1.5.x**. The range lives in `package.json`
-(`engines.bun`), `.bun-version` (read by `oven-sh/setup-bun` in CI) and
+The project requires **Bun 1.5.x**. The range lives in `.bun-version` (read by
+`oven-sh/setup-bun` in CI and by `scripts/check-bun-version.ts`) and
 `vercel.json` (`bunx bun@1.5.x`). A `preinstall` script
 (`scripts/check-bun-version.ts`) stops `bun install` when the running Bun does
-not satisfy `engines.bun`. To upgrade locally: `bun upgrade`. To move to another
-minor, update those three files together.
+not satisfy `.bun-version`. To upgrade locally: `bun upgrade`. To move to
+another minor, update those two files together.
+
+`package.json` `engines` only pins the Node.js major (`26.x`) used by Vercel
+Functions. Keep `bun` out of `engines`: Vercel warns when both are set and an
+open range such as `>=26` would follow every new Node major.
 
 This project is optimized for **Bun** runtime to provide superior development
 performance:
