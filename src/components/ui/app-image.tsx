@@ -9,6 +9,7 @@ import {
   type ImageStrategy,
 } from "@/lib/utils/imageLoader";
 import { wikimediaImageLoader } from "@/lib/utils/wikimediaImage";
+import { localVariantLoader } from "@/lib/utils/localImageVariants";
 
 export type AppImageProps = ComponentProps<typeof Image>;
 
@@ -16,6 +17,7 @@ const SOURCE_LOADERS: Partial<Record<ImageStrategy, ImageLoader>> = {
   igdb: igdbImageLoader,
   unsplash: unsplashImageLoader,
   wikimedia: wikimediaImageLoader,
+  local: localVariantLoader,
 };
 
 /**

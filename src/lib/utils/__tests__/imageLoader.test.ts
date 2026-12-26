@@ -32,6 +32,7 @@ describe("getImageStrategy", () => {
 
   it("never uses the Vercel optimizer for local assets, uploads and unknown hosts", () => {
     expect(getImageStrategy("/assets/no-cover.png")).toBe("passthrough");
+    expect(getImageStrategy("/assets/home-hero.webp")).toBe("local");
     expect(getImageStrategy("https://abc.supabase.co/storage/v1/object/public/avatars/a.png")).toBe(
       "passthrough"
     );

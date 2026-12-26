@@ -1,5 +1,6 @@
 import type { ImageLoaderProps } from "next/image";
 import { isResizableWikimediaUrl, WIKIMEDIA_HOST } from "@/lib/utils/wikimediaImage";
+import { hasLocalVariants } from "@/lib/utils/localImageVariants";
 
 /**
  * Image delivery policy. The Vercel optimizer is never used: its Hobby quota
@@ -10,10 +11,11 @@ import { isResizableWikimediaUrl, WIKIMEDIA_HOST } from "@/lib/utils/wikimediaIm
  * - `igdb`: IGDB CDN exposes fixed size presets (`t_{size}`), picked per width.
  * - `unsplash`: Unsplash CDN resizes on the fly via query params.
  * - `wikimedia`: Wikimedia thumbnail service, at its standard widths.
+ * - `local`: local assets shipped with pre-sized copies (`localImageVariants.ts`).
  * - `passthrough`: everything else (local assets, Supabase uploads, esport
  *   logos, avatars, store logos); served as-is, so keep these files small.
  */
-export type ImageStrategy = "igdb" | "unsplash" | "wikimedia" | "passthrough";
+export type ImageStrategy = "igdb" | "unsplash" | "wikimedia" | "local" | "passthrough";
 
 const IGDB_HOST = "images.igdb.com";
 const UNSPLASH_HOST = "images.unsplash.com";
@@ -35,6 +37,9 @@ function getHostname(src: string): string | null {
 export function getImageStrategy(src: unknown): ImageStrategy {
   if (typeof src !== "string") {
     return "passthrough";
+  }
+  if (hasLocalVariants(src)) {
+    return "local";
   }
   const hostname = getHostname(src);
   if (hostname === IGDB_HOST) {
