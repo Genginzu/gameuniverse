@@ -148,7 +148,7 @@ describe("IGDBService", () => {
         if (url.includes("oauth2/token")) {
           return { ok: true, json: async () => ({ access_token: "token", expires_in: 3600 }) };
         }
-        return { ok: false, status: 500, statusText: "Server Error", text: async () => "Error" };
+        return { ok: false, status: 400, statusText: "Server Error", text: async () => "Error" };
       }) as typeof fetch;
 
       await expect(IGDBService.searchGames("test", 10)).rejects.toThrow("IGDB search failed");
@@ -196,7 +196,7 @@ describe("IGDBService", () => {
         if (url.includes("oauth2/token")) {
           return { ok: true, json: async () => ({ access_token: "token", expires_in: 3600 }) };
         }
-        return { ok: false, status: 500, statusText: "Error", text: async () => "Server error" };
+        return { ok: false, status: 400, statusText: "Error", text: async () => "Server error" };
       }) as typeof fetch;
 
       await expect(IGDBService.getGameDetails(123)).rejects.toThrow("IGDB getGameDetails failed");
@@ -256,7 +256,7 @@ describe("IGDBService", () => {
         if (url.includes("oauth2/token")) {
           return { ok: true, json: async () => ({ access_token: "token", expires_in: 3600 }) };
         }
-        return { ok: false, status: 500, statusText: "Error", text: async () => "Error" };
+        return { ok: false, status: 400, statusText: "Error", text: async () => "Error" };
       }) as typeof fetch;
 
       const result = await IGDBService.getTimeToBeat(123);
@@ -316,7 +316,7 @@ describe("IGDBService", () => {
         if (url.includes("oauth2/token")) {
           return { ok: true, json: async () => ({ access_token: "token", expires_in: 3600 }) };
         }
-        return { ok: false, status: 500, statusText: "Error", text: async () => "Error" };
+        return { ok: false, status: 400, statusText: "Error", text: async () => "Error" };
       }) as typeof fetch;
 
       const result = await IGDBService.getAgeRatings([1, 2]);
@@ -355,7 +355,7 @@ describe("IGDBService", () => {
         if (url.includes("oauth2/token")) {
           return { ok: true, json: async () => ({ access_token: "token", expires_in: 3600 }) };
         }
-        return { ok: false, status: 500, statusText: "Error", text: async () => "Error" };
+        return { ok: false, status: 400, statusText: "Error", text: async () => "Error" };
       }) as typeof fetch;
 
       const result = await IGDBService.getAgeRatingContentDescriptions([1, 2]);
@@ -402,7 +402,7 @@ describe("IGDBService", () => {
         if (url.includes("oauth2/token")) {
           return { ok: true, json: async () => ({ access_token: "token", expires_in: 3600 }) };
         }
-        return { ok: false, status: 500, statusText: "Error", text: async () => "Error" };
+        return { ok: false, status: 400, statusText: "Error", text: async () => "Error" };
       }) as typeof fetch;
 
       const result = await IGDBService.getGameVersions(123);
@@ -463,6 +463,67 @@ describe("IGDBService", () => {
       const cache = IGDBService.getTokenCache();
       expect(cache).not.toBeNull();
       expect(cache?.access_token).toBe("test-token");
+    });
+  });
+
+  describe("throttling and retries", () => {
+    const token = { ok: true, json: async () => ({ access_token: "token", expires_in: 3600 }) };
+
+    /** Fetch mock: token calls succeed, IGDB calls answer `responses` in order (last repeats). */
+    function igdbResponses(...responses: Array<{ status: number; body?: unknown }>) {
+      let call = 0;
+      const igdbCalls: string[] = [];
+      globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.includes("oauth2/token")) return token;
+        igdbCalls.push(String(init?.body ?? ""));
+        const { status, body } = responses[Math.min(call++, responses.length - 1)];
+        return {
+          ok: status < 400,
+          status,
+          statusText: String(status),
+          headers: new Headers(),
+          json: async () => body,
+          text: async () => "",
+        };
+      }) as typeof fetch;
+      return igdbCalls;
+    }
+
+    it("retries a 429 and returns the next successful answer", async () => {
+      const calls = igdbResponses({ status: 429 }, { status: 200, body: [{ id: 1, name: "G" }] });
+      const game = await IGDBService.getGameDetails(1);
+      expect(game?.name).toBe("G");
+      expect(calls).toHaveLength(2);
+    });
+
+    it("throws IgdbUnavailableError when IGDB stays throttled", async () => {
+      const { IgdbUnavailableError } = await import("@/lib/services/igdbHttp");
+      const calls = igdbResponses({ status: 429 });
+      await expect(IGDBService.getTimeToBeat(1)).rejects.toBeInstanceOf(IgdbUnavailableError);
+      expect(calls).toHaveLength(4);
+    });
+
+    it("drops the cached token and retries once on a 401", async () => {
+      const calls = igdbResponses({ status: 401 }, { status: 200, body: [] });
+      await expect(IGDBService.getGameDetails(1)).resolves.toBeNull();
+      expect(calls).toHaveLength(2);
+    });
+
+    it("makes batch helpers throw instead of returning an empty map", async () => {
+      igdbResponses({ status: 400 });
+      await expect(IGDBService.getScreenshotsBatch([1, 2])).rejects.toThrow("batchGames failed");
+      await expect(IGDBService.getPopularityBatch([1])).rejects.toThrow("getPopularityBatch");
+    });
+
+    it("pages batch queries past the 500 rows IGDB returns per call", async () => {
+      const fullPage = Array.from({ length: 500 }, (_, i) => ({ game_id: i + 1, normally: 1 }));
+      const calls = igdbResponses(
+        { status: 200, body: fullPage },
+        { status: 200, body: [{ game_id: 999, normally: 2 }] }
+      );
+      const playtimes = await IGDBService.getPlaytimeBatch([1, 999]);
+      expect(playtimes.size).toBe(501);
+      expect(calls[1]).toContain("offset 500;");
     });
   });
 });

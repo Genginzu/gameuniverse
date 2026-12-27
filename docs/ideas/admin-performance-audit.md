@@ -190,6 +190,14 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 7. Client IGDB
 
+> Corrigé : file partagée par instance (4 req/s, 8 en vol) dans
+> `igdbHttp.ts`, retry 429/5xx avec backoff / `Retry-After` puis
+> `IgdbUnavailableError`, token vidé et relance sur 401. Les helpers batch
+> lèvent sur erreur (plus de `markPhaseSynced` sur un lot throttlé, plus de
+> primitives nulles au cron) et paginent par 500. Restent : limiteur global
+> multi-instances, appels batch dans bulk / enrich, client Edge séparé. Voir
+> `docs/systems/igdb-client.md`.
+
 - `igdbService.ts:94-112` : `fetch` nu, aucun limiteur partagé, aucun retry 429.
   Les pauses (`gameFieldSyncStream`, `syncBatch`, `popularityRefreshService`)
   sont par instance : 2 onglets + cron + Edge = dépassement de 4 req/s.

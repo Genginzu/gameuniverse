@@ -10,6 +10,7 @@ import {
   IGDBCharacter,
 } from "@/types/igdb";
 import { logger } from "@/lib/logger";
+import { throttledIgdbRequest } from "./igdbHttp";
 import { IGDB_METADATA_FIELDS } from "./igdbMetadata";
 import {
   AGE_RATING_FIELDS,
@@ -22,6 +23,11 @@ import {
 } from "./igdbQueryHelpers";
 
 type ContentDescription = { id: number; category: number; description: string };
+
+/** IGDB returns at most 500 rows per call. */
+const IGDB_PAGE_SIZE = 500;
+/** Safety cap of `queryAllPages`. */
+const MAX_PAGED_ROWS = 5000;
 
 /**
  * IGDB API client: Twitch OAuth token cache plus search, detail and batch queries.
@@ -90,25 +96,63 @@ export class IGDBService {
     return this.igdbFetch(endpoint, body);
   }
 
-  /** `cache: "no-store"` keeps Next.js from caching IGDB responses. */
+  /**
+   * Throttled, retried POST (see `igdbHttp.ts`). 429/5xx that outlast the
+   * retries throw `IgdbUnavailableError`; other statuses are returned.
+   * `cache: "no-store"` keeps Next.js from caching IGDB responses.
+   */
   private static async igdbFetch(endpoint: string, body: string): Promise<Response> {
-    const accessToken = await this.getAccessToken();
     const clientId = process.env.IGDB_CLIENT_ID;
 
-    if (!clientId) {
-      throw new Error("IGDB_CLIENT_ID not configured");
-    }
+    const send = async () => {
+      const accessToken = await this.getAccessToken();
+      if (!clientId) {
+        throw new Error("IGDB_CLIENT_ID not configured");
+      }
+      return fetch(`${this.IGDB_API_URL}/${endpoint}`, {
+        method: "POST",
+        cache: "no-store",
+        headers: {
+          "Client-ID": clientId,
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "text/plain",
+        },
+        body,
+      });
+    };
 
-    return fetch(`${this.IGDB_API_URL}/${endpoint}`, {
-      method: "POST",
-      cache: "no-store",
-      headers: {
-        "Client-ID": clientId,
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "text/plain",
-      },
-      body,
-    });
+    return throttledIgdbRequest(endpoint, send, () => this.clearTokenCache());
+  }
+
+  /** Parsed rows of a query; throws on any HTTP error so callers never read it as "no data". */
+  private static async queryOrThrow<T>(method: string, endpoint: string, body: string): Promise<T> {
+    const response = await this.igdbFetch(endpoint, body);
+    if (!response.ok) {
+      throw new Error(`IGDB ${method} failed: ${response.status} ${await response.text()}`);
+    }
+    return response.json();
+  }
+
+  /**
+   * Every row of a query, 500 per page (the IGDB maximum). `body` must not
+   * contain `limit` / `offset`.
+   */
+  private static async queryAllPages<T>(
+    method: string,
+    endpoint: string,
+    body: string
+  ): Promise<T[]> {
+    const rows: T[] = [];
+    for (let offset = 0; offset < MAX_PAGED_ROWS; offset += IGDB_PAGE_SIZE) {
+      const page = await this.queryOrThrow<T[]>(
+        method,
+        endpoint,
+        `${body} limit ${IGDB_PAGE_SIZE}; offset ${offset};`
+      );
+      rows.push(...page);
+      if (page.length < IGDB_PAGE_SIZE) break;
+    }
+    return rows;
   }
 
   private static async logFailure(method: string, response: Response): Promise<void> {
@@ -241,7 +285,7 @@ export class IGDBService {
     return igdbIds.filter((id) => kept.has(id));
   }
 
-  // --- Batch methods for granular enrichment tabs (empty map on IGDB errors) ---
+  // --- Batch methods for granular enrichment tabs (throw on IGDB errors) ---
 
   static async getScreenshotsBatch(
     igdbIds: number[]
@@ -275,11 +319,13 @@ export class IGDBService {
     const body = `
       fields id, name, slug, version_title, summary, cover.image_id, version_parent;
       where version_parent = (${igdbIds.join(",")});
-      limit 500;
+      sort id asc;
     `;
-    const response = await this.igdbFetch("games", body);
-    if (!response.ok) return new Map();
-    const versions: (IGDBGameVersion & { version_parent: number })[] = await response.json();
+    const versions = await this.queryAllPages<IGDBGameVersion & { version_parent: number }>(
+      "getVersionsBatch",
+      "games",
+      body
+    );
     return groupBy(versions, (v) => v.version_parent);
   }
 
@@ -290,11 +336,13 @@ export class IGDBService {
     const body = `
       fields game_id, hastily, normally, completely, count;
       where game_id = (${igdbIds.join(",")});
-      limit 500;
+      sort id asc;
     `;
-    const response = await this.igdbFetch("game_time_to_beats", body);
-    if (!response.ok) return map;
-    const results: IGDBTimeToBeat[] = await response.json();
+    const results = await this.queryAllPages<IGDBTimeToBeat>(
+      "getPlaytimeBatch",
+      "game_time_to_beats",
+      body
+    );
     for (const r of results) {
       if (r.game_id && !map.has(r.game_id)) map.set(r.game_id, r);
     }
@@ -307,15 +355,13 @@ export class IGDBService {
     const body = `
       fields game_id, popularity_type, value;
       where game_id = (${igdbIds.join(",")}) & popularity_type = (1,2,3);
-      limit 500;
+      sort id asc;
     `;
-    const response = await this.igdbFetch("popularity_primitives", body);
-    if (!response.ok) return map;
-    const rows = (await response.json()) as Array<{
+    const rows = await this.queryAllPages<{
       game_id: number;
       popularity_type: number;
       value: number;
-    }>;
+    }>("getPopularityBatch", "popularity_primitives", body);
     for (const [gameId, gameRows] of groupBy(rows, (r) => r.game_id)) {
       map.set(gameId, maxPopularityByType(gameRows));
     }
@@ -343,9 +389,7 @@ export class IGDBService {
   ): Promise<Map<number, IGDBGame>> {
     if (igdbIds.length === 0) return new Map();
     const body = `fields ${fields}; where id = (${igdbIds.join(",")}); limit ${igdbIds.length};`;
-    const response = await this.igdbFetch("games", body);
-    if (!response.ok) return new Map();
-    return mapById(await response.json());
+    return mapById(await this.queryOrThrow<IGDBGame[]>("batchGames", "games", body));
   }
 
   /**

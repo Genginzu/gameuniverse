@@ -21,7 +21,7 @@ type AdminClient = SupabaseClient<any>;
 
 const POPULARITY_TYPES = [1, 2, 3] as const;
 const TOP_PER_TYPE = 500;
-/** 3 primitives per game, IGDB returns at most 500 rows per call. */
+/** Paged batch call (500 rows per IGDB page): chunks only bound the id list. */
 const PRIMITIVES_CHUNK = 150;
 const STALE_BATCH = 1500;
 const MAX_IMPORTS_PER_RUN = 5;

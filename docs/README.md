@@ -127,6 +127,7 @@
 | [image-delivery.md](systems/image-delivery.md)                         | Images : loaders & quota Vercel            |
 | [client-translations.md](systems/client-translations.md)               | Traductions envoyées au client par section |
 | [test-runner.md](systems/test-runner.md)                               | Exécution des tests (bun test)             |
+| [igdb-client.md](systems/igdb-client.md)                               | Client IGDB : débit, retries, erreurs      |
 
 ### 💰 Pricing
 
