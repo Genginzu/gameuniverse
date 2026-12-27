@@ -18,6 +18,7 @@ import {
 } from "@/lib/utils/game-api-transform";
 import { Icon } from "@iconify/react";
 import type { Company } from "@/types/admin-games";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 /**
  * Inner component that mounts only when initialData is ready,
@@ -99,8 +100,8 @@ function EditGameForm({
   }
 
   return (
-    <div className="p-4 lg:p-6">
-      <div className="mx-auto max-w-7xl">
+    <div className={ADMIN_FORM_PAGE}>
+      <div>
         <div className="mb-6 flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/games")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -202,7 +203,7 @@ export default function EditGamePage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-6 flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/games")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

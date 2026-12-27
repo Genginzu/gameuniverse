@@ -900,6 +900,22 @@
   object-fit: cover;
 }
 
+/* Portrait covers in a 16:9 frame: show the whole image over a blurred copy. */
+.editorial-game-detail-cover-card-img--contain {
+  overflow: hidden;
+  background: var(--editorial-bg-3);
+}
+
+.editorial-game-detail-cover-card-img--contain img {
+  object-fit: contain;
+}
+
+.editorial-game-detail-cover-card-img--contain img.is-backdrop {
+  object-fit: cover;
+  filter: blur(24px) brightness(0.5);
+  transform: scale(1.15);
+}
+
 .editorial-game-detail-cover-card-img::after {
   content: "";
   position: absolute;

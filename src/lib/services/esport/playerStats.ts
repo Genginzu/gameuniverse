@@ -127,6 +127,67 @@ function buildAttributedMatches(
 }
 
 /**
+ * Stats over the matches and titles of the periods' teams, restricted to
+ * those periods. A team's own stats use a single open-ended period.
+ */
+export async function computeStatsForPeriods(periods: MembershipPeriod[]): Promise<PlayerStats> {
+  if (periods.length === 0) return emptyStats();
+  const supabase = getSupabaseAdmin();
+  const teamIdSet = new Set(periods.map((p) => p.team_id));
+  const teamIds = Array.from(teamIdSet);
+
+  // Fetch finished matches and tournaments in parallel — both keyed by team.
+  const [matchRes, tournamentRes] = await Promise.all([
+    supabase
+      .from("esport_matches")
+      .select(MATCH_SELECT)
+      .eq("status", "finished")
+      .or(`opponent1_id.in.(${teamIds.join(",")}),opponent2_id.in.(${teamIds.join(",")})`)
+      .order("begin_at", { ascending: false, nullsFirst: false }),
+    supabase
+      .from("esport_tournaments")
+      .select("begin_at, end_at, winner_id")
+      .in("winner_id", teamIds),
+  ]);
+  if (matchRes.error) throw matchRes.error;
+  if (tournamentRes.error) throw tournamentRes.error;
+
+  const matchRows = ((matchRes.data as unknown as MatchRow[] | null) ?? []).map(flattenRow);
+  const attributed = buildAttributedMatches(matchRows, periods, teamIdSet);
+
+  const wins = attributed.filter((a) => a.outcome === "win").length;
+  const losses = attributed.filter((a) => a.outcome === "loss").length;
+  const totalMatches = wins + losses;
+
+  // Matches are already ordered most-recent-first from the DB.
+  const decidedOutcomes = attributed
+    .filter((a): a is AttributedMatch & { outcome: "win" | "loss" } => a.outcome !== "draw")
+    .map((a) => a.outcome);
+
+  const stats: PlayerStats = {
+    wins,
+    losses,
+    totalMatches,
+    winRate: totalMatches > 0 ? wins / totalMatches : 0,
+    teamsCount: teamIds.length,
+    titles: countTitles((tournamentRes.data as TournamentForStats[] | null) ?? [], periods),
+    currentStreak: computeCurrentStreak(decidedOutcomes),
+    activity30d: computeActivity(attributed, Date.now()),
+    ...(() => {
+      const opp = computeOpponents(
+        attributed.map((a) => ({ opponentName: a.opponentName, outcome: a.outcome }))
+      );
+      return { bestOpponent: opp.best, worstOpponent: opp.worst };
+    })(),
+    gameBreakdown: computeGameBreakdown(
+      attributed.map((a) => ({ game: a.game, outcome: a.outcome }))
+    ),
+  };
+
+  return stats;
+}
+
+/**
  * Aggregate stats for a player across all their team memberships.
  *
  * Returns wins/losses/win-rate, count of distinct teams, titles won,
@@ -164,57 +225,7 @@ export async function getPlayerStats(pandascoreId: number): Promise<PlayerStats>
       return empty;
     }
 
-    const teamIdSet = new Set(periods.map((p) => p.team_id));
-    const teamIds = Array.from(teamIdSet);
-
-    // Fetch finished matches and tournaments in parallel — both keyed by team.
-    const [matchRes, tournamentRes] = await Promise.all([
-      supabase
-        .from("esport_matches")
-        .select(MATCH_SELECT)
-        .eq("status", "finished")
-        .or(`opponent1_id.in.(${teamIds.join(",")}),opponent2_id.in.(${teamIds.join(",")})`)
-        .order("begin_at", { ascending: false, nullsFirst: false }),
-      supabase
-        .from("esport_tournaments")
-        .select("begin_at, end_at, winner_id")
-        .in("winner_id", teamIds),
-    ]);
-    if (matchRes.error) throw matchRes.error;
-    if (tournamentRes.error) throw tournamentRes.error;
-
-    const matchRows = ((matchRes.data as unknown as MatchRow[] | null) ?? []).map(flattenRow);
-    const attributed = buildAttributedMatches(matchRows, periods, teamIdSet);
-
-    const wins = attributed.filter((a) => a.outcome === "win").length;
-    const losses = attributed.filter((a) => a.outcome === "loss").length;
-    const totalMatches = wins + losses;
-
-    // Matches are already ordered most-recent-first from the DB.
-    const decidedOutcomes = attributed
-      .filter((a): a is AttributedMatch & { outcome: "win" | "loss" } => a.outcome !== "draw")
-      .map((a) => a.outcome);
-
-    const stats: PlayerStats = {
-      wins,
-      losses,
-      totalMatches,
-      winRate: totalMatches > 0 ? wins / totalMatches : 0,
-      teamsCount: teamIds.length,
-      titles: countTitles((tournamentRes.data as TournamentForStats[] | null) ?? [], periods),
-      currentStreak: computeCurrentStreak(decidedOutcomes),
-      activity30d: computeActivity(attributed, Date.now()),
-      ...(() => {
-        const opp = computeOpponents(
-          attributed.map((a) => ({ opponentName: a.opponentName, outcome: a.outcome }))
-        );
-        return { bestOpponent: opp.best, worstOpponent: opp.worst };
-      })(),
-      gameBreakdown: computeGameBreakdown(
-        attributed.map((a) => ({ game: a.game, outcome: a.outcome }))
-      ),
-    };
-
+    const stats = await computeStatsForPeriods(periods);
     cache.set(cacheKey, stats);
     return stats;
   } catch (error) {

@@ -187,6 +187,16 @@ describe("computeOpponents", () => {
     expect(r.worst?.name).toBe("B");
     expect(r.worst?.winRate).toBeCloseTo(1 / 3);
   });
+
+  it("never reports the same opponent as both best and worst", () => {
+    const records = Array.from({ length: 3 }, () => ({
+      opponentName: "Synapse",
+      outcome: "loss" as const,
+    }));
+    const r = computeOpponents(records);
+    expect(r.best).toBeNull();
+    expect(r.worst?.name).toBe("Synapse");
+  });
 });
 
 describe("computeGameBreakdown", () => {

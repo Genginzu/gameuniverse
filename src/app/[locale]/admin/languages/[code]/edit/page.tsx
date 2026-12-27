@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
 
 import type { LanguageFormData } from "@/lib/validations/admin-language-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 interface LanguageApiResponse {
   code: string;
@@ -115,7 +116,7 @@ export default function EditLanguagePage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-2">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/languages")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -132,7 +133,7 @@ export default function EditLanguagePage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/languages")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

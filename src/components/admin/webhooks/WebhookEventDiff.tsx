@@ -7,6 +7,7 @@ import useSWR from "swr";
 import { Icon } from "@iconify/react";
 import type { WebhookDiffResult, ApplyDiffResult } from "@/types/webhook-diff";
 import { DiffRow } from "./WebhookDiffRow";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -129,28 +130,28 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white/40 backdrop-blur-xl dark:border-gray-700 dark:bg-slate-800/50">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-200 bg-gray-50/50 dark:border-gray-700 dark:bg-gray-800/50">
+      <div className={ADMIN_TABLE.wrapper}>
+        <table className={ADMIN_TABLE.table}>
+          <thead className={ADMIN_TABLE.thead}>
             <tr>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.field")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.localValue")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.igdbValue")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.status")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.action")}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+          <tbody className={ADMIN_TABLE.tbody}>
             {data.fields.map((field) => (
               <DiffRow
                 key={field.field}
@@ -182,7 +183,7 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
       )}
 
       {!hasChanges && (
-        <div className="rounded-xl border border-gray-200 bg-white/40 p-8 text-center backdrop-blur-xl dark:border-gray-700 dark:bg-slate-800/50">
+        <div className={ADMIN_TABLE.empty}>
           <Icon icon="lucide:check-circle" className="mx-auto h-10 w-10 text-green-500" />
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t("noChanges")}</p>
         </div>

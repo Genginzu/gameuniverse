@@ -8,6 +8,8 @@ import { StatTile } from "./StatTile";
 interface PlayerStatsProps {
   stats: PlayerStatsType | undefined;
   isLoading: boolean;
+  /** `team` hides the teams-count tile, meaningless for a team. */
+  variant?: "player" | "team";
 }
 
 /**
@@ -17,7 +19,7 @@ interface PlayerStatsProps {
  *
  * Hidden when the player has zero recorded matches and zero titles.
  */
-export function PlayerStats({ stats, isLoading }: PlayerStatsProps) {
+export function PlayerStats({ stats, isLoading, variant = "player" }: PlayerStatsProps) {
   const t = useTranslations("esport.players.stats");
 
   if (isLoading) return <StatsSkeleton />;
@@ -31,9 +33,14 @@ export function PlayerStats({ stats, isLoading }: PlayerStatsProps) {
       <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-white">
         <Icon icon="mdi:chart-box" className="text-editorial-accent h-5 w-5" />
         {t("heading")}
+        <span className="text-editorial-muted text-sm font-medium">
+          {t("totalMatches", { count: stats.totalMatches })}
+        </span>
       </h2>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div
+        className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${variant === "team" ? "lg:grid-cols-5" : "lg:grid-cols-6"}`}
+      >
         <StatTile icon="mdi:trophy" label={t("wins")} value={stats.wins} tone="positive" />
         <StatTile
           icon="mdi:close-circle-outline"
@@ -44,17 +51,15 @@ export function PlayerStats({ stats, isLoading }: PlayerStatsProps) {
         <StatTile icon="mdi:percent" label={t("winRate")} value={`${winRatePct}%`} tone="primary" />
         <StatTile icon="mdi:trophy-award" label={t("titles")} value={stats.titles} tone="warning" />
         <StreakTile streak={stats.currentStreak} t={t} />
-        <StatTile
-          icon="mdi:shield-account"
-          label={t("teamsCount")}
-          value={stats.teamsCount}
-          tone="neutral"
-        />
+        {variant === "player" && (
+          <StatTile
+            icon="mdi:shield-account"
+            label={t("teamsCount")}
+            value={stats.teamsCount}
+            tone="neutral"
+          />
+        )}
       </div>
-
-      <p className="text-editorial-muted mt-3 text-xs">
-        {t("totalMatches", { count: stats.totalMatches })}
-      </p>
 
       <ActivitySection stats={stats} />
       <OpponentsSection stats={stats} />
@@ -105,7 +110,7 @@ function OpponentsSection({ stats }: { stats: PlayerStatsType }) {
       {stats.bestOpponent && (
         <OpponentCard title={t("bestOpponent")} opponent={stats.bestOpponent} tone="positive" />
       )}
-      {stats.worstOpponent && stats.worstOpponent !== stats.bestOpponent && (
+      {stats.worstOpponent && (
         <OpponentCard title={t("worstOpponent")} opponent={stats.worstOpponent} tone="negative" />
       )}
     </div>

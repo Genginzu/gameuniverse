@@ -55,13 +55,13 @@ export default function AdminCompaniesPage() {
       key: "company_type",
       labelKey: "columns.type",
       render: (c) => t(companyTypeKey(c.company_type)),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
     {
       key: "gameCount",
       labelKey: "columns.gameCount",
       render: (c) => t("gameCount", { count: c.gameCount }),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

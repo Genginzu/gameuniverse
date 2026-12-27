@@ -40,7 +40,7 @@ export function SubscriptionListTab({ playerId, variant }: SubscriptionListTabPr
 
   if (entries.length === 0) {
     return (
-      <div className="border-editorial-line bg-editorial-3 flex flex-col items-center justify-center rounded-lg border px-8 py-12 text-center">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-8 py-12 text-center">
         <div className="bg-editorial-accent/12 text-editorial-accent mb-4 grid size-16 place-items-center rounded-full">
           <Icon
             icon={variant === "followers" ? "lucide:user-plus" : "lucide:rss"}
@@ -83,7 +83,7 @@ function SubscriptionCard({
   return (
     <Link
       href={`/players/${profile.id}`}
-      className="border-editorial-line bg-editorial-3 group hover:border-editorial-accent/55 flex items-center gap-3 rounded-md border p-3 text-white transition"
+      className="border-editorial-line bg-editorial-2 group hover:border-editorial-accent/55 flex items-center gap-3 rounded-md border p-3 text-white transition"
     >
       <div className="bg-editorial-accent/[0.18] text-editorial-accent relative size-10 flex-shrink-0 overflow-hidden rounded-full">
         {profile.avatarUrl ? (

@@ -11,6 +11,7 @@ import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 
 import type { AdminGameFormData } from "@/lib/validations/admin-game-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewGamePage() {
   const t = useTranslations("admin.games");
@@ -51,7 +52,7 @@ export default function NewGamePage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-6 flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/games")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -62,7 +63,7 @@ export default function NewGamePage() {
         </h1>
       </div>
 
-      <div className="mx-auto max-w-7xl">
+      <div>
         <GameForm
           mode="create"
           form={form}

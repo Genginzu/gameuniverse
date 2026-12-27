@@ -67,17 +67,26 @@ export function PlayersToolbar({
 
 export function PlayersSkeleton() {
   return (
-    <div className="xs:grid-cols-2 grid gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {Array.from({ length: 10 }).map((_, i) => (
+    <div className="xs:grid-cols-2 grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      {Array.from({ length: 8 }).map((_, i) => (
         <div
           key={i}
-          className="border-editorial-line bg-editorial-2 flex min-h-[218px] flex-col items-center rounded-2xl border p-4 sm:min-h-[226px] sm:p-5"
+          className="border-editorial-line bg-editorial-2 flex flex-col overflow-hidden rounded-2xl border"
         >
-          <div className="mb-3 h-20 w-20 animate-pulse rounded-full bg-white/[0.06]" />
-          <div className="mb-2 h-4 w-24 animate-pulse rounded bg-white/[0.06]" />
-          <div className="mb-2 h-5 w-16 animate-pulse rounded-full bg-white/[0.06]" />
-          <div className="mb-1 h-3 w-20 animate-pulse rounded bg-white/[0.06]" />
-          <div className="h-3 w-16 animate-pulse rounded bg-white/[0.06]" />
+          <div className="flex min-h-12 justify-between p-3">
+            <div className="h-5 w-20 animate-pulse rounded-full bg-white/[0.06]" />
+            <div className="h-5 w-10 animate-pulse rounded-full bg-white/[0.06]" />
+          </div>
+          <div className="flex flex-col items-center px-4 pb-4">
+            <div className="h-20 w-20 animate-pulse rounded-full bg-white/[0.06]" />
+            <div className="mt-3 h-4 w-24 animate-pulse rounded bg-white/[0.06]" />
+            <div className="mt-1.5 h-3 w-20 animate-pulse rounded bg-white/[0.06]" />
+            <div className="mt-2 h-5 w-14 animate-pulse rounded-full bg-white/[0.06]" />
+            <div className="border-editorial-line mt-4 w-full space-y-3 border-t pt-3">
+              <div className="h-7 animate-pulse rounded bg-white/[0.06]" />
+              <div className="h-5 animate-pulse rounded bg-white/[0.06]" />
+            </div>
+          </div>
         </div>
       ))}
     </div>

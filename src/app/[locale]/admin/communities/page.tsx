@@ -71,13 +71,13 @@ export default function AdminCommunitiesPage() {
       key: "owner_name",
       labelKey: "columns.owner",
       render: (c) => c.ownerName ?? t("unknownOwner"),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
     {
       key: "members_count",
       labelKey: "columns.membersCount",
       render: (c) => String(c.membersCount),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
     {
       key: "visibility",
@@ -100,7 +100,7 @@ export default function AdminCommunitiesPage() {
       labelKey: "columns.date",
       sortable: true,
       render: (c) => formatDate(c.createdAt),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

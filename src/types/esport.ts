@@ -11,6 +11,50 @@ export interface EsportTeam {
   updated_at: string;
 }
 
+export type EsportTeamFormResult = "win" | "loss" | "draw";
+
+export interface EsportTeamRosterPreview {
+  id: number;
+  name: string;
+  imageUrl: string | null;
+}
+
+/** Card payload of the public esport teams listing. */
+export interface EsportTeamListItem {
+  id: number;
+  name: string;
+  slug: string;
+  acronym: string | null;
+  imageUrl: string | null;
+  location: string | null;
+  game: string | null;
+  playerCount: number;
+  rosterPreview: EsportTeamRosterPreview[];
+  /** Latest finished matches first. */
+  recentForm: EsportTeamFormResult[];
+}
+
+export interface EsportTeamTitle {
+  id: string;
+  name: string;
+  leagueName: string | null;
+  serieName: string | null;
+  leagueImageUrl: string | null;
+  tier: string | null;
+  prizepool: string | null;
+  endAt: string | null;
+}
+
+export interface EsportTeamFormerPlayer {
+  id: number;
+  name: string;
+  imageUrl: string | null;
+  role: string | null;
+  nationality: string | null;
+  startedAt: string;
+  endedAt: string;
+}
+
 export interface EsportPlayer {
   id: string;
   pandascore_id: number | null;
@@ -131,4 +175,71 @@ export interface EsportCalendarTournament {
   prizepool: string | null;
   tier: string;
   status: "upcoming" | "running";
+}
+
+export interface EsportCalendarMatchTeam {
+  name: string;
+  acronym: string | null;
+  image_url: string | null;
+  pandascoreId: number | null;
+}
+
+export interface EsportCalendarMatch {
+  id: string;
+  pandascoreId: number | null;
+  name: string;
+  status: string;
+  beginAt: string;
+  game: string;
+  tournamentId: string | null;
+  opponent1: EsportCalendarMatchTeam | null;
+  opponent2: EsportCalendarMatchTeam | null;
+  opponent1Score: number | null;
+  opponent2Score: number | null;
+  winnerId: string | null;
+}
+
+export interface EsportPredictionOpponent {
+  id: number;
+  name: string;
+  imageUrl: string | null;
+}
+
+export interface EsportPredictionMatch {
+  id: number;
+  name: string;
+  status: string;
+  beginAt: string | null;
+  game: string;
+  opponents: EsportPredictionOpponent[];
+}
+
+export type EsportPredictionStatus = "pending" | "won" | "lost" | "cancelled";
+
+/** A prediction of the signed-in player, as returned by `GET /api/esport/predictions`. */
+export interface EsportUserPrediction {
+  id: string;
+  matchName: string;
+  game: string;
+  predictedWinnerName: string;
+  amount: number;
+  status: EsportPredictionStatus;
+  payout: number;
+  createdAt: string;
+}
+
+export interface EsportPredictionLeaderboardRow {
+  playerId: string;
+  playerName: string;
+  totalPredictions: number;
+  correctPredictions: number;
+  totalProfit: number;
+  accuracyRate: number | null;
+}
+
+export interface EsportPredictionSummary {
+  pending: number;
+  won: number;
+  accuracyRate: number | null;
+  netGain: number;
 }

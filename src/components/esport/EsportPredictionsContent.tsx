@@ -2,58 +2,70 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/shared/EmptyState";
+import { useTranslations } from "next-intl";
 
-interface Prediction {
-  id: string;
-  matchName: string;
-  game: string;
-  predictedWinnerName: string;
-  amount: number;
-  status: "pending" | "won" | "lost" | "cancelled";
-  payout: number;
-  createdAt: string;
-}
-
-interface LeaderboardEntry {
-  playerId: string;
-  playerName: string;
-  totalPredictions: number;
-  correctPredictions: number;
-  totalProfit: number;
-  accuracyRate: number | null;
-}
+import { Link } from "@/i18n/navigation";
+import { useAuth } from "@/hooks/useAuth";
+import { useWallet } from "@/hooks/useWallet";
+import { Button } from "@/components/ui/button";
+import { DashedEmptyState } from "@/components/shared/DashedEmptyState";
+import { EsportHowItWorks } from "@/components/esport/EsportHowItWorks";
+import { PredictionsHero } from "@/components/esport/PredictionsHero";
+import { PredictionsSummary } from "@/components/esport/PredictionsSummary";
+import { PredictionsMyList } from "@/components/esport/PredictionsMyList";
+import { PredictionsLeaderboard } from "@/components/esport/PredictionsLeaderboard";
+import { summarizePredictions } from "@/lib/utils/predictionSummary";
+import type { EsportPredictionLeaderboardRow, EsportUserPrediction } from "@/types/esport";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
+const STEPS = [
+  { key: "pick", icon: "mdi:calendar-search" },
+  { key: "bet", icon: "mdi:dice-multiple" },
+  { key: "win", icon: "mdi:trophy-outline" },
+] as const;
+
+type Tab = "my" | "leaderboard";
+
 export function EsportPredictionsContent() {
   const t = useTranslations("esport.predictions");
-  const [tab, setTab] = useState<"my" | "leaderboard">("my");
+  const { user, loading: authLoading } = useAuth();
+  const { wallet } = useWallet();
+  const [tab, setTab] = useState<Tab>("my");
 
-  const { data: myData, isLoading: myLoading } = useSWR<{ predictions: Prediction[] }>(
-    "/api/esport/predictions",
+  const { data: myData, isLoading: myLoading } = useSWR<{ predictions?: EsportUserPrediction[] }>(
+    user ? "/api/esport/predictions" : null,
     fetcher,
     { revalidateOnFocus: false }
   );
-  const { data: lbData, isLoading: lbLoading } = useSWR<{ leaderboard: LeaderboardEntry[] }>(
-    "/api/esport/predictions?view=leaderboard",
-    fetcher,
-    { revalidateOnFocus: false }
-  );
+  const { data: lbData, isLoading: lbLoading } = useSWR<{
+    leaderboard?: EsportPredictionLeaderboardRow[];
+  }>("/api/esport/predictions?view=leaderboard", fetcher, { revalidateOnFocus: false });
 
   const predictions = myData?.predictions ?? [];
-  const leaderboard = lbData?.leaderboard ?? [];
+  const showSummary = tab === "my" && user && predictions.length > 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Tabs */}
+      <PredictionsHero balance={user ? (wallet?.balance ?? null) : null} />
+
+      <EsportHowItWorks
+        kicker={t("howItWorks.kicker")}
+        footnote={t("coinsHint")}
+        steps={STEPS.map(({ key, icon }) => ({
+          icon,
+          title: t(`howItWorks.${key}.title`),
+          description: t(`howItWorks.${key}.description`),
+        }))}
+      />
+
       <div className="mb-6 flex gap-2">
         {(["my", "leaderboard"] as const).map((key) => (
           <button
             key={key}
+            type="button"
+            aria-pressed={tab === key}
             onClick={() => setTab(key)}
             className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-medium transition-all ${
               tab === key
@@ -66,108 +78,36 @@ export function EsportPredictionsContent() {
         ))}
       </div>
 
-      {tab === "my" ? (
-        myLoading ? (
+      {showSummary && <PredictionsSummary summary={summarizePredictions(predictions)} />}
+
+      {tab === "leaderboard" ? (
+        lbLoading ? (
           <PredictionsSkeleton />
-        ) : predictions.length === 0 ? (
-          <EmptyState
-            icon="mdi:crystal-ball"
-            title={t("noPredictions")}
-            description={t("noPredictionsDescription")}
-          />
         ) : (
-          <div className="space-y-3">
-            {predictions.map((p) => (
-              <PredictionCard key={p.id} prediction={p} />
-            ))}
-          </div>
+          <PredictionsLeaderboard entries={lbData?.leaderboard ?? []} />
         )
-      ) : lbLoading ? (
+      ) : authLoading || (user && myLoading) ? (
         <PredictionsSkeleton />
-      ) : leaderboard.length === 0 ? (
-        <EmptyState
-          icon="mdi:podium"
-          title={t("noLeaderboard")}
-          description={t("noLeaderboardDescription")}
-        />
+      ) : !user ? (
+        <PredictionsAuthRequired />
       ) : (
-        <div className="space-y-2">
-          {leaderboard.map((entry, idx) => (
-            <LeaderboardRow key={entry.playerId} entry={entry} rank={idx + 1} />
-          ))}
-        </div>
+        <PredictionsMyList predictions={predictions} />
       )}
     </div>
   );
 }
 
-function PredictionCard({ prediction: p }: { prediction: Prediction }) {
-  const t = useTranslations("esport.predictions");
-  const statusColors: Record<string, string> = {
-    pending: "bg-amber-400/20 text-amber-300",
-    won: "bg-emerald-500/15 text-emerald-300",
-    lost: "bg-red-500/15 text-red-300",
-    cancelled: "bg-white/10 text-editorial-muted",
-  };
-
+function PredictionsAuthRequired() {
+  const t = useTranslations("esport.predictions.authRequired");
   return (
-    <div className="border-editorial-line bg-editorial-2 rounded-2xl border p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold text-white sm:text-base">{p.matchName}</h3>
-          <p className="text-editorial-muted mt-0.5 text-xs">
-            {p.game} · {t("bet")}: {p.predictedWinnerName}
-          </p>
-        </div>
-        <Badge
-          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${statusColors[p.status]}`}
-        >
-          {t(p.status)}
-        </Badge>
-      </div>
-      <div className="text-editorial-muted mt-2 flex items-center gap-4 text-xs">
-        <span className="flex items-center gap-1">
-          <Icon icon="mdi:coin" className="h-3.5 w-3.5 text-amber-400" />
-          {p.amount} GU
-        </span>
-        {p.payout > 0 && (
-          <span className="flex items-center gap-1 font-medium text-emerald-300">
-            <Icon icon="mdi:arrow-up" className="h-3.5 w-3.5" />+{p.payout} GU
-          </span>
-        )}
-        <span>{new Date(p.createdAt).toLocaleDateString()}</span>
-      </div>
-    </div>
-  );
-}
-
-function LeaderboardRow({ entry, rank }: { entry: LeaderboardEntry; rank: number }) {
-  const medalIcons = ["", "mdi:medal-outline", "mdi:medal-outline", "mdi:medal-outline"];
-  const medalColors = ["", "text-amber-400", "text-editorial-muted", "text-amber-600"];
-
-  return (
-    <div className="border-editorial-line bg-editorial-2 flex items-center gap-3 rounded-xl border p-3 sm:p-4">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center">
-        {rank <= 3 ? (
-          <Icon icon={medalIcons[rank]} className={`h-6 w-6 ${medalColors[rank]}`} />
-        ) : (
-          <span className="text-editorial-muted text-sm font-bold">#{rank}</span>
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-white">{entry.playerName}</p>
-        <p className="text-editorial-muted text-xs">
-          {entry.correctPredictions}/{entry.totalPredictions}
-          {entry.accuracyRate !== null && ` (${entry.accuracyRate}%)`}
-        </p>
-      </div>
-      <span
-        className={`text-sm font-bold ${entry.totalProfit >= 0 ? "text-emerald-300" : "text-red-300"}`}
-      >
-        {entry.totalProfit >= 0 ? "+" : ""}
-        {entry.totalProfit} GU
-      </span>
-    </div>
+    <DashedEmptyState icon="lucide:lock" title={t("title")} description={t("description")}>
+      <Button asChild className="btn-filled">
+        <Link href="/auth">
+          <Icon icon="lucide:log-in" className="mr-2 size-4" aria-hidden />
+          {t("signIn")}
+        </Link>
+      </Button>
+    </DashedEmptyState>
   );
 }
 

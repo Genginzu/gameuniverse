@@ -79,9 +79,11 @@ export function EsportPlayerDetailContent({
       <PlayerStats stats={statsData?.stats} isLoading={statsLoading} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-2 lg:self-start">
           <PlayerAboutCard player={player} />
-          {player.teamName && <PlayerTeamCard player={player} />}
+          {player.teamName && !historyLoading && history.length === 0 && (
+            <PlayerTeamCard player={player} />
+          )}
           <PlayerTeamHistory history={history} isLoading={historyLoading} />
         </div>
         <div className="lg:col-span-3">

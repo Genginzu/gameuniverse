@@ -9,31 +9,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { AppImage } from "@/components/ui/app-image";
 import { Badge } from "@/components/ui/badge";
 import { CalendarMatchDetail } from "@/components/esport/CalendarMatchDetail";
-
-interface CalendarMatch {
-  id: string;
-  pandascoreId: number | null;
-  name: string;
-  status: string;
-  beginAt: string;
-  game: string;
-  tournamentId: string | null;
-  opponent1: {
-    name: string;
-    acronym: string | null;
-    image_url: string | null;
-    pandascoreId: number | null;
-  } | null;
-  opponent2: {
-    name: string;
-    acronym: string | null;
-    image_url: string | null;
-    pandascoreId: number | null;
-  } | null;
-  opponent1Score: number | null;
-  opponent2Score: number | null;
-  winnerId: string | null;
-}
+import type { EsportCalendarMatch as CalendarMatch } from "@/types/esport";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 

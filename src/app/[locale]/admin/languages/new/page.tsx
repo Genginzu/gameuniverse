@@ -12,6 +12,7 @@ import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 
 import type { LanguageFormData } from "@/lib/validations/admin-language-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewLanguagePage() {
   const t = useTranslations("admin.languages");
@@ -38,7 +39,7 @@ export default function NewLanguagePage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/languages")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

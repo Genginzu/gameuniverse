@@ -282,7 +282,7 @@ function EmptyState({
   labels: { title: string; description: string; cta: string };
 }) {
   return (
-    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-5 rounded-lg border px-8 py-16 text-center">
+    <div className="flex flex-col items-center justify-center gap-5 rounded-xl border border-dashed border-white/10 px-8 py-16 text-center">
       <div className="bg-editorial-accent/15 text-editorial-accent grid size-16 place-items-center rounded-full">
         <Icon icon="lucide:gamepad-2" className="h-7 w-7" aria-hidden="true" />
       </div>

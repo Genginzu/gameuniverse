@@ -7,6 +7,7 @@ import { AdminSearchBar } from "@/components/admin/shared/AdminSearchBar";
 import { AdminTablePagination } from "@/components/admin/shared/AdminTablePagination";
 import { Icon } from "@iconify/react";
 import type { PaginationInfo } from "@/types/pagination";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export interface AdminColumnDef<T> {
   key: string;
@@ -54,6 +55,7 @@ export function AdminDataTable<T>({
   emptyKey = "empty",
 }: AdminDataTableProps<T>) {
   const t = useTranslations(translationNamespace);
+  const tTable = useTranslations("admin.table");
 
   const handleSortClick = (field: string) => {
     const newOrder = currentSort?.field === field && currentSort.order === "asc" ? "desc" : "asc";
@@ -85,21 +87,21 @@ export function AdminDataTable<T>({
       {isLoading ? (
         <AdminTableSkeleton columns={colCount} rows={8} />
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-800">
+        <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t(emptyKey)}</p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-left text-sm" role="table">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={ADMIN_TABLE.wrapper}>
+            <table className={ADMIN_TABLE.table} role="table">
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   {columns.map((col) => (
                     <th key={col.key} scope="col" className="px-4 py-3">
                       {col.sortable ? (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                          className={ADMIN_TABLE.sortButton}
                           onClick={() => handleSortClick(col.key)}
                         >
                           {t(col.labelKey)}
@@ -114,17 +116,17 @@ export function AdminDataTable<T>({
                   ))}
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {items.map((item) => (
                   <tr
                     key={String(item[idField])}
-                    className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
                     onClick={() => onEdit(item)}
                   >
                     {columns.map((col) => (
@@ -143,7 +145,8 @@ export function AdminDataTable<T>({
                           variant="ghost"
                           size="sm"
                           onClick={() => onEdit(item)}
-                          aria-label={t("edit")}
+                          aria-label={tTable("edit")}
+                          className={ADMIN_TABLE.actionButton}
                         >
                           <Icon icon="fa:edit" className="h-4 w-4" />
                         </Button>
@@ -151,8 +154,8 @@ export function AdminDataTable<T>({
                           variant="ghost"
                           size="sm"
                           onClick={() => onDelete(item)}
-                          aria-label={t("delete")}
-                          className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                          aria-label={tTable("delete")}
+                          className={`text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 ${ADMIN_TABLE.actionButton}`}
                         >
                           <Icon icon="fa:trash" className="h-4 w-4" />
                         </Button>
@@ -163,7 +166,7 @@ export function AdminDataTable<T>({
               </tbody>
             </table>
           </div>
-          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} t={t} />
+          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} />
         </>
       )}
     </div>

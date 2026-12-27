@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export interface SiteLocale {
   code: string;
@@ -34,25 +35,25 @@ export function SiteLocalesSection({ locales }: SiteLocalesSectionProps) {
         {locales.length === 0 ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">{t("noLocales")}</p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-left text-sm" role="table">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={ADMIN_TABLE.wrapper}>
+            <table className={ADMIN_TABLE.table} role="table">
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("code")}
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("name")}
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     <div className="flex items-center gap-1">
                       <Icon icon="fa:key" className="h-3 w-3" />
@@ -61,7 +62,7 @@ export function SiteLocalesSection({ locales }: SiteLocalesSectionProps) {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {locales.map((locale) => (
                   <tr key={locale.code}>
                     <td className="px-4 py-3">

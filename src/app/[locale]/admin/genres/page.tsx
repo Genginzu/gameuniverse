@@ -47,7 +47,7 @@ export default function AdminGenresPage() {
       key: "gameCount",
       labelKey: "columns.gameCount",
       render: (g) => t("gameCount", { count: g.gameCount }),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

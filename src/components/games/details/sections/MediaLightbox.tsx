@@ -8,6 +8,7 @@ import { useDismissableLayer } from "@/hooks/useDismissableLayer";
 import { useLightboxNavigation } from "@/hooks/useLightboxNavigation";
 import { useAccentPortalScope } from "@/components/shared/AccentPortalScope";
 import type { GameMediaViewerItem } from "@/types/game";
+import { isPointOnContainedImage } from "@/lib/utils/containedImage";
 import { MediaLightboxStage } from "./MediaLightboxStage";
 import { MediaLightboxThumbnails } from "./MediaLightboxThumbnails";
 
@@ -20,6 +21,17 @@ interface MediaLightboxProps {
 
 const NAV_BUTTON =
   "absolute top-1/2 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/60 text-white transition-colors hover:bg-editorial-accent sm:size-12";
+
+/** True when the click lands on the media itself or a control, not on the empty stage. */
+function isOnMedia(event: MouseEvent): boolean {
+  const target = event.target as HTMLElement;
+  if (target instanceof HTMLImageElement) {
+    const box = target.getBoundingClientRect();
+    const natural = { width: target.naturalWidth, height: target.naturalHeight };
+    return isPointOnContainedImage(box, natural, event.clientX, event.clientY);
+  }
+  return target.closest("[data-lightbox-media], button, a") !== null;
+}
 
 /**
  * Full-screen media viewer for the game detail page. Screenshots and videos
@@ -54,7 +66,8 @@ export function MediaLightbox({ items, index, onIndexChange, onClose }: MediaLig
   const label = item.kind === "image" ? (item.caption ?? item.alt) : item.title;
   const hasSiblings = items.length > 1;
   const closeOnBackdrop = (event: MouseEvent) => {
-    if (event.target === event.currentTarget) onClose();
+    if (isOnMedia(event)) return;
+    onClose();
   };
 
   return createPortal(

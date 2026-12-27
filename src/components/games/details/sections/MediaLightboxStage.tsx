@@ -33,7 +33,10 @@ export function MediaLightboxStage({ item }: MediaLightboxStageProps) {
   const embedSrc = buildYouTubeEmbedSrc(item.url, true);
 
   return (
-    <div className="border-editorial-line aspect-video w-full max-w-6xl overflow-hidden rounded-lg border bg-black">
+    <div
+      data-lightbox-media
+      className="border-editorial-line aspect-video w-full max-w-6xl overflow-hidden rounded-lg border bg-black"
+    >
       {embedSrc ? (
         <ConsentGate category="media">
           <iframe

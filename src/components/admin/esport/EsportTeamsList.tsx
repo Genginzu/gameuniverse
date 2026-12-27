@@ -9,6 +9,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
 import { AppImage } from "@/components/ui/app-image";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export function EsportTeamsList() {
   const t = useTranslations("admin.esport");
@@ -81,15 +82,15 @@ export function EsportTeamsList() {
                   onClick={() => handleDelete(team.id, team.name)}
                   className="shrink-0 text-red-500"
                 >
-                  <Icon icon="mdi:delete" className="size-4" />
+                  <Icon icon="fa:trash" className="h-4 w-4" />
                 </Button>
               </div>
             ))}
           </div>
 
-          <div className="hidden overflow-x-auto rounded-xl border border-gray-200 md:block dark:border-gray-700">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={`hidden md:block ${ADMIN_TABLE.wrapper}`}>
+            <table className={ADMIN_TABLE.table}>
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   {(
                     [
@@ -104,16 +105,16 @@ export function EsportTeamsList() {
                   ).map((col) => (
                     <th
                       key={col}
-                      className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                      className={ADMIN_TABLE.th}
                     >
                       {t(`teams.${col}`)}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {items.map((team) => (
-                  <tr key={team.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <tr key={team.id} className={ADMIN_TABLE.rowHover}>
                     <td className="px-4 py-3">
                       <div className="size-8 overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-700">
                         {team.image_url ? (
@@ -134,14 +135,14 @@ export function EsportTeamsList() {
                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                       {team.name}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {team.acronym ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{team.game}</td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{team.game}</td>
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {team.location ?? "—"}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">
                       {team.pandascore_id ?? "—"}
                     </td>
                     <td className="px-4 py-3">
@@ -149,9 +150,9 @@ export function EsportTeamsList() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDelete(team.id, team.name)}
-                        className="text-red-600 hover:text-red-700 dark:text-red-400"
+                        className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                       >
-                        <Icon icon="mdi:delete" className="size-4" />
+                        <Icon icon="fa:trash" className="h-4 w-4" />
                       </Button>
                     </td>
                   </tr>

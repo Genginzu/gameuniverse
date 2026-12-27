@@ -4,6 +4,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { useTranslations } from "next-intl";
 import type { CoinRewardConfig } from "@/types/coins";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -33,24 +34,24 @@ export function RewardConfigTable() {
   if (!data?.config) return null;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-white/10 text-left text-xs text-slate-500 uppercase dark:text-slate-400">
-            <th className="px-3 py-2">{t("activityType")}</th>
-            <th className="px-3 py-2">{t("amount")}</th>
-            <th className="px-3 py-2">{t("cooldown")}</th>
-            <th className="px-3 py-2">{t("dailyCap")}</th>
-            <th className="px-3 py-2">{t("enabled")}</th>
+    <div className={ADMIN_TABLE.wrapper}>
+      <table className={ADMIN_TABLE.table}>
+        <thead className={ADMIN_TABLE.thead}>
+          <tr>
+            <th scope="col" className={ADMIN_TABLE.th}>{t("activityType")}</th>
+            <th scope="col" className={ADMIN_TABLE.th}>{t("amount")}</th>
+            <th scope="col" className={ADMIN_TABLE.th}>{t("cooldown")}</th>
+            <th scope="col" className={ADMIN_TABLE.th}>{t("dailyCap")}</th>
+            <th scope="col" className={ADMIN_TABLE.th}>{t("enabled")}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className={ADMIN_TABLE.tbody}>
           {data.config.map((cfg) => (
-            <tr key={cfg.activityType} className="border-b border-white/5">
-              <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">
+            <tr key={cfg.activityType} className={ADMIN_TABLE.rowHover}>
+              <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
                 {tReward(cfg.activityType)}
               </td>
-              <td className="px-3 py-2">
+              <td className="px-4 py-3">
                 <input
                   type="number"
                   defaultValue={cfg.amount}
@@ -61,7 +62,7 @@ export function RewardConfigTable() {
                   disabled={saving === cfg.activityType}
                 />
               </td>
-              <td className="px-3 py-2">
+              <td className="px-4 py-3">
                 <input
                   type="number"
                   defaultValue={cfg.cooldownSeconds ?? ""}
@@ -77,7 +78,7 @@ export function RewardConfigTable() {
                   disabled={saving === cfg.activityType}
                 />
               </td>
-              <td className="px-3 py-2">
+              <td className="px-4 py-3">
                 <input
                   type="number"
                   defaultValue={cfg.dailyCap ?? ""}
@@ -93,7 +94,7 @@ export function RewardConfigTable() {
                   disabled={saving === cfg.activityType}
                 />
               </td>
-              <td className="px-3 py-2">
+              <td className="px-4 py-3">
                 <input
                   type="checkbox"
                   checked={cfg.enabled}

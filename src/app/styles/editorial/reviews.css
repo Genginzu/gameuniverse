@@ -14,9 +14,7 @@
   padding: 1.25rem;
   border-radius: 0.5rem;
   border: 1px solid var(--editorial-line);
-  /* Lighter surface by default (formerly the hover state) for better text
-     readability on the dark page. */
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   color: #fff;
   transition: border-color 150ms ease;
 }
@@ -182,7 +180,7 @@
   padding: 1.5rem;
   border-radius: 0.5rem;
   border: 1px solid var(--editorial-line);
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   color: #fff;
 }
 

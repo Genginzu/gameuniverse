@@ -17,6 +17,13 @@
   color: #fff;
 }
 
+/* Dialog portalisé : garder la hauteur du contenu et la surface du dialog
+   (sinon min-height: 100vh l'étire sur toute la hauteur de l'écran). */
+.editorial-esport[role="dialog"] {
+  min-height: 0;
+  background: var(--editorial-bg-2);
+}
+
 /* Fond de page legacy (dégradé clair from-slate-50) -> transparent :
    le wrapper fournit déjà le fond sombre. N'affecte pas les gradients
    d'accent (from-palette-*). */

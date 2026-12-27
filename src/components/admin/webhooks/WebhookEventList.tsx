@@ -8,6 +8,7 @@ import { useLoopStop } from "@/hooks/useLoopStop";
 import type { WebhookEventWithDetails } from "@/types/webhooks";
 import { WebhookEventRow } from "./WebhookEventRow";
 import { WebhookImportAllBar } from "./WebhookImportAllBar";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 interface WebhookEventListProps {
   events: WebhookEventWithDetails[];
@@ -144,7 +145,7 @@ export function WebhookEventList({
 
   if (events.length === 0) {
     return (
-      <div className="rounded-xl border border-gray-200 bg-white/40 p-8 text-center backdrop-blur-xl dark:border-gray-700 dark:bg-slate-800/50">
+      <div className={ADMIN_TABLE.empty}>
         <Icon icon="lucide:inbox" className="mx-auto h-10 w-10 text-gray-400" />
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t("noEvents")}</p>
       </div>
@@ -164,28 +165,28 @@ export function WebhookEventList({
           t={(key) => t(key, { count: totalNotImported ?? 0 })}
         />
       )}
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white/40 backdrop-blur-xl dark:border-gray-700 dark:bg-slate-800/50">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-200 bg-gray-50/50 dark:border-gray-700 dark:bg-gray-800/50">
+      <div className={ADMIN_TABLE.wrapper}>
+        <table className={ADMIN_TABLE.table}>
+          <thead className={ADMIN_TABLE.thead}>
             <tr>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.event")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.entity")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.igdbId")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.status")}
               </th>
-              <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+              <th className={ADMIN_TABLE.th}>
                 {t("columns.date")}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+          <tbody className={ADMIN_TABLE.tbody}>
             {events.map((event) => (
               <WebhookEventRow
                 key={event.id}

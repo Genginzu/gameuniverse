@@ -47,7 +47,7 @@ export default function AdminRolesPage() {
       key: "characterCount",
       labelKey: "columns.characterCount",
       render: (r) => t("characterCount", { count: r.characterCount }),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 
@@ -83,7 +83,7 @@ export default function AdminRolesPage() {
 
         <AdminDeleteDialog
           {...deletion.dialog}
-          translationNamespace="admin.roles.deleteDialog"
+          translationNamespace="admin.characterRoles.deleteDialog"
           warningParams={{ name: deletion.target?.slug ?? "" }}
         />
       </section>

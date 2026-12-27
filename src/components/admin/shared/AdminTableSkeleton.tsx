@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 interface AdminTableSkeletonProps {
   columns?: number;
@@ -32,9 +33,9 @@ export function AdminTableSkeleton({
       <Skeleton className="h-4 w-32" />
 
       {/* Table skeleton */}
-      <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className={ADMIN_TABLE.wrapper}>
         {/* Header */}
-        <div className="flex gap-4 border-b border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-800">
+        <div className={`flex gap-4 px-4 py-3 ${ADMIN_TABLE.thead}`}>
           {showImage && <Skeleton className="h-4 w-10" />}
           {Array.from({ length: columns }).map((_, i) => (
             <Skeleton key={i} className="h-4 flex-1" style={{ maxWidth: `${80 + i * 20}px` }} />
@@ -45,7 +46,7 @@ export function AdminTableSkeleton({
         {Array.from({ length: rows }).map((_, rowIdx) => (
           <div
             key={rowIdx}
-            className="flex items-center gap-4 border-b border-gray-100 px-4 py-3 last:border-b-0 dark:border-gray-800"
+            className="flex items-center gap-4 border-b border-white/20 px-4 py-3 last:border-b-0 dark:border-slate-700/50"
           >
             {showImage && <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />}
             {Array.from({ length: columns }).map((_, colIdx) => (

@@ -33,7 +33,7 @@ export function LanguagesSection({ game }: LanguagesSectionProps) {
           </p>
         </div>
         <div>
-          <SpotlightCard className="overflow-hidden">
+          <SpotlightCard className="overflow-hidden [--spotlight-mx:100%] [--spotlight-my:100%]">
             <div className="overflow-x-auto">
               <table className="editorial-game-detail-lang-table">
                 <thead>

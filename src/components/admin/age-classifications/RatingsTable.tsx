@@ -8,6 +8,7 @@ import { AdminTableSkeleton } from "@/components/admin/shared/AdminTableSkeleton
 
 import type { AdminRating } from "@/types/admin-age-classifications";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export interface RatingsTableProps {
   ratings: AdminRating[];
@@ -64,39 +65,39 @@ export function RatingsTable({
       {isLoading ? (
         <AdminTableSkeleton columns={3} rows={6} />
       ) : ratings.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-800">
+        <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noRatings")}</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-          <table className="w-full text-left text-sm" role="table">
-            <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+        <div className={ADMIN_TABLE.wrapper}>
+          <table className={ADMIN_TABLE.table} role="table">
+            <thead className={ADMIN_TABLE.thead}>
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={ADMIN_TABLE.th}>
                   {tParent("columns.code")}
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={ADMIN_TABLE.th}>
                   {tParent("columns.displayName")}
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={ADMIN_TABLE.th}>
                   {tParent("columns.minimumAge")}
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={ADMIN_TABLE.th}>
                   {tParent("columns.color")}
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={ADMIN_TABLE.th}>
                   {tParent("columns.sortOrder")}
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300">
+                <th scope="col" className={ADMIN_TABLE.th}>
                   {tParent("columns.actions")}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+            <tbody className={ADMIN_TABLE.tbody}>
               {ratings.map((rating) => (
                 <tr
                   key={rating.id}
-                  className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                  className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
                   onClick={() => onEdit(rating)}
                 >
                   <td className="px-4 py-3 font-mono text-sm text-gray-900 dark:text-white">
@@ -105,7 +106,7 @@ export function RatingsTable({
                   <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                     {rating.display_name}
                   </td>
-                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                     {rating.minimum_age}
                   </td>
                   <td className="px-4 py-3">
@@ -124,7 +125,7 @@ export function RatingsTable({
                       <span className="text-gray-400 dark:text-gray-500">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                  <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                     {rating.sort_order}
                   </td>
                   <td className="px-4 py-3">
@@ -134,6 +135,7 @@ export function RatingsTable({
                         size="sm"
                         onClick={() => onEdit(rating)}
                         aria-label={tParent("edit", { name: rating.display_name })}
+                        className={ADMIN_TABLE.actionButton}
                       >
                         <Icon icon="fa:edit" className="h-4 w-4" />
                       </Button>
@@ -142,7 +144,7 @@ export function RatingsTable({
                         size="sm"
                         onClick={() => onDelete(rating)}
                         aria-label={tParent("delete", { name: rating.display_name })}
-                        className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                        className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                       >
                         <Icon icon="fa:trash" className="h-4 w-4" />
                       </Button>

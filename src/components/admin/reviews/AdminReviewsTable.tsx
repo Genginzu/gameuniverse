@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { AdminReview } from "@/types/admin-reviews";
 import type { PaginationInfo } from "@/types/pagination";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export interface AdminReviewsTableProps {
   reviews: AdminReview[];
@@ -84,20 +85,20 @@ export function AdminReviewsTable({
       {isLoading ? (
         <AdminTableSkeleton columns={5} rows={8} />
       ) : reviews.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-800">
+        <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noReviews")}</p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-left text-sm" role="table">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={ADMIN_TABLE.wrapper}>
+            <table className={ADMIN_TABLE.table} role="table">
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   {sortHeaders.map((h) => (
                     <th key={h.field} scope="col" className="px-4 py-3">
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                        className={ADMIN_TABLE.sortButton}
                         onClick={() => handleSortClick(h.field)}
                       >
                         {h.label}
@@ -107,14 +108,14 @@ export function AdminReviewsTable({
                   ))}
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.content")}
                   </th>
                   <th scope="col" className="px-4 py-3">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("created_at")}
                     >
                       {t("columns.date")}
@@ -123,23 +124,23 @@ export function AdminReviewsTable({
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {reviews.map((review) => (
                   <tr
                     key={review.id}
-                    className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
                     onClick={() => onEdit(review.id)}
                   >
                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                       {playerName(review)}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {review.gameTitle}
                     </td>
                     <td className="px-4 py-3">
@@ -147,10 +148,10 @@ export function AdminReviewsTable({
                         {t("ratingOutOf", { rating: review.rating })}
                       </span>
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="max-w-xs truncate px-4 py-3 text-gray-600 dark:text-gray-300">
                       {review.contentExcerpt}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {formatDate(review.createdAt)}
                     </td>
                     <td className="px-4 py-3">
@@ -160,6 +161,7 @@ export function AdminReviewsTable({
                           size="sm"
                           onClick={() => onEdit(review.id)}
                           aria-label={t("editReview", { player: playerName(review) })}
+                          className={ADMIN_TABLE.actionButton}
                         >
                           <Icon icon="fa:edit" className="h-4 w-4" />
                         </Button>
@@ -169,7 +171,7 @@ export function AdminReviewsTable({
                             size="sm"
                             onClick={() => onDelete(review)}
                             aria-label={t("deleteReview", { player: playerName(review) })}
-                            className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                            className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                           >
                             <Icon icon="fa:trash" className="h-4 w-4" />
                           </Button>
@@ -181,7 +183,7 @@ export function AdminReviewsTable({
               </tbody>
             </table>
           </div>
-          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} t={t} />
+          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} />
         </>
       )}
     </div>

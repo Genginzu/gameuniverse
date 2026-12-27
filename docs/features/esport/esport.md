@@ -13,11 +13,28 @@ Blizzard, Faceit).
 | ---------------------- | ----------------------------------------------- |
 | `/esport/calendar`     | Calendrier des tournois (upcoming + running)    |
 | `/esport/results`      | Résultats récents des matchs terminés           |
-| `/esport/teams`        | Liste des équipes pro avec recherche            |
-| `/esport/teams/[id]`   | Fiche équipe : logo, infos, roster              |
-| `/esport/players`      | Liste des joueurs pro avec recherche            |
+| `/esport/teams`        | Liste des équipes pro avec recherche ; chaque carte affiche jeu, pays, aperçu du roster et forme (5 derniers matchs) |
+| `/esport/teams/[id]`   | Fiche équipe : logo, jeu, pays, forme, stats (bilan, win rate, série, adversaires), roster cliquable, palmarès, anciens joueurs, matchs paginés |
+| `/esport/players`      | Liste des joueurs pro avec recherche ; chaque carte affiche jeu, pays, nom réel, rôle, équipe (logo) et ses 5 derniers matchs |
 | `/esport/players/[id]` | Fiche joueur : photo, rôle, équipe, nationalité |
 | `/esport/live`         | Streams en direct des matchs en cours           |
+| `/esport/predictions`  | Pronostics : solde, règles en 3 étapes, résumé et liste filtrable de mes pronostics, classement par gain net |
+| `/esport/fantasy`      | Page « Bientôt disponible » : règles prévues et lien vers les pronostics |
+
+### Pronostics
+
+- Le joueur mise des GU Coins sur le vainqueur d'un match à venir, depuis le
+  détail d'un match du calendrier ou la fenêtre de pari d'un tournoi.
+- Bon pronostic : gain de 2 fois la mise (`PREDICTION_PAYOUT_MULTIPLIER` dans
+  `src/lib/utils/predictionSummary.ts`, miroir de `settle_esport_match`).
+- Règlement automatique en fin de match (`/api/internal/esport/resolve-predictions`).
+- Voir `docs/systems/coin-ledger.md` pour le ledger GU Coins.
+
+### Fantasy
+
+Non disponible : pas de liste de ligues, pas de modèle de prix des joueurs pro
+(ajout/retrait de joueurs en 501), pas de calcul de points. La page explique les
+règles prévues en attendant.
 
 ## Architecture
 
@@ -28,6 +45,7 @@ Blizzard, Faceit).
 | `esportCalendarService` | `src/lib/services/esportCalendarService.ts` | Tournois upcoming/running, cache 15min          |
 | `esportResultsService`  | `src/lib/services/esportResultsService.ts`  | Tournois passés + matchs terminés, cache 15min  |
 | `esportTeamService`     | `src/lib/services/esportTeamService.ts`     | Liste/détail équipes avec roster, cache 15min   |
+| `esportTeamProfileService` | `src/lib/services/esportTeamProfileService.ts` | Stats, matchs paginés, palmarès et anciens joueurs d'une équipe, cache 5min |
 | `esportPlayerService`   | `src/lib/services/esportPlayerService.ts`   | Liste/détail joueurs pro, cache 15min           |
 | `esportLiveService`     | `src/lib/services/esportLiveService.ts`     | Streams extraits des matchs running, cache 2min |
 | `gameRankService`       | `src/lib/services/gameRankService.ts`       | Rangs compétitifs multi-jeux, cache 1h          |
@@ -39,7 +57,9 @@ Blizzard, Faceit).
 | `/api/esport/calendar`         | GET     | `?game=` filtre, `?games_only=true` liste jeux |
 | `/api/esport/results`          | GET     | `?game=` filtre                                |
 | `/api/esport/teams`            | GET     | `?search=` recherche                           |
-| `/api/esport/teams/[id]`       | GET     | Détail équipe + roster                         |
+| `/api/esport/teams/[id]`       | GET     | Détail équipe + roster, anciens joueurs, palmarès, forme |
+| `/api/esport/teams/[id]/stats` | GET     | Stats de l'équipe sur tous ses matchs terminés |
+| `/api/esport/teams/[id]/matches` | GET   | `?page=` matchs de l'équipe, du plus récent au plus ancien |
 | `/api/esport/players`          | GET     | `?search=` recherche                           |
 | `/api/esport/players/[id]`     | GET     | Détail joueur                                  |
 | `/api/esport/live`             | GET     | `?game=` filtre                                |

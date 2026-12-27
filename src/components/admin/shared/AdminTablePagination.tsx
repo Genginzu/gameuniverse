@@ -1,16 +1,20 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 import type { PaginationInfo } from "@/types/pagination";
 
 interface AdminTablePaginationProps {
   pagination: PaginationInfo;
   onPageChange: (page: number) => void;
-  t: (key: string, values?: Record<string, string | number | Date>) => string;
 }
 
-export function AdminTablePagination({ pagination, onPageChange, t }: AdminTablePaginationProps) {
+/** Previous / next pager of every admin table; labels come from the shared `admin.table` namespace. */
+export function AdminTablePagination({ pagination, onPageChange }: AdminTablePaginationProps) {
+  const t = useTranslations("admin.table");
+
   if (pagination.totalPages <= 1) return null;
 
   return (
@@ -23,7 +27,7 @@ export function AdminTablePagination({ pagination, onPageChange, t }: AdminTable
           variant="outline"
           size="sm"
           disabled={!pagination.hasPreviousPage}
-          className="min-h-[44px] min-w-[44px]"
+          className={ADMIN_TABLE.actionButton}
           onClick={() => onPageChange(pagination.currentPage - 1)}
           aria-label={t("previousPage")}
         >
@@ -33,7 +37,7 @@ export function AdminTablePagination({ pagination, onPageChange, t }: AdminTable
           variant="outline"
           size="sm"
           disabled={!pagination.hasNextPage}
-          className="min-h-[44px] min-w-[44px]"
+          className={ADMIN_TABLE.actionButton}
           onClick={() => onPageChange(pagination.currentPage + 1)}
           aria-label={t("nextPage")}
         >

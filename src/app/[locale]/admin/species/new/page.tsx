@@ -11,6 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 import type { SpeciesFormData } from "@/lib/validations/admin-species-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewSpeciesPage() {
   const t = useTranslations("admin.species");
@@ -42,7 +43,7 @@ export default function NewSpeciesPage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/species")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

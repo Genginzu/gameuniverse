@@ -12,6 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import type { AdminCommentDetail } from "@/types/admin-comments";
 import type { CommentInput } from "@/lib/validations/comment";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function EditCommentPage() {
   const t = useTranslations("admin.comments");
@@ -91,7 +92,7 @@ export default function EditCommentPage() {
 
   if (loadError || !comment) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-6 flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/comments")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -108,7 +109,7 @@ export default function EditCommentPage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-6 flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/comments")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -118,7 +119,7 @@ export default function EditCommentPage() {
           {t("editPage.title")}
         </h1>
       </div>
-      <div className="mx-auto max-w-5xl">
+      <div>
         <AdminCommentForm comment={comment} onSubmit={handleSubmit} isSubmitting={isSubmitting} />
       </div>
     </div>

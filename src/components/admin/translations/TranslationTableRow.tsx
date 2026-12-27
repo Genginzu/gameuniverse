@@ -4,6 +4,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import type { TranslationMissingItem } from "@/types/admin-translations";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 interface TranslationTableRowProps {
   item: TranslationMissingItem;
@@ -30,10 +31,10 @@ export function TranslationTableRow({
 
   return (
     <tr
-      className="cursor-pointer border-b border-white/10 transition-all duration-300 hover:bg-white/20 dark:hover:bg-slate-700/30"
+      className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
       onClick={() => router.push(href)}
     >
-      <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
+      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
         <input
           type="checkbox"
           checked={isSelected}
@@ -41,18 +42,18 @@ export function TranslationTableRow({
           className="text-palette-secondary-500 focus:ring-palette-secondary-500 size-4 rounded border-gray-300 dark:border-slate-600"
         />
       </td>
-      <td className="max-w-[120px] truncate px-3 py-3 text-xs text-gray-500 dark:text-gray-400">
+      <td className="max-w-[120px] truncate px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
         {item.identifier}
       </td>
-      <td className="max-w-[200px] truncate px-3 py-3 text-sm text-gray-900 dark:text-white">
+      <td className="max-w-[200px] truncate px-4 py-3 text-sm text-gray-900 dark:text-white">
         {sourcePreview}
       </td>
-      <td className="px-3 py-3">
+      <td className="px-4 py-3">
         <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
           {t(`languages.${item.sourceLang}`)}
         </span>
       </td>
-      <td className="px-3 py-3">
+      <td className="px-4 py-3">
         <div className="flex flex-wrap gap-1">
           {item.missingLangs.map((lang) => (
             <span
@@ -64,7 +65,7 @@ export function TranslationTableRow({
           ))}
         </div>
       </td>
-      <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
+      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => onTranslate(item)}

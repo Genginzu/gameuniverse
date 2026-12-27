@@ -1,5 +1,7 @@
 import { logger } from "@/lib/logger";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { getRecentFormByTeam } from "@/lib/services/esportTeamFormService";
+import type { EsportTeamFormResult } from "@/types/esport";
 import { TtlCache } from "./esport/ttlCache";
 
 const cache = new TtlCache(5 * 60 * 1000);
@@ -18,17 +20,21 @@ export interface EsportPlayerSummary {
   imageUrl: string | null;
   role: string | null;
   teamName: string | null;
+  teamImageUrl: string | null;
   game: string | null;
 }
 
-/** Detail page payload, including the team's image. */
-export interface EsportPlayerDetail extends EsportPlayerSummary {
-  teamImageUrl: string | null;
+/** Detail page payload. */
+export type EsportPlayerDetail = EsportPlayerSummary;
+
+/** Listing card payload: the summary plus the current team's latest results. */
+export interface EsportPlayerListItem extends EsportPlayerSummary {
+  teamForm: EsportTeamFormResult[];
 }
 
 /** Paginated listing response. */
 export interface EsportPlayerListing {
-  players: EsportPlayerSummary[];
+  players: EsportPlayerListItem[];
   total: number;
   page: number;
   limit: number;
@@ -45,6 +51,7 @@ interface PlayerRow {
   image_url: string | null;
   role: string | null;
   game: string | null;
+  team_id: string | null;
   esport_teams: { name: string | null; image_url: string | null } | null;
 }
 
@@ -60,6 +67,7 @@ function mapPlayerSummary(row: PlayerRow): EsportPlayerSummary | null {
     imageUrl: row.image_url,
     role: row.role,
     teamName: row.esport_teams?.name ?? null,
+    teamImageUrl: row.esport_teams?.image_url ?? null,
     game: row.game,
   };
 }
@@ -96,7 +104,7 @@ export async function getPlayersList(filters?: {
     let query = supabase
       .from("esport_players")
       .select(
-        "id, pandascore_id, name, slug, first_name, last_name, nationality, image_url, role, game, esport_teams(name, image_url)",
+        "id, pandascore_id, name, slug, first_name, last_name, nationality, image_url, role, game, team_id, esport_teams(name, image_url)",
         { count: "exact" }
       )
       // Players with an image first, then alphabetical by name. Postgres
@@ -113,9 +121,15 @@ export async function getPlayersList(filters?: {
     const { data, count, error } = await query;
     if (error) throw error;
 
-    const players = ((data as unknown as PlayerRow[] | null) ?? [])
-      .map(mapPlayerSummary)
-      .filter((p): p is EsportPlayerSummary => p !== null);
+    const rows = ((data as unknown as PlayerRow[] | null) ?? []).filter(
+      (row) => row.pandascore_id !== null && row.pandascore_id !== undefined
+    );
+    const teamIds = [...new Set(rows.flatMap((row) => (row.team_id ? [row.team_id] : [])))];
+    const formByTeam = await getRecentFormByTeam(teamIds);
+    const players: EsportPlayerListItem[] = rows.map((row) => ({
+      ...(mapPlayerSummary(row) as EsportPlayerSummary),
+      teamForm: (row.team_id && formByTeam.get(row.team_id)) || [],
+    }));
 
     const result: EsportPlayerListing = {
       players,
@@ -160,12 +174,8 @@ export async function getPlayerDetail(id: number | string): Promise<EsportPlayer
     const rows = (data as unknown as PlayerRow[] | null) ?? [];
     if (rows.length === 0) return null;
 
-    const summary = mapPlayerSummary(rows[0]);
-    if (!summary) return null;
-    const detail: EsportPlayerDetail = {
-      ...summary,
-      teamImageUrl: rows[0].esport_teams?.image_url ?? null,
-    };
+    const detail = mapPlayerSummary(rows[0]);
+    if (!detail) return null;
     cache.set(cacheKey, detail);
     return detail;
   } catch (error) {

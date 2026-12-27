@@ -44,7 +44,7 @@ export default function AdminCommentsPage() {
       labelKey: "columns.character",
       sortable: true,
       render: (c) => c.characterName,
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
     {
       key: "content",
@@ -57,7 +57,7 @@ export default function AdminCommentsPage() {
       labelKey: "columns.date",
       sortable: true,
       render: (c) => formatDate(c.createdAt),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

@@ -14,6 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import type { CompanyFormData } from "@/lib/validations/admin-company-form";
 import type { AdminCompany } from "@/types/admin-companies";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 /**
  * Inner component that mounts only when initialData is ready,
@@ -124,7 +125,7 @@ export default function EditCompanyPage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-2">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/companies")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -141,7 +142,7 @@ export default function EditCompanyPage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/companies")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

@@ -99,13 +99,13 @@ export function FavoriteCharactersContent() {
             <p className="text-editorial-muted max-w-[50ch]">{error}</p>
           </div>
         ) : characters.length === 0 ? (
-          <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-5 rounded-3xl border px-8 py-16 text-center">
-            <div className="bg-editorial-accent/15 text-editorial-accent grid size-16 place-items-center rounded-full">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-12 text-center">
+            <div className="bg-editorial-accent/15 text-editorial-accent mb-3 grid size-16 place-items-center rounded-full">
               <Icon icon="lucide:heart" className="h-7 w-7" />
             </div>
-            <h3 className="font-display text-2xl font-bold text-white">{t("emptyTitle")}</h3>
-            <p className="text-editorial-muted max-w-[50ch]">{t("emptyDescription")}</p>
-            <Button asChild>
+            <h3 className="text-lg font-medium text-slate-400">{t("emptyTitle")}</h3>
+            <p className="mt-1 max-w-[50ch] text-sm text-slate-500">{t("emptyDescription")}</p>
+            <Button asChild className="mt-4">
               <Link href="/characters">
                 <Icon icon="lucide:sparkles" className="mr-2 h-4 w-4" />
                 {t("exploreCharacters")}

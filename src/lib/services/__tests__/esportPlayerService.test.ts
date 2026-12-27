@@ -21,7 +21,7 @@ function buildChain(table: string, result: ChainResult) {
   lastChain = { table, filters: [], result };
   const proxy: Record<string, unknown> = {};
 
-  for (const m of ["select", "order", "limit", "range", "not"]) {
+  for (const m of ["select", "order", "limit", "range", "not", "or"]) {
     proxy[m] = (...args: unknown[]) => {
       lastChain.filters.push({ op: m, col: String(args[0] ?? ""), value: args[1] });
       return proxy;
@@ -100,8 +100,30 @@ describe("esportPlayerService (DB-backed)", () => {
       imageUrl: "https://faker.png",
       role: "Mid",
       teamName: "T1",
+      teamImageUrl: "https://t1.png",
       game: "League of Legends",
+      teamForm: [],
     });
+  });
+
+  it("adds the current team's latest results to each listed player", async () => {
+    mockFrom
+      .mockReturnValueOnce(
+        buildChain("esport_players", {
+          data: [makePlayerRow({ team_id: "uuid-t1" })],
+          error: null,
+          count: 1,
+        })
+      )
+      .mockReturnValueOnce(
+        buildChain("esport_matches", {
+          data: [{ opponent1_id: "uuid-t1", opponent2_id: "uuid-x", winner_id: "uuid-t1" }],
+          error: null,
+        })
+      );
+    const { getPlayersList } = await loadService();
+    const result = await getPlayersList();
+    expect(result.players[0].teamForm).toEqual(["win"]);
   });
 
   it("filters out players without pandascore_id", async () => {

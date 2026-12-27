@@ -125,7 +125,7 @@ function ReviewsFeedEmpty() {
   const t = useTranslations("players.reviews");
 
   return (
-    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center rounded-lg border py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 py-12 text-center">
       <div className="mb-4 rounded-full bg-gray-100 p-4 dark:bg-slate-700/50">
         <Icon
           icon="lucide:message-square-off"

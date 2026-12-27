@@ -11,6 +11,7 @@ import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 
 import type { AdminCharacterFormData } from "@/lib/validations/admin-character-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewCharacterPage() {
   const t = useTranslations("admin.characters");
@@ -44,7 +45,7 @@ export default function NewCharacterPage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-6 flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/characters")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -55,7 +56,7 @@ export default function NewCharacterPage() {
         </h1>
       </div>
 
-      <div className="mx-auto max-w-7xl">
+      <div>
         <CharacterForm
           mode="create"
           form={form}

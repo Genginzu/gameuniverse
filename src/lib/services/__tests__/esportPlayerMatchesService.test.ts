@@ -183,4 +183,19 @@ describe("esportPlayerMatchesService.getPlayerRecentMatches", () => {
     // page 3 limit 10 → from=20, to=29
     expect(range).toEqual({ op: "range", col: "20", value: 29 });
   });
+
+  it("restricts the DB query to each membership period so the count matches the pages", async () => {
+    const { buildMembershipFilter } = await load();
+    const filter = buildMembershipFilter([
+      { team_id: "team-A", started_at: "2024-01-01T00:00:00Z", ended_at: "2024-06-01T00:00:00Z" },
+      { team_id: "team-B", started_at: "2024-06-01T00:00:00Z", ended_at: null },
+    ]);
+
+    expect(filter).toContain(
+      'and(opponent1_id.eq.team-A,begin_at.gte."2024-01-01T00:00:00Z",begin_at.lte."2024-06-01T00:00:00Z")'
+    );
+    expect(filter).toContain('and(opponent2_id.eq.team-B,begin_at.gte."2024-06-01T00:00:00Z")');
+    expect(filter).toContain("and(opponent1_id.eq.team-B,begin_at.is.null)");
+    expect(filter).not.toContain("opponent1_id.in.");
+  });
 });

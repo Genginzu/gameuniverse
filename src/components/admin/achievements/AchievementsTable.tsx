@@ -8,6 +8,7 @@ import { AdminTablePagination } from "@/components/admin/shared/AdminTablePagina
 import type { AdminAchievement } from "@/types/admin-achievements";
 import type { PaginationInfo } from "@/types/pagination";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export interface AchievementsTableProps {
   achievements: AdminAchievement[];
@@ -80,20 +81,20 @@ export function AchievementsTable({
       {isLoading ? (
         <AdminTableSkeleton columns={6} rows={8} />
       ) : achievements.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white/40 p-12 text-center dark:border-gray-700 dark:bg-gray-800/50">
+        <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noAchievements")}</p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-left text-sm" role="table">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={ADMIN_TABLE.wrapper}>
+            <table className={ADMIN_TABLE.table} role="table">
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   {sortableColumns.map((col) => (
                     <th key={col.field} scope="col" className="px-4 py-3">
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                        className={ADMIN_TABLE.sortButton}
                         onClick={() => handleSortClick(col.field)}
                       >
                         {col.label}
@@ -103,17 +104,17 @@ export function AchievementsTable({
                   ))}
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {achievements.map((achievement) => (
                   <tr
                     key={achievement.id}
-                    className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
                     onClick={() => onEdit(achievement.id)}
                   >
                     <td className="px-4 py-3 font-mono text-sm text-gray-900 dark:text-white">
@@ -125,10 +126,10 @@ export function AchievementsTable({
                     <td className="px-4 py-3 text-gray-900 dark:text-white">
                       {t(`tiers.${achievement.tier}`)}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {achievement.threshold}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {achievement.xpValue}
                     </td>
                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
@@ -143,6 +144,7 @@ export function AchievementsTable({
                           aria-label={t("editAchievement", {
                             name: getAchievementName(achievement, locale),
                           })}
+                          className={ADMIN_TABLE.actionButton}
                         >
                           <Icon icon="fa:edit" className="h-4 w-4" />
                         </Button>
@@ -153,7 +155,7 @@ export function AchievementsTable({
                           aria-label={t("deleteAchievement", {
                             name: getAchievementName(achievement, locale),
                           })}
-                          className="text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                          className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                         >
                           <Icon icon="fa:trash" className="h-4 w-4" />
                         </Button>
@@ -164,7 +166,7 @@ export function AchievementsTable({
               </tbody>
             </table>
           </div>
-          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} t={t} />
+          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} />
         </>
       )}
     </div>

@@ -1,7 +1,17 @@
 import { logger } from "@/lib/logger";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { getRecentFormByTeam } from "@/lib/services/esportTeamFormService";
+import { getTeamFormerPlayers, getTeamTitles } from "@/lib/services/esportTeamProfileService";
+import type {
+  EsportTeamFormResult,
+  EsportTeamFormerPlayer,
+  EsportTeamListItem,
+  EsportTeamRosterPreview,
+  EsportTeamTitle,
+} from "@/types/esport";
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
+const ROSTER_PREVIEW_SIZE = 5;
 
 interface CacheEntry<T> {
   data: T;
@@ -46,6 +56,10 @@ export interface EsportTeamDetail extends EsportTeamSummary {
     role: string | null;
     nationality: string | null;
   }>;
+  formerPlayers: EsportTeamFormerPlayer[];
+  titles: EsportTeamTitle[];
+  /** Latest finished match results, newest first. */
+  recentForm: EsportTeamFormResult[];
 }
 
 interface TeamRow {
@@ -57,6 +71,14 @@ interface TeamRow {
   image_url: string | null;
   location: string | null;
   game: string | null;
+}
+
+interface TeamListRow extends TeamRow {
+  esport_players: Array<{
+    pandascore_id: number | null;
+    name: string;
+    image_url: string | null;
+  }> | null;
 }
 
 interface PlayerRosterRow {
@@ -83,8 +105,21 @@ function mapTeamSummary(row: TeamRow): EsportTeamSummary | null {
   };
 }
 
+function mapRosterPreview(players: TeamListRow["esport_players"]): {
+  playerCount: number;
+  rosterPreview: EsportTeamRosterPreview[];
+} {
+  const roster = (players ?? [])
+    .flatMap((p) =>
+      p.pandascore_id === null ? [] : [{ id: p.pandascore_id, name: p.name, imageUrl: p.image_url }]
+    )
+    .sort((a, b) => Number(!a.imageUrl) - Number(!b.imageUrl) || a.name.localeCompare(b.name));
+  return { playerCount: roster.length, rosterPreview: roster.slice(0, ROSTER_PREVIEW_SIZE) };
+}
+
 /**
- * Fetch the public list of esport teams from the local DB.
+ * Fetch the public list of esport teams from the local DB, with a roster
+ * preview and the latest finished match results of each team.
  *
  * @param filters.search Case-insensitive partial match on the team's name.
  * @param filters.per_page Maximum number of results (default 100).
@@ -92,19 +127,21 @@ function mapTeamSummary(row: TeamRow): EsportTeamSummary | null {
 export async function getTeamsList(filters?: {
   search?: string;
   per_page?: number;
-}): Promise<EsportTeamSummary[]> {
+}): Promise<EsportTeamListItem[]> {
   const search = filters?.search?.trim();
   const perPage = filters?.per_page ?? 100;
   const cacheKey = `teams:${search ?? "all"}:${perPage}`;
 
-  const cached = getCached<EsportTeamSummary[]>(cacheKey);
+  const cached = getCached<EsportTeamListItem[]>(cacheKey);
   if (cached) return cached;
 
   try {
     const supabase = getSupabaseAdmin();
     let query = supabase
       .from("esport_teams")
-      .select("id, pandascore_id, name, slug, acronym, image_url, location, game")
+      .select(
+        "id, pandascore_id, name, slug, acronym, image_url, location, game, esport_players(pandascore_id, name, image_url)"
+      )
       .order("name", { ascending: true })
       .limit(perPage);
 
@@ -115,9 +152,16 @@ export async function getTeamsList(filters?: {
     const { data, error } = await query;
     if (error) throw error;
 
-    const mapped = ((data as TeamRow[] | null) ?? [])
-      .map(mapTeamSummary)
-      .filter((t): t is EsportTeamSummary => t !== null);
+    const rows = ((data as unknown as TeamListRow[] | null) ?? []).filter(
+      (row) => row.pandascore_id !== null && row.pandascore_id !== undefined
+    );
+    const formByTeam = await getRecentFormByTeam(rows.map((row) => row.id));
+
+    const mapped = rows.map((row) => ({
+      ...(mapTeamSummary(row) as EsportTeamSummary),
+      ...mapRosterPreview(row.esport_players),
+      recentForm: formByTeam.get(row.id) ?? [],
+    }));
     setCache(cacheKey, mapped);
     return mapped;
   } catch (error) {
@@ -172,7 +216,22 @@ export async function getTeamDetail(id: number): Promise<EsportTeamDetail | null
         nationality: p.nationality,
       }));
 
-    const detail: EsportTeamDetail = { ...summary, players };
+    const [formerPlayers, titles, formByTeam] = await Promise.all([
+      getTeamFormerPlayers(
+        teamRow.id,
+        players.map((p) => p.id)
+      ),
+      getTeamTitles(teamRow.id),
+      getRecentFormByTeam([teamRow.id]),
+    ]);
+
+    const detail: EsportTeamDetail = {
+      ...summary,
+      players,
+      formerPlayers,
+      titles,
+      recentForm: formByTeam.get(teamRow.id) ?? [],
+    };
     setCache(cacheKey, detail);
     return detail;
   } catch (error) {
