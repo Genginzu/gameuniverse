@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.2](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.1...gameuniverse-v0.6.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* apply Next.js App Router best practices ([#484](https://github.com/Genginzu/gameuniverse/issues/484)) ([1977232](https://github.com/Genginzu/gameuniverse/commit/1977232cf30678fcce7af5cd93736ade42f04c1f))
+* refactor hotspots, regenerate DB types and fix i18n/validation bugs ([#486](https://github.com/Genginzu/gameuniverse/issues/486)) ([5797862](https://github.com/Genginzu/gameuniverse/commit/5797862806c86347ad7e317e9e0b30fa2339be55))
+
+
+### Refactoring
+
+* type the Supabase admin client ([#487](https://github.com/Genginzu/gameuniverse/issues/487)) ([64da0b5](https://github.com/Genginzu/gameuniverse/commit/64da0b5f65e9b99e86c10a3e1fe6a5184ab875f8))
+
 ## [0.6.1](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.0...gameuniverse-v0.6.1) (2026-12-26)
 
 
