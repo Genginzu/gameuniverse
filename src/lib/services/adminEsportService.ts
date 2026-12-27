@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import type { TablesInsert } from "@/lib/database.types";
 import type {
   EsportTeam,
   EsportPlayer,
@@ -28,7 +29,7 @@ export async function getTeams(page: number, limit: number, search?: string) {
   return { teams: (data ?? []) as EsportTeam[], total: count ?? 0 };
 }
 
-export async function upsertTeam(teamData: Partial<EsportTeam>) {
+export async function upsertTeam(teamData: TablesInsert<"esport_teams">) {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase.from("esport_teams").upsert(teamData).select().single();
   if (error) throw error;
@@ -57,7 +58,7 @@ export async function getPlayers(page: number, limit: number, search?: string) {
   return { players, total: count ?? 0 };
 }
 
-export async function upsertPlayer(playerData: Partial<EsportPlayer>) {
+export async function upsertPlayer(playerData: TablesInsert<"esport_players">) {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from("esport_players")
@@ -83,7 +84,7 @@ export async function getTournaments(page: number, limit: number, search?: strin
   return { tournaments: (data ?? []) as EsportTournament[], total: count ?? 0 };
 }
 
-export async function upsertTournament(tournamentData: Partial<EsportTournament>) {
+export async function upsertTournament(tournamentData: TablesInsert<"esport_tournaments">) {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from("esport_tournaments")
@@ -129,7 +130,7 @@ export async function getMatches(
   return { matches, total: count ?? 0 };
 }
 
-export async function upsertMatch(matchData: Partial<EsportMatch>) {
+export async function upsertMatch(matchData: TablesInsert<"esport_matches">) {
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase.from("esport_matches").upsert(matchData).select().single();
   if (error) throw error;

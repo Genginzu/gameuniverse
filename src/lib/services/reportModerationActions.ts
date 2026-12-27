@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { tableByName } from "@/lib/utils/tableByName";
 import { logger } from "@/lib/logger";
 import { contentAuthorWarned } from "@/lib/services/notifications";
 import { isValidSuspensionDays, suspensionEndDate } from "@/lib/utils/suspension";
@@ -13,8 +14,7 @@ export async function resolveAuthorId(
   const mapping = reportableContent(contentType);
   if (mapping.authorColumn === "id") return contentId;
 
-  const { data, error } = await getSupabaseAdmin()
-    .from(mapping.table)
+  const { data, error } = await tableByName(getSupabaseAdmin(), mapping.table)
     .select(mapping.authorColumn)
     .eq("id", contentId)
     .single();
@@ -47,7 +47,7 @@ export async function applyModerationAction(
 
   if (action === "content_deleted") {
     if (!mapping.deletable) return false;
-    const { error } = await supabase.from(mapping.table).delete().eq("id", contentId);
+    const { error } = await tableByName(supabase, mapping.table).delete().eq("id", contentId);
     if (error) {
       logger.error("Failed to delete reported content", {
         error: error.message,

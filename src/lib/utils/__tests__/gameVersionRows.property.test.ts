@@ -15,7 +15,7 @@ import type { IGDBGameVersion } from "@/types/igdb";
 import { createSupabaseQueryMock } from "@/test-helpers/supabase-query-mock";
 
 const db = createSupabaseQueryMock();
-vi.mock("@/lib/supabase-admin", () => ({ getSupabaseAdmin: async () => db.client }));
+vi.mock("@/lib/supabase-admin", () => ({ getSupabaseAdmin: () => db.client }));
 
 const { createVersions } = await import("@/lib/services/game-import/extras");
 const { syncVersions } = await import("@/lib/services/igdb-sync-fields-extended");

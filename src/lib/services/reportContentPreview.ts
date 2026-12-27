@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { tableByName } from "@/lib/utils/tableByName";
 import { logger } from "@/lib/logger";
 import {
   REPORT_CONTENT_TYPES,
@@ -20,7 +21,7 @@ async function fetchRows(
   ids: string[]
 ): Promise<ReportableContentRow[]> {
   if (ids.length === 0) return [];
-  const { data, error } = await getSupabaseAdmin().from(table).select(select).in("id", ids);
+  const { data, error } = await tableByName(getSupabaseAdmin(), table).select(select).in("id", ids);
   if (error) {
     logger.error("Failed to load reported content", { error: error.message, table });
     return [];

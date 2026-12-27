@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { tableByName } from "@/lib/utils/tableByName";
 
 type Row = Record<string, string | null | undefined>;
 
@@ -8,8 +9,7 @@ async function singleColumn(
   filterColumn: string,
   value: string
 ): Promise<Row | null> {
-  const { data } = await getSupabaseAdmin()
-    .from(table)
+  const { data } = await tableByName(getSupabaseAdmin(), table)
     .select(column)
     .eq(filterColumn, value)
     .single();

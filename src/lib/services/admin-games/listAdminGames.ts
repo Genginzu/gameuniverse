@@ -77,25 +77,21 @@ export async function listAdminGames(query: AdminGameQuery): Promise<AdminGameRe
   // server-side in get_admin_games_listing() to avoid PostgREST join timeouts.
   // The RPC is service_role only (migration 20261018000013): call it with the
   // admin client now that the admin check has passed.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: rpcResult, error } = await (getSupabaseAdmin() as any).rpc(
-    "get_admin_games_listing",
-    {
-      p_locale: locale,
-      p_limit: limit,
-      p_offset: offset,
-      p_search: search?.trim() || null,
-      p_sort_by: sort_by,
-      p_sort_order: sort_order,
-    }
-  );
+  const { data: rpcResult, error } = await getSupabaseAdmin().rpc("get_admin_games_listing", {
+    p_locale: locale,
+    p_limit: limit,
+    p_offset: offset,
+    p_search: search?.trim() || undefined,
+    p_sort_by: sort_by,
+    p_sort_order: sort_order,
+  });
 
   if (error) {
     logger.error("Error fetching admin games", { error });
     return errorFailure("Failed to fetch games");
   }
 
-  const result = rpcResult as { games: AdminGameFromRpc[]; totalCount: number };
+  const result = rpcResult as unknown as { games: AdminGameFromRpc[]; totalCount: number };
   const totalCount = result.totalCount ?? 0;
   const totalPages = Math.ceil(totalCount / limit);
 

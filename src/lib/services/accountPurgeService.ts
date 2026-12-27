@@ -76,7 +76,8 @@ export async function purgeAccount(userId: string): Promise<AccountPurgeOutcome>
     return { userId, ok: false, error: error.message };
   }
 
-  const summary = data as AccountPurgeSummary;
+  // RPC results are typed as Json
+  const summary = data as unknown as AccountPurgeSummary;
   const removedFiles = await removeUserFiles(admin, userId, summary.keptImageUrls ?? []);
 
   if (email) {
