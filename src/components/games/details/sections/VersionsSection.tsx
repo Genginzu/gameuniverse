@@ -2,28 +2,43 @@
 
 /**
  * Section "Editions" : versions du jeu (GOTY, Deluxe, etc).
- * Layout : heading magazine + grille de cards 3 cols (image + titre + desc).
+ * Layout : heading magazine au-dessus + grille de cards 3 cols (image + titre + desc).
  */
 
-import { AppImage } from "@/components/ui/app-image";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { SpotlightCard } from "@/components/shared/SpotlightCard";
 import { KickerLabel } from "@/components/shared/KickerLabel";
-import type { GameDetails } from "@/types/game";
+import type { GameDetails, GameMediaViewerItem } from "@/types/game";
 import { accentRich } from "../utils/accent-rich";
+import { MediaLightbox } from "./MediaLightbox";
+import { ZoomableCover } from "./ZoomableCover";
 
 interface VersionsSectionProps {
   game: GameDetails;
 }
 
+function buildCoverItems(versions: NonNullable<GameDetails["versions"]>): GameMediaViewerItem[] {
+  return versions.flatMap((version): GameMediaViewerItem[] =>
+    version.coverImageUrl
+      ? [{ kind: "image", id: version.id, url: version.coverImageUrl, alt: version.title }]
+      : []
+  );
+}
+
 export function VersionsSection({ game }: VersionsSectionProps) {
   const tEd = useTranslations("gameDetails.editorial");
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const versions = game.versions ?? [];
   if (versions.length === 0) return null;
 
+  const coverItems = buildCoverItems(versions);
+  const openCover = (versionId: string) =>
+    setViewerIndex(coverItems.findIndex((item) => item.id === versionId));
+
   return (
     <section className="editorial-game-detail-section editorial-game-detail-section--tight">
-      <div className="editorial-game-detail-section-grid">
+      <div className="flex flex-col gap-8">
         <div className="editorial-game-detail-section-heading">
           <KickerLabel className="mb-3">08 — {tEd("sections.editions")}</KickerLabel>
           <h2>{tEd.rich("sections.editionsTitle", accentRich)}</h2>
@@ -32,15 +47,12 @@ export function VersionsSection({ game }: VersionsSectionProps) {
           {versions.map((version) => (
             <SpotlightCard key={version.id} className="editorial-game-detail-cover-card">
               {version.coverImageUrl && (
-                <div className="editorial-game-detail-cover-card-img">
-                  <AppImage
-                    src={version.coverImageUrl}
-                    alt={version.title}
-                    fill
-                    className="object-cover"
-                    sizes="(min-width: 1024px) 25vw, 50vw"
-                  />
-                </div>
+                <ZoomableCover
+                  src={version.coverImageUrl}
+                  alt={version.title}
+                  label={tEd("mediaViewer.openCover", { title: version.title })}
+                  onOpen={() => openCover(version.id)}
+                />
               )}
               <div className="editorial-game-detail-cover-card-body">
                 <h3 className="editorial-game-detail-cover-card-title">{version.title}</h3>
@@ -52,6 +64,14 @@ export function VersionsSection({ game }: VersionsSectionProps) {
           ))}
         </div>
       </div>
+      {viewerIndex !== null && viewerIndex >= 0 && (
+        <MediaLightbox
+          items={coverItems}
+          index={viewerIndex}
+          onIndexChange={setViewerIndex}
+          onClose={() => setViewerIndex(null)}
+        />
+      )}
     </section>
   );
 }

@@ -18,6 +18,7 @@ import { usePlayerPlaytime } from "@/hooks/usePlayerPlaytime";
 import { useAuth } from "@/hooks/useAuth";
 import { PlayerPlaytimeForm } from "../PlayerPlaytimeForm";
 import type { GameDetails } from "@/types/game";
+import { accentRich } from "../utils/accent-rich";
 
 interface PlaytimeSectionProps {
   game: GameDetails;
@@ -45,7 +46,10 @@ export function PlaytimeSection({ game }: PlaytimeSectionProps) {
 
   return (
     <section className="editorial-game-detail-section editorial-game-detail-section--tight">
-      <KickerLabel className="mb-6">06 — {tEd("sections.playtime")}</KickerLabel>
+      <div className="editorial-game-detail-section-heading mb-8">
+        <KickerLabel className="mb-3">06 — {tEd("sections.playtime")}</KickerLabel>
+        <h2>{tEd.rich("sections.playtimeTitle", accentRich)}</h2>
+      </div>
 
       <div className="editorial-game-detail-playtime-grid">
         {/* Officiel HowLongToBeat */}

@@ -77,12 +77,10 @@ export function PriceHistoryTab({ gameSlug, currentPrice }: PriceHistoryTabProps
   // Empty state — no history available
   if (history.length === 0) {
     return (
-      <Card className="rounded-lg border border-[var(--editorial-line)] bg-[var(--editorial-bg-2)]">
-        <CardContent className="flex flex-col items-center gap-2 p-8 text-center">
-          <Icon icon="lucide:bar-chart-3" className="h-8 w-8 text-slate-400" />
-          <p className="text-sm text-slate-400">Aucun historique de prix disponible pour ce jeu.</p>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 py-12 text-center">
+        <Icon icon="lucide:bar-chart-3" className="mb-3 h-10 w-10 text-slate-600" />
+        <p className="text-sm text-slate-400">Aucun historique de prix disponible pour ce jeu.</p>
+      </div>
     );
   }
 
