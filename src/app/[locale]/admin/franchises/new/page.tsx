@@ -12,6 +12,7 @@ import { useRouter } from "@/i18n/navigation";
 import { franchiseForm } from "@/lib/admin-resource/forms/franchiseForm";
 import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 import type { FranchiseFormData } from "@/lib/validations/admin-franchise-form";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewFranchisePage() {
   const t = useTranslations("admin.franchises");
@@ -39,7 +40,7 @@ export default function NewFranchisePage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <Button
         variant="ghost"
         size="sm"

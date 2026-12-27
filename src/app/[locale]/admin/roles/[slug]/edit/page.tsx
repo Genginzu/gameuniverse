@@ -13,6 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import type { RoleFormData } from "@/lib/validations/admin-role-form";
 import type { AdminRole } from "@/types/admin-roles";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 function EditRoleForm({ initialData }: { initialData: RoleFormData }) {
   const t = useTranslations("admin.characterRoles");
@@ -111,7 +112,7 @@ export default function EditRolePage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-2">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/roles")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -128,7 +129,7 @@ export default function EditRolePage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/roles")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

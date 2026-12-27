@@ -12,6 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import type { AdminReviewDetail } from "@/types/admin-reviews";
 import type { ReviewInput } from "@/lib/validations/review";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function EditReviewPage() {
   const t = useTranslations("admin.reviews");
@@ -91,7 +92,7 @@ export default function EditReviewPage() {
 
   if (loadError || !review) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-6 flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/reviews")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -108,7 +109,7 @@ export default function EditReviewPage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-6 flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/reviews")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -118,7 +119,7 @@ export default function EditReviewPage() {
           {t("editPage.title")}
         </h1>
       </div>
-      <div className="mx-auto max-w-5xl">
+      <div>
         <AdminReviewForm review={review} onSubmit={handleSubmit} isSubmitting={isSubmitting} />
       </div>
     </div>

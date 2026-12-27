@@ -12,6 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import type { AchievementFormData } from "@/lib/validations/admin-achievement-form";
 import type { AdminAchievement } from "@/types/admin-achievements";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function EditAchievementPage() {
   const t = useTranslations("adminAchievements");
@@ -103,7 +104,7 @@ export default function EditAchievementPage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-2">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/achievements")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -120,7 +121,7 @@ export default function EditAchievementPage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/achievements")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

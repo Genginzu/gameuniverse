@@ -13,6 +13,7 @@ import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 
 import type { RatingFormData } from "@/lib/validations/admin-rating-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewRatingPage() {
   const t = useTranslations("admin.ageClassifications.ratings");
@@ -50,7 +51,7 @@ export default function NewRatingPage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button
           variant="ghost"
@@ -62,7 +63,7 @@ export default function NewRatingPage() {
         </Button>
       </div>
 
-      <div className="mx-auto max-w-4xl">
+      <div>
         <h1 className="neon-text mb-6 text-2xl font-bold text-gray-900 dark:text-white">
           {t("newRatingTitle")}
         </h1>

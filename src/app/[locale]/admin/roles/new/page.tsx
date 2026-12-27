@@ -11,6 +11,7 @@ import { toast } from "@/hooks/use-toast";
 import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 import type { RoleFormData } from "@/lib/validations/admin-role-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewRolePage() {
   const t = useTranslations("admin.characterRoles");
@@ -41,7 +42,7 @@ export default function NewRolePage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/roles")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

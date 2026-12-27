@@ -14,6 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import type { AdminCharacterFormData } from "@/lib/validations/admin-character-form";
 import type { CharacterPayload } from "@/types/admin-characters";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 /** Raw API response shape from GET /api/admin/characters/[id] */
 interface CharacterApiResponse {
@@ -119,14 +120,14 @@ function EditCharacterForm({
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-6 flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/characters")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
           {t("form.backToList")}
         </Button>
       </div>
-      <div className="mx-auto max-w-7xl">
+      <div>
         <CharacterForm
           mode="edit"
           form={form}
@@ -194,7 +195,7 @@ export default function EditCharacterPage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-6 flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/characters")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

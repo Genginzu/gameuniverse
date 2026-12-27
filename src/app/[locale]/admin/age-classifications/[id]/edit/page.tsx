@@ -15,6 +15,7 @@ import { toast } from "@/hooks/use-toast";
 
 import type { RatingSystemFormData } from "@/lib/validations/admin-rating-system-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 type TabId = "info" | "ratings" | "descriptors";
 
@@ -140,7 +141,7 @@ export default function EditRatingSystemPage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-2">
           <Button
             variant="ghost"
@@ -161,7 +162,7 @@ export default function EditRatingSystemPage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/age-classifications")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -193,9 +194,7 @@ export default function EditRatingSystemPage() {
 
       {/* Tab content */}
       {activeTab === "info" && initialData && (
-        <div className="mx-auto max-w-4xl">
-          <EditSystemForm systemId={systemId} initialData={initialData} />
-        </div>
+        <EditSystemForm systemId={systemId} initialData={initialData} />
       )}
 
       {activeTab === "ratings" && <RatingsTab ratingSystemId={systemId} />}

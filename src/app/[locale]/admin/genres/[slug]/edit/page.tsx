@@ -14,6 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import type { GenreFormData } from "@/lib/validations/admin-genre-form";
 import type { AdminGenre } from "@/types/admin-genres";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 /**
  * Inner component that mounts only when initialData is ready,
@@ -120,7 +121,7 @@ export default function EditGenrePage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-2">
           <Button variant="ghost" size="sm" onClick={() => router.push("/admin/genres")}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -137,7 +138,7 @@ export default function EditGenrePage() {
   }
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/genres")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

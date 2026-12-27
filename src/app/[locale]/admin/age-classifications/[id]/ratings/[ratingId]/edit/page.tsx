@@ -14,6 +14,7 @@ import { toast } from "@/hooks/use-toast";
 import type { RatingFormData } from "@/lib/validations/admin-rating-form";
 import type { AdminRating } from "@/types/admin-age-classifications";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function EditRatingPage() {
   const t = useTranslations("admin.ageClassifications.ratings");
@@ -84,7 +85,7 @@ export default function EditRatingPage() {
 
   if (loadError) {
     return (
-      <div className="p-4 lg:p-6">
+      <div className={ADMIN_FORM_PAGE}>
         <div className="mb-2">
           <Button variant="ghost" size="sm" onClick={() => router.push(backUrl)}>
             <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -151,7 +152,7 @@ function EditRatingFormWrapper({
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push(backUrl)}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
@@ -159,7 +160,7 @@ function EditRatingFormWrapper({
         </Button>
       </div>
 
-      <div className="mx-auto max-w-4xl">
+      <div>
         <h1 className="neon-text mb-6 text-2xl font-bold text-gray-900 dark:text-white">
           {t("editRatingTitle")}
         </h1>

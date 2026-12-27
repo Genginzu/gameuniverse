@@ -12,6 +12,7 @@ import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 
 import type { CompanyFormData } from "@/lib/validations/admin-company-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewCompanyPage() {
   const t = useTranslations("admin.companies");
@@ -43,7 +44,7 @@ export default function NewCompanyPage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/companies")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />

@@ -18,6 +18,7 @@ import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 import { fetcher } from "@/lib/swr/fetcher";
 import type { FranchiseFormData } from "@/lib/validations/admin-franchise-form";
 import type { AdminFranchise } from "@/types/admin-franchises";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 function EditFranchiseForm({ franchise }: { franchise: AdminFranchise }) {
   const t = useTranslations("admin.franchises");
@@ -75,7 +76,7 @@ export default function EditFranchisePage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <Button
         variant="ghost"
         size="sm"

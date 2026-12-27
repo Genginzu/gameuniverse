@@ -9,6 +9,7 @@ import { toast } from "@/hooks/use-toast";
 
 import type { AchievementFormData } from "@/lib/validations/admin-achievement-form";
 import { Icon } from "@iconify/react";
+import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
 export default function NewAchievementPage() {
   const t = useTranslations("adminAchievements");
@@ -47,7 +48,7 @@ export default function NewAchievementPage() {
   );
 
   return (
-    <div className="p-4 lg:p-6">
+    <div className={ADMIN_FORM_PAGE}>
       <div className="mb-2">
         <Button variant="ghost" size="sm" onClick={() => router.push("/admin/achievements")}>
           <Icon icon="fa:arrow-left" className="mr-1 h-3 w-3" />
