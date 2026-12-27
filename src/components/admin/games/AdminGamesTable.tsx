@@ -9,6 +9,7 @@ import { AdminTablePagination } from "@/components/admin/shared/AdminTablePagina
 import type { AdminGame } from "@/types/admin-games";
 import type { PaginationInfo } from "@/types/pagination";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export interface AdminGamesTableProps {
   games: AdminGame[];
@@ -77,25 +78,25 @@ export function AdminGamesTable({
       {isLoading ? (
         <AdminTableSkeleton columns={4} rows={8} showImage />
       ) : games.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-800">
+        <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noGames")}</p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-left text-sm" role="table">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={ADMIN_TABLE.wrapper}>
+            <table className={ADMIN_TABLE.table} role="table">
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.image")}
                   </th>
                   <th scope="col" className="px-4 py-3">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("title")}
                     >
                       {t("columns.title")}
@@ -105,7 +106,7 @@ export function AdminGamesTable({
                   <th scope="col" className="hidden px-4 py-3 sm:table-cell">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("release_date")}
                     >
                       {t("columns.releaseDate")}
@@ -115,7 +116,7 @@ export function AdminGamesTable({
                   <th scope="col" className="hidden px-4 py-3 md:table-cell">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("updated_at")}
                     >
                       {t("columns.updatedAt")}
@@ -124,17 +125,17 @@ export function AdminGamesTable({
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {games.map((game) => (
                   <tr
                     key={game.id}
-                    className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
                     onClick={() => onEdit(game.id)}
                   >
                     <td className="px-4 py-3">
@@ -155,10 +156,10 @@ export function AdminGamesTable({
                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                       {game.title}
                     </td>
-                    <td className="hidden px-4 py-3 text-gray-500 sm:table-cell dark:text-gray-400">
+                    <td className="hidden px-4 py-3 text-gray-600 sm:table-cell dark:text-gray-300">
                       {formatDate(game.releaseDate)}
                     </td>
-                    <td className="hidden px-4 py-3 text-gray-500 md:table-cell dark:text-gray-400">
+                    <td className="hidden px-4 py-3 text-gray-600 md:table-cell dark:text-gray-300">
                       {formatDate(game.updatedAt)}
                     </td>
                     <td className="px-4 py-3">
@@ -168,7 +169,7 @@ export function AdminGamesTable({
                           size="sm"
                           onClick={() => onEdit(game.id)}
                           aria-label={t("editGame", { title: game.title })}
-                          className="min-h-[44px] min-w-[44px]"
+                          className={ADMIN_TABLE.actionButton}
                         >
                           <Icon icon="fa:edit" className="h-4 w-4" />
                         </Button>
@@ -178,7 +179,7 @@ export function AdminGamesTable({
                             size="sm"
                             onClick={() => onDelete(game)}
                             aria-label={t("deleteGame", { title: game.title })}
-                            className="min-h-[44px] min-w-[44px] text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                            className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                           >
                             <Icon icon="fa:trash" className="h-4 w-4" />
                           </Button>
@@ -190,7 +191,7 @@ export function AdminGamesTable({
               </tbody>
             </table>
           </div>
-          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} t={t} />
+          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} />
         </>
       )}
     </div>

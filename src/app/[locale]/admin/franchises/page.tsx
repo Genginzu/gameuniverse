@@ -38,19 +38,19 @@ export default function AdminFranchisesPage() {
       key: "slug",
       labelKey: "columns.slug",
       sortable: true,
-      className: "px-4 py-3 font-mono text-sm text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 font-mono text-sm text-gray-600 dark:text-gray-300",
     },
     {
       key: "igdbId",
       labelKey: "columns.source",
       render: (franchise) => (franchise.igdbId ? t("sourceIgdb") : t("sourceManual")),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
     {
       key: "gameCount",
       labelKey: "columns.gameCount",
       render: (franchise) => t("gameCount", { count: franchise.gameCount }),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

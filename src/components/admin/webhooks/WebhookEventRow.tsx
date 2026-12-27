@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@iconify/react";
 import type { WebhookEventWithDetails } from "@/types/webhooks";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 const EVENT_ICONS: Record<string, string> = {
   create: "lucide:plus-circle",
@@ -80,7 +81,7 @@ export function WebhookEventRow({
   });
 
   return (
-    <tr className="transition-colors hover:bg-gray-50/50 dark:hover:bg-gray-800/30">
+    <tr className={ADMIN_TABLE.rowHover}>
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">
           <Icon
@@ -108,7 +109,7 @@ export function WebhookEventRow({
           </span>
         )}
       </td>
-      <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400">
+      <td className="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">
         {event.igdb_id}
       </td>
       <td className="px-4 py-3">
@@ -129,7 +130,7 @@ export function WebhookEventRow({
           </p>
         )}
       </td>
-      <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400">
+      <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
         <div className="flex items-center gap-2">
           <span>{formattedDate}</span>
           {isCreateSuccess && entityLink && (

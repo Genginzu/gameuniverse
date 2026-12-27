@@ -9,6 +9,7 @@ import { AdminTablePagination } from "@/components/admin/shared/AdminTablePagina
 import type { AdminPlatform } from "@/types/admin-platforms";
 import type { PaginationInfo } from "@/types/pagination";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 interface PlatformListProps {
   platforms: AdminPlatform[];
@@ -74,19 +75,19 @@ export function PlatformList({
       {isLoading ? (
         <AdminTableSkeleton columns={3} rows={6} />
       ) : platforms.length === 0 ? (
-        <div className="rounded-xl border border-white/20 bg-white/40 p-12 text-center backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-800/50">
+        <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noPlatforms")}</p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-white/20 dark:border-slate-700/50">
-            <table className="w-full text-left text-sm" role="table">
-              <thead className="border-b border-white/20 bg-white/40 backdrop-blur-xl dark:border-slate-700/50 dark:bg-slate-800/50">
+          <div className={ADMIN_TABLE.wrapper}>
+            <table className={ADMIN_TABLE.table} role="table">
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   <th scope="col" className="px-4 py-3">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("slug")}
                     >
                       {t("columns.slug")}
@@ -96,7 +97,7 @@ export function PlatformList({
                   <th scope="col" className="px-4 py-3">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("name")}
                     >
                       {t("columns.name")}
@@ -105,14 +106,14 @@ export function PlatformList({
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.icon")}
                   </th>
                   <th scope="col" className="px-4 py-3">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("game_count")}
                     >
                       {t("columns.gameCount")}
@@ -121,19 +122,19 @@ export function PlatformList({
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/20 bg-white/30 backdrop-blur-xl dark:divide-slate-700/50 dark:bg-slate-900/30">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {platforms.map((platform) => {
                   const name = getPlatformName(platform, locale);
                   return (
                     <tr
                       key={platform.id}
-                      className="cursor-pointer transition-all hover:bg-white/60 dark:hover:bg-slate-700/60"
+                      className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
                       onClick={() => onEdit(platform)}
                     >
                       <td className="px-4 py-3 font-mono text-sm text-gray-900 dark:text-white">
@@ -155,7 +156,7 @@ export function PlatformList({
                           <span className="text-gray-400">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                      <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                         {t("gameCount", { count: platform.gameCount })}
                       </td>
                       <td className="px-4 py-3">
@@ -168,7 +169,7 @@ export function PlatformList({
                             size="sm"
                             onClick={() => onEdit(platform)}
                             aria-label={t("editPlatform", { name })}
-                            className="min-h-[44px] min-w-[44px]"
+                            className={ADMIN_TABLE.actionButton}
                           >
                             <Icon icon="fa:edit" className="h-4 w-4" />
                           </Button>
@@ -177,7 +178,7 @@ export function PlatformList({
                             size="sm"
                             onClick={() => onDelete(platform)}
                             aria-label={t("deletePlatform", { name })}
-                            className="min-h-[44px] min-w-[44px] text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                            className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                           >
                             <Icon icon="fa:trash" className="h-4 w-4" />
                           </Button>
@@ -189,7 +190,7 @@ export function PlatformList({
               </tbody>
             </table>
           </div>
-          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} t={t} />
+          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} />
         </>
       )}
     </div>

@@ -47,7 +47,7 @@ export default function AdminSpeciesPage() {
       key: "characterCount",
       labelKey: "columns.characterCount",
       render: (sp) => t("characterCount", { count: sp.characterCount }),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

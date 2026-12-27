@@ -17,6 +17,7 @@ import {
   TranslationSkeletonRow,
 } from "./TranslationTableParts";
 import { TRANSLATION_PAGE_SIZES } from "@/lib/utils/translationBatchPlan";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 type LinkHref = { pathname: string; query: Record<string, string> };
 
@@ -112,12 +113,12 @@ export function TranslationTable({
         )}
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b border-white/10 text-xs font-medium text-gray-500 dark:text-gray-400">
+      <div className={ADMIN_TABLE.wrapper}>
+        <table className={ADMIN_TABLE.table}>
+          <thead className={ADMIN_TABLE.thead}>
+            <tr>
               {isMissing && (
-                <th className="px-3 py-3">
+                <th scope="col" className={ADMIN_TABLE.th}>
                   <input
                     type="checkbox"
                     checked={allSelected}
@@ -127,16 +128,16 @@ export function TranslationTable({
                   />
                 </th>
               )}
-              <th className="px-3 py-3">ID</th>
-              <th className="px-3 py-3">{t("table.source")}</th>
-              <th className="px-3 py-3">{t("table.sourceLang")}</th>
-              <th className="px-3 py-3">
+              <th scope="col" className={ADMIN_TABLE.th}>ID</th>
+              <th scope="col" className={ADMIN_TABLE.th}>{t("table.source")}</th>
+              <th scope="col" className={ADMIN_TABLE.th}>{t("table.sourceLang")}</th>
+              <th scope="col" className={ADMIN_TABLE.th}>
                 {isMissing ? t("table.missingLangs") : t("table.status")}
               </th>
-              <th className="px-3 py-3">{t("table.actions")}</th>
+              <th scope="col" className={ADMIN_TABLE.th}>{t("table.actions")}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className={ADMIN_TABLE.tbody}>
             {isLoading
               ? Array.from({ length: 5 }).map((_, i) => (
                   <TranslationSkeletonRow key={i} columns={isMissing ? 6 : 5} />

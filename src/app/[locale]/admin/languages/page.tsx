@@ -57,7 +57,7 @@ export default function AdminLanguagesPage() {
       key: "native_name",
       labelKey: "columns.nativeName",
       render: (l) => l.native_name || "—",
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

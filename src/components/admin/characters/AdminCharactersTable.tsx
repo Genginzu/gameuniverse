@@ -9,6 +9,7 @@ import { AdminTablePagination } from "@/components/admin/shared/AdminTablePagina
 import type { AdminCharacter } from "@/types/admin-characters";
 import type { PaginationInfo } from "@/types/pagination";
 import { Icon } from "@iconify/react";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 export interface AdminCharactersTableProps {
   characters: AdminCharacter[];
@@ -79,25 +80,25 @@ export function AdminCharactersTable({
       {isLoading ? (
         <AdminTableSkeleton columns={5} rows={8} showImage />
       ) : characters.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-12 text-center dark:border-gray-700 dark:bg-gray-800">
+        <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noCharacters")}</p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-left text-sm" role="table">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={ADMIN_TABLE.wrapper}>
+            <table className={ADMIN_TABLE.table} role="table">
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.image")}
                   </th>
                   <th scope="col" className="px-4 py-3">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("name")}
                     >
                       {t("columns.name")}
@@ -107,7 +108,7 @@ export function AdminCharactersTable({
                   <th scope="col" className="px-4 py-3">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("role")}
                     >
                       {t("columns.role")}
@@ -123,7 +124,7 @@ export function AdminCharactersTable({
                   <th scope="col" className="hidden px-4 py-3 md:table-cell">
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                      className={ADMIN_TABLE.sortButton}
                       onClick={() => handleSortClick("updated_at")}
                     >
                       {t("columns.updatedAt")}
@@ -132,17 +133,17 @@ export function AdminCharactersTable({
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                    className={ADMIN_TABLE.th}
                   >
                     {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {characters.map((character) => (
                   <tr
                     key={character.id}
-                    className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className={`cursor-pointer ${ADMIN_TABLE.rowHover}`}
                     onClick={() => onEdit(character.id)}
                   >
                     <td className="px-4 py-3">
@@ -163,13 +164,13 @@ export function AdminCharactersTable({
                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                       {character.name}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {character.role ?? "—"}
                     </td>
-                    <td className="hidden px-4 py-3 text-gray-500 sm:table-cell dark:text-gray-400">
+                    <td className="hidden px-4 py-3 text-gray-600 sm:table-cell dark:text-gray-300">
                       {character.primaryGame || "—"}
                     </td>
-                    <td className="hidden px-4 py-3 text-gray-500 md:table-cell dark:text-gray-400">
+                    <td className="hidden px-4 py-3 text-gray-600 md:table-cell dark:text-gray-300">
                       {formatDate(character.updatedAt)}
                     </td>
                     <td className="px-4 py-3">
@@ -179,7 +180,7 @@ export function AdminCharactersTable({
                           size="sm"
                           onClick={() => onEdit(character.id)}
                           aria-label={t("editCharacter", { name: character.name })}
-                          className="min-h-[44px] min-w-[44px]"
+                          className={ADMIN_TABLE.actionButton}
                         >
                           <Icon icon="fa:edit" className="h-4 w-4" />
                         </Button>
@@ -189,7 +190,7 @@ export function AdminCharactersTable({
                             size="sm"
                             onClick={() => onDelete(character)}
                             aria-label={t("deleteCharacter", { name: character.name })}
-                            className="min-h-[44px] min-w-[44px] text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                            className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                           >
                             <Icon icon="fa:trash" className="h-4 w-4" />
                           </Button>
@@ -201,7 +202,7 @@ export function AdminCharactersTable({
               </tbody>
             </table>
           </div>
-          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} t={t} />
+          <AdminTablePagination pagination={pagination} onPageChange={onPageChange} />
         </>
       )}
     </div>

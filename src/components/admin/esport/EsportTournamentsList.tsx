@@ -8,6 +8,7 @@ import { AdminTableSkeleton } from "@/components/admin/shared/AdminTableSkeleton
 import { Pagination } from "@/components/shared/Pagination";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
+import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 function formatDate(d: string | null) {
   if (!d) return "—";
@@ -85,43 +86,43 @@ export function EsportTournamentsList() {
                     onClick={() => handleDelete(item.id, item.name)}
                     className="shrink-0 text-red-500"
                   >
-                    <Icon icon="mdi:delete" className="size-4" />
+                    <Icon icon="fa:trash" className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="hidden overflow-x-auto rounded-xl border border-gray-200 md:block dark:border-gray-700">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800">
+          <div className={`hidden md:block ${ADMIN_TABLE.wrapper}`}>
+            <table className={ADMIN_TABLE.table}>
+              <thead className={ADMIN_TABLE.thead}>
                 <tr>
                   {(
                     ["name", "game", "tier", "league", "dates", "prizepool", "actions"] as const
                   ).map((col) => (
                     <th
                       key={col}
-                      className="px-4 py-3 font-medium text-gray-600 dark:text-gray-300"
+                      className={ADMIN_TABLE.th}
                     >
                       {t(`tournaments.${col}`)}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+              <tbody className={ADMIN_TABLE.tbody}>
                 {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <tr key={item.id} className={ADMIN_TABLE.rowHover}>
                     <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">
                       {item.name}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">{item.game}</td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{item.game}</td>
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {item.tier ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                       {item.league_name ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-xs text-gray-600 dark:text-gray-300">
                       {formatDate(item.begin_at)} → {formatDate(item.end_at)}
                     </td>
                     <td className="px-4 py-3 font-medium text-green-600 dark:text-green-400">
@@ -132,9 +133,9 @@ export function EsportTournamentsList() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDelete(item.id, item.name)}
-                        className="text-red-600 hover:text-red-700 dark:text-red-400"
+                        className={`${ADMIN_TABLE.actionButton} text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300`}
                       >
-                        <Icon icon="mdi:delete" className="size-4" />
+                        <Icon icon="fa:trash" className="h-4 w-4" />
                       </Button>
                     </td>
                   </tr>

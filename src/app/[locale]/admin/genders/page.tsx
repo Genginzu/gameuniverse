@@ -47,7 +47,7 @@ export default function AdminGendersPage() {
       key: "characterCount",
       labelKey: "columns.characterCount",
       render: (g) => t("characterCount", { count: g.characterCount }),
-      className: "px-4 py-3 text-gray-500 dark:text-gray-400",
+      className: "px-4 py-3 text-gray-600 dark:text-gray-300",
     },
   ];
 

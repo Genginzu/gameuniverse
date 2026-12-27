@@ -1930,6 +1930,13 @@
     }
   },
   "admin": {
+    "table": {
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "page": "Page {current} sur {total}",
+      "previousPage": "Page précédente",
+      "nextPage": "Page suivante"
+    },
     "title": "Administration",
     "forbidden": "Vous n'avez pas les permissions nécessaires pour accéder à cette page.",
     "backToDashboard": "Retour au tableau de bord",
@@ -3427,7 +3434,9 @@
       "title": "Synchronisation globale IGDB",
       "subtitle": "Téléchargez le catalogue complet IGDB et associez les jeux à votre base de données",
       "downloadTitle": "Télécharger le catalogue IGDB",
-      "downloadDescription": "Récupère tous les jeux depuis IGDB par lots de 500 et les associe automatiquement aux jeux existants dans votre base.",
+      "downloadDescription": "Récupère les jeux IGDB d'une année de sortie (ou de toutes) par lots de 500 et les associe automatiquement aux jeux existants dans votre base.",
+      "yearLabel": "Année de sortie",
+      "allYears": "Toutes les années",
       "startDownload": "Lancer le téléchargement",
       "downloading": "Téléchargement en cours...",
       "stop": "Arrêter",

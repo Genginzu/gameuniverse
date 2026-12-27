@@ -1930,6 +1930,13 @@
     }
   },
   "admin": {
+    "table": {
+      "edit": "Edit",
+      "delete": "Delete",
+      "page": "Page {current} of {total}",
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    },
     "title": "Administration",
     "forbidden": "You do not have the required permissions to access this page.",
     "backToDashboard": "Back to dashboard",
@@ -3424,7 +3431,9 @@
       "title": "IGDB Global Sync",
       "subtitle": "Download the full IGDB catalog and match games to your database",
       "downloadTitle": "Download IGDB Catalog",
-      "downloadDescription": "Fetches all games from IGDB in batches of 500 and automatically matches them to existing games in your database.",
+      "downloadDescription": "Fetches IGDB games from one release year (or all of them) in batches of 500 and matches them automatically with the games in your database.",
+      "yearLabel": "Release year",
+      "allYears": "All years",
       "startDownload": "Start Download",
       "downloading": "Downloading...",
       "stop": "Stop",

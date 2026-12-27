@@ -58,9 +58,9 @@ export function TranslationPagination({
 
 export function TranslationSkeletonRow({ columns = 6 }: { columns?: number }) {
   return (
-    <tr className="border-b border-white/10">
+    <tr>
       {Array.from({ length: columns }).map((_, i) => (
-        <td key={i} className="px-3 py-3">
+        <td key={i} className="px-4 py-3">
           <div className="h-4 w-20 animate-pulse rounded bg-gray-200 dark:bg-slate-700" />
         </td>
       ))}
