@@ -39,7 +39,9 @@ describe("pickClientMessages", () => {
     expect(picked).toEqual({ common: { ok: "OK" } });
   });
 
-  it("gives the admin scope every namespace", () => {
-    expect(pickClientMessages(messages, "admin")).toBe(messages);
+  it("limits the admin scope to the namespaces its pages use", () => {
+    const picked = pickClientMessages(messages, "admin");
+    expect(picked).toHaveProperty("admin");
+    expect(picked).not.toHaveProperty("games");
   });
 });

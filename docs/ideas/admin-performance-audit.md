@@ -67,6 +67,11 @@ Sévérité : **P0** critique, **P1** haute, **P2** moyenne, **P3** basse.
 
 ### 2. i18n admin : namespaces absents côté client
 
+> Corrigé : `ScopedIntlProvider scope="admin"` remis dans le layout admin
+> (après le contrôle d'accès). Le scope `admin` est calculé par
+> `i18n-client-namespaces.ts` comme les autres sections (16 namespaces, ~91 Ko
+> au lieu de ~180 Ko). `ALL_MESSAGES_SCOPES` supprimé.
+
 - Commit `1977232c` (#484) a retiré `<ScopedIntlProvider scope="admin">` de
   `src/app/[locale]/admin/layout.tsx`.
 - Seul provider restant : `[locale]/layout.tsx` avec le scope `root`

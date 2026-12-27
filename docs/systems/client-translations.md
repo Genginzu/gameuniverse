@@ -14,8 +14,9 @@ namespaces que ses composants client utilisent :
 - `src/app/[locale]/<section>/layout.tsx` : `createScopedLayout("<section>")`,
   un `NextIntlClientProvider` imbriqué qui remplace les messages du parent.
 - `src/app/[locale]/page.tsx` (accueil) : scope `home`, posé dans la page.
-- `src/app/[locale]/admin/layout.tsx` : scope `admin`, tout le dictionnaire
-  (pages dynamiques, sans coût ISR).
+- `src/app/[locale]/admin/layout.tsx` : scope `admin`, posé après le contrôle
+  d'accès. Calculé comme les autres sections (~91 Ko au lieu des ~180 Ko du
+  dictionnaire complet, sérialisés deux fois : HTML + RSC).
 
 Les composants serveur (`getTranslations`, `useTranslations` sans
 `"use client"`) lisent toujours le dictionnaire complet côté serveur.
