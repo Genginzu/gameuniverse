@@ -51,6 +51,15 @@ L'**apply manuel** (depuis la page admin diff) délègue désormais à la foncti
 `igdb-processor` avec `force=true` au lieu d'exécuter le diff applier
 localement.
 
+### Déduplication
+
+`igdb-webhook` enregistre l'événement via la RPC `record_igdb_webhook_event`
+(migration `20261227000008`). Si le même payload (même entité, méthode et id
+IGDB, hash md5 du JSON identique) est déjà arrivé dans les 24 dernières heures,
+la RPC renvoie l'événement existant sans INSERT : `igdb-processor` n'est pas
+relancé. La réponse vaut `{ ok: true, eventId, duplicate: true }`, toujours en
+200 pour qu'IGDB ne désactive pas le webhook.
+
 ## Comportement par type d'événement
 
 | Événement | Games                                      | Characters     | Popularity primitives |
@@ -76,8 +85,8 @@ revalidation coûterait des ISR Writes pour rien. Un appel qui échoue est
 seulement journalisé : la revalidation horaire rattrape.
 
 Secrets Supabase requis (déjà utilisés par les fonctions PandaScore) :
-`VERCEL_CALLBACK_BASE_URL` et `EDGE_CALLBACK_SECRET` ; ce dernier doit valoir
-la même chose côté Vercel.
+`VERCEL_CALLBACK_BASE_URL` et `EDGE_CALLBACK_SECRET` ; ce dernier doit valoir la
+même chose côté Vercel.
 
 ## Structure du code
 

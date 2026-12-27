@@ -3944,6 +3944,7 @@ export type Database = {
           id: string;
           igdb_id: number;
           payload: NonNullable<Json>;
+          payload_hash: string | null;
           processed_at: string | null;
           status: string;
         };
@@ -3958,6 +3959,7 @@ export type Database = {
           id?: string;
           igdb_id: number;
           payload?: NonNullable<Json>;
+          payload_hash?: string | null;
           processed_at?: string | null;
           status?: string;
         };
@@ -3971,6 +3973,7 @@ export type Database = {
           id?: string;
           igdb_id?: number;
           payload?: NonNullable<Json>;
+          payload_hash?: string | null;
           processed_at?: string | null;
           status?: string;
         };
@@ -5958,6 +5961,13 @@ export type Database = {
           quality_score: number;
           score: number;
           similar_score: number;
+        }[];
+      };
+      record_igdb_webhook_event: {
+        Args: { p_entity_type: string; p_event_type: string; p_igdb_id: number; p_payload: Json };
+        Returns: {
+          duplicate: boolean;
+          event_id: string;
         }[];
       };
       refresh_translation_stats: { Args: Record<PropertyKey, never>; Returns: undefined };
