@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { BULK_IMPORTABLE_COLUMNS, isBulkFieldAlias } from "@/lib/services/igdb-fields/registry";
 import { listGamesMissingField } from "@/lib/services/admin-bulk-import/gameFieldGaps";
 import { defineRoute, validationError } from "@/lib/api/route";
@@ -22,7 +22,7 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
     );
   }
 
-  const supabase = await createRouteHandlerClient();
+  const supabase = getSupabaseAdmin();
   const page = await listGamesMissingField(supabase, field, limit, offset);
   if (!page) return NextResponse.json({ error: "Failed to fetch games" }, { status: 500 });
   return NextResponse.json(page);

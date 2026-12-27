@@ -6,6 +6,9 @@ import type { BulkGame } from "@/hooks/useBulkImport";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
+// "All" mode syncs server-side by chunks: the list only previews the first rows, the total comes along.
+const ALL_MODE_PREVIEW = 100;
+
 export type CharacterImportField = "image" | "background";
 
 interface GamesResponse {
@@ -28,7 +31,7 @@ export function useBulkImportCharacters(field: CharacterImportField = "image") {
     isLoading: gamesLoading,
     mutate: refreshGames,
   } = useSWR<GamesResponse>(
-    `/api/admin/bulk-import-characters/characters?field=${field}&limit=${batchSize === 0 ? 99999 : batchSize}`,
+    `/api/admin/bulk-import-characters/characters?field=${field}&limit=${batchSize === 0 ? ALL_MODE_PREVIEW : batchSize}`,
     fetcher
   );
 

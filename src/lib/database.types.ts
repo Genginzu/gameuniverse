@@ -5447,6 +5447,7 @@ export type Database = {
     Functions: {
       apply_igdb_popularity: { Args: { p_rows: Json }; Returns: number };
       are_friends: { Args: { p_player_a: string; p_player_b: string }; Returns: boolean };
+      assert_games_column: { Args: { p_column: string }; Returns: undefined };
       award_activity_reward: {
         Args: { p_activity_type: string; p_player_id: string; p_reference_id: string };
         Returns: Json;
@@ -5492,6 +5493,7 @@ export type Database = {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: Json;
       };
+      count_games_missing_fields: { Args: { p_fields: Json }; Returns: Json };
       count_recent_game_imports: {
         Args: { target_user_id: string; window_seconds: number };
         Returns: number;
@@ -5811,6 +5813,18 @@ export type Database = {
           name: string;
           slug: string;
           total_count: number;
+        }[];
+      };
+      list_games_missing_field: {
+        Args: { p_column: string; p_limit: number; p_offset: number; p_override: string };
+        Returns: {
+          cover_image_url: string;
+          id: string;
+          igdb_id: number;
+          metascore: number;
+          slug: string;
+          total: number;
+          view_count: number;
         }[];
       };
       open_coin_wallet: { Args: { p_player_id: string }; Returns: undefined };

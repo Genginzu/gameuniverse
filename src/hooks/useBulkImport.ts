@@ -6,6 +6,9 @@ import type { BulkFieldAlias } from "@/types/admin-games";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
+// "All" mode syncs server-side by chunks: the list only previews the first rows, the total comes along.
+const ALL_MODE_PREVIEW = 100;
+
 /** Bulk-importable fields: the aliases of the IGDB field registry. */
 export type BulkImportField = BulkFieldAlias;
 
@@ -41,7 +44,7 @@ export function useBulkImport(field: BulkImportField = "cover") {
     isLoading: gamesLoading,
     mutate: refreshGames,
   } = useSWR<GamesResponse>(
-    `/api/admin/bulk-import/games?field=${field}&limit=${batchSize === 0 ? 99999 : batchSize}`,
+    `/api/admin/bulk-import/games?field=${field}&limit=${batchSize === 0 ? ALL_MODE_PREVIEW : batchSize}`,
     fetcher
   );
 

@@ -17,17 +17,18 @@ export const isCharacterBulkField = (field: string | null | undefined): field is
 export async function countMissingCharacterFields(
   supabase: BulkImportClient
 ): Promise<Record<string, number>> {
-  const results: Record<string, number> = {};
-  for (const [key, column] of Object.entries(CHARACTER_IMPORTABLE_FIELDS)) {
-    const { count, error } = await supabase
-      .from("characters")
-      .select("id", { count: "exact", head: true })
-      .not("igdb_id", "is", null)
-      .is(column, null);
-    if (error) logger.warn(`Bulk import character count failed for ${key}`, { error });
-    results[key] = count ?? 0;
-  }
-  return results;
+  const entries = await Promise.all(
+    Object.entries(CHARACTER_IMPORTABLE_FIELDS).map(async ([key, column]) => {
+      const { count, error } = await supabase
+        .from("characters")
+        .select("id", { count: "exact", head: true })
+        .not("igdb_id", "is", null)
+        .is(column, null);
+      if (error) logger.warn(`Bulk import character count failed for ${key}`, { error });
+      return [key, count ?? 0] as const;
+    })
+  );
+  return Object.fromEntries(entries);
 }
 
 async function fetchEnglishNames(supabase: BulkImportClient, characterIds: string[]) {

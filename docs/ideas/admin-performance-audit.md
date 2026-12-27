@@ -316,6 +316,19 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 13. Requêtes et index
 
+> Corrigé : migration `20261227000004` avec index trigram sur
+> `igdb_global_sync.name`, `esport_{teams,players,tournaments,matches}.name`,
+> `platform_game_matches.name`, et RPC `count_games_missing_fields` (un seul
+> scan, `NOT EXISTS` au lieu de `NOT IN (uuids)` dans l'URL) et
+> `list_games_missing_field` (page + total en fenêtre), appelées en service
+> role. Liste global-sync : limite 100 par défaut, 200 max,
+> `count: "estimated"`. Webhook events : colonnes explicites, `payload->>name`
+> seul au lieu du JSON complet (l'index `(entity_type, status, created_at DESC)`
+> existait déjà). Mode « all » du bulk-import : aperçu de 100 lignes au lieu de
+> `limit=99999`. Comptes personnages en parallèle. Restent : recherche reviews /
+> commentaires en RPC paginée, `select("*")` esport, colonnes lourdes de
+> `listAdminGames`.
+
 - Global-sync liste : `limit` par défaut 1 000 (`global-sync/route.ts:13`),
   `count: "exact"` + `ilike '%x%'` sur `igdb_global_sync.name` sans trigram
   (`listEntries.ts:31-37`). Côté client `useGlobalSync` demande 100.
