@@ -75,3 +75,21 @@ describe("cron sync-libraries", () => {
     expect(body.outcomes[1]).toMatchObject({ playerId: "u2", status: "skipped" });
   });
 });
+
+describe("syncLibraryCandidates time budget", () => {
+  it("defers the accounts it cannot start before the budget runs out", async () => {
+    const { syncLibraryCandidates } = await import("@/lib/services/librarySyncCron");
+
+    const report = await syncLibraryCandidates(
+      admin as never,
+      [
+        { playerId: "u1", platform: "steam" },
+        { playerId: "u2", platform: "xbox" },
+      ],
+      0
+    );
+
+    expect(report).toMatchObject({ processed: 0, deferred: 2 });
+    expect(createSyncJob).not.toHaveBeenCalled();
+  });
+});

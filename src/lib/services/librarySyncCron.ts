@@ -73,14 +73,28 @@ async function syncCandidate(admin: AdminClient, candidate: SyncCandidate): Prom
   }
 }
 
-/** Syncs the candidates one after the other and reports the counts. */
-export async function syncLibraryCandidates(admin: AdminClient, candidates: SyncCandidate[]) {
+/** Stops starting accounts after this much work, inside the route's 300 s maxDuration. */
+export const LIBRARY_SYNC_BUDGET_MS = 240_000;
+
+/**
+ * Syncs the candidates one after the other and reports the counts. Accounts
+ * not started before the budget runs out stay least recently synced, so the
+ * next run picks them first.
+ */
+export async function syncLibraryCandidates(
+  admin: AdminClient,
+  candidates: SyncCandidate[],
+  budgetMs: number = LIBRARY_SYNC_BUDGET_MS
+) {
+  const deadline = Date.now() + budgetMs;
   const outcomes: SyncOutcome[] = [];
   for (const candidate of candidates) {
+    if (Date.now() >= deadline) break;
     outcomes.push(await syncCandidate(admin, candidate));
   }
   return {
     processed: outcomes.length,
+    deferred: candidates.length - outcomes.length,
     succeeded: outcomes.filter((o) => o.ok && o.status !== "skipped").length,
     failed: outcomes.filter((o) => !o.ok).length,
     skipped: outcomes.filter((o) => o.status === "skipped").length,

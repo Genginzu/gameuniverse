@@ -270,8 +270,12 @@ page.tsx # UI admin (polling SWR)
 
 ### pandascore_sync_logs (audit)
 
-Inchangée. Une ligne par run incrémental ; les full-syncs sont tracés
-uniquement dans `pandascore_sync_jobs`.
+Une ligne par run incrémental ; les full-syncs sont tracés uniquement dans
+`pandascore_sync_jobs`.
+
+Rétention (migration `20261227000005`, pg_cron quotidien) : logs de plus de
+30 jours supprimés, jobs terminés (`completed`, `failed`, `cancelled`) de plus
+de 30 jours supprimés. Les jobs `pending` / `running` ne sont jamais purgés.
 
 ## Interface admin
 

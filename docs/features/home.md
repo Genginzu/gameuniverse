@@ -153,8 +153,9 @@ Cron Vercel `/api/cron/refresh-popularity` (lundi 5 h, `CRON_SECRET`) :
    avec une cover, hors jeux adultes.
 4. Recalcule tous les scores (`refresh_trending_scores()`).
 
-Filet de sécurité : le job pg_cron `refresh-trending-scores` recalcule les
-scores chaque lundi à 5 h 45, même si le cron Vercel échoue.
+Le job pg_cron `refresh-trending-scores` (lundi 5 h 45) a été retiré (migration
+`20261227000005`) : il recalculait les scores une seconde fois après le cron
+Vercel. Si le cron Vercel échoue, les scores attendent le lundi suivant.
 
 ## i18n
 

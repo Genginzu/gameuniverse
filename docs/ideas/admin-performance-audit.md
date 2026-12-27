@@ -384,6 +384,14 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 15. Rétention et crons
 
+> Corrigé : migration `20261227000005` avec purges pg_cron quotidiennes
+> (`pandascore_sync_logs` après 30 j, jobs terminés après 30 j,
+> `game_import_events` après 7 j) et retrait du job pg_cron
+> `refresh-trending-scores` (le cron Vercel recalcule déjà les scores).
+> `cron/sync-libraries` : `maxDuration = 300` et budget de 240 s (comptes
+> restants reportés au run suivant). Purge de compte : listing Storage récursif
+> et paginé. Reste : déduplication des événements webhook IGDB.
+
 - Sans purge : `pandascore_sync_logs` (~288 lignes/jour),
   `pandascore_sync_jobs`, `game_import_events`.
 - `refresh_trending_scores()` lancé deux fois par semaine : cron Vercel lundi
