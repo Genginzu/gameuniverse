@@ -90,6 +90,13 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 3. Auth admin répétée et rendu bloqué
 
+> Corrigé : le layout serveur passe `{ id, email, role }` à `AdminLayout`, qui
+> l'expose via `AdminAuthProvider`. `useAdminAuth` lit ce contexte (plus de
+> `getUser()` navigateur), le spinner et les branches 401/403 client sont
+> retirés, les appels ignorés (`esport`, `esport/sync`, `global-sync`)
+> supprimés, `/admin` redirige côté serveur. Option `getClaims()` dans
+> `defineRoute` non faite.
+
 - Serveur : `admin/layout.tsx:23-34` → `getUser()` (appel réseau Auth). Correct.
 - Client : `AdminLayout.tsx:20-21` → `useAuth()` + `useAdminAuth()`, ce dernier
   refait `getUser()` (`useAdminAuth.ts:37`).

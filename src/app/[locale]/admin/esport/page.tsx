@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Icon } from "@iconify/react";
 import { EsportTeamsList } from "@/components/admin/esport/EsportTeamsList";
 import { EsportPlayersList } from "@/components/admin/esport/EsportPlayersList";
@@ -19,7 +18,6 @@ const TABS: { key: AdminEsportTab; icon: string }[] = [
 
 export default function AdminEsportPage() {
   const t = useTranslations("admin.esport");
-  useAdminAuth();
   const [activeTab, setActiveTab] = useState<AdminEsportTab>("teams");
 
   return (

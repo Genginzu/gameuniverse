@@ -30,13 +30,14 @@ export default async function AdminLayoutPage({ children, params }: AdminLayoutP
     redirect(`/${locale}/auth?mode=signin`);
   }
 
-  if (!getPermissionsForRole(getUserRoleFromUser(user)).canRead) {
+  const role = getUserRoleFromUser(user);
+  if (!getPermissionsForRole(role).canRead) {
     return <AdminForbidden locale={locale} />;
   }
 
   return (
     <ScopedIntlProvider locale={locale} scope="admin">
-      <AdminLayout>{children}</AdminLayout>
+      <AdminLayout user={{ id: user.id, email: user.email ?? "", role }}>{children}</AdminLayout>
     </ScopedIntlProvider>
   );
 }

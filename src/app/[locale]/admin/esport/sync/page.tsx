@@ -3,7 +3,6 @@
 import { useState, useCallback } from "react";
 import useSWR from "swr";
 import { useTranslations } from "next-intl";
-import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
@@ -20,7 +19,6 @@ interface JobsResponse {
 export default function EsportSyncPage() {
   const t = useTranslations("admin.esport.syncPage");
   const tn = useTranslations("admin.esport");
-  useAdminAuth();
 
   const [incrementalSyncing, setIncrementalSyncing] = useState(false);
   const [fullSyncStarting, setFullSyncStarting] = useState(false);
