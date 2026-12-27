@@ -8,12 +8,14 @@
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },
         { "type": "perf", "section": "Performance" },
-        { "type": "refactor", "section": "Refactoring" },
+        { "type": "revert", "section": "Reverts" },
+        { "type": "refactor", "section": "Refactors" },
         { "type": "docs", "section": "Documentation" },
-        { "type": "style", "section": "Styles", "hidden": true },
-        { "type": "test", "section": "Tests", "hidden": true },
-        { "type": "ci", "section": "CI/CD", "hidden": true },
-        { "type": "chore", "section": "Chores", "hidden": true }
+        { "type": "test", "section": "Tests" },
+        { "type": "build", "section": "Build" },
+        { "type": "ci", "section": "CI" },
+        { "type": "chore", "section": "Chores" },
+        { "type": "style", "section": "Style" }
       ]
     }
   }

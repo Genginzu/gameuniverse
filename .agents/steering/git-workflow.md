@@ -166,8 +166,11 @@ de version + le `CHANGELOG`. Merger cette PR crée le tag / la release.
 
 - ✅ La **convention de commit** (`feat`, `fix`, `perf`, etc.) pilote le
   versioning : `feat` → minor, `fix` / `perf` → patch, `feat!` ou
-  `BREAKING CHANGE` → major. `docs` / `chore` / `refactor` / `test` / `ci` /
-  `style` n'émettent pas de release mais peuvent apparaître au changelog.
+  `BREAKING CHANGE` → major. Les autres types (`docs`, `chore`, `refactor`,
+  `test`, `ci`, `style`, `build`, `revert`) ont chacun leur section visible au
+  `CHANGELOG` (`release-please-config.json`).
+- ✅ Forcer une version précise (ex : redéployer sans changement releasable) :
+  footer `Release-As: X.Y.Z` dans le corps du commit.
 - ✅ Rédiger des messages de commit propres et conventionnels : ils deviennent
   les entrées du `CHANGELOG`.
 - ❌ Ne **jamais** éditer manuellement la version ou le `CHANGELOG` : c'est
