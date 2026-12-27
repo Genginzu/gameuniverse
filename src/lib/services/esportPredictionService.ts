@@ -1,7 +1,6 @@
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { BettableMatch } from "@/lib/services/esportPredictionGuard";
 
 export interface EsportPrediction {
@@ -60,7 +59,8 @@ export async function placePrediction(
 
 export async function getMyPredictions(playerId: string): Promise<EsportPrediction[]> {
   const supabase = await createRouteHandlerClient();
-  const { data, error } = await untypedTable(supabase, "esport_predictions")
+  const { data, error } = await supabase
+    .from("esport_predictions")
     .select("*")
     .eq("player_id", playerId)
     .order("created_at", { ascending: false });
@@ -100,7 +100,8 @@ export async function resolvePredictionsForMatch(
 
 export async function getLeaderboard(): Promise<PredictionLeaderboardEntry[]> {
   const supabase = await createRouteHandlerClient();
-  const { data, error } = await untypedTable(supabase, "esport_prediction_leaderboard")
+  const { data, error } = await supabase
+    .from("esport_prediction_leaderboard")
     .select("*")
     .order("total_profit", { ascending: false })
     .limit(50);
@@ -115,7 +116,8 @@ export async function getLeaderboard(): Promise<PredictionLeaderboardEntry[]> {
 
   let namesMap: Record<string, string> = {};
   if (playerIds.length > 0) {
-    const { data: players } = await untypedTable(supabase, "profiles")
+    const { data: players } = await supabase
+      .from("profiles")
       .select("id, username")
       .in("id", playerIds);
     if (players) {

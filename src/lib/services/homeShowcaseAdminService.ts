@@ -7,7 +7,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { pickTranslation } from "@/lib/utils/pickTranslation";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { AddShowcaseItemInput, ReorderShowcaseInput } from "@/lib/validations/home-showcase";
 import {
   SHOWCASE_LIMITS,
@@ -82,7 +81,8 @@ export async function listShowcaseItems(
   supabase: AnySupabaseClient,
   locale: string
 ): Promise<AdminShowcaseItem[]> {
-  const { data, error } = await untypedTable(supabase, "home_showcase_items")
+  const { data, error } = await supabase
+    .from("home_showcase_items")
     .select(LIST_SELECT)
     .order("kind", { ascending: true })
     .order("display_order", { ascending: true });
@@ -95,10 +95,8 @@ export async function addShowcaseItem(
   supabase: AnySupabaseClient,
   input: AddShowcaseItemInput
 ): Promise<{ id: string }> {
-  const { data: existing, error: existingError } = await untypedTable(
-    supabase,
-    "home_showcase_items"
-  )
+  const { data: existing, error: existingError } = await supabase
+    .from("home_showcase_items")
     .select("display_order")
     .eq("kind", input.kind)
     .order("display_order", { ascending: false });
@@ -108,7 +106,8 @@ export async function addShowcaseItem(
   if (rows.length >= SHOWCASE_LIMITS[input.kind]) throw new ShowcaseError("limit");
 
   const isGame = input.kind === "game";
-  const { data, error } = await untypedTable(supabase, "home_showcase_items")
+  const { data, error } = await supabase
+    .from("home_showcase_items")
     .insert({
       kind: input.kind,
       game_id: isGame ? input.entityId : null,
@@ -131,7 +130,8 @@ export async function reorderShowcaseItems(
 ): Promise<void> {
   const results = await Promise.all(
     input.ids.map((id, index) =>
-      untypedTable(supabase, "home_showcase_items")
+      supabase
+        .from("home_showcase_items")
         .update({ display_order: index })
         .eq("id", id)
         .eq("kind", input.kind)
@@ -145,7 +145,8 @@ export async function updateShowcaseItemStatus(
   id: string,
   libraryStatus: ShowcaseLibraryStatus
 ): Promise<void> {
-  const { data, error } = await untypedTable(supabase, "home_showcase_items")
+  const { data, error } = await supabase
+    .from("home_showcase_items")
     .update({ library_status: libraryStatus })
     .eq("id", id)
     .eq("kind", "game")
@@ -156,6 +157,6 @@ export async function updateShowcaseItemStatus(
 }
 
 export async function deleteShowcaseItem(supabase: AnySupabaseClient, id: string): Promise<void> {
-  const { error } = await untypedTable(supabase, "home_showcase_items").delete().eq("id", id);
+  const { error } = await supabase.from("home_showcase_items").delete().eq("id", id);
   if (error) throw new ShowcaseError("database");
 }

@@ -32,12 +32,6 @@ export interface WebhookDiffResult {
   conflictCount: number;
 }
 
-/** Request body for applying webhook changes */
-export interface ApplyDiffRequest {
-  /** Field names to force-apply (overriding admin edits) */
-  forceFields?: string[];
-}
-
 /** Result of applying webhook changes */
 export interface ApplyDiffResult {
   success: boolean;

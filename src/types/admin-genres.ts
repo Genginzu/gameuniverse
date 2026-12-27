@@ -12,12 +12,3 @@ export interface AdminGenre {
   gameCount: number;
   translations: GenreTranslation[];
 }
-
-export interface FetchGenresParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
-  locale?: string;
-}

@@ -45,11 +45,3 @@ export interface MessagesResponse {
 export interface UnreadCountResponse {
   count: number;
 }
-
-export interface CreateConversationRequest {
-  friendId: string;
-}
-
-export interface SendMessageRequest {
-  content: string;
-}

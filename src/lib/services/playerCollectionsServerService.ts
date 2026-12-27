@@ -6,10 +6,6 @@ import type { CollectionSortOption, PlayerCollectionsStatsData } from "@/types/p
 
 const PAGE_SIZE = 12;
 
-// Tables not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /** Raw row from the collections list query */
 interface CollectionRow {
   id: string;
@@ -56,7 +52,7 @@ export class PlayerCollectionsServerService {
 
     // Build paginated query with joins
     let query = supabase
-      .from("game_collections" as UntypedFrom)
+      .from("game_collections")
       .select(
         `id, name, slug, description, is_public, updated_at, cover_image_url,
          game_collection_items(game_id, games(cover_image_url))`
@@ -98,7 +94,7 @@ export class PlayerCollectionsServerService {
     const supabase = await createRouteHandlerClient();
 
     let query = supabase
-      .from("game_collections" as UntypedFrom)
+      .from("game_collections")
       .select(`id, name, game_collection_items(game_id)`)
       .eq("user_id", playerId);
 
@@ -143,7 +139,7 @@ export class PlayerCollectionsServerService {
     const supabase = await createRouteHandlerClient();
 
     let query = supabase
-      .from("game_collections" as UntypedFrom)
+      .from("game_collections")
       .select("id", { count: "exact", head: true })
       .eq("user_id", playerId);
 
@@ -177,7 +173,7 @@ export class PlayerCollectionsServerService {
     const supabase = await createRouteHandlerClient();
 
     let query = supabase
-      .from("game_collections" as UntypedFrom)
+      .from("game_collections")
       .select(
         `id, name, slug, description, is_public, updated_at, cover_image_url,
          game_collection_items(game_id, games(cover_image_url))`

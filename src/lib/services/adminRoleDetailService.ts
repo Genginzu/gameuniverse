@@ -10,18 +10,19 @@ import {
   type RoleWriteFailure,
   toAdminRole,
 } from "@/lib/services/adminRoleService";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { RoleTranslationData } from "@/lib/validations/admin-role-form";
 import type { AdminRole } from "@/types/admin-roles";
 
 async function countRoleCharacters(supabase: RoleClient, roleId: string) {
-  return untypedTable(supabase, "character_character_roles")
+  return supabase
+    .from("character_character_roles")
     .select("character_id", { count: "exact", head: true })
     .eq("role_id", roleId);
 }
 
 async function fetchRoleRow(supabase: RoleClient, slug: string) {
-  const { data, error } = await untypedTable(supabase, "character_roles")
+  const { data, error } = await supabase
+    .from("character_roles")
     .select(ROLE_DETAIL_COLUMNS)
     .eq("slug", slug)
     .single();
@@ -29,7 +30,8 @@ async function fetchRoleRow(supabase: RoleClient, slug: string) {
 }
 
 async function findRoleId(supabase: RoleClient, slug: string, columns: string) {
-  const { data, error } = await untypedTable(supabase, "character_roles")
+  const { data, error } = await supabase
+    .from("character_roles")
     .select(columns)
     .eq("slug", slug)
     .single();
@@ -59,7 +61,8 @@ export async function updateAdminRoleTranslations(
     name: t.name,
     description: t.description || null,
   }));
-  const { error: upsertError } = await untypedTable(supabase, "character_role_translations")
+  const { error: upsertError } = await supabase
+    .from("character_role_translations")
     .upsert(translationRows, { onConflict: "role_id,language_code" });
   if (upsertError) {
     logger.error("Error upserting role translations", { error: upsertError });
@@ -74,7 +77,8 @@ export async function updateAdminRoleTranslations(
 
 async function deleteRoleRows(supabase: RoleClient, roleId: string, characterCount: number) {
   if (characterCount > 0) {
-    const { error } = await untypedTable(supabase, "character_character_roles")
+    const { error } = await supabase
+      .from("character_character_roles")
       .delete()
       .eq("role_id", roleId);
     if (error) {
@@ -82,16 +86,15 @@ async function deleteRoleRows(supabase: RoleClient, roleId: string, characterCou
       return "Failed to remove role references from characters";
     }
   }
-  const { error: translationError } = await untypedTable(supabase, "character_role_translations")
+  const { error: translationError } = await supabase
+    .from("character_role_translations")
     .delete()
     .eq("role_id", roleId);
   if (translationError) {
     logger.error("Error deleting role translations", { error: translationError });
     return "Failed to delete role translations";
   }
-  const { error: deleteError } = await untypedTable(supabase, "character_roles")
-    .delete()
-    .eq("id", roleId);
+  const { error: deleteError } = await supabase.from("character_roles").delete().eq("id", roleId);
   if (deleteError) {
     logger.error("Error deleting role", { error: deleteError });
     return "Failed to delete role";

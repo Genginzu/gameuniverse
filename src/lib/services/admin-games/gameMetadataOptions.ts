@@ -3,7 +3,7 @@
  * small tables are listed whole, large ones are searched by name.
  */
 import "server-only";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { AdminGamesClient } from "@/lib/services/admin-games/result";
 
 export const SEARCHABLE_METADATA_TABLES = [
@@ -30,7 +30,7 @@ export async function searchMetadataOptions(
   table: SearchableMetadataTable,
   term: string
 ): Promise<ReferenceRow[] | null> {
-  const { data, error } = await untypedTable(supabase, table)
+  const { data, error } = await tableByName(supabase, table)
     .select("id, igdb_id, name")
     .ilike("name", `%${escapeLike(term)}%`)
     .order("name")
@@ -44,7 +44,7 @@ export async function listMetadataOptions(
 ): Promise<Record<string, unknown[]> | null> {
   const results = await Promise.all(
     LISTED_TABLES.map((table) =>
-      untypedTable(supabase, table).select("id, igdb_id, name").order("name")
+      tableByName(supabase, table).select("id, igdb_id, name").order("name")
     )
   );
   if (results.some((result) => result.error)) return null;

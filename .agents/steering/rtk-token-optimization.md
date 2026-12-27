@@ -28,7 +28,7 @@ rtk bun run lint
 
 # Build
 rtk bun run build
-rtk tsc
+rtk bun run type-check
 
 # Fichiers (quand shell est nécessaire)
 rtk ls
@@ -45,8 +45,8 @@ rtk grep "pattern" .
 
 ## Règles
 
-- ✅ Toujours préfixer `git`, `bun`, `bunx`, `tsc`, `ls`, `find`, `grep` avec
-  `rtk`
+- ✅ Toujours préfixer `git`, `bun`, `bunx`, `ls`, `find`, `grep` avec `rtk`
+- ❌ Ne **jamais** lancer `tsc` : le type-check passe par `bun run type-check`
 - ✅ Utiliser les outils dédiés (read, write, glob, grep tool) quand disponibles
   — RTK ne s'applique qu'aux commandes shell
 - ✅ Si une commande RTK échoue, relancer sans `rtk` pour le debug

@@ -89,5 +89,3 @@ export function useAdminResource<TRow>(
     revalidate,
   };
 }
-
-export type AdminResourceList<TRow> = ReturnType<typeof useAdminResource<TRow>>;

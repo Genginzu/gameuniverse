@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
-import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { ilikeAnyFilter, type SearchableQuery } from "@/lib/utils/postgrestFilter";
 import type { PlatformFormData, PlatformQueryParams } from "@/lib/validations/admin-platform-form";
 import type { AdminPlatform } from "@/types/admin-platforms";
 
@@ -92,7 +92,7 @@ export async function listAdminPlatforms(
     ? await findPlatformIdsByName(supabase, search, locale)
     : null;
 
-  const applySearchFilter = (dbQuery: ReturnType<typeof supabase.from>) => {
+  const applySearchFilter = <Q extends SearchableQuery<Q>>(dbQuery: Q): Q => {
     if (!search?.trim()) return dbQuery;
     if (searchPlatformIds && searchPlatformIds.length > 0) {
       return dbQuery.or(
@@ -135,9 +135,7 @@ export async function listAdminPlatforms(
 }
 
 export type PlatformWriteFailure =
-  | { status: "not_found" }
-  | { status: "conflict" }
-  | { status: "failed"; message: string };
+  { status: "not_found" } | { status: "conflict" } | { status: "failed"; message: string };
 
 export type PlatformCreateResult =
   | { status: "created"; platform: AdminPlatform }

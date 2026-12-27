@@ -5,14 +5,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { BacklogGame } from "@/types/backlog";
 
-import {
-  sortBacklog,
-  transformBacklogEntry,
-  type BacklogEntryRow,
-} from "./backlogEntryTransform";
+import { sortBacklog, transformBacklogEntry, type BacklogEntryRow } from "./backlogEntryTransform";
 
 type Client = SupabaseClient<Database>;
 
@@ -60,7 +55,8 @@ async function fetchPlayedHoursByGame(
 ): Promise<Map<string, number>> {
   const map = new Map<string, number>();
 
-  const { data, error } = await untypedTable(supabase, "game_sessions")
+  const { data, error } = await supabase
+    .from("game_sessions")
     .select("game_id, duration_minutes")
     .eq("user_id", userId);
 
@@ -79,7 +75,8 @@ export async function listBacklogGames(
   supabase: Client,
   userId: string
 ): Promise<BacklogGame[] | null> {
-  const { data, error } = await untypedTable(supabase, "user_library")
+  const { data, error } = await supabase
+    .from("user_library")
     .select(BACKLOG_SELECT)
     .eq("user_id", userId)
     .not("status", "in", `(${EXCLUDED_STATUSES.join(",")})`);

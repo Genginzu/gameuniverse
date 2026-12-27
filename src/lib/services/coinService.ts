@@ -1,5 +1,4 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import { logger } from "@/lib/logger";
 import type {
   PlayerWallet,
@@ -26,7 +25,8 @@ import type {
 export class CoinService {
   static async getWallet(playerId: string): Promise<PlayerWallet> {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await untypedTable(supabase, "player_wallets")
+    const { data, error } = await supabase
+      .from("player_wallets")
       .select("player_id, balance, total_earned, total_spent")
       .eq("player_id", playerId)
       .single();
@@ -54,7 +54,8 @@ export class CoinService {
       throw new Error("Failed to initialize wallet");
     }
 
-    const { data, error } = await untypedTable(supabase, "player_wallets")
+    const { data, error } = await supabase
+      .from("player_wallets")
       .select("player_id, balance, total_earned, total_spent")
       .eq("player_id", playerId)
       .single();
@@ -107,7 +108,8 @@ export class CoinService {
     const supabase = getSupabaseAdmin();
     const offset = (page - 1) * limit;
 
-    let query = untypedTable(supabase, "coin_transactions")
+    let query = supabase
+      .from("coin_transactions")
       .select("*", { count: "exact" })
       .eq("player_id", playerId);
 
@@ -136,7 +138,8 @@ export class CoinService {
     const supabase = getSupabaseAdmin();
     const cutoff = new Date(Date.now() - periodDays * 24 * 60 * 60 * 1000).toISOString();
 
-    const { data, error } = await untypedTable(supabase, "coin_transactions")
+    const { data, error } = await supabase
+      .from("coin_transactions")
       .select("amount")
       .eq("player_id", playerId)
       .gte("created_at", cutoff);
@@ -159,7 +162,8 @@ export class CoinService {
 
   static async getRewardConfig(): Promise<CoinRewardConfig[]> {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await untypedTable(supabase, "coin_reward_config")
+    const { data, error } = await supabase
+      .from("coin_reward_config")
       .select("*")
       .order("activity_type");
 
@@ -182,7 +186,8 @@ export class CoinService {
     if (updates.dailyCap !== undefined) dbUpdates.daily_cap = updates.dailyCap;
     if (updates.enabled !== undefined) dbUpdates.enabled = updates.enabled;
 
-    const { data, error } = await untypedTable(supabase, "coin_reward_config")
+    const { data, error } = await supabase
+      .from("coin_reward_config")
       .update(dbUpdates)
       .eq("activity_type", activityType)
       .select("*")

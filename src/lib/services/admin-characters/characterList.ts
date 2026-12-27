@@ -49,8 +49,7 @@ export type CharacterListResult =
   | { ok: true; characters: AdminCharacterListItem[]; totalCount: number }
   | { ok: false; message: string };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function countCharacters(db: any, search: string) {
+function countCharacters(db: SupabaseClient, search: string) {
   if (!search) return db.from("characters").select("id", { count: "exact", head: true });
   return db
     .from("characters")
@@ -65,9 +64,7 @@ export async function listAdminCharacters(
   const { page, limit, sort_by, sort_order, locale } = params;
   const search = params.search?.trim() ?? "";
   const offset = (page - 1) * limit;
-  // Character tables are not yet in generated Supabase types (database.types.ts)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const db = supabase as any;
+  const db = supabase;
 
   // Inner join on translations only when searching. Restricting character_games to the
   // primary link avoids fetching every game x language row; `!left` keeps unlinked characters.
@@ -115,7 +112,7 @@ export async function listAdminCharacters(
 
   return {
     ok: true,
-    characters: ((characters as CharacterRow[] | null) ?? []).map((char) =>
+    characters: ((characters as unknown as CharacterRow[] | null) ?? []).map((char) =>
       toListItem(char, locale)
     ),
     totalCount: totalCount || 0,

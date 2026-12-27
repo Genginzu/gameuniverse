@@ -16,10 +16,6 @@ vi.mock("@/lib/supabase-server", () => ({
     }),
 }));
 
-vi.mock("@/lib/utils/untypedTable", () => ({
-  untypedTable: (supabase: any, name: string) => supabase.from(name),
-}));
-
 vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));

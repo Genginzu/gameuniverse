@@ -35,13 +35,14 @@ async function main() {
   let flagged = 0;
   for (let i = 0; i < igdbIds.length; i += UPDATE_CHUNK) {
     const chunk = igdbIds.slice(i, i + UPDATE_CHUNK);
-    // `is_adult` added by migration 20261022000001, not yet in generated types.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const table = supabase.from("games") as any;
-    const query = dryRun
-      ? table.select("id").in("igdb_id", chunk).eq("is_adult", false)
-      : table.update({ is_adult: true }).in("igdb_id", chunk).eq("is_adult", false).select("id");
-    const { data, error } = await query;
+    const table = supabase.from("games");
+    const { data, error } = dryRun
+      ? await table.select("id").in("igdb_id", chunk).eq("is_adult", false)
+      : await table
+          .update({ is_adult: true })
+          .in("igdb_id", chunk)
+          .eq("is_adult", false)
+          .select("id");
     if (error) {
       console.error("[AdultBackfill] Update error:", error.message);
       process.exit(1);

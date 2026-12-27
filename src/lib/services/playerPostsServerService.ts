@@ -1,13 +1,10 @@
 import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
+import type { TablesInsert } from "@/lib/database.types";
 import { followersNotifiedOfPost, postMentioned } from "@/lib/services/notifications";
 import { extractTags, extractMentions } from "@/lib/utils/postContentParser";
 import type { Post, PostMention } from "@/types/post";
-
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
 
 const PAGE_SIZE = 20;
 
@@ -68,7 +65,7 @@ export class PlayerPostsServerService {
 
     // Build count query
     let countQuery = supabase
-      .from("player_posts" as UntypedFrom)
+      .from("player_posts")
       .select("id", { count: "exact", head: true })
       .eq("player_id", playerId);
 
@@ -90,7 +87,7 @@ export class PlayerPostsServerService {
 
     // Build data query with joins
     let dataQuery = supabase
-      .from("player_posts" as UntypedFrom)
+      .from("player_posts")
       .select(ENRICHED_SELECT)
       .eq("player_id", playerId)
       .order("created_at", { ascending: false })
@@ -121,13 +118,13 @@ export class PlayerPostsServerService {
     const supabase = await createRouteHandlerClient();
 
     // 1. Insert the post
-    const insertPayload: Record<string, unknown> = { player_id: playerId, content };
+    const insertPayload: TablesInsert<"player_posts"> = { player_id: playerId, content };
     if (imageUrl) {
       insertPayload.image_url = imageUrl;
     }
 
     const { data, error } = await supabase
-      .from("player_posts" as UntypedFrom)
+      .from("player_posts")
       .insert(insertPayload)
       .select(ENRICHED_SELECT)
       .single();
@@ -146,7 +143,7 @@ export class PlayerPostsServerService {
     const tags = Array.from(mergedSet).slice(0, 10);
     if (tags.length > 0) {
       const tagRows = tags.map((tag) => ({ post_id: postId, tag }));
-      const { error: tagError } = await supabase.from("post_tags" as UntypedFrom).insert(tagRows);
+      const { error: tagError } = await supabase.from("post_tags").insert(tagRows);
 
       if (tagError) {
         logger.error("Failed to insert post tags", { error: tagError.message, postId });
@@ -159,7 +156,7 @@ export class PlayerPostsServerService {
 
     if (mentionNames.length > 0) {
       const { data: profiles, error: profileError } = await supabase
-        .from("profiles" as UntypedFrom)
+        .from("profiles")
         .select("id, username")
         .in("username", mentionNames);
 
@@ -172,9 +169,7 @@ export class PlayerPostsServerService {
           mentioned_player_id: p.id,
         }));
 
-        const { error: mentionError } = await supabase
-          .from("post_mentions" as UntypedFrom)
-          .insert(mentionRows);
+        const { error: mentionError } = await supabase.from("post_mentions").insert(mentionRows);
 
         if (mentionError) {
           logger.error("Failed to insert post mentions", { error: mentionError.message, postId });
@@ -213,10 +208,7 @@ export class PlayerPostsServerService {
   static async deletePost(postId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
 
-    const { error } = await supabase
-      .from("player_posts" as UntypedFrom)
-      .delete()
-      .eq("id", postId);
+    const { error } = await supabase.from("player_posts").delete().eq("id", postId);
 
     if (error) {
       logger.error("Failed to delete player post", { error: error.message, postId });
@@ -229,7 +221,7 @@ export class PlayerPostsServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data, error } = await supabase
-      .from("player_posts" as UntypedFrom)
+      .from("player_posts")
       .select("id, player_id")
       .eq("id", postId)
       .single();

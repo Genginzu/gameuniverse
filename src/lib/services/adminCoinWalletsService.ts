@@ -4,8 +4,6 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { untypedTable } from "@/lib/utils/untypedTable";
-
 export interface AdminWalletQuery {
   search: string;
   page: number;
@@ -18,10 +16,11 @@ export async function listAdminWallets(
   { search, page, limit }: AdminWalletQuery
 ) {
   const offset = (page - 1) * limit;
-  let query = untypedTable(supabase, "player_wallets").select(
-    "player_id, balance, total_earned, total_spent, profiles!inner(username, avatar_url)",
-    { count: "exact" }
-  );
+  let query = supabase
+    .from("player_wallets")
+    .select("player_id, balance, total_earned, total_spent, profiles!inner(username, avatar_url)", {
+      count: "exact",
+    });
   if (search) query = query.ilike("profiles.username", `%${search}%`);
 
   const { data, count, error } = await query

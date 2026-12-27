@@ -1,9 +1,6 @@
 import { logger } from "@/lib/logger";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 interface CacheEntry<T> {
@@ -181,7 +178,7 @@ export async function getRecentResults(filters?: {
     const now = new Date().toISOString();
 
     let tournamentQuery = supabase
-      .from("esport_tournaments" as UntypedFrom)
+      .from("esport_tournaments")
       .select(
         "id, pandascore_id, name, slug, begin_at, end_at, game, league_name, league_image_url, prizepool, tier, winner_id, winner_team:esport_teams!esport_tournaments_winner_id_fkey(pandascore_id)"
       )
@@ -191,7 +188,7 @@ export async function getRecentResults(filters?: {
       .limit(perPage);
 
     let matchQuery = supabase
-      .from("esport_matches" as UntypedFrom)
+      .from("esport_matches")
       .select(
         `id, pandascore_id, name, status, begin_at, game, winner_id,
          opponent1_score, opponent2_score,
@@ -212,10 +209,10 @@ export async function getRecentResults(filters?: {
     if (tournamentRes.error) throw tournamentRes.error;
     if (matchRes.error) throw matchRes.error;
 
-    const tournaments = ((tournamentRes.data as TournamentRow[] | null) ?? [])
+    const tournaments = ((tournamentRes.data as unknown as TournamentRow[] | null) ?? [])
       .map(mapTournament)
       .filter((t): t is ResultTournament => t !== null);
-    const matches = ((matchRes.data as MatchRow[] | null) ?? [])
+    const matches = ((matchRes.data as unknown as MatchRow[] | null) ?? [])
       .map(mapMatch)
       .filter((m): m is ResultMatch => m !== null);
 

@@ -5,7 +5,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 type Client = SupabaseClient<Database>;
 
@@ -15,10 +14,12 @@ export async function dismissRecommendation(
   userId: string,
   gameId: string
 ): Promise<boolean> {
-  const { error } = await untypedTable(supabase, "recommendation_dismissals").upsert(
-    { user_id: userId, game_id: gameId },
-    { onConflict: "user_id,game_id", ignoreDuplicates: true }
-  );
+  const { error } = await supabase
+    .from("recommendation_dismissals")
+    .upsert(
+      { user_id: userId, game_id: gameId },
+      { onConflict: "user_id,game_id", ignoreDuplicates: true }
+    );
   if (error) {
     logger.error("Failed to dismiss recommendation", { error, gameId });
     return false;
@@ -32,7 +33,8 @@ export async function restoreRecommendation(
   userId: string,
   gameId: string
 ): Promise<boolean> {
-  const { error } = await untypedTable(supabase, "recommendation_dismissals")
+  const { error } = await supabase
+    .from("recommendation_dismissals")
     .delete()
     .eq("user_id", userId)
     .eq("game_id", gameId);

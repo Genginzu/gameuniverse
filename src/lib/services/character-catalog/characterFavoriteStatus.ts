@@ -4,7 +4,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { CharacterFavoriteService } from "@/lib/services/characterFavoriteService";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 import { resolveCharacterId } from "./resolveCharacterId";
 
@@ -12,8 +11,7 @@ import { resolveCharacterId } from "./resolveCharacterId";
 type Client = SupabaseClient<any>;
 
 export type CharacterFavoriteStatus =
-  | { isFavorite: false }
-  | { isFavorite: true; favoritedAt: string };
+  { isFavorite: false } | { isFavorite: true; favoritedAt: string };
 
 const NO_ROWS = "PGRST116";
 const TABLE_MISSING = "PGRST205";
@@ -33,7 +31,8 @@ export async function getCharacterFavoriteStatus(
   userId: string,
   characterId: string
 ): Promise<CharacterFavoriteStatus> {
-  const { data, error } = await untypedTable(supabase, "character_favorites")
+  const { data, error } = await supabase
+    .from("character_favorites")
     .select("created_at")
     .eq("user_id", userId)
     .eq("character_id", characterId)

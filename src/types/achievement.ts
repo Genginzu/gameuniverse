@@ -7,21 +7,6 @@ export type AchievementCategory = "library" | "playtime" | "reviews" | "social" 
 
 export type AchievementTier = "bronze" | "silver" | "gold";
 
-export interface AchievementCatalogEntry {
-  id: string;
-  key: string;
-  category: AchievementCategory;
-  tier: AchievementTier;
-  threshold: number;
-  xpValue: number;
-  icon: string;
-  nameFr: string;
-  nameEn: string;
-  descriptionFr: string;
-  descriptionEn: string;
-  sortOrder: number;
-}
-
 export interface PlayerAchievementWithDetails {
   key: string;
   category: AchievementCategory;

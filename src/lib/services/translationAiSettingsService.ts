@@ -2,7 +2,7 @@ import { gateway } from "ai";
 
 import { logger } from "@/lib/logger";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { GatewayCredits, TranslationModelOption } from "@/types/admin-translations";
 
 /** Model used until an admin picks another one (best value in the model benchmark). */
@@ -18,7 +18,7 @@ function perMillion(price: string | undefined): number | null {
 
 /** Reads the translation model chosen in the admin, or the default one. */
 export async function getTranslationModel(): Promise<string> {
-  const { data, error } = await untypedTable(getSupabaseAdmin(), "admin_settings")
+  const { data, error } = await tableByName(getSupabaseAdmin(), "admin_settings")
     .select("value")
     .eq("key", SETTING_KEY)
     .maybeSingle();
@@ -34,7 +34,7 @@ export async function getTranslationModel(): Promise<string> {
 
 /** Stores the translation model used by the next translations. */
 export async function setTranslationModel(modelId: string, userId: string): Promise<void> {
-  const { error } = await untypedTable(getSupabaseAdmin(), "admin_settings").upsert(
+  const { error } = await tableByName(getSupabaseAdmin(), "admin_settings").upsert(
     { key: SETTING_KEY, value: modelId, updated_at: new Date().toISOString(), updated_by: userId },
     { onConflict: "key" }
   );

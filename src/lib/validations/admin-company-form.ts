@@ -45,7 +45,6 @@ export const adminCompanyFormSchema = z.object({
 });
 
 export type CompanyFormData = z.infer<typeof adminCompanyFormSchema>;
-export type CompanyTranslationData = z.infer<typeof companyTranslationSchema>;
 
 // Query parameters validation for admin company list
 export const companyQuerySchema = z.object({

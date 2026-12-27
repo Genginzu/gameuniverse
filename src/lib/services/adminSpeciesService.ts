@@ -9,7 +9,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { SpeciesFormData, SpeciesQueryParams } from "@/lib/validations/admin-species-form";
 import type { AdminSpeciesListItem } from "@/types/admin-species";
 
@@ -17,9 +16,7 @@ import type { AdminSpeciesListItem } from "@/types/admin-species";
 export type SpeciesClient = SupabaseClient<any>;
 
 export type SpeciesWriteFailure =
-  | { status: "not_found" }
-  | { status: "conflict" }
-  | { status: "failed"; message: string };
+  { status: "not_found" } | { status: "conflict" } | { status: "failed"; message: string };
 
 interface SearchableQuery<T> {
   or(filters: string): T;
@@ -37,7 +34,8 @@ export function toSpeciesTranslations(rows: { language_code: string; name: strin
 }
 
 async function findSpeciesIdsByName(supabase: SpeciesClient, search: string, locale: string) {
-  const { data } = await untypedTable(supabase, "species_translations")
+  const { data } = await supabase
+    .from("species_translations")
     .select("species_id")
     .eq("language_code", locale)
     .ilike("name", `%${search.trim()}%`);
@@ -46,7 +44,8 @@ async function findSpeciesIdsByName(supabase: SpeciesClient, search: string, loc
 
 async function countCharactersBySpecies(supabase: SpeciesClient, speciesIds: string[]) {
   if (speciesIds.length === 0) return {} as Record<string, number>;
-  const { data } = await untypedTable(supabase, "characters")
+  const { data } = await supabase
+    .from("characters")
     .select("species_id")
     .in("species_id", speciesIds);
   return ((data || []) as { species_id: string | null }[]).reduce(
@@ -63,8 +62,7 @@ export async function listAdminSpecies(
   supabase: SpeciesClient,
   query: SpeciesQueryParams
 ): Promise<
-  | { ok: true; species: AdminSpeciesListItem[]; totalCount: number }
-  | { ok: false; message: string }
+  { ok: true; species: AdminSpeciesListItem[]; totalCount: number } | { ok: false; message: string }
 > {
   const { page, limit, search, sort_by, sort_order, locale } = query;
   const offset = (page - 1) * limit;
@@ -83,7 +81,7 @@ export async function listAdminSpecies(
   };
 
   const { count: totalCount, error: countError } = await applySearchFilter(
-    untypedTable(supabase, "species").select("id", { count: "exact", head: true })
+    supabase.from("species").select("id", { count: "exact", head: true })
   );
   if (countError) {
     logger.error("Error counting species", { error: countError });
@@ -91,9 +89,9 @@ export async function listAdminSpecies(
   }
 
   let dataQuery = applySearchFilter(
-    untypedTable(supabase, "species").select(
-      "id, slug, species_translations(species_id, language_code, name)"
-    )
+    supabase
+      .from("species")
+      .select("id, slug, species_translations(species_id, language_code, name)")
   );
   if (sort_by === "slug") {
     dataQuery = dataQuery.order("slug", { ascending: sort_order === "asc" });
@@ -136,7 +134,8 @@ export async function createAdminSpecies(
   | { status: "created"; species: AdminSpeciesListItem }
   | Exclude<SpeciesWriteFailure, { status: "not_found" }>
 > {
-  const { data: species, error: speciesError } = await untypedTable(supabase, "species")
+  const { data: species, error: speciesError } = await supabase
+    .from("species")
     .insert({ slug: form.slug })
     .select("id, slug")
     .single();
@@ -152,12 +151,12 @@ export async function createAdminSpecies(
     language_code: t.language_code,
     name: t.name,
   }));
-  const { error: translationError } = await untypedTable(supabase, "species_translations").insert(
-    translationRows
-  );
+  const { error: translationError } = await supabase
+    .from("species_translations")
+    .insert(translationRows);
   if (translationError) {
     logger.error("Error creating species translations", { error: translationError });
-    await untypedTable(supabase, "species").delete().eq("id", created.id);
+    await supabase.from("species").delete().eq("id", created.id);
     return { status: "failed", message: "Failed to create species translations" };
   }
 

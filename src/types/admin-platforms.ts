@@ -13,13 +13,3 @@ export interface AdminPlatform {
   gameCount: number;
   translations: PlatformTranslation[];
 }
-
-/** Paramètres de requête pour le listing admin des plateformes */
-export interface FetchPlatformsParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sortBy?: string;
-  sortOrder?: "asc" | "desc";
-  locale?: string;
-}

@@ -3,10 +3,6 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { GroupMember, GroupMemberRole } from "@/types/group";
 
-// Tables not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /**
  * Server-side service for group membership: list, join, leave, role management.
  * Used by API routes under /api/groups/[slug]/join and member management.
@@ -16,7 +12,7 @@ export class GroupMembersServerService {
   static async fetchMembers(groupId: string): Promise<GroupMember[]> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .select(
         `id, group_id, player_id, role, joined_at,
          player:profiles!group_members_player_id_fkey(id, username, avatar_url)`
@@ -57,7 +53,7 @@ export class GroupMembersServerService {
   static async getMemberRole(groupId: string, playerId: string): Promise<GroupMemberRole | null> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .select("role")
       .eq("group_id", groupId)
       .eq("player_id", playerId)
@@ -71,7 +67,7 @@ export class GroupMembersServerService {
   static async joinGroup(groupId: string, playerId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
     const { error } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .insert({ group_id: groupId, player_id: playerId, role: "member" });
 
     if (error) {
@@ -84,7 +80,7 @@ export class GroupMembersServerService {
   static async leaveGroup(groupId: string, playerId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
     const { error } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .delete()
       .eq("group_id", groupId)
       .eq("player_id", playerId);
@@ -103,7 +99,7 @@ export class GroupMembersServerService {
   ): Promise<void> {
     const supabase = await createRouteHandlerClient();
     const { error } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .update({ role })
       .eq("group_id", groupId)
       .eq("player_id", playerId);

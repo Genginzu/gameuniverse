@@ -103,9 +103,6 @@ export const adminCharacterFormSchema = z.object({
 });
 
 export type AdminCharacterFormData = z.infer<typeof adminCharacterFormSchema>;
-export type AdminCharacterTranslation = z.infer<typeof adminCharacterTranslationSchema>;
-export type AdminCharacterGame = z.infer<typeof adminCharacterGameSchema>;
-export type AdminCharacterRelationship = z.infer<typeof adminCharacterRelationshipSchema>;
 export type AdminCharacterMedia = z.infer<typeof adminCharacterMediaSchema>;
 
 // Query parameters validation for admin character list

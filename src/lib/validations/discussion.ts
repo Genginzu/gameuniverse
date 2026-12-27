@@ -11,6 +11,3 @@ export const sendMessageSchema = z.object({
 export const createConversationSchema = z.object({
   friendId: z.string().uuid("ID d'ami invalide"),
 });
-
-export type SendMessageInput = z.infer<typeof sendMessageSchema>;
-export type CreateConversationInput = z.infer<typeof createConversationSchema>;

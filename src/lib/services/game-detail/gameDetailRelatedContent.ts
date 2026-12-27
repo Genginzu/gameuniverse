@@ -4,7 +4,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { RelatedGameCard } from "@/types/game-metadata";
 
 type Client = SupabaseClient<Database>;
@@ -23,7 +22,7 @@ interface GameDlcExtensionRow {
 interface SimilarGameRow {
   similar_igdb_id: number;
   similar_game_id: string | null;
-  display_order: number;
+  display_order: number | null;
 }
 
 /** Fetch DLC/extensions (Requirements 6.1, 6.2, 7.5). */
@@ -81,7 +80,8 @@ export async function fetchSimilarGameRows(supabase: Client, gameId: string) {
   let gameSimilarGames: SimilarGameRow[] = [];
 
   try {
-    const { data: similarData } = await untypedTable(supabase, "game_similar_games")
+    const { data: similarData } = await supabase
+      .from("game_similar_games")
       .select("similar_igdb_id, similar_game_id, display_order")
       .eq("game_id", gameId)
       .order("display_order", { ascending: true });

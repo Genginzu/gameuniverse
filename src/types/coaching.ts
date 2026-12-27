@@ -57,7 +57,3 @@ export const COACH_SPECIALTY_GROUPS = [
     specialties: ["mechanics_aim", "game_sense", "strategy", "speedrun", "progression_build"],
   },
 ] as const;
-
-export const COACH_SPECIALTIES = COACH_SPECIALTY_GROUPS.flatMap((g) => g.specialties);
-
-export type CoachSpecialty = (typeof COACH_SPECIALTIES)[number];

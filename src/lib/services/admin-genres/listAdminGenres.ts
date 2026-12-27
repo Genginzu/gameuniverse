@@ -4,7 +4,7 @@
  */
 import "server-only";
 import { logger } from "@/lib/logger";
-import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { ilikeAnyFilter, type SearchableQuery } from "@/lib/utils/postgrestFilter";
 import {
   conflictFailure,
   errorFailure,
@@ -64,7 +64,7 @@ export async function listAdminGenres(
   const offset = (page - 1) * limit;
   const searchIds = search?.trim() ? await findGenreIdsByName(supabase, search, locale) : null;
 
-  const applySearchFilter = (dbQuery: ReturnType<typeof supabase.from>) => {
+  const applySearchFilter = <Q extends SearchableQuery<Q>>(dbQuery: Q): Q => {
     if (!search?.trim()) return dbQuery;
     if (searchIds && searchIds.length > 0) {
       return dbQuery.or(`${ilikeAnyFilter(["slug"], search)},id.in.(${searchIds.join(",")})`);

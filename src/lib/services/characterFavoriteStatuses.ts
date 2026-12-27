@@ -4,7 +4,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 /**
  * Maps each slug to whether `userId` favorited the character. A missing table
@@ -15,7 +14,8 @@ export async function getCharacterFavoriteStatuses(
   userId: string,
   slugs: string[]
 ): Promise<Record<string, boolean>> {
-  const { data: characters, error: charError } = await untypedTable(supabase, "characters")
+  const { data: characters, error: charError } = await supabase
+    .from("characters")
     .select("id, slug")
     .in("slug", slugs);
 
@@ -29,7 +29,8 @@ export async function getCharacterFavoriteStatuses(
     return Object.fromEntries(slugs.map((slug) => [slug, false]));
   }
 
-  const { data: favData, error: favError } = await untypedTable(supabase, "character_favorites")
+  const { data: favData, error: favError } = await supabase
+    .from("character_favorites")
     .select("character_id")
     .eq("user_id", userId)
     .in(

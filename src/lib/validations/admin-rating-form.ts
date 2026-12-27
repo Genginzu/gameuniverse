@@ -34,6 +34,4 @@ export const adminRatingFormSchema = z.object({
     .default(0),
   translations: z.array(ratingTranslationSchema).default([]),
 });
-
-export type RatingTranslationData = z.infer<typeof ratingTranslationSchema>;
 export type RatingFormData = z.infer<typeof adminRatingFormSchema>;

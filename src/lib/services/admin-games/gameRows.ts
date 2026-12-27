@@ -1,5 +1,5 @@
 import "server-only";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import type { AdminGamesClient } from "@/lib/services/admin-games/result";
 
 type RowError = { message: string; code?: string } | null;
@@ -12,7 +12,7 @@ export async function insertGameRows(
   rows: readonly object[]
 ): Promise<RowError> {
   const rowsWithGameId = rows.map((row) => ({ ...row, game_id: gameId }));
-  const { error } = await untypedTable(supabase, table).insert(rowsWithGameId);
+  const { error } = await tableByName(supabase, table).insert(rowsWithGameId);
   return error;
 }
 
@@ -23,7 +23,7 @@ export async function replaceGameRows(
   gameId: string,
   rows: readonly object[]
 ): Promise<RowError> {
-  await untypedTable(supabase, table).delete().eq("game_id", gameId);
+  await tableByName(supabase, table).delete().eq("game_id", gameId);
   if (rows.length === 0) return null;
   return insertGameRows(supabase, table, gameId, rows);
 }

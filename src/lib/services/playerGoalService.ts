@@ -5,7 +5,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Client = SupabaseClient<any>;
@@ -23,7 +22,8 @@ export async function createPlayerGoal(
   userId: string,
   goal: NewPlayerGoal
 ): Promise<GoalWriteResult> {
-  const { data, error } = await untypedTable(supabase, "player_goals")
+  const { data, error } = await supabase
+    .from("player_goals")
     .insert({
       user_id: userId,
       goal_type: goal.goal_type,
@@ -45,7 +45,8 @@ export async function playerGoalExists(
   userId: string,
   goalId: unknown
 ): Promise<boolean> {
-  const { data, error } = await untypedTable(supabase, "player_goals")
+  const { data, error } = await supabase
+    .from("player_goals")
     .select("id")
     .eq("id", goalId)
     .eq("user_id", userId)
@@ -59,7 +60,8 @@ export async function updatePlayerGoal(
   goalId: unknown,
   updates: Record<string, unknown>
 ): Promise<GoalWriteResult> {
-  const { data, error } = await untypedTable(supabase, "player_goals")
+  const { data, error } = await supabase
+    .from("player_goals")
     .update(updates)
     .eq("id", goalId)
     .eq("user_id", userId)
@@ -79,7 +81,8 @@ export async function deletePlayerGoal(
   userId: string,
   goalId: string
 ): Promise<boolean> {
-  const { error } = await untypedTable(supabase, "player_goals")
+  const { error } = await supabase
+    .from("player_goals")
     .delete()
     .eq("id", goalId)
     .eq("user_id", userId);

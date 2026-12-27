@@ -4,10 +4,6 @@ import { logger } from "@/lib/logger";
 import { postCommented } from "@/lib/services/notifications";
 import type { PostComment } from "@/types/post-comment";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /** Raw row shape from Supabase post_comments table with joined profile */
 interface CommentRow {
   id: string;
@@ -46,7 +42,7 @@ export class PostCommentServerService {
 
     // Count query
     const { count, error: countError } = await supabase
-      .from("post_comments" as UntypedFrom)
+      .from("post_comments")
       .select("id", { count: "exact", head: true })
       .eq("post_id", postId);
 
@@ -62,7 +58,7 @@ export class PostCommentServerService {
 
     // Data query with profile join
     const { data, error } = await supabase
-      .from("post_comments" as UntypedFrom)
+      .from("post_comments")
       .select(
         "id, post_id, player_id, content, created_at, updated_at, profiles:player_id(username, avatar_url)"
       )
@@ -92,7 +88,7 @@ export class PostCommentServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data, error } = await supabase
-      .from("post_comments" as UntypedFrom)
+      .from("post_comments")
       .insert({ post_id: postId, player_id: playerId, content: trimmed })
       .select(
         "id, post_id, player_id, content, created_at, updated_at, profiles:player_id(username, avatar_url)"
@@ -122,7 +118,7 @@ export class PostCommentServerService {
 
     // Fetch the comment to verify existence, post binding and ownership
     const { data: existing, error: fetchError } = await supabase
-      .from("post_comments" as UntypedFrom)
+      .from("post_comments")
       .select("id, player_id, post_id")
       .eq("id", commentId)
       .single();
@@ -141,10 +137,7 @@ export class PostCommentServerService {
       throw new Error("Forbidden");
     }
 
-    const { error } = await supabase
-      .from("post_comments" as UntypedFrom)
-      .delete()
-      .eq("id", commentId);
+    const { error } = await supabase.from("post_comments").delete().eq("id", commentId);
 
     if (error) {
       logger.error("Failed to delete post comment", { error: error.message, commentId });

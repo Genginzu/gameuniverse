@@ -5,7 +5,7 @@ import type { SubscriptionCounts, SubscriptionEntry } from "@/types/subscription
 
 /**
  * Service serveur pour les abonnements entre joueurs.
- * Table `player_subscriptions` (not yet in generated Supabase types, d'où `as any`).
+ * Table `player_subscriptions`.
  */
 export class SubscriptionServerService {
   /**
@@ -14,8 +14,7 @@ export class SubscriptionServerService {
   static async getSubscriptions(viewerId: string): Promise<SubscriptionEntry[]> {
     const supabase = await createServerClient();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from("player_subscriptions")
       .select(
         `
@@ -44,8 +43,7 @@ export class SubscriptionServerService {
   static async getSubscribers(targetId: string): Promise<SubscriptionEntry[]> {
     const supabase = await createServerClient();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from("player_subscriptions")
       .select(
         `
@@ -74,8 +72,7 @@ export class SubscriptionServerService {
   static async subscribe(subscriberId: string, targetId: string): Promise<void> {
     const supabase = await createServerClient();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("player_subscriptions")
       .insert({ subscriber_id: subscriberId, target_id: targetId });
 
@@ -90,8 +87,7 @@ export class SubscriptionServerService {
   static async unsubscribe(subscriberId: string, targetId: string): Promise<void> {
     const supabase = await createServerClient();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("player_subscriptions")
       .delete()
       .eq("subscriber_id", subscriberId)
@@ -108,13 +104,11 @@ export class SubscriptionServerService {
     const supabase = await createServerClient();
 
     const [followersResult, followingResult] = await Promise.all([
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any)
+      supabase
         .from("player_subscriptions")
         .select("id", { count: "exact", head: true })
         .eq("target_id", playerId),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (supabase as any)
+      supabase
         .from("player_subscriptions")
         .select("id", { count: "exact", head: true })
         .eq("subscriber_id", playerId),
@@ -149,8 +143,7 @@ export class SubscriptionServerService {
   ): Promise<{ isSubscribed: boolean }> {
     const supabase = await createServerClient();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error } = await (supabase as any)
+    const { data, error } = await supabase
       .from("player_subscriptions")
       .select("id")
       .eq("subscriber_id", viewerId)

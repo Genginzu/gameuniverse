@@ -114,9 +114,8 @@ export async function fetchGameMusic(supabase: Client, gameId: string) {
   let gameMusic: GameMusicRow | null = null;
 
   try {
-    const { data: musicData } = await (
-      supabase.from("game_music") as ReturnType<typeof supabase.from>
-    )
+    const { data: musicData } = await supabase
+      .from("game_music")
       .select("composer, spotify_embed_url, youtube_video_url")
       .eq("game_id", gameId)
       .single();

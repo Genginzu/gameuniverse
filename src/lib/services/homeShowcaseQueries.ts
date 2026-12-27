@@ -7,7 +7,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { transformGames } from "@/lib/services/gameListingHelpers";
 import { toCharacterSummary } from "@/lib/services/homeLandingService";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { CharacterSummary } from "@/types/character";
 import type { GameSummary } from "@/types/game";
 import { SHOWCASE_LIMITS, type HomeShowcaseGame, type ShowcaseLibraryStatus } from "@/types/home";
@@ -44,7 +43,8 @@ export async function fetchShowcaseGames(
   supabase: AnySupabaseClient,
   locale: string
 ): Promise<HomeShowcaseGame[]> {
-  const { data, error } = await untypedTable(supabase, "home_showcase_items")
+  const { data, error } = await supabase
+    .from("home_showcase_items")
     .select(`library_status, games(${HOME_GAME_SELECT})`)
     .eq("kind", "game")
     .order("display_order", { ascending: true })
@@ -66,7 +66,8 @@ export async function fetchShowcaseCharacters(
   supabase: AnySupabaseClient,
   locale: string
 ): Promise<CharacterSummary[]> {
-  const { data, error } = await untypedTable(supabase, "home_showcase_items")
+  const { data, error } = await supabase
+    .from("home_showcase_items")
     .select(`characters(${CHARACTER_SELECT})`)
     .eq("kind", "character")
     .order("display_order", { ascending: true })

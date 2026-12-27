@@ -1,4 +1,6 @@
 import type Stripe from "stripe";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 import {
@@ -7,8 +9,7 @@ import {
   type CoachingLifecycle,
 } from "@/lib/services/coaching-lifecycle";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Db = any;
+type Db = SupabaseClient<Database>;
 
 /** Claim result for a Stripe event id (idempotency ledger). */
 export type EventClaim = "claimed" | "duplicate";

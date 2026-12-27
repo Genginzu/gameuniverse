@@ -3,7 +3,6 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 // ---------------------------------------------------------------------------
 // URL builders
@@ -124,7 +123,8 @@ export async function fetchLocalSimilarGamesCount(
   supabase: SupabaseClient,
   gameId: string
 ): Promise<number> {
-  const { count } = await untypedTable(supabase, "game_similar_games")
+  const { count } = await supabase
+    .from("game_similar_games")
     .select("id", { count: "exact", head: true })
     .eq("game_id", gameId);
   return count ?? 0;

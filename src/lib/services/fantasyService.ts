@@ -1,5 +1,4 @@
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import { logger } from "@/lib/logger";
 
 export interface FantasyTeam {
@@ -35,7 +34,8 @@ export async function createTeam(
 
   // budget_remaining / total_points are set by the DB trigger from the league
   // (migration 20261018000016), never by the client.
-  const { data, error } = await untypedTable(supabase, "fantasy_teams")
+  const { data, error } = await supabase
+    .from("fantasy_teams")
     .insert({
       player_id: playerId,
       league_id: leagueId,
@@ -55,7 +55,8 @@ export async function createTeam(
 export async function getMyTeam(playerId: string, leagueId: string): Promise<FantasyTeam | null> {
   const supabase = await createRouteHandlerClient();
 
-  const { data: team } = await untypedTable(supabase, "fantasy_teams")
+  const { data: team } = await supabase
+    .from("fantasy_teams")
     .select("*")
     .eq("player_id", playerId)
     .eq("league_id", leagueId)
@@ -63,7 +64,8 @@ export async function getMyTeam(playerId: string, leagueId: string): Promise<Fan
 
   if (!team) return null;
 
-  const { data: players } = await untypedTable(supabase, "fantasy_team_players")
+  const { data: players } = await supabase
+    .from("fantasy_team_players")
     .select("*")
     .eq("team_id", (team as Record<string, unknown>).id as string);
 
@@ -76,7 +78,8 @@ export async function getMyTeam(playerId: string, leagueId: string): Promise<Fan
 export async function getLeaderboard(leagueId: string): Promise<FantasyLeaderboardEntry[]> {
   const supabase = await createRouteHandlerClient();
 
-  const { data, error } = await untypedTable(supabase, "fantasy_teams")
+  const { data, error } = await supabase
+    .from("fantasy_teams")
     .select("id, name, player_id, total_points")
     .eq("league_id", leagueId)
     .order("total_points", { ascending: false })

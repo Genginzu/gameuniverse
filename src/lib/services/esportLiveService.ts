@@ -1,9 +1,6 @@
 import { logger } from "@/lib/logger";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes for live data
 
 interface CacheEntry<T> {
@@ -147,7 +144,7 @@ export async function getLiveMatches(filters?: { game?: string }): Promise<LiveM
   try {
     const supabase = getSupabaseAdmin();
     let query = supabase
-      .from("esport_matches" as UntypedFrom)
+      .from("esport_matches")
       .select(
         `id, pandascore_id, name, begin_at, game,
          opponent1_score, opponent2_score, streams,
@@ -166,7 +163,7 @@ export async function getLiveMatches(filters?: { game?: string }): Promise<LiveM
     const { data, error } = await query;
     if (error) throw error;
 
-    const matches = ((data as LiveMatchRow[] | null) ?? [])
+    const matches = ((data as unknown as LiveMatchRow[] | null) ?? [])
       .map(mapLiveMatch)
       .filter((m): m is LiveMatch => m !== null);
 

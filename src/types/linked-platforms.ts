@@ -102,3 +102,6 @@ export const PLATFORM_META: Record<
     authType: "manual",
   },
 };
+
+/** `settings.platforms` translator passed down the platform rows. */
+export type PlatformTranslator = (key: string, values?: Record<string, string | number>) => string;

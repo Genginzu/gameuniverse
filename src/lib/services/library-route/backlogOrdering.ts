@@ -5,7 +5,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 
 type Client = SupabaseClient<Database>;
 
@@ -16,7 +15,8 @@ export async function updateBacklogPriority(
   gameId: string,
   priority: number
 ): Promise<"ok" | "not_found" | "error"> {
-  const { data, error } = await untypedTable(supabase, "user_library")
+  const { data, error } = await supabase
+    .from("user_library")
     .update({ priority })
     .eq("user_id", userId)
     .eq("game_id", gameId)
@@ -37,7 +37,8 @@ async function reorderRowByRow(
 ): Promise<boolean> {
   const results = await Promise.all(
     orderedGameIds.map((gameId, index) =>
-      untypedTable(supabase, "user_library")
+      supabase
+        .from("user_library")
         .update({ backlog_position: index })
         .eq("user_id", userId)
         .eq("game_id", gameId)

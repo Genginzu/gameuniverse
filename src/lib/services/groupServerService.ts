@@ -1,6 +1,8 @@
 import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
+import { toAsciiSlug } from "@/lib/utils/slug-utils";
+import type { TablesUpdate } from "@/lib/database.types";
 import type {
   CreateGroupInput,
   GroupDetail,
@@ -11,10 +13,6 @@ import type {
 } from "@/types/group";
 
 const PAGE_SIZE = 20;
-
-// Tables not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
 
 interface GroupRow {
   id: string;
@@ -47,7 +45,7 @@ export class GroupServerService {
     let suffix = 1;
     while (true) {
       const { data, error } = await supabase
-        .from("groups" as UntypedFrom)
+        .from("groups")
         .select("id")
         .eq("slug", candidate)
         .maybeSingle();
@@ -70,7 +68,7 @@ export class GroupServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data: memberships, error: membershipsError } = await supabase
-      .from("group_members" as UntypedFrom)
+      .from("group_members")
       .select("group_id")
       .eq("player_id", playerId);
 
@@ -89,7 +87,7 @@ export class GroupServerService {
     if (groupIds.length === 0) return [];
 
     const { data, error } = await supabase
-      .from("groups" as UntypedFrom)
+      .from("groups")
       .select(
         `id, name, slug, description, image_url, visibility, game_id, genre_id, owner_id,
          created_at, updated_at,
@@ -117,7 +115,7 @@ export class GroupServerService {
     const offset = (page - 1) * PAGE_SIZE;
 
     let query = supabase
-      .from("groups" as UntypedFrom)
+      .from("groups")
       .select(
         `id, name, slug, description, image_url, visibility, game_id, genre_id, owner_id,
          created_at, updated_at,
@@ -155,7 +153,7 @@ export class GroupServerService {
     const supabase = await createRouteHandlerClient();
 
     const { data, error } = await supabase
-      .from("groups" as UntypedFrom)
+      .from("groups")
       .select(
         `id, name, slug, description, image_url, visibility, game_id, genre_id, owner_id,
          created_at, updated_at,
@@ -179,7 +177,7 @@ export class GroupServerService {
     let viewerRole: GroupMemberRole | null = null;
     if (viewerId) {
       const { data: memberRow } = await supabase
-        .from("group_members" as UntypedFrom)
+        .from("group_members")
         .select("role")
         .eq("group_id", row.id)
         .eq("player_id", viewerId)
@@ -204,7 +202,7 @@ export class GroupServerService {
   ): Promise<{ id: string; visibility: "public" | "private"; ownerId: string } | null> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("groups" as UntypedFrom)
+      .from("groups")
       .select("id, visibility, owner_id")
       .eq("slug", slug)
       .maybeSingle();
@@ -224,7 +222,7 @@ export class GroupServerService {
     const slug = await this.generateUniqueSlug(input.name);
 
     const { data, error } = await supabase
-      .from("groups" as UntypedFrom)
+      .from("groups")
       .insert({
         name: input.name,
         slug,
@@ -254,7 +252,7 @@ export class GroupServerService {
   /** Update a group. Caller must have verified owner/admin role beforehand. */
   static async updateGroup(slug: string, input: UpdateGroupInput): Promise<void> {
     const supabase = await createRouteHandlerClient();
-    const payload: Record<string, unknown> = {};
+    const payload: TablesUpdate<"groups"> = {};
 
     if (input.name !== undefined) payload.name = input.name;
     if (input.description !== undefined) payload.description = input.description;
@@ -262,10 +260,7 @@ export class GroupServerService {
     if (input.gameId !== undefined) payload.game_id = input.gameId;
     if (input.genreId !== undefined) payload.genre_id = input.genreId;
 
-    const { error } = await supabase
-      .from("groups" as UntypedFrom)
-      .update(payload)
-      .eq("slug", slug);
+    const { error } = await supabase.from("groups").update(payload).eq("slug", slug);
 
     if (error) {
       logger.error("Failed to update group", { error: error.message, slug });
@@ -276,10 +271,7 @@ export class GroupServerService {
   /** Delete a group. Caller must have verified owner role beforehand. */
   static async deleteGroup(slug: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
-    const { error } = await supabase
-      .from("groups" as UntypedFrom)
-      .delete()
-      .eq("slug", slug);
+    const { error } = await supabase.from("groups").delete().eq("slug", slug);
 
     if (error) {
       logger.error("Failed to delete group", { error: error.message, slug });
@@ -288,16 +280,8 @@ export class GroupServerService {
   }
 }
 
-/** Generate a URL-safe slug from a group name (same algorithm as collections). */
 export function generateSlug(name: string): string {
-  const slug = name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
-  return slug || "group";
+  return toAsciiSlug(name, "group");
 }
 
 /** Transform a raw Supabase group row into a GroupSummary. */

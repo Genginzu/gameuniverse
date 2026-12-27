@@ -6,7 +6,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { calculateOffset } from "@/lib/api-utils";
 import { logger } from "@/lib/logger";
 import { pickTranslationWithName } from "@/lib/utils/pickTranslation";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { CharacterRowWithRelations } from "@/types/supabase-queries";
 
 import { resolveCharacterIdFilter } from "./characterListingFilters";
@@ -30,8 +29,7 @@ export interface CharacterListingParams {
 }
 
 export type CharacterListingResult =
-  | { status: "ok"; body: Record<string, unknown> }
-  | { status: "error"; message: string };
+  { status: "ok"; body: Record<string, unknown> } | { status: "error"; message: string };
 
 function paginated(characters: unknown[], page: number, limit: number, totalCount: number) {
   const totalPages = Math.ceil(totalCount / limit);
@@ -86,10 +84,11 @@ function toListItem(character: CharacterRowWithRelations, locale: string) {
 /** Counts every character (locale fallback keeps characters without the requested translation). */
 function buildCountQuery(supabase: Client, search: string, ids: string[] | null) {
   let countQuery = search
-    ? untypedTable(supabase, "characters")
+    ? supabase
+        .from("characters")
         .select("id, character_translations!inner(name)", { count: "exact", head: true })
         .ilike("character_translations.name", `%${search}%`)
-    : untypedTable(supabase, "characters").select("id", { count: "exact", head: true });
+    : supabase.from("characters").select("id", { count: "exact", head: true });
   if (ids !== null && ids.length > 0) countQuery = countQuery.in("id", ids);
   return countQuery;
 }
@@ -102,7 +101,8 @@ export async function listCharacters(
   const search = params.search.trim();
   const offset = calculateOffset(page, limit);
 
-  let query = untypedTable(supabase, "characters")
+  let query = supabase
+    .from("characters")
     .select(CHARACTER_LIST_SELECT)
     .eq("character_games.games.game_translations.language_code", locale);
   if (search) query = query.ilike("character_translations.name", `%${search}%`);

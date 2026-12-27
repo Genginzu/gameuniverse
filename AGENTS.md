@@ -58,6 +58,10 @@ bun run check:agent-symlinks  # Verify .agents/ symlinks + steering cross-refs
 bun run check:skill-discovery # Verify skills have valid SKILL.md frontmatter
 ```
 
+**Never** run `tsc` / `bunx tsc` (including `rtk tsc`): `bun run type-check` is
+the only type checker. Its incremental cache is reliable, so a fast result is
+not a reason to re-check with `tsc`.
+
 ### Knowledge graph (graphify)
 
 A knowledge graph of the codebase lives in `graphify-out/`. It is gitignored —
@@ -202,10 +206,11 @@ detector, sync function). Full procedure in
 - **One hook per file** in `src/hooks/`. Naming: `useCamelCase.ts`.
 - **Types**: shared types go in `src/types/<domain>.ts`. Types used by a single
   file may stay inline. Never create `types.ts` colocated with components.
-- **Styling**: glassmorphism design system — use `.glass-*` utility classes from
-  `globals.css` before reinventing. Gradients must follow the cyan→violet
-  reference (`from-cyan-500 to-violet-500`). Always support dark mode. See
-  `.agents/steering/design-glassmorphism.md`.
+- **Styling**: editorial pages use Tailwind inline with the `editorial-*` tokens
+  (see `.agents/steering/styles-organization.md`); `.glass-*` classes are for
+  `/admin` and legacy pages only. Gradients follow the secondary→primary
+  reference (`from-palette-secondary-500 to-palette-primary-500`). Always
+  support dark mode. See `.agents/steering/design-glassmorphism.md`.
 - **Icons**: `@iconify/react` only. Never `lucide-react`, `heroicons`, etc.
 - **Mobile-first**: base classes = mobile, then `sm: md: lg:`. Never `max-md:`
   as the primary approach. Custom breakpoint `xs: 475px`. Touch targets ≥ 44px.

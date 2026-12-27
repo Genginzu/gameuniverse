@@ -12,16 +12,13 @@ import type {
   NotificationType,
 } from "@/types/notification";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 function toNotifications(data: unknown): Notification[] {
   return ((data ?? []) as NotificationRow[]).map(toNotification);
 }
 
 async function notificationsTable() {
   const supabase = await createRouteHandlerClient();
-  return supabase.from("notifications" as UntypedFrom);
+  return supabase.from("notifications");
 }
 
 export class NotificationServerService {

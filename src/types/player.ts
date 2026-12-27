@@ -103,13 +103,6 @@ export interface PlayersResponse {
 }
 
 /**
- * Réponse de l'API pour les détails d'un joueur
- */
-export interface PlayerDetailsResponse {
-  player: PlayerDetails;
-}
-
-/**
  * Plages de nombre de jeux pour le filtrage
  */
 export const GAME_COUNT_RANGES = {

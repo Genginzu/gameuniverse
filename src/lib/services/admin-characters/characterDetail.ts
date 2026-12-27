@@ -102,9 +102,7 @@ const CHARACTER_DETAIL_SELECT = `
 export type AdminCharacterDetail = ReturnType<typeof toAdminCharacterDetail>;
 
 export type CharacterDetailResult =
-  | { status: "ok"; character: AdminCharacterDetail }
-  | { status: "not_found" }
-  | { status: "error" };
+  { status: "ok"; character: AdminCharacterDetail } | { status: "not_found" } | { status: "error" };
 
 function toAdminCharacterDetail(character: CharacterDetailRow) {
   return {
@@ -130,9 +128,7 @@ function toAdminCharacterDetail(character: CharacterDetailRow) {
 export async function getAdminCharacterDetail(characterId: string): Promise<CharacterDetailResult> {
   const supabase = await createRouteHandlerClient();
 
-  // Character tables are not yet in generated Supabase types (database.types.ts)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const db = supabase as any;
+  const db = supabase;
 
   const { data, error } = await db
     .from("characters")

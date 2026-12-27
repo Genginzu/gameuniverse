@@ -9,7 +9,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { RoleFormData, RoleQueryParams } from "@/lib/validations/admin-role-form";
 import type { AdminRole } from "@/types/admin-roles";
 
@@ -31,9 +30,7 @@ export interface RoleRow {
 }
 
 export type RoleWriteFailure =
-  | { status: "not_found" }
-  | { status: "conflict" }
-  | { status: "failed"; message: string };
+  { status: "not_found" } | { status: "conflict" } | { status: "failed"; message: string };
 
 interface SearchableQuery<T> {
   or(filters: string): T;
@@ -54,7 +51,8 @@ export function toAdminRole(row: RoleRow, characterCount: number): AdminRole {
 }
 
 async function findRoleIdsByName(supabase: RoleClient, search: string, locale: string) {
-  const { data } = await untypedTable(supabase, "character_role_translations")
+  const { data } = await supabase
+    .from("character_role_translations")
     .select("role_id")
     .eq("language_code", locale)
     .ilike("name", `%${search.trim()}%`);
@@ -63,7 +61,8 @@ async function findRoleIdsByName(supabase: RoleClient, search: string, locale: s
 
 async function countCharactersByRole(supabase: RoleClient, roleIds: string[]) {
   if (roleIds.length === 0) return {} as Record<string, number>;
-  const { data } = await untypedTable(supabase, "character_character_roles")
+  const { data } = await supabase
+    .from("character_character_roles")
     .select("role_id")
     .in("role_id", roleIds);
   return ((data || []) as { role_id: string }[]).reduce(
@@ -79,9 +78,7 @@ async function countCharactersByRole(supabase: RoleClient, roleIds: string[]) {
 export async function listAdminRoles(
   supabase: RoleClient,
   query: RoleQueryParams
-): Promise<
-  { ok: true; roles: AdminRole[]; totalCount: number } | { ok: false; message: string }
-> {
+): Promise<{ ok: true; roles: AdminRole[]; totalCount: number } | { ok: false; message: string }> {
   const { page, limit, search, sort_by, sort_order, locale } = query;
   const offset = (page - 1) * limit;
   const searchRoleIds = search?.trim() ? await findRoleIdsByName(supabase, search, locale) : null;
@@ -95,16 +92,14 @@ export async function listAdminRoles(
   };
 
   const { count: totalCount, error: countError } = await applySearchFilter(
-    untypedTable(supabase, "character_roles").select("id", { count: "exact", head: true })
+    supabase.from("character_roles").select("id", { count: "exact", head: true })
   );
   if (countError) {
     logger.error("Error counting roles", { error: countError });
     return { ok: false, message: "Failed to count roles" };
   }
 
-  let dataQuery = applySearchFilter(
-    untypedTable(supabase, "character_roles").select(ROLE_DETAIL_COLUMNS)
-  );
+  let dataQuery = applySearchFilter(supabase.from("character_roles").select(ROLE_DETAIL_COLUMNS));
   if (sort_by === "slug") {
     dataQuery = dataQuery
       .order("slug", { ascending: sort_order === "asc" })
@@ -140,7 +135,8 @@ export async function createAdminRole(
 ): Promise<
   { status: "created"; role: AdminRole } | Exclude<RoleWriteFailure, { status: "not_found" }>
 > {
-  const { data: roleData, error: roleError } = await untypedTable(supabase, "character_roles")
+  const { data: roleData, error: roleError } = await supabase
+    .from("character_roles")
     .insert({ slug: form.slug })
     .select("id, slug")
     .single();
@@ -157,13 +153,12 @@ export async function createAdminRole(
     name: t.name,
     description: t.description || null,
   }));
-  const { error: translationError } = await untypedTable(
-    supabase,
-    "character_role_translations"
-  ).insert(translationRows);
+  const { error: translationError } = await supabase
+    .from("character_role_translations")
+    .insert(translationRows);
   if (translationError) {
     logger.error("Error creating role translations", { error: translationError });
-    await untypedTable(supabase, "character_roles").delete().eq("id", role.id);
+    await supabase.from("character_roles").delete().eq("id", role.id);
     return { status: "failed", message: "Failed to create role translations" };
   }
 

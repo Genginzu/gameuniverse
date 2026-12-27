@@ -7,7 +7,7 @@ import { IGDBService } from "./igdbService";
 import { IGDB_RATING_CATEGORIES, IGDB_ALL_RATINGS, type IGDBGame } from "@/types/igdb";
 import type { SyncSupabaseClient } from "./igdb-sync";
 import { deleteByGameId } from "./igdb-sync-fields";
-import { untypedTable } from "@/lib/utils/untypedTable";
+import { tableByName } from "@/lib/utils/tableByName";
 import { toGameVersionRows } from "@/lib/utils/gameVersionRows";
 import { transformIgdbVideos } from "../../../scripts/igdb-import/games/video-transform";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -187,9 +187,8 @@ export async function syncPopularity(
 ): Promise<void> {
   const primitives = await IGDBService.getPopularityPrimitives(igdbId);
 
-  // Columns added by migration 20260420000001 but not yet in generated types.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { error } = await (supabase.from("games") as any)
+  const { error } = await supabase
+    .from("games")
     .update({
       igdb_pop_visits: primitives?.visits ?? null,
       igdb_pop_want_to_play: primitives?.wantToPlay ?? null,
@@ -261,7 +260,7 @@ export async function syncSimilarGames(
 
   for (let i = 0; i < igdbGame.similar_games.length; i++) {
     const similarIgdbId = igdbGame.similar_games[i];
-    await untypedTable(supabase as unknown as SupabaseClient, "game_similar_games")
+    await tableByName(supabase as unknown as SupabaseClient, "game_similar_games")
       .insert({
         game_id: gameId,
         similar_igdb_id: similarIgdbId,

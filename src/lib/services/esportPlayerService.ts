@@ -2,9 +2,6 @@ import { logger } from "@/lib/logger";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { TtlCache } from "./esport/ttlCache";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 const cache = new TtlCache(5 * 60 * 1000);
 const DEFAULT_PAGE_SIZE = 25;
 const MAX_PAGE_SIZE = 100;
@@ -97,7 +94,7 @@ export async function getPlayersList(filters?: {
     const to = from + limit - 1;
 
     let query = supabase
-      .from("esport_players" as UntypedFrom)
+      .from("esport_players")
       .select(
         "id, pandascore_id, name, slug, first_name, last_name, nationality, image_url, role, game, esport_teams(name, image_url)",
         { count: "exact" }
@@ -116,7 +113,7 @@ export async function getPlayersList(filters?: {
     const { data, count, error } = await query;
     if (error) throw error;
 
-    const players = ((data as PlayerRow[] | null) ?? [])
+    const players = ((data as unknown as PlayerRow[] | null) ?? [])
       .map(mapPlayerSummary)
       .filter((p): p is EsportPlayerSummary => p !== null);
 
@@ -149,7 +146,7 @@ export async function getPlayerDetail(id: number | string): Promise<EsportPlayer
     const isNumeric = !isNaN(numericId);
 
     const query = supabase
-      .from("esport_players" as UntypedFrom)
+      .from("esport_players")
       .select(
         "id, pandascore_id, name, slug, first_name, last_name, nationality, image_url, role, game, esport_teams(name, image_url)"
       )
@@ -160,7 +157,7 @@ export async function getPlayerDetail(id: number | string): Promise<EsportPlayer
       : await query.eq("id", id);
 
     if (error) throw error;
-    const rows = (data as PlayerRow[] | null) ?? [];
+    const rows = (data as unknown as PlayerRow[] | null) ?? [];
     if (rows.length === 0) return null;
 
     const summary = mapPlayerSummary(rows[0]);
@@ -191,7 +188,7 @@ export async function getPlayersGames(): Promise<string[]> {
     // PostgREST has no DISTINCT, so we pull the column and dedupe in memory.
     // The dataset is small (a few thousand rows max) and cached for 5 minutes.
     const { data, error } = await supabase
-      .from("esport_players" as UntypedFrom)
+      .from("esport_players")
       .select("game")
       .not("game", "is", null);
 

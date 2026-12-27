@@ -28,12 +28,6 @@ interface FavoriteRow {
   } | null;
 }
 
-// character_favorites table is not yet in the generated Supabase types
-// (migration applied but types not regenerated). We use `as any` for the
-// table name so that `.from()` doesn't resolve to `never`.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /**
  * Service pour la gestion des favoris de personnages.
  * Utilise directement Supabase via createServerClient (côté serveur).
@@ -48,7 +42,7 @@ export class CharacterFavoriteService {
     const supabase = await createServerClient();
 
     const { error } = await supabase
-      .from("character_favorites" as UntypedFrom)
+      .from("character_favorites")
       .insert({ user_id: userId, character_id: characterId });
 
     if (error) {
@@ -67,7 +61,7 @@ export class CharacterFavoriteService {
     const supabase = await createServerClient();
 
     const { error } = await supabase
-      .from("character_favorites" as UntypedFrom)
+      .from("character_favorites")
       .delete()
       .eq("user_id", userId)
       .eq("character_id", characterId);
@@ -164,7 +158,7 @@ export class CharacterFavoriteService {
     const supabase = await createServerClient();
 
     const { data, error } = await supabase
-      .from("character_favorites" as UntypedFrom)
+      .from("character_favorites")
       .select(
         `
         character_id,

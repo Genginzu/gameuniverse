@@ -8,7 +8,6 @@ import {
   type SpeciesWriteFailure,
   toSpeciesTranslations,
 } from "@/lib/services/adminSpeciesService";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { SpeciesFormData } from "@/lib/validations/admin-species-form";
 import type { AdminSpeciesListItem } from "@/types/admin-species";
 
@@ -24,7 +23,8 @@ interface SpeciesDetailRow {
 const DETAIL_COLUMNS = "id, slug, igdb_id, species_translations(species_id, language_code, name)";
 
 async function fetchSpeciesRow(supabase: SpeciesClient, id: string) {
-  const { data, error } = await untypedTable(supabase, "species")
+  const { data, error } = await supabase
+    .from("species")
     .select(DETAIL_COLUMNS)
     .eq("id", id)
     .single();
@@ -32,16 +32,14 @@ async function fetchSpeciesRow(supabase: SpeciesClient, id: string) {
 }
 
 async function countSpeciesCharacters(supabase: SpeciesClient, speciesId: string) {
-  return untypedTable(supabase, "characters")
+  return supabase
+    .from("characters")
     .select("id", { count: "exact", head: true })
     .eq("species_id", speciesId);
 }
 
 async function speciesExists(supabase: SpeciesClient, id: string) {
-  const { data, error } = await untypedTable(supabase, "species")
-    .select("id")
-    .eq("id", id)
-    .single();
+  const { data, error } = await supabase.from("species").select("id").eq("id", id).single();
   return !error && !!data;
 }
 
@@ -73,7 +71,8 @@ export async function updateAdminSpecies(
 ): Promise<{ status: "updated"; species: AdminSpeciesDetail } | SpeciesWriteFailure> {
   if (!(await speciesExists(supabase, id))) return { status: "not_found" };
 
-  const { error: updateError } = await untypedTable(supabase, "species")
+  const { error: updateError } = await supabase
+    .from("species")
     .update({ slug: form.slug, updated_at: new Date().toISOString() })
     .eq("id", id);
   if (updateError) {
@@ -87,10 +86,9 @@ export async function updateAdminSpecies(
     language_code: t.language_code,
     name: t.name,
   }));
-  const { error: upsertError } = await untypedTable(supabase, "species_translations").upsert(
-    translationRows,
-    { onConflict: "species_id,language_code" }
-  );
+  const { error: upsertError } = await supabase
+    .from("species_translations")
+    .upsert(translationRows, { onConflict: "species_id,language_code" });
   if (upsertError) {
     logger.error("Error upserting species translations", { error: upsertError });
     return { status: "failed", message: "Failed to update species translations" };
@@ -115,7 +113,8 @@ export async function deleteAdminSpecies(
   const { count: characterCount, error: usageError } = await countSpeciesCharacters(supabase, id);
   if (usageError) logger.error("Error checking species usage", { error: usageError });
 
-  const { error: translationError } = await untypedTable(supabase, "species_translations")
+  const { error: translationError } = await supabase
+    .from("species_translations")
     .delete()
     .eq("species_id", id);
   if (translationError) {
@@ -123,7 +122,7 @@ export async function deleteAdminSpecies(
     return { status: "failed", message: "Failed to delete species translations" };
   }
 
-  const { error: deleteError } = await untypedTable(supabase, "species").delete().eq("id", id);
+  const { error: deleteError } = await supabase.from("species").delete().eq("id", id);
   if (deleteError) {
     logger.error("Error deleting species", { error: deleteError });
     return { status: "failed", message: "Failed to delete species" };

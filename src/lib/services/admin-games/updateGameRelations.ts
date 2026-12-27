@@ -1,6 +1,5 @@
 import "server-only";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import { saveAdminGameMetadata } from "@/lib/services/adminGameMetadata";
 import type { UpdateGameInput } from "@/lib/validations/game";
 import { replaceGameRows } from "@/lib/services/admin-games/gameRows";
@@ -45,9 +44,7 @@ async function updateGameRow(
   if (!game || Object.keys(game).length === 0) return null;
 
   const updatePayload = { ...game, updated_at: new Date().toISOString() };
-  const { error: gameError } = await untypedTable(supabase, "games")
-    .update(updatePayload)
-    .eq("id", gameId);
+  const { error: gameError } = await supabase.from("games").update(updatePayload).eq("id", gameId);
 
   if (!gameError) return null;
   if (gameError.code === "23505") return conflictFailure("Game with this slug already exists");

@@ -8,9 +8,6 @@ export type WebhookEventType = "create" | "update" | "delete";
 /** Processing status of a webhook event */
 export type WebhookEventStatus = "received" | "processing" | "processed" | "failed" | "ignored";
 
-/** IGDB entity types we subscribe to */
-export type WebhookEntityType = (typeof IGDB_ENDPOINTS)[number];
-
 /** All IGDB API endpoints available for webhook registration */
 export const IGDB_ENDPOINTS = [
   // Games
@@ -138,21 +135,4 @@ export interface IGDBWebhookRegistration {
   secret: string;
   created_at: string;
   updated_at: string;
-}
-
-/** Parameters for registering a webhook with IGDB */
-export interface WebhookRegistrationParams {
-  endpoint: WebhookEntityType;
-  method: WebhookEventType;
-  url: string;
-  secret: string;
-}
-
-/** Query params for listing webhook events */
-export interface WebhookEventsQuery {
-  entityType?: string;
-  eventType?: WebhookEventType;
-  status?: WebhookEventStatus;
-  page?: number;
-  limit?: number;
 }

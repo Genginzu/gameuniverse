@@ -2,7 +2,6 @@ import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { notifyGameCreated, invalidateGameCache } from "@/lib/realtime-updates";
 import { logger } from "@/lib/logger";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import type { CreateGameInput } from "@/lib/validations/game";
 import { insertGameRows } from "@/lib/services/admin-games/gameRows";
 import { insertGameMusic } from "@/lib/services/admin-games/gameMusic";
@@ -62,7 +61,8 @@ export async function createAdminGame(
   const supabase = await createRouteHandlerClient();
 
   // Start transaction by creating the game first
-  const { data: createdGame, error: gameError } = await untypedTable(supabase, "games")
+  const { data: createdGame, error: gameError } = await supabase
+    .from("games")
     .insert([input.game])
     .select("id, slug")
     .single();

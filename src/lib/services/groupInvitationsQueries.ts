@@ -1,10 +1,6 @@
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import type { GroupInvitationWithGroup } from "@/types/group";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 /**
  * Fetch a pending invitation by token, with group context, for the
  * acceptance page. Split from GroupInvitationsServerService to keep files
@@ -16,7 +12,7 @@ export async function fetchInvitationByToken(
   const supabase = await createRouteHandlerClient();
 
   const { data, error } = await supabase
-    .from("group_invitations" as UntypedFrom)
+    .from("group_invitations")
     .select(
       `id, status, token, created_at, expires_at,
        group:groups!group_invitations_group_id_fkey(id, name, slug, image_url, group_members(id)),

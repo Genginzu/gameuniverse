@@ -88,6 +88,3 @@ export const adminGameMetadataUpdateFields = {
   igdb_total_rating: igdbRating,
   igdb_total_rating_count: igdbRatingCount,
 };
-
-export type AdminGameWebsite = z.infer<typeof adminGameWebsiteSchema>;
-export type AdminGameMultiplayerMode = z.infer<typeof adminGameMultiplayerModeSchema>;

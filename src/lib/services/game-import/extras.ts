@@ -5,7 +5,6 @@ import {
   collectDlcExtensionIds,
   transformIgdbToDlcExtensionRow,
 } from "@/lib/utils/dlcExtensionUtils";
-import { untypedTable } from "@/lib/utils/untypedTable";
 import { toGameVersionRows } from "@/lib/utils/gameVersionRows";
 import { logger } from "@/lib/logger";
 
@@ -132,7 +131,7 @@ export async function createSimilarGames(gameId: string, igdbGame: IGDBGame): Pr
       display_order: index,
     }));
 
-    const { error } = await untypedTable(supabase, "game_similar_games").upsert(rows, {
+    const { error } = await supabase.from("game_similar_games").upsert(rows, {
       onConflict: "game_id,similar_igdb_id",
     });
 
@@ -151,7 +150,7 @@ export async function updateSimilarGames(gameId: string, igdbGame: IGDBGame): Pr
   try {
     const supabase = await getSupabaseAdmin();
 
-    await untypedTable(supabase, "game_similar_games").delete().eq("game_id", gameId);
+    await supabase.from("game_similar_games").delete().eq("game_id", gameId);
 
     await createSimilarGames(gameId, igdbGame);
   } catch (error) {

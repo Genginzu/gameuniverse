@@ -55,10 +55,3 @@ export const translationModelBodySchema = z.object({
     .max(200)
     .regex(/^[\w.-]+\/[\w.:-]+$/),
 });
-
-// Inferred types
-export type EntityTypeSchema = z.infer<typeof entityTypeSchema>;
-export type MissingQuery = z.infer<typeof missingQuerySchema>;
-export type TranslateBody = z.infer<typeof translateBodySchema>;
-export type TranslateBatchBody = z.infer<typeof translateBatchBodySchema>;
-export type SaveTranslationBody = z.infer<typeof saveTranslationBodySchema>;

@@ -5,10 +5,6 @@ import { fetchUserEmails } from "@/lib/services/userEmailsServerService";
 import type { AdminGamesClient } from "@/lib/services/admin-games/result";
 import type { AdminGroup } from "@/types/admin-groups";
 
-// Table not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 interface AdminGroupRow {
   id: string;
   name: string;
@@ -40,7 +36,7 @@ export async function listAdminGroups(
   query: AdminGroupListQuery
 ): Promise<AdminGroupListResult> {
   const offset = (query.page - 1) * query.limit;
-  let request = supabase.from("groups" as UntypedFrom).select(
+  let request = supabase.from("groups").select(
     `id, name, slug, visibility, created_at, owner_id,
          group_members(id),
          owner:profiles!groups_owner_id_fkey(username)`,
@@ -78,7 +74,7 @@ export async function listAdminGroups(
 
 async function groupExists(supabase: AdminGamesClient, groupId: string): Promise<boolean> {
   const { data, error } = await supabase
-    .from("groups" as UntypedFrom)
+    .from("groups")
     .select("id")
     .eq("id", groupId)
     .maybeSingle();
@@ -92,10 +88,7 @@ export async function setAdminGroupVisibility(
 ): Promise<AdminGroupWriteResult> {
   if (!(await groupExists(supabase, groupId))) return "not_found";
 
-  const { error } = await supabase
-    .from("groups" as UntypedFrom)
-    .update({ visibility })
-    .eq("id", groupId);
+  const { error } = await supabase.from("groups").update({ visibility }).eq("id", groupId);
   if (error) {
     logger.error("Error updating group visibility", { error });
     return "failed";
@@ -109,10 +102,7 @@ export async function deleteAdminGroup(
 ): Promise<AdminGroupWriteResult> {
   if (!(await groupExists(supabase, groupId))) return "not_found";
 
-  const { error } = await supabase
-    .from("groups" as UntypedFrom)
-    .delete()
-    .eq("id", groupId);
+  const { error } = await supabase.from("groups").delete().eq("id", groupId);
   if (error) {
     logger.error("Error deleting group", { error });
     return "failed";

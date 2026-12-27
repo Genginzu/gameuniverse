@@ -21,7 +21,6 @@ export const adminGenderFormSchema = z.object({
 });
 
 export type GenderFormData = z.infer<typeof adminGenderFormSchema>;
-export type GenderTranslationData = z.infer<typeof genderTranslationSchema>;
 
 // Query parameters validation for admin gender list
 export const genderQuerySchema = z.object({

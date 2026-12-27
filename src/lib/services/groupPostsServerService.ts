@@ -3,10 +3,6 @@ import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
 import type { GroupPost } from "@/types/group";
 
-// Tables not yet in generated Supabase types (migration applied but types not regenerated)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedFrom = any;
-
 interface GroupPostRow {
   id: string;
   group_id: string;
@@ -26,7 +22,7 @@ export class GroupPostsServerService {
   static async fetchPosts(groupId: string): Promise<GroupPost[]> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("group_posts" as UntypedFrom)
+      .from("group_posts")
       .select(
         `id, group_id, author_id, content, created_at, updated_at,
          author:profiles!group_posts_author_id_fkey(id, username, avatar_url)`
@@ -47,7 +43,7 @@ export class GroupPostsServerService {
   static async createPost(groupId: string, authorId: string, content: string): Promise<GroupPost> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("group_posts" as UntypedFrom)
+      .from("group_posts")
       .insert({ group_id: groupId, author_id: authorId, content })
       .select(
         `id, group_id, author_id, content, created_at, updated_at,
@@ -69,7 +65,7 @@ export class GroupPostsServerService {
   ): Promise<{ groupId: string; authorId: string | null } | null> {
     const supabase = await createRouteHandlerClient();
     const { data, error } = await supabase
-      .from("group_posts" as UntypedFrom)
+      .from("group_posts")
       .select("group_id, author_id")
       .eq("id", postId)
       .maybeSingle();
@@ -82,10 +78,7 @@ export class GroupPostsServerService {
   /** Delete a post. Caller must have verified author/owner/admin role beforehand. */
   static async deletePost(postId: string): Promise<void> {
     const supabase = await createRouteHandlerClient();
-    const { error } = await supabase
-      .from("group_posts" as UntypedFrom)
-      .delete()
-      .eq("id", postId);
+    const { error } = await supabase.from("group_posts").delete().eq("id", postId);
 
     if (error) {
       logger.error("Failed to delete group post", { error: error.message, postId });

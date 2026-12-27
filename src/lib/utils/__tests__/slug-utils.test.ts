@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateSlugFromTitle } from "@/lib/utils/slug-utils";
+import { generateSlugFromTitle, toAsciiSlug } from "@/lib/utils/slug-utils";
 
 describe("generateSlugFromTitle", () => {
   it("converts basic string to slug", () => {
@@ -24,5 +24,20 @@ describe("generateSlugFromTitle", () => {
 
   it("returns same value for already valid slug", () => {
     expect(generateSlugFromTitle("hello-world")).toBe("hello-world");
+  });
+});
+
+describe("toAsciiSlug", () => {
+  it("transliterates diacritics and dashes non-alphanumeric runs", () => {
+    expect(toAsciiSlug("Éléphant  Rosé & Co!", "x")).toBe("elephant-rose-co");
+  });
+
+  it("trims leading and trailing dashes", () => {
+    expect(toAsciiSlug("--Top 10--", "x")).toBe("top-10");
+  });
+
+  it("returns the fallback when nothing survives", () => {
+    expect(toAsciiSlug("!!!", "collection")).toBe("collection");
+    expect(toAsciiSlug("", "group")).toBe("group");
   });
 });
