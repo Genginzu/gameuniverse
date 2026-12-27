@@ -325,9 +325,11 @@ mettre à jour `docs/systems/client-translations.md:17`.
 > `count: "estimated"`. Webhook events : colonnes explicites, `payload->>name`
 > seul au lieu du JSON complet (l'index `(entity_type, status, created_at DESC)`
 > existait déjà). Mode « all » du bulk-import : aperçu de 100 lignes au lieu de
-> `limit=99999`. Comptes personnages en parallèle. Restent : recherche reviews /
-> commentaires en RPC paginée, `select("*")` esport, colonnes lourdes de
-> `listAdminGames`.
+> `limit=99999`. Comptes personnages en parallèle. Suite : recherche reviews /
+> commentaires en RPC paginée et triée en SQL (`list_admin_reviews`,
+> `list_admin_comments`, migration `20261227000006`), colonnes explicites sur
+> les listes esport (plus de JSON `streams`), RPC `get_admin_games_listing`
+> réduite aux colonnes affichées (migration `20261227000007`).
 
 - Global-sync liste : `limit` par défaut 1 000 (`global-sync/route.ts:13`),
   `count: "exact"` + `ilike '%x%'` sur `igdb_global_sync.name` sans trigram
@@ -363,8 +365,9 @@ mettre à jour `docs/systems/client-translations.md:17`.
 > = POST + 1 relecture. Recherche des jeux similaires : la requête précédente
 > est annulée à chaque frappe. Vérifié : `mutate(matcher)` de
 > `useAdminEntityForm` ne refetch que les clés montées (SWR 2), pas toutes les
-> pages en cache. Restent : N+1 de `useCharacterForm`, filtre en mémoire de
-> `CharacterFormSpeciesTab`, delete optimiste de `useAdminResource`.
+> pages en cache. Suite : jeux assignés d'un personnage chargés en un appel
+> (`/api/admin/games/summaries`), recherche d'espèce côté serveur, suppression
+> optimiste dans `useAdminResource` (rollback si le DELETE échoue).
 
 - `SWRProvider.tsx:21-28` : `revalidateOnFocus: true`, `dedupingInterval: 5000`
   hérités par webhooks, library-sync, bulk-import, translations, esport sync.
@@ -390,7 +393,9 @@ mettre à jour `docs/systems/client-translations.md:17`.
 > `refresh-trending-scores` (le cron Vercel recalcule déjà les scores).
 > `cron/sync-libraries` : `maxDuration = 300` et budget de 240 s (comptes
 > restants reportés au run suivant). Purge de compte : listing Storage récursif
-> et paginé. Reste : déduplication des événements webhook IGDB.
+> et paginé. Suite : un payload IGDB identique reçu dans les 24 h est ignoré à
+> la réception (`record_igdb_webhook_event`, migration `20261227000008`), sans
+> relancer `igdb-processor`.
 
 - Sans purge : `pandascore_sync_logs` (~288 lignes/jour),
   `pandascore_sync_jobs`, `game_import_events`.
