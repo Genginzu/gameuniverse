@@ -5,6 +5,9 @@
  *   received → processing → processed (success)
  *                          → failed   (error)
  *                          → received (left for manual review on conflicts)
+ *
+ * Automatic runs (DB trigger, INSERT only) first claim the event with
+ * `claimReceivedEvent`; admin runs (force=true) skip the claim.
  */
 
 import { getSupabaseAdmin } from "../../_shared/supabase-admin.ts";
@@ -27,6 +30,23 @@ export async function updateEventStatus(
   }
 
   await untypedTable(supabase, "igdb_webhook_events").update(update).eq("id", eventId);
+}
+
+/**
+ * Atomically moves an event from `received` to `processing`.
+ * Returns false when another invocation already claimed it (or it was
+ * already handled), so duplicate deliveries do no work.
+ */
+export async function claimReceivedEvent(eventId: string): Promise<boolean> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await untypedTable(supabase, "igdb_webhook_events")
+    .update({ status: "processing" })
+    .eq("id", eventId)
+    .eq("status", "received")
+    .select("id");
+
+  if (error) throw new Error(`Failed to claim event ${eventId}: ${error.message}`);
+  return Array.isArray(data) && data.length > 0;
 }
 
 export async function linkEventToGameId(eventId: string, gameId: string): Promise<void> {

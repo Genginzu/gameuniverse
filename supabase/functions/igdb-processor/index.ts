@@ -8,9 +8,11 @@
  *   { "eventId": "...", "force"?: boolean, "forceFields"?: string[] }
  *
  * Triggers:
- *   1. Database Webhook on igdb_webhook_events INSERT/UPDATE where
- *      status='received' (automatic, sends only `eventId`)
- *   2. Admin "apply manually" route on Vercel (sends eventId + force + forceFields)
+ *   1. Postgres trigger on igdb_webhook_events INSERT (automatic, sends
+ *      `record.id`). The event is claimed atomically (received → processing)
+ *      so duplicate deliveries do nothing.
+ *   2. Admin "apply manually" route on Vercel (sends eventId + force + forceFields),
+ *      which bypasses the claim.
  *
  * The processor is a thin router: it loads the event, resolves the local
  * entity, and delegates to a handler under handlers/. Each handler is
@@ -24,6 +26,7 @@ import { untypedTable } from "../_shared/untyped-table.ts";
 import type { WebhookEventType } from "../_shared/igdb-types.ts";
 import { resolveLocalEntity } from "./lib/resolve-entity.ts";
 import {
+  claimReceivedEvent,
   linkEventToCharacterId,
   linkEventToGameId,
   updateEventStatus,
@@ -93,6 +96,13 @@ Deno.serve(async (req) => {
   const forceFields = body.forceFields ?? [];
 
   try {
+    // Automatic runs must own the event before touching it: a duplicate
+    // delivery or an event already handled exits without any work.
+    if (!force && !(await claimReceivedEvent(eventId))) {
+      logger.info("Processor: event not in received status, skipping", { eventId });
+      return jsonResponse({ success: true, info: "event already claimed or handled" });
+    }
+
     const supabase = getSupabaseAdmin();
     const { data: event, error } = await untypedTable(supabase, "igdb_webhook_events")
       .select("id, event_type, entity_type, igdb_id, game_id, character_id, payload, status")
