@@ -191,9 +191,13 @@ export function computeOpponents(
   if (all.length === 0) return { best: null, worst: null, all };
 
   // Best = highest win rate, ties broken by more matches. Worst = lowest.
+  // A best opponent must be a winning record and a worst one a losing record,
+  // so the same team never shows up as both.
   const sortedBest = [...all].sort((a, b) => b.winRate - a.winRate || b.matches - a.matches);
   const sortedWorst = [...all].sort((a, b) => a.winRate - b.winRate || b.matches - a.matches);
-  return { best: sortedBest[0], worst: sortedWorst[0], all };
+  const best = sortedBest[0].winRate >= 0.5 ? sortedBest[0] : null;
+  const worst = sortedWorst[0].winRate < 0.5 ? sortedWorst[0] : null;
+  return { best, worst, all };
 }
 
 /**

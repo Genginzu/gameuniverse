@@ -1,96 +1,93 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { Icon } from "@iconify/react";
-import { Badge } from "@/components/ui/badge";
+import { AppImage } from "@/components/ui/app-image";
 import type { EsportResultMatch as ResultMatch } from "@/types/esport";
 
+type ResultTeam = ResultMatch["opponents"][number];
+
 export function MatchCard({ match }: { match: ResultMatch }) {
-  const t = useTranslations("esport.results");
-
-  const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return null;
-    return new Date(dateStr).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
-
+  const locale = useLocale();
   const [teamA, teamB] = match.opponents;
+  const time = match.beginAt
+    ? new Date(match.beginAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
+    : null;
 
   return (
-    <div className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/50 rounded-2xl border p-4 transition-all duration-300 sm:p-5">
-      <div className="text-editorial-muted mb-2 flex items-center justify-between text-xs">
-        <span className="flex items-center gap-1">
-          <Icon icon="mdi:gamepad-variant" className="h-3.5 w-3.5" />
-          {match.game}
+    <article className="border-editorial-line bg-editorial-2 hover:border-editorial-accent/50 rounded-2xl border p-4 transition-colors">
+      <header
+        className="text-editorial-muted mb-3 flex items-center justify-between gap-2 text-xs"
+        title={match.tournament}
+      >
+        <span className="flex min-w-0 items-center gap-1.5">
+          <Icon icon="mdi:gamepad-variant" className="size-3.5 shrink-0" />
+          <span className="truncate">
+            <span className="font-semibold text-white/85">{match.game}</span> · {match.league}
+          </span>
         </span>
-        <span>{formatDate(match.beginAt)}</span>
-      </div>
-
-      <p className="text-editorial-muted mb-3 text-xs">
-        {match.league} · {match.tournament}
-      </p>
+        {time && <span className="shrink-0 tabular-nums">{time}</span>}
+      </header>
 
       {teamA && teamB ? (
-        <div className="flex items-center justify-between gap-3">
-          <TeamScore team={teamA} isWinner={teamA.score > teamB.score} />
-          <span className="text-editorial-muted text-xs font-bold">VS</span>
-          <TeamScore team={teamB} isWinner={teamB.score > teamA.score} align="right" />
-        </div>
+        <FaceOff teamA={teamA} teamB={teamB} />
       ) : (
-        <p className="text-editorial-muted text-sm">{match.name}</p>
+        <p className="text-editorial-muted py-4 text-center text-sm">{match.name}</p>
       )}
+    </article>
+  );
+}
 
-      <div className="mt-2">
-        <Badge className="text-editorial-muted rounded-full bg-white/10 px-2 py-0.5 text-xs">
-          {t("finished")}
-        </Badge>
+function FaceOff({ teamA, teamB }: { teamA: ResultTeam; teamB: ResultTeam }) {
+  const aWins = teamA.score > teamB.score;
+  const bWins = teamB.score > teamA.score;
+
+  return (
+    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <TeamColumn team={teamA} dimmed={bWins} />
+      <div className="font-display flex items-center gap-2 text-2xl font-bold tabular-nums">
+        <span className={bWins ? "text-editorial-muted" : "text-white"}>{teamA.score}</span>
+        <span className="text-editorial-muted text-base">-</span>
+        <span className={aWins ? "text-editorial-muted" : "text-white"}>{teamB.score}</span>
       </div>
+      <TeamColumn team={teamB} dimmed={aWins} />
     </div>
   );
 }
 
-function TeamScore({
-  team,
-  isWinner,
-  align = "left",
-}: {
-  team: { name: string; score: number };
-  isWinner: boolean;
-  align?: "left" | "right";
-}) {
+function TeamColumn({ team, dimmed }: { team: ResultTeam; dimmed: boolean }) {
   return (
     <div
-      className={`flex flex-1 items-center gap-2 ${align === "right" ? "flex-row-reverse text-right" : ""}`}
+      className={`flex min-w-0 flex-col items-center gap-1.5 text-center transition-opacity ${dimmed ? "opacity-50" : ""}`}
     >
-      <span className={`text-sm font-semibold ${isWinner ? "text-emerald-300" : "text-white/80"}`}>
-        {team.name}
-      </span>
-      <span
-        className={`rounded-lg px-2 py-0.5 text-sm font-bold ${
-          isWinner ? "bg-emerald-500/15 text-emerald-300" : "text-editorial-muted bg-white/10"
-        }`}
-      >
-        {team.score}
-      </span>
+      <div className="flex size-12 items-center justify-center overflow-hidden rounded-xl bg-white/[0.06] p-1.5">
+        {team.imageUrl ? (
+          <AppImage
+            src={team.imageUrl}
+            alt=""
+            width={48}
+            height={48}
+            className="size-full object-contain"
+          />
+        ) : (
+          <Icon icon="mdi:account-group" className="text-editorial-muted size-5" />
+        )}
+      </div>
+      <span className="w-full truncate text-sm font-semibold text-white">{team.name}</span>
     </div>
   );
 }
 
 export function ResultsSkeleton() {
   return (
-    <div className="space-y-3">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="border-editorial-line bg-editorial-2 rounded-2xl border p-5">
-          <div className="mb-2 h-3 w-1/4 animate-pulse rounded bg-white/[0.06]" />
-          <div className="mb-3 h-3 w-1/3 animate-pulse rounded bg-white/[0.06]" />
-          <div className="flex items-center justify-between">
-            <div className="h-5 w-1/3 animate-pulse rounded bg-white/[0.06]" />
-            <div className="h-4 w-8 animate-pulse rounded bg-white/[0.06]" />
-            <div className="h-5 w-1/3 animate-pulse rounded bg-white/[0.06]" />
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="border-editorial-line bg-editorial-2 rounded-2xl border p-4">
+          <div className="mb-3 h-3 w-1/2 animate-pulse rounded bg-white/[0.06]" />
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+            <div className="mx-auto size-12 animate-pulse rounded-xl bg-white/[0.06]" />
+            <div className="h-6 w-12 animate-pulse rounded bg-white/[0.06]" />
+            <div className="mx-auto size-12 animate-pulse rounded-xl bg-white/[0.06]" />
           </div>
         </div>
       ))}

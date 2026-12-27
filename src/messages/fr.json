@@ -1581,6 +1581,7 @@
         "moreScreenshots": "Autres captures",
         "moreVideos": "Autres vidéos",
         "openImage": "Agrandir la capture {index} sur {total}",
+        "openCover": "Agrandir la jaquette : {title}",
         "playVideo": "Lire la vidéo : {title}",
         "openVideo": "Ouvrir la vidéo",
         "counter": "{index} / {total}",
@@ -1598,7 +1599,8 @@
         "languages": "Langues",
         "languagesTitle": "Disponible <accent>partout</accent>",
         "languagesSupported": "{count} langues supportées",
-        "playtime": "Combien de temps pour ce jeu ?",
+        "playtime": "Durée de vie",
+        "playtimeTitle": "Combien de <accent>temps</accent> pour ce jeu ?",
         "media": "Médias",
         "mediaTitle": "Voyez-le en <accent>action</accent>",
         "mediaCount": "{screenshots} captures · {videos} vidéos",
@@ -4411,7 +4413,8 @@
       "averagePlayTime": "Temps moyen par jeu",
       "hours": "heures",
       "topGame": "Jeu le plus joué",
-      "topGames": "Top 5 temps de jeu"
+      "topGameShare": "{percent} % du temps de ton Top 5",
+      "runnersUp": "Suite du classement"
     },
     "achievements": {
       "title": "Succès",
@@ -5449,6 +5452,8 @@
       "prediction": {
         "title": "Placer un pronostic",
         "selectMatch": "Choisissez un match",
+        "matchCount": "{count, plural, one {# match} other {# matchs}}",
+        "dateTbd": "Date à confirmer",
         "noMatches": "Aucun match disponible pour ce tournoi",
         "chooseWinner": "Qui va gagner ?",
         "amount": "Mise (GU Coins)",
@@ -5457,7 +5462,8 @@
         "placing": "Mise en cours...",
         "success": "Pronostic placé avec succès !",
         "error": "Erreur lors du placement du pronostic",
-        "back": "Retour"
+        "back": "Retour",
+        "potentialWin": "Gain si victoire : {amount} GU Coins"
       }
     },
     "tournaments": {
@@ -5477,7 +5483,8 @@
       "subtitle": "Résultats récents des compétitions professionnelles",
       "noResults": "Aucun résultat trouvé",
       "noResultsDescription": "Aucun résultat de match esport disponible pour le moment",
-      "finished": "Terminé"
+      "matchCount": "{count, plural, one {# match} other {# matchs}}",
+      "dateTbd": "Date inconnue"
     },
     "teams": {
       "metaTitle": "Équipes Esport",
@@ -5489,7 +5496,15 @@
       "noTeams": "Aucune équipe trouvée",
       "noTeamsDescription": "Aucune équipe esport ne correspond à votre recherche",
       "roster": "Roster",
-      "loadError": "Impossible de charger les détails de l'équipe"
+      "loadError": "Impossible de charger les détails de l'équipe",
+      "totalTeams": "{count, plural, =0 {Aucune équipe} =1 {1 équipe} other {# équipes}}",
+      "playerCount": "{count, plural, =0 {Roster inconnu} =1 {1 joueur} other {# joueurs}}",
+      "recentForm": "{count, plural, =0 {Derniers matchs} =1 {Dernier match} other {# derniers matchs}}",
+      "noRecentMatches": "Aucun match récent",
+      "formShort": { "win": "V", "loss": "D", "draw": "N" },
+      "formLabel": { "win": "Victoire", "loss": "Défaite", "draw": "Match nul" },
+      "titles": "{count, plural, =1 {Palmarès · 1 titre} other {Palmarès · # titres}}",
+      "formerPlayers": "Anciens joueurs"
     },
     "players": {
       "metaTitle": "Joueurs Esport Pro",
@@ -5501,6 +5516,7 @@
       "searchPlaceholder": "Rechercher un joueur...",
       "noPlayers": "Aucun joueur trouvé",
       "noPlayersDescription": "Aucun joueur esport ne correspond à votre recherche",
+      "noTeam": "Sans équipe",
       "loadError": "Impossible de charger les détails du joueur",
       "totalPlayers": "{count, plural, =0 {Aucun joueur} =1 {1 joueur} other {# joueurs}}",
       "matchingPlayers": "{count, plural, =0 {Aucun joueur correspondant} =1 {1 joueur correspondant} other {# joueurs correspondants}}",
@@ -5528,7 +5544,7 @@
         "teamsCount": "Équipes",
         "titles": "Titres",
         "streak": "Série actuelle",
-        "totalMatches": "{count, plural, =0 {Aucun match comptabilisé} =1 {Sur 1 match} other {Sur # matchs}}",
+        "totalMatches": "{count, plural, =1 {(1 match)} other {(# matchs)}}",
         "activity30d": "Activité (30 derniers jours)",
         "activityDetails": "{matches, plural, =1 {1 match} other {# matchs}} · {wins} V – {losses} D",
         "bestOpponent": "Meilleur adversaire",
@@ -5555,24 +5571,62 @@
     "predictions": {
       "metaTitle": "Pronostics Esport",
       "metaDescription": "Pariez vos GU Coins sur les matchs esport professionnels",
-      "title": "Pronostics Esport",
-      "subtitle": "Pariez vos GU Coins sur les résultats des matchs pro",
+      "title": "Pronostics",
+      "subtitle": "Misez vos GU Coins sur le vainqueur des matchs pro. Bon pronostic : vous récupérez le double de votre mise.",
       "myPredictions": "Mes pronostics",
       "leaderboardTab": "Classement",
       "noPredictions": "Aucun pronostic",
-      "noPredictionsDescription": "Vous n'avez pas encore placé de pronostic",
+      "noPredictionsDescription": "Choisissez un match à venir et misez sur le vainqueur pour lancer votre premier pronostic.",
       "noLeaderboard": "Classement vide",
       "noLeaderboardDescription": "Aucun pronostic n'a encore été résolu",
       "bet": "Pari",
       "pending": "En attente",
       "won": "Gagné",
       "lost": "Perdu",
-      "cancelled": "Annulé"
+      "cancelled": "Annulé",
+      "kicker": "Esport",
+      "titleAccent": "Esport",
+      "balance": "Votre solde",
+      "ctaBet": "Parier sur un match",
+      "ctaTournaments": "Voir les tournois",
+      "coinsHint": "Vous démarrez avec 500 GU Coins et vous en gagnez en étant actif sur le site.",
+      "howItWorks": {
+        "kicker": "Comment ça marche",
+        "pick": {
+          "title": "Choisissez un match",
+          "description": "Ouvrez un match à venir depuis le calendrier ou la page d'un tournoi."
+        },
+        "bet": {
+          "title": "Misez sur le vainqueur",
+          "description": "Choisissez l'équipe gagnante et le nombre de GU Coins à miser."
+        },
+        "win": {
+          "title": "Doublez votre mise",
+          "description": "Bon pronostic : vous récupérez 2 fois votre mise. Le résultat est réglé automatiquement à la fin du match."
+        }
+      },
+      "summary": {
+        "pending": "En cours",
+        "won": "Gagnés",
+        "accuracy": "Réussite",
+        "net": "Gain net"
+      },
+      "filterAll": "Tous",
+      "filterLabel": "Filtrer par statut",
+      "potentialPayout": "Gain potentiel : {amount} GU",
+      "correctCount": "{correct}/{total} justes",
+      "leaderboardHint": "Les 50 meilleurs joueurs, classés par gain net (gains moins mises) sur les pronostics réglés.",
+      "noFilteredPredictions": "Aucun pronostic avec ce statut",
+      "authRequired": {
+        "title": "Connectez-vous pour parier",
+        "description": "Connectez-vous pour recevoir vos 500 GU Coins de départ et placer vos pronostics.",
+        "signIn": "Se connecter"
+      }
     },
     "fantasy": {
       "metaTitle": "Fantasy Esport",
       "metaDescription": "Composez votre équipe de joueurs pro et gagnez des points",
-      "title": "Fantasy Esport",
+      "title": "Fantasy",
       "subtitle": "Composez votre équipe virtuelle de joueurs professionnels",
       "steps": {
         "draft": {
@@ -5588,8 +5642,17 @@
           "description": "Grimpez dans le classement et gagnez des récompenses"
         }
       },
-      "noLeagues": "Aucune ligue disponible",
-      "noLeaguesDescription": "Aucune ligue fantasy n'est ouverte pour le moment"
+      "kicker": "Esport",
+      "titleAccent": "Esport",
+      "comingSoon": "Bientôt disponible",
+      "comingSoonTitle": "La Fantasy Esport arrive bientôt",
+      "comingSoonDescription": "Les ligues ne sont pas encore ouvertes. Voici comment le jeu fonctionnera à son lancement.",
+      "rulesKicker": "Règles prévues",
+      "meanwhile": {
+        "title": "En attendant, testez les pronostics",
+        "description": "Misez vos GU Coins sur le vainqueur des matchs pro et grimpez dans le classement.",
+        "cta": "Découvrir les pronostics"
+      }
     }
   },
   "feedPage": {

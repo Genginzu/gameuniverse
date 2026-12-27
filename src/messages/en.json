@@ -1581,6 +1581,7 @@
         "moreScreenshots": "More screenshots",
         "moreVideos": "More videos",
         "openImage": "Enlarge screenshot {index} of {total}",
+        "openCover": "Enlarge cover: {title}",
         "playVideo": "Play video: {title}",
         "openVideo": "Open video",
         "counter": "{index} / {total}",
@@ -1598,7 +1599,8 @@
         "languages": "Languages",
         "languagesTitle": "Available <accent>worldwide</accent>",
         "languagesSupported": "{count} languages supported",
-        "playtime": "How long is this game?",
+        "playtime": "Playtime",
+        "playtimeTitle": "How <accent>long</accent> is this game?",
         "media": "Media",
         "mediaTitle": "See it in <accent>action</accent>",
         "mediaCount": "{screenshots} screenshots · {videos} videos",
@@ -4408,7 +4410,8 @@
       "averagePlayTime": "Average per game",
       "hours": "hours",
       "topGame": "Most Played Game",
-      "topGames": "Top 5 Playtime"
+      "topGameShare": "{percent}% of your Top 5 playtime",
+      "runnersUp": "Rest of the ranking"
     },
     "achievements": {
       "title": "Achievements",
@@ -5444,6 +5447,8 @@
       "prediction": {
         "title": "Place a prediction",
         "selectMatch": "Choose a match",
+        "matchCount": "{count, plural, one {# match} other {# matches}}",
+        "dateTbd": "Date to be confirmed",
         "noMatches": "No matches available for this tournament",
         "chooseWinner": "Who will win?",
         "amount": "Bet (GU Coins)",
@@ -5452,7 +5457,8 @@
         "placing": "Placing bet...",
         "success": "Prediction placed successfully!",
         "error": "Error placing prediction",
-        "back": "Back"
+        "back": "Back",
+        "potentialWin": "Potential win: {amount} GU Coins"
       }
     },
     "tournaments": {
@@ -5472,7 +5478,8 @@
       "subtitle": "Recent results from professional competitions",
       "noResults": "No results found",
       "noResultsDescription": "No esport match results available at the moment",
-      "finished": "Finished"
+      "matchCount": "{count, plural, one {# match} other {# matches}}",
+      "dateTbd": "Unknown date"
     },
     "teams": {
       "metaTitle": "Esport Teams",
@@ -5484,7 +5491,15 @@
       "noTeams": "No teams found",
       "noTeamsDescription": "No esport team matches your search",
       "roster": "Roster",
-      "loadError": "Failed to load team details"
+      "loadError": "Failed to load team details",
+      "totalTeams": "{count, plural, =0 {No teams} =1 {1 team} other {# teams}}",
+      "playerCount": "{count, plural, =0 {Unknown roster} =1 {1 player} other {# players}}",
+      "recentForm": "{count, plural, =0 {Last matches} =1 {Last match} other {Last # matches}}",
+      "noRecentMatches": "No recent matches",
+      "formShort": { "win": "W", "loss": "L", "draw": "D" },
+      "formLabel": { "win": "Win", "loss": "Loss", "draw": "Draw" },
+      "titles": "{count, plural, =1 {Trophies · 1 title} other {Trophies · # titles}}",
+      "formerPlayers": "Former players"
     },
     "players": {
       "metaTitle": "Pro Esport Players",
@@ -5496,6 +5511,7 @@
       "searchPlaceholder": "Search for a player...",
       "noPlayers": "No players found",
       "noPlayersDescription": "No esport player matches your search",
+      "noTeam": "No team",
       "loadError": "Failed to load player details",
       "totalPlayers": "{count, plural, =0 {No players} =1 {1 player} other {# players}}",
       "matchingPlayers": "{count, plural, =0 {No matching players} =1 {1 matching player} other {# matching players}}",
@@ -5523,7 +5539,7 @@
         "teamsCount": "Teams",
         "titles": "Titles",
         "streak": "Current streak",
-        "totalMatches": "{count, plural, =0 {No counted matches} =1 {Across 1 match} other {Across # matches}}",
+        "totalMatches": "{count, plural, =1 {(1 match)} other {(# matches)}}",
         "activity30d": "Activity (last 30 days)",
         "activityDetails": "{matches, plural, =1 {1 match} other {# matches}} · {wins} W – {losses} L",
         "bestOpponent": "Best opponent",
@@ -5550,24 +5566,62 @@
     "predictions": {
       "metaTitle": "Esport Predictions",
       "metaDescription": "Bet your GU Coins on professional esport matches",
-      "title": "Esport Predictions",
-      "subtitle": "Bet your GU Coins on pro match outcomes",
+      "title": "Esport",
+      "subtitle": "Bet your GU Coins on the winner of pro matches. Right call: you get twice your stake back.",
       "myPredictions": "My predictions",
       "leaderboardTab": "Leaderboard",
       "noPredictions": "No predictions",
-      "noPredictionsDescription": "You haven't placed any predictions yet",
+      "noPredictionsDescription": "Pick an upcoming match and bet on the winner to place your first prediction.",
       "noLeaderboard": "Empty leaderboard",
       "noLeaderboardDescription": "No predictions have been resolved yet",
       "bet": "Bet",
       "pending": "Pending",
       "won": "Won",
       "lost": "Lost",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "kicker": "Esport",
+      "titleAccent": "Predictions",
+      "balance": "Your balance",
+      "ctaBet": "Bet on a match",
+      "ctaTournaments": "Browse tournaments",
+      "coinsHint": "You start with 500 GU Coins and earn more by being active on the site.",
+      "howItWorks": {
+        "kicker": "How it works",
+        "pick": {
+          "title": "Pick a match",
+          "description": "Open an upcoming match from the calendar or a tournament page."
+        },
+        "bet": {
+          "title": "Bet on the winner",
+          "description": "Choose the winning team and how many GU Coins to stake."
+        },
+        "win": {
+          "title": "Double your stake",
+          "description": "Right call: you get 2 times your stake back. Bets are settled automatically when the match ends."
+        }
+      },
+      "summary": {
+        "pending": "Pending",
+        "won": "Won",
+        "accuracy": "Accuracy",
+        "net": "Net gain"
+      },
+      "filterAll": "All",
+      "filterLabel": "Filter by status",
+      "potentialPayout": "Potential payout: {amount} GU",
+      "correctCount": "{correct}/{total} correct",
+      "leaderboardHint": "Top 50 players, ranked by net gain (payouts minus stakes) on settled predictions.",
+      "noFilteredPredictions": "No predictions with this status",
+      "authRequired": {
+        "title": "Sign in to bet",
+        "description": "Sign in to get your 500 starting GU Coins and place your predictions.",
+        "signIn": "Sign in"
+      }
     },
     "fantasy": {
       "metaTitle": "Fantasy Esport",
       "metaDescription": "Build your pro player team and earn points",
-      "title": "Fantasy Esport",
+      "title": "Fantasy",
       "subtitle": "Build your virtual team of professional players",
       "steps": {
         "draft": {
@@ -5583,8 +5637,17 @@
           "description": "Climb the leaderboard and win rewards"
         }
       },
-      "noLeagues": "No leagues available",
-      "noLeaguesDescription": "No fantasy league is open at the moment"
+      "kicker": "Esport",
+      "titleAccent": "Esport",
+      "comingSoon": "Coming soon",
+      "comingSoonTitle": "Fantasy Esport is coming soon",
+      "comingSoonDescription": "Leagues are not open yet. Here is how the game will work when it launches.",
+      "rulesKicker": "Planned rules",
+      "meanwhile": {
+        "title": "Meanwhile, try predictions",
+        "description": "Bet your GU Coins on the winner of pro matches and climb the leaderboard.",
+        "cta": "Discover predictions"
+      }
     }
   },
   "feedPage": {

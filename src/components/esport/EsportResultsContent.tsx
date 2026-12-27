@@ -1,11 +1,13 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { DayGroupHeader } from "@/components/esport/DayGroupHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FilterChip } from "@/components/shared/FilterChip";
 import { useEsportGameOptions } from "@/hooks/useEsportGameOptions";
 import { useListingQuery } from "@/hooks/useListingQuery";
 import { esportResultsListing } from "@/lib/listing/resources/esport";
+import { groupByDay } from "@/lib/utils/groupByDay";
 import type { EsportResultMatch } from "@/types/esport";
 import { MatchCard, ResultsSkeleton } from "./EsportResultMatchCard";
 
@@ -20,6 +22,7 @@ interface EsportResultsContentProps {
 
 export function EsportResultsContent({ initialData }: EsportResultsContentProps) {
   const t = useTranslations("esport.results");
+  const locale = useLocale();
   const games = useEsportGameOptions("tournaments");
   const { filters, setFilters, data, isLoading } = useListingQuery(esportResultsListing, {
     fallbackData: initialData,
@@ -55,9 +58,19 @@ export function EsportResultsContent({ initialData }: EsportResultsContentProps)
           description={t("noResultsDescription")}
         />
       ) : (
-        <div className="space-y-3">
-          {matches.map((match) => (
-            <MatchCard key={match.id} match={match} />
+        <div className="space-y-6">
+          {groupByDay(matches, locale, t("dateTbd")).map((group) => (
+            <section key={group.key} className="space-y-3">
+              <DayGroupHeader
+                label={group.label}
+                countLabel={t("matchCount", { count: group.items.length })}
+              />
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {group.items.map((match) => (
+                  <MatchCard key={match.id} match={match} />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       )}

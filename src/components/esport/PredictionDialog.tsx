@@ -14,21 +14,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { AppImage } from "@/components/ui/app-image";
 import { useWallet } from "@/hooks/useWallet";
-
-interface Opponent {
-  id: number;
-  name: string;
-  imageUrl: string | null;
-}
-
-interface Match {
-  id: number;
-  name: string;
-  status: string;
-  beginAt: string | null;
-  game: string;
-  opponents: Opponent[];
-}
+import { PredictionMatchList } from "@/components/esport/PredictionMatchList";
+import { potentialPayout } from "@/lib/utils/predictionSummary";
+import type {
+  EsportPredictionMatch as Match,
+  EsportPredictionOpponent as Opponent,
+} from "@/types/esport";
 
 interface PredictionDialogProps {
   open: boolean;
@@ -117,7 +108,7 @@ export function PredictionDialog({
         if (!v) resetState();
       }}
     >
-      <DialogContent className="editorial-esport border-editorial-line bg-editorial-2 max-h-[90vh] w-[95vw] overflow-y-auto text-white sm:max-w-lg">
+      <DialogContent className="editorial-esport border-editorial-line bg-editorial-2 max-h-[90vh] w-[95vw] overflow-y-auto text-white sm:max-w-2xl md:max-w-4xl xl:max-w-6xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-white">
             <Icon icon="mdi:dice-multiple" className="size-5 text-amber-400" />
@@ -151,34 +142,7 @@ export function PredictionDialog({
               <p className="text-editorial-muted text-sm">{t("noMatches")}</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              <p className="text-editorial-muted text-sm">{t("selectMatch")}</p>
-              {matches.map((match) => (
-                <button
-                  key={match.id}
-                  type="button"
-                  onClick={() => setSelectedMatch(match)}
-                  className="border-editorial-line bg-editorial-2 hover:bg-editorial-3 hover:border-editorial-accent/50 flex w-full items-center justify-between rounded-xl border p-3 text-left transition-all"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-white">
-                      {match.opponents[0].name} vs {match.opponents[1].name}
-                    </p>
-                    {match.beginAt && (
-                      <p className="text-editorial-muted text-xs">
-                        {new Date(match.beginAt).toLocaleDateString(undefined, {
-                          day: "numeric",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </p>
-                    )}
-                  </div>
-                  <Icon icon="mdi:chevron-right" className="text-editorial-muted size-5 shrink-0" />
-                </button>
-              ))}
-            </div>
+            <PredictionMatchList matches={matches} onSelect={setSelectedMatch} />
           )
         ) : (
           /* Step 2: Choose winner + amount */
@@ -241,6 +205,9 @@ export function PredictionDialog({
                 onChange={(e) => setAmount(Math.max(1, parseInt(e.target.value) || 1))}
                 className="border-editorial-line bg-editorial-3 w-full rounded-lg border px-3 py-2 text-base text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--accent-rgb,var(--neon-primary)))]"
               />
+              <p className="text-editorial-accent mt-1.5 text-sm font-medium">
+                {t("potentialWin", { amount: potentialPayout(amount) })}
+              </p>
             </div>
 
             {error && <p className="text-sm text-red-300">{error}</p>}
