@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import type { PlaytimeGameEntry } from "@/types/dashboard-stats";
 import { AppImage } from "@/components/ui/app-image";
@@ -9,29 +8,35 @@ import { formatLocalizedNumber } from "@/lib/utils/statsFormatters";
 interface TopGamesPlaytimeProps {
   games: PlaytimeGameEntry[];
   locale: string;
+  title: string;
+  startRank?: number;
+  referenceHours?: number;
 }
 
-export function TopGamesPlaytime({ games, locale }: TopGamesPlaytimeProps) {
-  const t = useTranslations("playerStats");
-
+export function TopGamesPlaytime({
+  games,
+  locale,
+  title,
+  startRank = 1,
+  referenceHours,
+}: TopGamesPlaytimeProps) {
   if (games.length === 0) return null;
 
-  /* Le max sert de référence pour la largeur des barres */
-  const maxHours = games[0].playTimeHours;
+  const maxHours = referenceHours ?? games[0].playTimeHours;
 
   return (
-    <div className="glass-card flex flex-1 flex-col rounded-lg p-5 transition-all duration-300">
+    <div className="glass-card flex flex-col md:flex-[3] rounded-lg p-5 transition-all duration-300">
       <p className="mb-3 text-sm font-medium text-gray-500 dark:text-slate-400">
-        {t("playtime.topGames")}
+        {title}
       </p>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-1 flex-col justify-around gap-3">
         {games.map((game, index) => {
           const ratio = maxHours > 0 ? (game.playTimeHours / maxHours) * 100 : 0;
           return (
             <div key={game.id} className="flex items-center gap-3">
               {/* Rang */}
               <span className="w-4 shrink-0 text-xs font-bold text-gray-400 dark:text-slate-500">
-                {index + 1}
+                {startRank + index}
               </span>
               {/* Cover */}
               <div className="h-10 w-7 shrink-0 overflow-hidden rounded-md">

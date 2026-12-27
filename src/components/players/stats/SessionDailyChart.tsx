@@ -53,7 +53,7 @@ export function SessionDailyChart({ days }: SessionDailyChartProps) {
   const locale = useLocale();
 
   return (
-    <div className="border-editorial-line bg-editorial-3 rounded-lg border p-4 md:p-6">
+    <div className="border-editorial-line bg-editorial-2 rounded-lg border p-4 md:p-6">
       <p className="text-editorial-muted mb-3 text-sm">{t("sessions.last30Days")}</p>
       <div className="h-52">
         <ResponsiveContainer width="100%" height="100%">

@@ -10,7 +10,7 @@
  */
 
 .editorial-goals .glass-card {
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   border: 1px solid var(--editorial-line);
   border-radius: 0.5rem;
   backdrop-filter: none;
@@ -75,7 +75,7 @@
 }
 
 .editorial-goals :not(button)[class*="bg-white"] {
-  background-color: var(--editorial-bg-3) !important;
+  background-color: var(--editorial-bg-2) !important;
   backdrop-filter: none;
 }
 

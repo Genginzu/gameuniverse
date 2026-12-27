@@ -66,7 +66,7 @@ export function GameSearchPicker({
 
   if (selectedLabel) {
     return (
-      <div className="border-editorial-line bg-editorial-3 flex h-11 items-center gap-2 rounded-md border pr-1 pl-3.5">
+      <div className="border-editorial-line bg-editorial-2 flex h-11 items-center gap-2 rounded-md border pr-1 pl-3.5">
         <Icon icon="lucide:gamepad-2" className="text-editorial-accent size-4" />
         <span className="flex-1 truncate text-base text-white">{selectedLabel}</span>
         <button

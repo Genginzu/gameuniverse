@@ -98,7 +98,7 @@ function FriendListEmpty() {
   const t = useTranslations("friends");
 
   return (
-    <div className="border-editorial-line bg-editorial-3 flex flex-col items-center justify-center rounded-lg border px-8 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-8 py-12 text-center">
       <div className="bg-editorial-accent/12 text-editorial-accent mb-4 grid size-16 place-items-center rounded-full">
         <Icon icon="lucide:users" className="h-10 w-10" aria-hidden="true" />
       </div>

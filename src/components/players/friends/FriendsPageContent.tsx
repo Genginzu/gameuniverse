@@ -30,7 +30,7 @@ export function FriendsPageContent() {
 
         {/* Content */}
         {authLoading ? null : !user ? (
-          <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-4 rounded-lg border px-8 py-16 text-center">
+          <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-white/10 px-8 py-16 text-center">
             <h2 className="font-display text-2xl font-bold text-white">
               {t("authRequired.title")}
             </h2>

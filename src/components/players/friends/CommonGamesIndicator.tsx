@@ -21,7 +21,7 @@ export function CommonGamesIndicator({ count, isLoading, onClick }: CommonGamesI
   // Loading state — skeleton placeholder matching the indicator dimensions
   if (isLoading) {
     return (
-      <div className="border-editorial-line bg-editorial-3 text-editorial-muted flex items-center gap-3 rounded-md border px-4 py-3 text-sm font-medium">
+      <div className="border-editorial-line bg-editorial-2 text-editorial-muted flex items-center gap-3 rounded-md border px-4 py-3 text-sm font-medium">
         <Skeleton className="h-5 w-5 rounded-full" />
         <Skeleton className="h-5 w-32" />
       </div>
@@ -31,7 +31,7 @@ export function CommonGamesIndicator({ count, isLoading, onClick }: CommonGamesI
   // Zero common games — informational message, not clickable
   if (count === 0) {
     return (
-      <div className="border-editorial-line bg-editorial-3 text-editorial-muted flex items-center gap-3 rounded-md border px-4 py-3 text-sm font-medium">
+      <div className="border-editorial-line bg-editorial-2 text-editorial-muted flex items-center gap-3 rounded-md border px-4 py-3 text-sm font-medium">
         <Icon icon="lucide:gamepad-2" className="h-5 w-5" />
         <span>{t("noCommonGames")}</span>
       </div>

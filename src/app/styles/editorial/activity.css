@@ -69,7 +69,7 @@
   padding: 1rem;
   border-radius: 0.5rem;
   border: 1px solid var(--editorial-line);
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   color: #fff;
   transition: border-color 150ms ease;
 }
@@ -107,7 +107,7 @@
   padding: 1rem;
   border-radius: 0.5rem;
   border: 1px solid var(--editorial-line);
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   color: #fff;
   transition: border-color 150ms ease;
 }
@@ -139,7 +139,7 @@
 /* Colonne posts legacy (PostCard, SearchBar, composer, skeleton, empty) :
    surfaces blanches glassmorphism -> surfaces sombres éditoriales. */
 .editorial-activity :not(button)[class*="bg-white"] {
-  background-color: var(--editorial-bg-3) !important;
+  background-color: var(--editorial-bg-2) !important;
   backdrop-filter: none;
 }
 
@@ -181,7 +181,7 @@
   padding: 0 1rem 0 2.5rem;
   border-radius: 0.375rem;
   border: 1px solid var(--editorial-line);
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   color: #fff;
   font-size: 1rem;
   transition: border-color 150ms ease;
@@ -213,9 +213,9 @@
   align-items: center;
   justify-content: center;
   padding: 3rem 2rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--editorial-line);
-  background: var(--editorial-bg-3);
+  border-radius: 0.75rem;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  background: transparent;
   text-align: center;
 }
 

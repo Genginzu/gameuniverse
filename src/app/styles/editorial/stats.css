@@ -40,7 +40,7 @@
 .editorial-stats-card {
   border-radius: 0.5rem;
   border: 1px solid var(--editorial-line);
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   color: #fff;
   box-shadow: none;
   backdrop-filter: none;
@@ -48,7 +48,7 @@
 
 /* ===== Override legacy glass surfaces inside Stats ===== */
 .editorial-stats .glass-card {
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   border: 1px solid var(--editorial-line);
   border-radius: 0.5rem;
   backdrop-filter: none;
@@ -62,7 +62,7 @@
 
 /* Override Card chrome under .editorial-stats so all sub-sections look consistent */
 .editorial-stats [data-slot="card"] {
-  background: var(--editorial-bg-3);
+  background: var(--editorial-bg-2);
   border: 1px solid var(--editorial-line);
   border-radius: 0.5rem;
   color: #fff;

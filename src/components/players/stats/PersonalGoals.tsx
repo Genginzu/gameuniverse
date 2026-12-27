@@ -70,7 +70,7 @@ export function PersonalGoals({ goals: initialGoals, isOwnProfile, playerId }: P
               return (
                 <div
                   key={goal.id}
-                  className={`border-editorial-line bg-editorial-3 rounded-md border p-4 ${isExpired ? "opacity-60" : ""}`}
+                  className={`border-editorial-line bg-editorial-2 rounded-md border p-4 ${isExpired ? "opacity-60" : ""}`}
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-2">
