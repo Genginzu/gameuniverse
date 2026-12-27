@@ -121,6 +121,14 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 4. Bulk-import « all » dans une seule requête
 
+> Corrigé : `maxDuration = 300` sur les 3 routes de synchro, budget de travail
+> de 240 s par requête, keyset `id > cursor` (plus d'offset), arrêt sur
+> déconnexion du client (`request.signal` + `cancel` du stream), `.max(200)`
+> sur `gameIds` / `games`. En mode « all », chaque requête traite un chunk et
+> renvoie `nextCursor` dans `done` ; `useBulkFieldSync` (partagé jeux /
+> personnages) enchaîne les chunks. Le mode « all » suit l'ordre des id, plus
+> celui des vues. Verrou de job non ajouté (voir point 11).
+
 - `src/app/api/admin/bulk-import/sync/route.ts` : pas de `maxDuration`.
 - `gameFieldSyncStream.ts:16-19, 92-100` : boucle sur tout le catalogue par pages
   de 1 000, 2 workers × 500 ms → ~4 jeux/s, donc ~1 200 jeux max en 300 s.

@@ -10,16 +10,51 @@ export const SSE_HEADERS = {
   Connection: "keep-alive",
 };
 
-/** Runs `produce` with an event sender, then closes the stream. */
-export function createSseStream(produce: (send: SseSend) => Promise<void>): ReadableStream {
+/**
+ * Work budget of one bulk sync request. The routes declare `maxDuration = 300`;
+ * the producers stop taking new items after this budget so the `done` event
+ * (with its resume cursor) is always sent before Vercel kills the function.
+ */
+export const SYNC_TIME_BUDGET_MS = 240_000;
+
+/** Largest explicit id list a bulk sync request accepts. */
+export const MAX_SYNC_IDS = 200;
+
+/**
+ * Runs `produce` with an event sender and a signal, then closes the stream.
+ * The signal aborts when the client disconnects (request signal or stream
+ * cancel), so producers stop calling IGDB for a closed tab.
+ */
+export function createSseStream(
+  produce: (send: SseSend, signal: AbortSignal) => Promise<void>,
+  requestSignal?: AbortSignal
+): ReadableStream {
+  const controllerAbort = new AbortController();
+  requestSignal?.addEventListener("abort", () => controllerAbort.abort(), { once: true });
+
   return new ReadableStream({
     async start(controller) {
       const encoder = new TextEncoder();
       const send: SseSend = (data) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        if (controllerAbort.signal.aborted) return;
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        } catch {
+          controllerAbort.abort();
+        }
       };
-      await produce(send);
-      controller.close();
+      try {
+        await produce(send, controllerAbort.signal);
+      } finally {
+        try {
+          controller.close();
+        } catch {
+          // Already closed by a client cancel
+        }
+      }
+    },
+    cancel() {
+      controllerAbort.abort();
     },
   });
 }
@@ -34,7 +69,13 @@ export interface SyncTally {
 export function sendDone(
   send: SseSend,
   tally: SyncTally,
-  total = tally.successCount + tally.failCount
+  total = tally.successCount + tally.failCount,
+  extra: Record<string, unknown> = {}
 ) {
-  send({ type: "done", total, success: tally.successCount, failed: tally.failCount });
+  send({ type: "done", total, success: tally.successCount, failed: tally.failCount, ...extra });
+}
+
+/** True while a producer may start another item. */
+export function canContinue(signal: AbortSignal, deadline: number): boolean {
+  return !signal.aborted && Date.now() < deadline;
 }

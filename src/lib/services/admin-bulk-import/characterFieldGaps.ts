@@ -83,20 +83,26 @@ export async function listCharactersMissingField(
   };
 }
 
+/** Characters missing `field` in id order after `afterId` (keyset paging); throws on error. */
 export async function fetchCharactersMissingFieldPage(
   supabase: BulkImportClient,
   field: string,
-  offset: number,
+  afterId: string | null,
   pageSize: number
-) {
-  const { data } = await supabase
+): Promise<Array<{ id: string; igdbId: number }>> {
+  let query = supabase
     .from("characters")
     .select("id, igdb_id")
     .not("igdb_id", "is", null)
-    .is(CHARACTER_IMPORTABLE_FIELDS[field], null)
-    .order("view_count", { ascending: false })
-    .range(offset, offset + pageSize - 1);
-  return data ?? [];
+    .is(CHARACTER_IMPORTABLE_FIELDS[field], null);
+  if (afterId) query = query.gt("id", afterId);
+
+  const { data, error } = await query.order("id", { ascending: true }).limit(pageSize);
+  if (error) throw new Error(`Failed to list characters missing ${field}: ${error.message}`);
+
+  return (data ?? [])
+    .filter((c): c is { id: string; igdb_id: number } => c.igdb_id !== null)
+    .map((c) => ({ id: c.id, igdbId: c.igdb_id }));
 }
 
 export async function applyCharacterFieldFallback(

@@ -12,12 +12,13 @@ import {
   fetchGamesMissingFieldPage,
 } from "./gameFieldGaps";
 import { type SseSend, type SyncTally, createSseStream, sendDone, wait } from "./sseStream";
+import { runSyncQueue } from "./syncQueue";
 
 // With 2 workers each waiting 500ms per sync, combined throughput stays at ~4
 // IGDB requests/s, the documented rate limit. Raise WORKERS only with DELAY_MS.
 const WORKERS = 2;
 const DELAY_MS = 500;
-const PAGE_SIZE = 1000;
+const PAGE_SIZE = 200;
 
 const FIELD_FALLBACKS: Record<string, { column: string; fallback: string | number | null }> = {
   cover: { column: "cover_image_url", fallback: "/assets/no-cover.png" },
@@ -33,6 +34,8 @@ export interface GameFieldSyncRequest {
   field: string | undefined;
   /** null in "all" mode: the games missing the field are fetched page by page. */
   gameIds: GameRef[] | null;
+  /** "All" mode resume point: the `nextCursor` of the previous chunk. */
+  cursor: string | null;
 }
 
 async function applyFallback(
@@ -48,14 +51,18 @@ async function applyFallback(
   }
 }
 
-/** Streams `syncing` / `success` / `error` events per game, then a `done` summary. */
+/**
+ * Streams `syncing` / `success` / `error` events per game, then a `done`
+ * summary whose `nextCursor` is non-null when "all" mode has more to do.
+ */
 export function createGameFieldSyncStream(
-  { field, gameIds }: GameFieldSyncRequest,
-  getClient: () => Promise<BulkImportClient>
+  { field, gameIds, cursor }: GameFieldSyncRequest,
+  getClient: () => Promise<BulkImportClient>,
+  requestSignal?: AbortSignal
 ): ReadableStream {
   const fallbackConfig = field ? FIELD_FALLBACKS[field] : undefined;
 
-  return createSseStream(async (send: SseSend) => {
+  return createSseStream(async (send: SseSend, signal) => {
     const tally: SyncTally = { successCount: 0, failCount: 0 };
 
     const syncGame = async ({ id, igdbId }: GameRef) => {
@@ -81,26 +88,25 @@ export function createGameFieldSyncStream(
       await wait(DELAY_MS);
     };
 
-    // Workers share one array via shift(): safe in single-threaded JS between awaits.
-    const drainQueue = async (queue: GameRef[]) => {
-      const worker = async () => {
-        for (let next = queue.shift(); next; next = queue.shift()) await syncGame(next);
-      };
-      await Promise.all(Array.from({ length: WORKERS }, () => worker()));
-    };
+    const getPage = async (afterId: string | null) =>
+      isBulkFieldAlias(field)
+        ? fetchGamesMissingFieldPage(await getClient(), field, afterId, PAGE_SIZE)
+        : [];
 
-    if (!gameIds && isBulkFieldAlias(field)) {
-      for (let offset = 0; ;) {
-        const page = await fetchGamesMissingFieldPage(await getClient(), field, offset, PAGE_SIZE);
-        if (page.rowCount === 0) break;
-        await drainQueue(page.games);
-        offset += page.rowCount;
-        if (page.rowCount < PAGE_SIZE) break;
-      }
-    } else if (gameIds) {
-      await drainQueue([...gameIds]);
+    try {
+      const nextCursor = await runSyncQueue({
+        items: gameIds,
+        fetchPage: getPage,
+        pageSize: PAGE_SIZE,
+        workers: WORKERS,
+        cursor,
+        signal,
+        syncItem: syncGame,
+      });
+      sendDone(send, tally, undefined, { nextCursor });
+    } catch (error) {
+      logger.error("Bulk game field sync aborted", { field, error });
+      send({ type: "fatal", error: error instanceof Error ? error.message : "Unknown error" });
     }
-
-    sendDone(send, tally);
-  });
+  }, requestSignal);
 }

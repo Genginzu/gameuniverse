@@ -1,8 +1,8 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import useSWR from "swr";
-import { toast } from "@/hooks/use-toast";
 import { useTranslations } from "next-intl";
-import type { BulkGame, GameSyncStatus } from "@/hooks/useBulkImport";
+import { useBulkFieldSync } from "@/hooks/useBulkFieldSync";
+import type { BulkGame } from "@/hooks/useBulkImport";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -16,11 +16,6 @@ interface GamesResponse {
 export function useBulkImportCharacters(field: CharacterImportField = "image") {
   const t = useTranslations("bulkImportCharacters");
   const [batchSize, setBatchSize] = useState(20);
-  const [syncing, setSyncing] = useState(false);
-  const [progress, setProgress] = useState({ done: 0, failed: 0, total: 0 });
-  const [gameStatuses, setGameStatuses] = useState<Record<string, GameSyncStatus>>({});
-  const [gameErrors, setGameErrors] = useState<Record<string, string>>({});
-  const abortControllerRef = useRef<AbortController | null>(null);
 
   const {
     data: fieldCounts,
@@ -37,117 +32,28 @@ export function useBulkImportCharacters(field: CharacterImportField = "image") {
     fetcher
   );
 
-  const handleSync = useCallback(async () => {
-    const games = gamesData?.games;
-    const isAllMode = batchSize === 0;
+  const onSynced = useCallback(() => {
+    refreshCounts(
+      (prev) => (prev ? { ...prev, [field]: Math.max(0, (prev[field] ?? 0) - 1) } : prev),
+      { revalidate: false }
+    );
+  }, [refreshCounts, field]);
 
-    if (!isAllMode && (!games || games.length === 0)) return;
+  const onDone = useCallback(() => {
+    refreshCounts();
+    refreshGames();
+  }, [refreshCounts, refreshGames]);
 
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    setSyncing(true);
-    const totalEstimate = isAllMode ? (gamesData?.total ?? 0) : (games?.length ?? 0);
-    setProgress({ done: 0, failed: 0, total: totalEstimate });
-
-    if (!isAllMode && games) {
-      const initialStatuses: Record<string, GameSyncStatus> = {};
-      for (const g of games) initialStatuses[g.id] = "pending";
-      setGameStatuses(initialStatuses);
-    } else {
-      setGameStatuses({});
-    }
-    setGameErrors({});
-
-    toast({ title: t("syncStarted", { count: totalEstimate }) });
-
-    try {
-      const endpoint = "/api/admin/bulk-import-characters/sync";
-      let payload: Record<string, unknown>;
-
-      if (isAllMode) {
-        payload = { all: true, field };
-      } else {
-        payload = { gameIds: (games || []).map((g) => ({ id: g.id, igdbId: g.igdbId })), field };
-      }
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-      });
-
-      if (!res.ok || !res.body) {
-        toast({ title: t("syncFailed"), variant: "destructive" });
-        setSyncing(false);
-        return;
-      }
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let successCount = 0;
-      let failCount = 0;
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          try {
-            const event = JSON.parse(line.slice(6));
-            const gameId = event.gameId as string;
-
-            if (event.type === "syncing") {
-              setGameStatuses((prev) => ({ ...prev, [gameId]: "syncing" }));
-            } else if (event.type === "success") {
-              successCount++;
-              setGameStatuses((prev) => ({ ...prev, [gameId]: "success" }));
-              refreshCounts(
-                (prev) => (prev ? { ...prev, [field]: Math.max(0, (prev[field] ?? 0) - 1) } : prev),
-                { revalidate: false }
-              );
-              setProgress({ done: successCount, failed: failCount, total: totalEstimate });
-            } else if (event.type === "error") {
-              failCount++;
-              setGameStatuses((prev) => ({ ...prev, [gameId]: "error" }));
-              setGameErrors((prev) => ({ ...prev, [gameId]: event.error || "Unknown error" }));
-              setProgress({ done: successCount, failed: failCount, total: totalEstimate });
-            } else if (event.type === "done") {
-              toast({
-                title: t("syncDone", { success: event.success, total: event.total }),
-                variant: event.failed > 0 ? "destructive" : "success",
-              });
-            }
-          } catch {
-            // Skip malformed SSE lines
-          }
-        }
-      }
-
-      refreshCounts();
-      refreshGames();
-    } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        toast({ title: t("syncAborted"), variant: "destructive" });
-      } else {
-        toast({ title: t("syncFailed"), variant: "destructive" });
-      }
-    } finally {
-      setSyncing(false);
-      abortControllerRef.current = null;
-    }
-  }, [gamesData, t, field, batchSize, refreshCounts, refreshGames]);
-
-  const handleAbort = useCallback(() => {
-    abortControllerRef.current?.abort();
-  }, []);
+  const sync = useBulkFieldSync({
+    endpoint: "/api/admin/bulk-import-characters/sync",
+    field,
+    t,
+    games: gamesData?.games,
+    total: gamesData?.total ?? 0,
+    allMode: batchSize === 0,
+    onSynced,
+    onDone,
+  });
 
   return {
     batchSize,
@@ -157,12 +63,7 @@ export function useBulkImportCharacters(field: CharacterImportField = "image") {
     games: gamesData?.games ?? [],
     gamesTotal: gamesData?.total ?? 0,
     gamesLoading,
-    syncing,
-    progress,
-    gameStatuses,
-    gameErrors,
-    handleSync,
-    handleAbort,
+    ...sync,
     refreshGames,
   };
 }

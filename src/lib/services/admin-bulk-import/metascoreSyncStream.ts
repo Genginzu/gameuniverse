@@ -6,7 +6,14 @@ import { logger } from "@/lib/logger";
 import { IGDBService } from "@/lib/services/igdbService";
 
 import { type BulkImportClient, updateGameMetascore } from "./gameFieldGaps";
-import { type SyncTally, createSseStream, sendDone, wait } from "./sseStream";
+import {
+  SYNC_TIME_BUDGET_MS,
+  type SyncTally,
+  canContinue,
+  createSseStream,
+  sendDone,
+  wait,
+} from "./sseStream";
 
 const CONCURRENCY = 1;
 const DELAY_MS = 300;
@@ -25,10 +32,12 @@ async function fetchIgdbScore(igdbId: number): Promise<number | null> {
 /** A game without score is stored as null and still counts as a success. */
 export function createMetascoreSyncStream(
   games: MetascoreSyncGame[],
-  getClient: () => Promise<BulkImportClient>
+  getClient: () => Promise<BulkImportClient>,
+  requestSignal?: AbortSignal
 ): ReadableStream {
-  return createSseStream(async (send) => {
+  return createSseStream(async (send, signal) => {
     const tally: SyncTally = { successCount: 0, failCount: 0 };
+    const deadline = Date.now() + SYNC_TIME_BUDGET_MS;
     let nextIndex = 0;
 
     const syncGame = async (game: MetascoreSyncGame) => {
@@ -47,7 +56,7 @@ export function createMetascoreSyncStream(
     };
 
     const runWorker = async () => {
-      while (nextIndex < games.length) {
+      while (nextIndex < games.length && canContinue(signal, deadline)) {
         await syncGame(games[nextIndex++]);
         await wait(DELAY_MS);
       }
@@ -57,5 +66,5 @@ export function createMetascoreSyncStream(
       Array.from({ length: Math.min(CONCURRENCY, games.length) }, () => runWorker())
     );
     sendDone(send, tally, games.length);
-  });
+  }, requestSignal);
 }
