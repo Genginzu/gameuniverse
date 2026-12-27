@@ -38,6 +38,10 @@ export const RATE_LIMITS = {
   goal: { limit: 30, windowSeconds: 3600 },
   recommendation: { limit: 60, windowSeconds: 600 },
   recommendationFeedback: { limit: 60, windowSeconds: 600 },
+  adminImageSearch: { limit: 30, windowSeconds: 3600 },
+  adminTranslate: { limit: 120, windowSeconds: 600 },
+  adminBulkSync: { limit: 60, windowSeconds: 600 },
+  adminEsportSync: { limit: 10, windowSeconds: 600 },
 } as const;
 
 export type RateLimitAction = keyof typeof RATE_LIMITS;

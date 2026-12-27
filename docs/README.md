@@ -128,6 +128,7 @@
 | [client-translations.md](systems/client-translations.md)               | Traductions envoyées au client par section |
 | [test-runner.md](systems/test-runner.md)                               | Exécution des tests (bun test)             |
 | [igdb-client.md](systems/igdb-client.md)                               | Client IGDB : débit, retries, erreurs      |
+| [job-locks.md](systems/job-locks.md)                                   | Verrous des jobs admin (un runner)         |
 
 ### 💰 Pricing
 

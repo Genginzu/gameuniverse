@@ -3991,6 +3991,28 @@ export type Database = {
           },
         ];
       };
+      job_locks: {
+        Row: {
+          acquired_at: string;
+          expires_at: string;
+          name: string;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          acquired_at?: string;
+          expires_at: string;
+          name: string;
+          token: string;
+        };
+        Update: {
+          acquired_at?: string;
+          expires_at?: string;
+          name?: string;
+          token?: string;
+        };
+        Relationships: [];
+      };
       keywords: {
         Row: {
           created_at: string;
@@ -5904,6 +5926,7 @@ export type Database = {
         Returns: undefined;
       };
       refresh_trending_scores: { Args: Record<PropertyKey, never>; Returns: number };
+      release_job_lock: { Args: { p_name: string; p_token: string }; Returns: undefined };
       reorder_backlog: {
         Args: { ordered_game_ids: string[]; user_uuid: string };
         Returns: undefined;
@@ -5950,6 +5973,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      try_acquire_job_lock: { Args: { p_name: string; p_ttl_seconds: number }; Returns: string };
       update_store: {
         Args: {
           is_active_param?: boolean;

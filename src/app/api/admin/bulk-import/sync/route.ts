@@ -4,6 +4,7 @@ import { createGameFieldSyncStream } from "@/lib/services/admin-bulk-import/game
 import { MAX_SYNC_IDS, SSE_HEADERS } from "@/lib/services/admin-bulk-import/sseStream";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { defineRoute, validationError } from "@/lib/api/route";
+import { withJobLock } from "@/lib/api/withJobLock";
 
 export const maxDuration = 300;
 
@@ -26,7 +27,7 @@ const bulkSyncSchema = z.object({
  *   (null when finished) for the client to request the next chunk.
  */
 export const POST = defineRoute(
-  { auth: "admin", body: bulkSyncSchema },
+  { auth: "admin", rateLimit: "adminBulkSync", body: bulkSyncSchema },
   async ({ body, request }) => {
     const allMode = body.all === true;
     const gameIds = allMode ? null : (body.gameIds ?? null);
@@ -38,11 +39,13 @@ export const POST = defineRoute(
       throw validationError(undefined, "field is required for all mode");
     }
 
-    const stream = createGameFieldSyncStream(
-      { field: body.field, gameIds, cursor: allMode ? (body.cursor ?? null) : null },
-      createRouteHandlerClient,
-      request.signal
-    );
-    return new Response(stream, { headers: SSE_HEADERS });
+    return withJobLock("bulk-import:games", async () => {
+      const stream = createGameFieldSyncStream(
+        { field: body.field, gameIds, cursor: allMode ? (body.cursor ?? null) : null },
+        createRouteHandlerClient,
+        request.signal
+      );
+      return new Response(stream, { headers: SSE_HEADERS });
+    });
   }
 );

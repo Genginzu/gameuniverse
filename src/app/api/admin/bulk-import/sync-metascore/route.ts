@@ -6,6 +6,7 @@ import {
 } from "@/lib/services/admin-bulk-import/metascoreSyncStream";
 import { MAX_SYNC_IDS, SSE_HEADERS } from "@/lib/services/admin-bulk-import/sseStream";
 import { defineRoute } from "@/lib/api/route";
+import { withJobLock } from "@/lib/api/withJobLock";
 
 export const maxDuration = 300;
 
@@ -21,9 +22,14 @@ const syncMetascoreSchema = z.object({
  * Body: { games: Array<{ id: string; igdbId: number; slug: string }> } (max 200)
  */
 export const POST = defineRoute(
-  { auth: "admin", body: syncMetascoreSchema },
-  async ({ body, request }) => {
-    const stream = createMetascoreSyncStream(body.games, createRouteHandlerClient, request.signal);
-    return new Response(stream, { headers: SSE_HEADERS });
-  }
+  { auth: "admin", rateLimit: "adminBulkSync", body: syncMetascoreSchema },
+  async ({ body, request }) =>
+    withJobLock("bulk-import:games-metascore", async () => {
+      const stream = createMetascoreSyncStream(
+        body.games,
+        createRouteHandlerClient,
+        request.signal
+      );
+      return new Response(stream, { headers: SSE_HEADERS });
+    })
 );

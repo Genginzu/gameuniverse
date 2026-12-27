@@ -1,5 +1,6 @@
 import { defineRoute } from "@/lib/api/route";
 import { phaseResponse } from "@/lib/api/globalSyncPhaseResponse";
+import { withJobLock } from "@/lib/api/withJobLock";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { syncMetascoreBatch } from "@/lib/services/global-sync/metascorePhase";
 
@@ -9,5 +10,7 @@ import { syncMetascoreBatch } from "@/lib/services/global-sync/metascorePhase";
  * Fetches metascore from Metacritic only.
  */
 export const POST = defineRoute({ auth: "admin" }, async () =>
-  phaseResponse(await syncMetascoreBatch(getSupabaseAdmin()))
+  withJobLock("global-sync:metascore", async () =>
+    phaseResponse(await syncMetascoreBatch(getSupabaseAdmin()))
+  )
 );

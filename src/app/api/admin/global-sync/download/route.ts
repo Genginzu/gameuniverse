@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { defineRoute } from "@/lib/api/route";
+import { withJobLock } from "@/lib/api/withJobLock";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { downloadGlobalSyncBatch } from "@/lib/services/global-sync/downloadBatch";
 
@@ -14,17 +15,19 @@ const downloadBodySchema = z.object({ afterId: z.any() });
  * Body: { afterId: number }
  * Returns: { inserted: number, hasMore: boolean, lastId: number }
  */
-export const POST = defineRoute({ auth: "admin", body: downloadBodySchema }, async ({ body }) => {
-  const afterId = parseInt(body.afterId ?? "0", 10);
+export const POST = defineRoute({ auth: "admin", body: downloadBodySchema }, async ({ body }) =>
+  withJobLock("global-sync:download", async () => {
+    const afterId = parseInt(body.afterId ?? "0", 10);
 
-  const result = await downloadGlobalSyncBatch(getSupabaseAdmin(), afterId);
-  if (result.status === "failed") {
-    return NextResponse.json({ error: "Failed to insert batch" }, { status: 500 });
-  }
+    const result = await downloadGlobalSyncBatch(getSupabaseAdmin(), afterId);
+    if (result.status === "failed") {
+      return NextResponse.json({ error: "Failed to insert batch" }, { status: 500 });
+    }
 
-  return NextResponse.json({
-    inserted: result.inserted,
-    hasMore: result.hasMore,
-    lastId: result.lastId,
-  });
-});
+    return NextResponse.json({
+      inserted: result.inserted,
+      hasMore: result.hasMore,
+      lastId: result.lastId,
+    });
+  })
+);

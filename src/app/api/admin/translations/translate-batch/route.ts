@@ -23,7 +23,7 @@ const SKIPPED_ERROR = "Skipped: batch time budget exceeded";
  * stats cache is not refreshed here: the client refreshes it once per run.
  */
 export const POST = defineRoute(
-  { auth: "admin", body: translateBatchBodySchema },
+  { auth: "admin", rateLimit: "adminTranslate", body: translateBatchBodySchema },
   async ({ request, body }) => {
     const { entityType, entityIds, targetLang } = body;
     const supabase = await createRouteHandlerClient();
