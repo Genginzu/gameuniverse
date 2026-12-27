@@ -294,16 +294,16 @@ function CollectionDetailEmptyState({ isOwner, onAdd }: { isOwner: boolean; onAd
   const t = useTranslations("collections.editorial.detail");
 
   return (
-    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center gap-5 rounded-lg border border-dashed px-8 py-16 text-center">
-      <div className="bg-editorial-accent/15 text-editorial-accent grid size-16 place-items-center rounded-full">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-12 text-center">
+      <div className="bg-editorial-accent/15 text-editorial-accent mb-3 grid size-16 place-items-center rounded-full">
         <Icon icon="lucide:gamepad-2" className="h-7 w-7" aria-hidden="true" />
       </div>
-      <h3 className="font-display text-2xl font-bold text-white">{t("emptyTitle")}</h3>
-      <p className="text-editorial-muted max-w-[50ch]">
+      <h3 className="text-lg font-medium text-slate-400">{t("emptyTitle")}</h3>
+      <p className="mt-1 max-w-[50ch] text-sm text-slate-500">
         {isOwner ? t("emptyDescriptionOwner") : t("emptyDescriptionViewer")}
       </p>
       {isOwner && (
-        <Button onClick={onAdd} className="rounded-md">
+        <Button onClick={onAdd} className="mt-4 rounded-md">
           <Icon icon="lucide:plus" className="mr-2 h-4 w-4" aria-hidden="true" />
           {t("emptyCta")}
         </Button>

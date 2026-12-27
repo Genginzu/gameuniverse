@@ -133,13 +133,13 @@ function AuthRequired() {
 function EmptyState() {
   const t = useTranslations("userLibrary.backlog");
   return (
-    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center gap-5 rounded-3xl border px-8 py-16 text-center">
-      <div className="bg-editorial-accent/15 text-editorial-accent grid size-16 place-items-center rounded-full">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-12 text-center">
+      <div className="bg-editorial-accent/15 text-editorial-accent mb-3 grid size-16 place-items-center rounded-full">
         <Icon icon="lucide:list-checks" className="h-7 w-7" />
       </div>
-      <h3 className="font-display text-2xl font-bold text-white">{t("empty.title")}</h3>
-      <p className="text-editorial-muted max-w-[50ch]">{t("empty.description")}</p>
-      <Button asChild>
+      <h3 className="text-lg font-medium text-slate-400">{t("empty.title")}</h3>
+      <p className="mt-1 max-w-[50ch] text-sm text-slate-500">{t("empty.description")}</p>
+      <Button asChild className="mt-4">
         <Link href="/games">
           <Icon icon="lucide:plus" className="mr-2 h-4 w-4" />
           {t("empty.exploreGames")}
@@ -152,9 +152,14 @@ function EmptyState() {
 function NoResults({ onClear }: { onClear: () => void }) {
   const t = useTranslations("userLibrary.backlog");
   return (
-    <div className="border-editorial-line bg-editorial-2 flex flex-col items-center gap-4 rounded-2xl border px-8 py-12 text-center">
-      <p className="text-editorial-muted">{t("noResults")}</p>
-      <Button onClick={onClear}>{t("filters.clear")}</Button>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-12 text-center">
+      <div className="bg-editorial-accent/15 text-editorial-accent mb-3 grid size-16 place-items-center rounded-full">
+        <Icon icon="lucide:search-x" className="h-7 w-7" />
+      </div>
+      <p className="text-lg font-medium text-slate-400">{t("noResults")}</p>
+      <Button onClick={onClear} className="mt-4">
+        {t("filters.clear")}
+      </Button>
     </div>
   );
 }

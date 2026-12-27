@@ -183,9 +183,11 @@ export function CoachingSessionsContent() {
           ))}
         </div>
       ) : data?.sessions.length === 0 ? (
-        <div className="border-editorial-line bg-editorial-2 flex flex-col items-center justify-center rounded-xl border p-8 text-center">
-          <Icon icon="lucide:calendar" className="mb-3 size-10 text-gray-400" />
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t("empty")}</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 px-4 py-12 text-center">
+          <div className="bg-editorial-accent/15 text-editorial-accent mb-3 grid size-16 place-items-center rounded-full">
+            <Icon icon="lucide:calendar" className="h-7 w-7" />
+          </div>
+          <p className="text-lg font-medium text-slate-400">{t("empty")}</p>
         </div>
       ) : (
         <div className="space-y-3">
