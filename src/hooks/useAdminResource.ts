@@ -4,7 +4,11 @@ import { useCallback, useMemo } from "react";
 import { useLocale } from "next-intl";
 
 import { useListingQuery } from "@/hooks/useListingQuery";
-import { adminItemUrl, readApiError } from "@/lib/admin-resource/defineAdminResource";
+import {
+  adminItemUrl,
+  readApiError,
+  withoutAdminRow,
+} from "@/lib/admin-resource/defineAdminResource";
 import type { AdminRawRow, AdminResource, AdminSort } from "@/types/admin-resource";
 import type { PaginationInfo } from "@/types/pagination";
 
@@ -47,13 +51,25 @@ export function useAdminResource<TRow>(
     [setFilters]
   );
 
+  // Optimistic: the row leaves the page at once; a failed DELETE restores it and rethrows.
   const remove = useCallback(
     async (row: TRow) => {
       const query = resource.forceDelete ? "?force=true" : "";
-      const response = await fetch(adminItemUrl(resource, stablePathParams, row, query), {
-        method: "DELETE",
-      });
-      if (!response.ok) throw await readApiError(response, "Failed to delete");
+      const url = adminItemUrl(resource, stablePathParams, row, query);
+      const key = resource.keyOf(row);
+      await mutate(
+        async (current) => {
+          const response = await fetch(url, { method: "DELETE" });
+          if (!response.ok) throw await readApiError(response, "Failed to delete");
+          return current;
+        },
+        {
+          optimisticData: (current) => withoutAdminRow(current, resource, key) as ListResponse,
+          rollbackOnError: true,
+          populateCache: false,
+          revalidate: false,
+        }
+      );
       await mutate();
     },
     [resource, stablePathParams, mutate]
