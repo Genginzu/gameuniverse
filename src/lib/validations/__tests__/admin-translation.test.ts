@@ -91,11 +91,11 @@ describe("translateBatchBodySchema", () => {
     ).toThrow();
   });
 
-  it("rejects more than 50 entityIds (max 50)", () => {
+  it("rejects more than 20 entityIds (max 20)", () => {
     expect(() =>
       translateBatchBodySchema.parse({
         entityType: "games",
-        entityIds: Array.from({ length: 51 }, () => VALID_UUID),
+        entityIds: Array.from({ length: 21 }, () => VALID_UUID),
         targetLang: "en",
       })
     ).toThrow();

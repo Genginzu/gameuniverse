@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
+import { useLoopStop } from "@/hooks/useLoopStop";
 import { apiClient } from "@/lib/api-client";
 
 interface MetascoreState {
@@ -38,7 +39,7 @@ export function useGlobalMetascoreSync(onGameSynced?: () => void) {
     error: null,
   });
 
-  const stopRef = useRef(false);
+  const stopRef = useLoopStop(state.isSyncing);
 
   const startSync = useCallback(async () => {
     stopRef.current = false;

@@ -116,8 +116,8 @@ export interface WebhookEvent {
   created_at: string;
 }
 
-/** Webhook event with resolved entity names for display */
-export interface WebhookEventWithDetails extends WebhookEvent {
+/** Webhook event with resolved entity names for display (the admin list omits the payload). */
+export interface WebhookEventWithDetails extends Omit<WebhookEvent, "payload"> {
   game_name?: string | null;
   game_slug?: string | null;
   character_name?: string | null;

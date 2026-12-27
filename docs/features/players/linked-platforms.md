@@ -159,7 +159,9 @@ pas pendant une continuation). Les comptes jamais synchronisés passent donc en
 premier, puis les moins récemment synchronisés. Colonne serveur uniquement : non
 sélectionnable par `anon`/`authenticated` et figée par trigger pour eux
 (migration `20261020000003`). Planifiée quotidiennement à 04h00 UTC via
-`vercel.json`.
+`vercel.json`. `maxDuration = 300` : la route arrête de démarrer des comptes
+après 240 s ; les comptes non traités (`deferred` dans la réponse) restent les
+moins récemment synchronisés et passent en premier au run suivant.
 
 ## Enrichissement et métadonnées
 

@@ -3944,6 +3944,7 @@ export type Database = {
           id: string;
           igdb_id: number;
           payload: NonNullable<Json>;
+          payload_hash: string | null;
           processed_at: string | null;
           status: string;
         };
@@ -3958,6 +3959,7 @@ export type Database = {
           id?: string;
           igdb_id: number;
           payload?: NonNullable<Json>;
+          payload_hash?: string | null;
           processed_at?: string | null;
           status?: string;
         };
@@ -3971,6 +3973,7 @@ export type Database = {
           id?: string;
           igdb_id?: number;
           payload?: NonNullable<Json>;
+          payload_hash?: string | null;
           processed_at?: string | null;
           status?: string;
         };
@@ -3990,6 +3993,28 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      job_locks: {
+        Row: {
+          acquired_at: string;
+          expires_at: string;
+          name: string;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          acquired_at?: string;
+          expires_at: string;
+          name: string;
+          token: string;
+        };
+        Update: {
+          acquired_at?: string;
+          expires_at?: string;
+          name?: string;
+          token?: string;
+        };
+        Relationships: [];
       };
       keywords: {
         Row: {
@@ -5425,6 +5450,7 @@ export type Database = {
     Functions: {
       apply_igdb_popularity: { Args: { p_rows: Json }; Returns: number };
       are_friends: { Args: { p_player_a: string; p_player_b: string }; Returns: boolean };
+      assert_games_column: { Args: { p_column: string }; Returns: undefined };
       award_activity_reward: {
         Args: { p_activity_type: string; p_player_id: string; p_reference_id: string };
         Returns: Json;
@@ -5470,6 +5496,7 @@ export type Database = {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: Json;
       };
+      count_games_missing_fields: { Args: { p_fields: Json }; Returns: Json };
       count_recent_game_imports: {
         Args: { target_user_id: string; window_seconds: number };
         Returns: number;
@@ -5779,6 +5806,47 @@ export type Database = {
         Args: { p_added_at: string; p_play_time_hours: number; p_rating: number; p_status: string };
         Returns: number;
       };
+      list_admin_comments: {
+        Args: {
+          p_ascending: boolean;
+          p_limit: number;
+          p_offset: number;
+          p_sort_by: string;
+          p_term: string;
+        };
+        Returns: {
+          character_id: string;
+          character_name: string;
+          content: string;
+          created_at: string;
+          id: string;
+          total: number;
+          updated_at: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      list_admin_reviews: {
+        Args: {
+          p_ascending: boolean;
+          p_limit: number;
+          p_offset: number;
+          p_sort_by: string;
+          p_term: string;
+        };
+        Returns: {
+          content: string;
+          created_at: string;
+          game_id: string;
+          game_title: string;
+          id: string;
+          rating: number;
+          total: number;
+          updated_at: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       list_franchises: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string };
         Returns: {
@@ -5789,6 +5857,18 @@ export type Database = {
           name: string;
           slug: string;
           total_count: number;
+        }[];
+      };
+      list_games_missing_field: {
+        Args: { p_column: string; p_limit: number; p_offset: number; p_override: string };
+        Returns: {
+          cover_image_url: string;
+          id: string;
+          igdb_id: number;
+          metascore: number;
+          slug: string;
+          total: number;
+          view_count: number;
         }[];
       };
       open_coin_wallet: { Args: { p_player_id: string }; Returns: undefined };
@@ -5883,6 +5963,13 @@ export type Database = {
           similar_score: number;
         }[];
       };
+      record_igdb_webhook_event: {
+        Args: { p_entity_type: string; p_event_type: string; p_igdb_id: number; p_payload: Json };
+        Returns: {
+          duplicate: boolean;
+          event_id: string;
+        }[];
+      };
       refresh_translation_stats: { Args: Record<PropertyKey, never>; Returns: undefined };
       refresh_translation_stats_cross_lang: {
         Args: {
@@ -5904,6 +5991,7 @@ export type Database = {
         Returns: undefined;
       };
       refresh_trending_scores: { Args: Record<PropertyKey, never>; Returns: number };
+      release_job_lock: { Args: { p_name: string; p_token: string }; Returns: undefined };
       reorder_backlog: {
         Args: { ordered_game_ids: string[]; user_uuid: string };
         Returns: undefined;
@@ -5950,6 +6038,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      try_acquire_job_lock: { Args: { p_name: string; p_ttl_seconds: number }; Returns: string };
       update_store: {
         Args: {
           is_active_param?: boolean;

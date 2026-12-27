@@ -128,6 +128,30 @@ describe("useAdminResource", () => {
     expect(calls()).toHaveLength(2);
   });
 
+  it("removes the row before the DELETE answers, and restores it when the DELETE fails", async () => {
+    const { result } = render(genres);
+    await waitFor(() => expect(result.current.rows).toHaveLength(1));
+
+    let rejectDelete: (response: Response) => void = () => undefined;
+    mockFetch.mockImplementationOnce(
+      () => new Promise<Response>((resolve) => (rejectDelete = resolve))
+    );
+    let removal: Promise<void> = Promise.resolve();
+    act(() => {
+      removal = result.current.remove({ slug: "rpg", label: "" });
+    });
+
+    await waitFor(() => expect(result.current.rows).toEqual([]));
+    expect(result.current.pagination.totalCount).toBe(60);
+
+    rejectDelete(json({ error: "Genre is in use" }, 409));
+    await act(async () => {
+      await expect(removal).rejects.toThrow("Genre is in use");
+    });
+    expect(result.current.rows).toEqual([{ slug: "rpg", label: "RPG" }]);
+    expect(result.current.pagination.totalCount).toBe(61);
+  });
+
   it("reads usage with a GET and never mutates anything", async () => {
     const { result } = render(genres);
     await waitFor(() => expect(result.current.rows).toHaveLength(1));

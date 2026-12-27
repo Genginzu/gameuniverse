@@ -70,13 +70,12 @@ async function enrichEventsWithNames(supabase: SupabaseClient, events: EventRow[
     events.map((e) => e.character_id).filter(Boolean) as string[]
   );
 
-  return events.map((event) => {
+  return events.map(({ payload_name: payloadNameValue, ...event }) => {
     const gameInfo = event.game_id ? gameMap.get(event.game_id as string) : null;
     const charInfo = event.character_id ? charMap.get(event.character_id as string) : null;
-    const payloadName =
-      !gameInfo && event.payload
-        ? (((event.payload as Record<string, unknown>).name as string | undefined) ?? null)
-        : null;
+    const payloadName = !gameInfo
+      ? ((payloadNameValue as string | null | undefined) ?? null)
+      : null;
     return {
       ...event,
       game_name: gameInfo?.name ?? payloadName,
@@ -103,6 +102,9 @@ async function enrichOrFallback(supabase: SupabaseClient, events: EventRow[]) {
   }
 }
 
+const EVENT_LIST_COLUMNS =
+  "id, event_type, entity_type, igdb_id, game_id, character_id, status, error_message, processed_at, created_at, payload_name:payload->>name";
+
 export async function listWebhookEvents(
   supabase: SupabaseClient,
   filters: WebhookEventFilters
@@ -111,9 +113,10 @@ export async function listWebhookEvents(
   const offset = (page - 1) * limit;
 
   // count "estimated" avoids a full COUNT(*) that can hit statement_timeout on this table.
+  // The list only needs the payload name: the full JSON stays out of the response.
   let query = supabase
     .from("igdb_webhook_events")
-    .select("*", { count: "estimated" })
+    .select(EVENT_LIST_COLUMNS, { count: "estimated" })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
   if (entityType) query = query.eq("entity_type", entityType);

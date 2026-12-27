@@ -44,6 +44,8 @@ export interface UseAdminTranslationsReturn {
     signal?: AbortSignal,
     overrideLang?: string
   ) => Promise<BatchSummary>;
+  /** Recomputes the stats cache, then revalidates the stats. */
+  refreshStats: () => Promise<void>;
   saveTranslation: (
     entityId: string,
     fields: Record<string, string>,
@@ -173,11 +175,17 @@ export function useAdminTranslations(
       }
 
       const summary = await parseNdjsonStream(res, onProgress, signal);
-      revalidateAll();
+      // The batch route does not refresh the stats cache; refreshStats does, once per run.
+      mutateItems();
       return summary;
     },
-    [entityType, targetLang, revalidateAll]
+    [entityType, targetLang, mutateItems]
   );
+
+  const refreshStats = useCallback(async () => {
+    await fetch("/api/admin/translations/refresh-stats", { method: "POST" }).catch(() => null);
+    mutateStats();
+  }, [mutateStats]);
 
   // ── saveTranslation ─────────────────────────────────────────────
 
@@ -235,6 +243,7 @@ export function useAdminTranslations(
     mutateItems,
     translateOne,
     translateBatch,
+    refreshStats,
     saveTranslation,
     fetchEntityDetail,
   };

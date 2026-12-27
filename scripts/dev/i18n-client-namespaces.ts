@@ -22,8 +22,6 @@ const ROOT_ROUTE_FILES = [
 ];
 const ROOT_SCOPE = "root";
 const HOME_SCOPE = "home";
-/** Admin pages are dynamic and receive every namespace (no ISR cost). */
-export const ALL_MESSAGES_SCOPES = new Set(["admin"]);
 /** Namespaces resolved at runtime (`EntityCard` default, error boundaries). */
 const ALWAYS_INCLUDED = ["common", "errors"];
 
@@ -132,7 +130,7 @@ export function analyzeClientNamespaces(projectRoot: string): ClientNamespaceAna
     [HOME_SCOPE]: sorted(collect([join(localeDir, "page.tsx")])),
   };
   for (const entry of readdirSync(localeDir, { withFileTypes: true })) {
-    if (!entry.isDirectory() || ALL_MESSAGES_SCOPES.has(entry.name)) continue;
+    if (!entry.isDirectory()) continue;
     scopes[entry.name] = sorted(collect(listRouteFiles(join(localeDir, entry.name))));
   }
   return { scopes, knownNamespaces: sorted(knownNamespaces) };

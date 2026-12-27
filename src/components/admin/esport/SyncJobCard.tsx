@@ -26,12 +26,14 @@ export function SyncJobCard({ job }: SyncJobCardProps) {
   const t = useTranslations("admin.esport.syncPage.job");
   const [now, setNow] = useState(() => Date.now());
 
+  const isActive = job.status === "pending" || job.status === "running";
+
   useEffect(() => {
+    if (!isActive) return;
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [isActive]);
 
-  const isActive = job.status === "pending" || job.status === "running";
   const startedAt = job.started_at ? new Date(job.started_at).getTime() : null;
   const elapsed = startedAt ? formatDuration(now - startedAt) : "—";
   const lastChunkAgo = job.last_chunk_at

@@ -8,6 +8,7 @@ import { adminGameFormSchema, type AdminGameFormData } from "@/lib/validations/a
 import { buildGamePayload } from "./useGameFormSubmit";
 import { METADATA_DEFAULTS } from "@/lib/utils/game-api-transform";
 import { submitAdminEntity } from "@/lib/admin-resource/defineAdminForm";
+import { useGameFormReferenceData } from "@/hooks/useGameFormReferenceData";
 import type {
   AdminGenre,
   Company,
@@ -17,6 +18,9 @@ import type {
   AdminCurrency,
 } from "@/types/admin-games";
 import type { SupportedLanguage } from "@/types/admin-languages";
+
+// Stable empty list: a fresh [] per render would re-trigger effects depending on the options.
+const EMPTY: never[] = [];
 
 export interface UseGameFormReturn {
   form: UseFormReturn<AdminGameFormData>;
@@ -46,18 +50,7 @@ export function useGameForm(
   gameId?: string
 ): UseGameFormReturn {
   const locale = useLocale();
-  const [genres, setGenres] = useState<AdminGenre[]>([]);
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [ratings, setRatings] = useState<Rating[]>([]);
-  const [contentDescriptors, setContentDescriptors] = useState<ContentDescriptor[]>([]);
-  const [supportedLanguages, setSupportedLanguages] = useState<SupportedLanguage[]>([]);
-  const [stores, setStores] = useState<AdminStore[]>([]);
-  const [currencies, setCurrencies] = useState<AdminCurrency[]>([]);
-  const [platforms, setPlatforms] = useState<string[]>([]);
-  const [gamePlatforms, setGamePlatforms] = useState<
-    Array<{ id: string; slug: string; name: string }>
-  >([]);
-  const [loadingOptions, setLoadingOptions] = useState(true);
+  const { referenceData, loadingOptions, refreshGamePlatforms } = useGameFormReferenceData(locale);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -95,49 +88,6 @@ export function useGameForm(
     },
   });
 
-  useEffect(() => {
-    let mounted = true;
-    const loadOptions = async () => {
-      try {
-        const res = await fetch(
-          `/api/admin/reference-data?locale=${locale}&include=genres,companies,ratings,contentDescriptors,supportedLanguages,stores,currencies,platforms,gamePlatforms`
-        );
-        if (!res.ok) throw new Error("Failed to load reference data");
-        const json = await res.json();
-        if (!mounted) return;
-        setGenres(
-          (json.data?.genres ?? []).map((g: { id: string; slug: string; name: string }) => ({
-            id: g.id,
-            slug: g.slug,
-            name: g.name,
-          }))
-        );
-        setCompanies(
-          (json.data?.companies ?? []).map((c: { id: string; name: string; slug: string }) => ({
-            id: c.id,
-            name: c.name,
-            slug: c.slug,
-          }))
-        );
-        setRatings(json.data?.ratings ?? []);
-        setContentDescriptors(json.data?.contentDescriptors ?? []);
-        setSupportedLanguages(json.data?.supportedLanguages ?? []);
-        setStores(json.data?.stores ?? []);
-        setCurrencies(json.data?.currencies ?? []);
-        setPlatforms(json.data?.platforms ?? []);
-        setGamePlatforms(json.data?.gamePlatforms ?? []);
-      } catch {
-        // Options will remain empty
-      } finally {
-        if (mounted) setLoadingOptions(false);
-      }
-    };
-    loadOptions();
-    return () => {
-      mounted = false;
-    };
-  }, [locale]);
-
   // Reset form when initialData changes (e.g. loading a different game).
   // Use a ref to track the last applied data and avoid spurious resets
   // that would wipe user edits (e.g. after AI translation).
@@ -148,17 +98,6 @@ export function useGameForm(
       form.reset(initialData);
     }
   }, [initialData, form]);
-
-  const refreshGamePlatforms = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/admin/reference-data?locale=${locale}&include=gamePlatforms`);
-      if (!res.ok) return;
-      const json = await res.json();
-      setGamePlatforms(json.data?.gamePlatforms ?? []);
-    } catch {
-      // Silently fail
-    }
-  }, [locale]);
 
   const submitGame = useCallback(
     async (data: AdminGameFormData) => {
@@ -185,15 +124,15 @@ export function useGameForm(
 
   return {
     form,
-    genres,
-    companies,
-    ratings,
-    contentDescriptors,
-    supportedLanguages,
-    stores,
-    currencies,
-    platforms,
-    gamePlatforms,
+    genres: referenceData?.genres ?? EMPTY,
+    companies: referenceData?.companies ?? EMPTY,
+    ratings: referenceData?.ratings ?? EMPTY,
+    contentDescriptors: referenceData?.contentDescriptors ?? EMPTY,
+    supportedLanguages: referenceData?.supportedLanguages ?? EMPTY,
+    stores: referenceData?.stores ?? EMPTY,
+    currencies: referenceData?.currencies ?? EMPTY,
+    platforms: referenceData?.platforms ?? EMPTY,
+    gamePlatforms: referenceData?.gamePlatforms ?? EMPTY,
     loadingOptions,
     submitGame,
     isSubmitting,

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { countMissingGameFields } from "@/lib/services/admin-bulk-import/gameFieldGaps";
 import { defineRoute } from "@/lib/api/route";
 
@@ -9,6 +9,6 @@ import { defineRoute } from "@/lib/api/route";
  * excluding games where the field has been manually overridden by an admin.
  */
 export const GET = defineRoute({ auth: "admin" }, async () => {
-  const supabase = await createRouteHandlerClient();
+  const supabase = getSupabaseAdmin();
   return NextResponse.json(await countMissingGameFields(supabase));
 });

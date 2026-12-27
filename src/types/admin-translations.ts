@@ -176,6 +176,8 @@ export interface BatchProgressEvent {
   entityId: string;
   status: "success" | "error";
   translatedFields?: Record<string, string>;
+  /** Already complete in the target language: no AI call was made. */
+  skipped?: boolean;
   error?: string;
 }
 

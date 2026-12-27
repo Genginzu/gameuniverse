@@ -9,6 +9,38 @@ import type { AccountPurgeOutcome, AccountPurgeSummary } from "@/types/account-d
 /** Buckets whose files live under a `{userId}/` folder. */
 const USER_BUCKETS = ["avatars", "banners", "post-images", "group-images", "community-images"];
 
+const LIST_PAGE_SIZE = 1000;
+
+/**
+ * Every file path under `prefix`, sub-folders included (Storage `list` is one
+ * level and paginated). Folder entries come back with a null `id`.
+ */
+async function listFilePaths(
+  admin: SupabaseClient,
+  bucket: string,
+  prefix: string
+): Promise<{ paths: string[]; error?: string }> {
+  const paths: string[] = [];
+  for (let offset = 0; ; offset += LIST_PAGE_SIZE) {
+    const { data: entries, error } = await admin.storage
+      .from(bucket)
+      .list(prefix, { limit: LIST_PAGE_SIZE, offset });
+    if (error) return { paths, error: error.message };
+
+    for (const entry of entries ?? []) {
+      const path = `${prefix}/${entry.name}`;
+      if (entry.id) {
+        paths.push(path);
+        continue;
+      }
+      const nested = await listFilePaths(admin, bucket, path);
+      if (nested.error) return { paths, error: nested.error };
+      paths.push(...nested.paths);
+    }
+    if ((entries ?? []).length < LIST_PAGE_SIZE) return { paths };
+  }
+}
+
 /**
  * Removes the user's uploaded files, except the ones still shown by content
  * that survives the purge (anonymised posts, transferred groups/communities).
@@ -27,19 +59,13 @@ export async function removeUserFiles(
 
   let removed = 0;
   for (const bucket of USER_BUCKETS) {
-    const { data: files, error } = await admin.storage.from(bucket).list(userId, { limit: 1000 });
+    const { paths: allPaths, error } = await listFilePaths(admin, bucket, userId);
     if (error) {
-      logger.warn("Account purge: could not list user files", {
-        bucket,
-        userId,
-        error: error.message,
-      });
+      logger.warn("Account purge: could not list user files", { bucket, userId, error });
       continue;
     }
 
-    const paths = (files ?? [])
-      .map((file) => `${userId}/${file.name}`)
-      .filter((path) => !kept.has(`${bucket}/${path}`));
+    const paths = allPaths.filter((path) => !kept.has(`${bucket}/${path}`));
     if (paths.length === 0) continue;
 
     const { error: removeError } = await admin.storage.from(bucket).remove(paths);

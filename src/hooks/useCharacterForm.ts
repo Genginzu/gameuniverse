@@ -44,6 +44,9 @@ export interface UseCharacterFormReturn {
   submitError: string | null;
 }
 
+/** Max ids per `/api/admin/games/summaries` request (route limit). */
+const SUMMARY_BATCH = 100;
+
 const DEFAULT_TRANSLATIONS = (): AdminCharacterFormData["translations"] => [
   { language_code: "fr", name: "", role: "", description: "", biography: "", weapons: "" },
   { language_code: "en", name: "", role: "", description: "", biography: "", weapons: "" },
@@ -107,35 +110,25 @@ export function useCharacterForm(
             })
           );
 
-          // In edit mode, ensure assigned games are included even if not in the top 100
+          // In edit mode, ensure assigned games are included even if not in the top 100:
+          // one batch request for all of them instead of one detail request per game.
           const assignedGameIds = (initialData?.games ?? []).map((g) => g.game_id);
           const loadedIds = new Set(loadedGames.map((g) => g.id));
-          const missingIds = assignedGameIds.filter((id) => !loadedIds.has(id));
+          const missingIds = [...new Set(assignedGameIds.filter((id) => !loadedIds.has(id)))];
 
           if (missingIds.length > 0) {
-            const missingResults = await Promise.all(
-              missingIds.map((id) =>
-                fetch(`/api/admin/games/${id}?locale=${locale}`)
-                  .then((r) => (r.ok ? r.json() : null))
+            const chunks: string[][] = [];
+            for (let i = 0; i < missingIds.length; i += SUMMARY_BATCH) {
+              chunks.push(missingIds.slice(i, i + SUMMARY_BATCH));
+            }
+            const responses = await Promise.all(
+              chunks.map((ids) =>
+                fetch(`/api/admin/games/summaries?locale=${locale}&ids=${ids.join(",")}`)
+                  .then((r) => (r.ok ? (r.json() as Promise<{ games?: AvailableGame[] }>) : null))
                   .catch(() => null)
               )
             );
-            for (const g of missingResults) {
-              if (g) {
-                // The detail endpoint returns translations array + cover_image_url
-                const translations =
-                  (g.translations as Array<{ language_code: string; title: string }>) ?? [];
-                const tr =
-                  translations.find((t: { language_code: string }) => t.language_code === locale) ??
-                  translations[0];
-                loadedGames.push({
-                  id: g.id as string,
-                  title: tr?.title ?? (g.slug as string),
-                  slug: g.slug as string,
-                  coverImage: (g.cover_image_url as string) ?? null,
-                });
-              }
-            }
+            for (const response of responses) loadedGames.push(...(response?.games ?? []));
           }
 
           setAvailableGames(loadedGames);

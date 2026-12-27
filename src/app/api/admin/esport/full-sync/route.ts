@@ -24,24 +24,27 @@ import { startFullSync } from "@/lib/services/esport/adminSyncJobs";
 
 export const dynamic = "force-dynamic";
 
-export const POST = defineRoute({ auth: "admin" }, async ({ request }) => {
-  // Read by hand: a malformed or missing body must still start an unfiltered full sync.
-  const body = await request.json().catch(() => ({}));
-  const game = typeof body.game === "string" ? body.game : null;
-  const rawEntity: unknown = body.entity;
-  const entity = isSyncJobEntity(rawEntity) ? rawEntity : null;
+export const POST = defineRoute(
+  { auth: "admin", rateLimit: "adminEsportSync" },
+  async ({ request }) => {
+    // Read by hand: a malformed or missing body must still start an unfiltered full sync.
+    const body = await request.json().catch(() => ({}));
+    const game = typeof body.game === "string" ? body.game : null;
+    const rawEntity: unknown = body.entity;
+    const entity = isSyncJobEntity(rawEntity) ? rawEntity : null;
 
-  const result = await startFullSync(getSupabaseAdmin(), { game, entity });
+    const result = await startFullSync(getSupabaseAdmin(), { game, entity });
 
-  if (result.status === "in_progress") {
-    throw conflict("A sync job is already in progress", {
-      existingJobId: result.existingJobId,
-      existingStatus: result.existingStatus,
-    });
+    if (result.status === "in_progress") {
+      throw conflict("A sync job is already in progress", {
+        existingJobId: result.existingJobId,
+        existingStatus: result.existingStatus,
+      });
+    }
+    if (result.status === "failed") {
+      return NextResponse.json({ error: "Failed to create sync job" }, { status: 500 });
+    }
+
+    return NextResponse.json({ jobId: result.jobId }, { status: 201 });
   }
-  if (result.status === "failed") {
-    return NextResponse.json({ error: "Failed to create sync job" }, { status: 500 });
-  }
-
-  return NextResponse.json({ jobId: result.jobId }, { status: 201 });
-});
+);

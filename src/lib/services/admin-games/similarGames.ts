@@ -2,19 +2,16 @@
 import "server-only";
 import { logger } from "@/lib/logger";
 import type { AdminGamesClient } from "@/lib/services/admin-games/result";
+import {
+  loadGameSummaries,
+  type AdminGameSummary as SimilarGameSummary,
+} from "@/lib/services/admin-games/gameSummaries";
 
 interface SimilarGameRow {
   id: string;
   similar_igdb_id: number;
   similar_game_id: string | null;
   display_order: number;
-}
-
-interface SimilarGameSummary {
-  id: string;
-  slug: string;
-  title: string;
-  coverImage: string | null;
 }
 
 export interface ResolvedSimilarGame {
@@ -30,34 +27,6 @@ export type AddSimilarGameResult =
   | { status: "self" }
   | { status: "duplicate" }
   | { status: "failed" };
-
-async function loadGameSummaries(supabase: AdminGamesClient, ids: string[]) {
-  const summaries = new Map<string, SimilarGameSummary>();
-  if (ids.length === 0) return summaries;
-
-  const { data: games } = await supabase
-    .from("games")
-    .select("id, slug, cover_image_url, game_translations(title, language_code)")
-    .in("id", ids);
-
-  for (const game of games ?? []) {
-    const translations = (game.game_translations ?? []) as Array<{
-      title: string;
-      language_code: string;
-    }>;
-    const translation =
-      translations.find((tr) => tr.language_code === "fr") ||
-      translations.find((tr) => tr.language_code === "en") ||
-      translations[0];
-    summaries.set(game.id, {
-      id: game.id,
-      slug: game.slug,
-      title: translation?.title || game.slug,
-      coverImage: game.cover_image_url,
-    });
-  }
-  return summaries;
-}
 
 export async function listSimilarGames(
   supabase: AdminGamesClient,

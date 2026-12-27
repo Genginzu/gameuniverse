@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useGlobalDownload } from "@/hooks/useGlobalDownload";
 import { useGlobalSyncImport } from "@/hooks/useGlobalSyncImport";
 import { useGlobalColorsSync } from "@/hooks/useGlobalColorsSync";
@@ -34,7 +33,6 @@ const NS = "admin.globalSync";
 
 export default function GlobalSyncPage() {
   const t = useTranslations(NS);
-  useAdminAuth();
   const [activeTab, setActiveTab] = useState<Tab>("download");
 
   const { downloadState, startDownload, stopDownload } = useGlobalDownload();

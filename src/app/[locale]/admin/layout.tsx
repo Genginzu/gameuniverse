@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AdminForbidden } from "@/components/layout/admin/AdminForbidden";
 import { AdminLayout } from "@/components/layout/admin/AdminLayout";
+import { ScopedIntlProvider } from "@/components/providers/ScopedIntlProvider";
 import { createServerClient } from "@/lib/supabase-server";
 import { getPermissionsForRole, getUserRoleFromUser } from "@/lib/utils/userRole";
 
@@ -29,9 +30,14 @@ export default async function AdminLayoutPage({ children, params }: AdminLayoutP
     redirect(`/${locale}/auth?mode=signin`);
   }
 
-  if (!getPermissionsForRole(getUserRoleFromUser(user)).canRead) {
+  const role = getUserRoleFromUser(user);
+  if (!getPermissionsForRole(role).canRead) {
     return <AdminForbidden locale={locale} />;
   }
 
-  return <AdminLayout>{children}</AdminLayout>;
+  return (
+    <ScopedIntlProvider locale={locale} scope="admin">
+      <AdminLayout user={{ id: user.id, email: user.email ?? "", role }}>{children}</AdminLayout>
+    </ScopedIntlProvider>
+  );
 }

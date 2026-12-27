@@ -6,7 +6,8 @@ import type { BulkImportField, BulkGame, GameSyncStatus } from "@/hooks/useBulkI
 import type { CharacterImportField } from "@/hooks/useBulkImportCharacters";
 import { BulkImportGameRow } from "./BulkImportGameRow";
 
-const BATCH_SIZES = [20, 40, 60, 80, 100, 200, 400];
+// Capped at 200: the sync routes reject larger selections (MAX_SYNC_IDS).
+const BATCH_SIZES = [20, 40, 60, 80, 100, 200];
 
 interface BulkImportGameListProps {
   games: BulkGame[];

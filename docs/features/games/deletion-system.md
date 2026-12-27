@@ -2,14 +2,13 @@
 
 ## Overview
 
-The enhanced game deletion system ensures complete cleanup and consistency when
-games are removed from the Game Universe platform. This system addresses
-**Requirement 6.3**: "WHEN deleting a game, THE Game_Library SHALL remove it
-from all search results."
+Removing a game from the admin deletes the `games` row; the database cleans
+its related data. This covers **Requirement 6.3**: "WHEN deleting a game, THE
+Game_Library SHALL remove it from all search results."
 
 ## Features
 
-### 1. Complete Cascade Deletion
+### 1. Cascade deletion
 
 The database schema uses `ON DELETE CASCADE` constraints to automatically remove
 all related data when a game is deleted:
@@ -22,52 +21,22 @@ all related data when a game is deleted:
 - `game_videos` - Video media
 - `game_prices` - Pricing information across stores
 
-### 2. Deletion Verification
+The delete routes no longer run a consistency check after each deletion: the
+cascade already guarantees it, and the old per-game check cost 8 sequential
+queries per game.
 
-After deletion, the system verifies that all related data has been properly
-removed:
+### 2. On-demand verification
 
-```typescript
-const consistencyCheck = await verifyGameDeletionConsistency(
-  [gameId],
-  supabase
-);
-```
+`POST /api/admin/games/verify-deletion` checks that deleted games left no row
+behind. `verifyGameDeletionConsistency(gameIds)` (`src/lib/realtime-updates.ts`)
+runs one query per table for the whole id list, in parallel (8 queries,
+whatever the number of games, max 100).
 
-This function checks:
+### 3. Cache invalidation
 
-- Main games table (should be empty)
-- All related tables (should have no references to the deleted game)
-- Returns detailed inconsistency reports if any data remains
-
-### 3. Enhanced Cache Invalidation
-
-The system invalidates multiple cache layers to ensure consistency:
-
-```typescript
-await invalidateGameCache(gameId);
-```
-
-This includes:
-
-- Game detail caches
-- Game list caches (pagination, search results, filters)
-- Genre-specific caches
-- Company-specific caches
-- Media caches
-- Pricing caches
-- Search index updates
-
-### 4. Real-time Notifications
-
-Deletion events are broadcast to connected clients:
-
-```typescript
-await notifyGameDeleted(gameId, gameSlug);
-```
-
-This ensures that any open browser tabs or applications are immediately updated
-to reflect the deletion.
+After a deletion, the ISR pages `/{locale}/games/{slug}` of the deleted games
+are revalidated with `revalidateGamePages(slugs)`. Bulk updates read the slugs
+back from the `update ... select("slug")` call.
 
 ## API Endpoints
 
@@ -77,7 +46,7 @@ to reflect the deletion.
 DELETE /api/admin/games/[id]
 ```
 
-**Enhanced Response:**
+**Response:**
 
 ```json
 {
@@ -94,10 +63,6 @@ DELETE /api/admin/games/[id]
       "videos": 2,
       "prices": 4
     },
-    "consistencyCheck": {
-      "isConsistent": true,
-      "inconsistencies": []
-    },
     "timestamp": "2024-01-09T10:30:00.000Z"
   }
 }
@@ -109,7 +74,7 @@ DELETE /api/admin/games/[id]
 PATCH /api/admin/games
 ```
 
-**Request Body:**
+**Request Body** (`game_ids`: 1 to 100 ids):
 
 ```json
 {
@@ -118,7 +83,7 @@ PATCH /api/admin/games
 }
 ```
 
-**Enhanced Response:**
+**Response:**
 
 ```json
 {
@@ -131,10 +96,6 @@ PATCH /api/admin/games
       "relatedDataCounts": { ... }
     }
   ],
-  "consistencyCheck": {
-    "isConsistent": true,
-    "inconsistencies": []
-  },
   "timestamp": "2024-01-09T10:30:00.000Z"
 }
 ```
@@ -145,7 +106,7 @@ PATCH /api/admin/games
 POST /api/admin/games/verify-deletion
 ```
 
-**Request Body:**
+**Request Body** (1 to 100 ids):
 
 ```json
 {
@@ -167,86 +128,13 @@ POST /api/admin/games/verify-deletion
 }
 ```
 
-## Implementation Details
-
-### Database Constraints
-
-All related tables use CASCADE deletion:
-
-```sql
-CREATE TABLE public.game_translations (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  game_id UUID REFERENCES games(id) ON DELETE CASCADE,
-  -- other columns...
-);
-```
-
-### Consistency Verification Function
-
-```typescript
-export async function verifyGameDeletionConsistency(
-  gameIds: string[],
-  supabaseClient?: any
-): Promise<{
-  isConsistent: boolean;
-  inconsistencies: string[];
-}>;
-```
-
-This function:
-
-1. Checks if games still exist in the main table
-2. Verifies all related tables are clean
-3. Returns detailed inconsistency reports
-4. Handles errors gracefully
-
-### Cache Invalidation Strategy
-
-The enhanced cache invalidation covers:
-
-1. **Direct caches**: Game-specific data
-2. **List caches**: Search results, filters, pagination
-3. **Aggregation caches**: Genre counts, company listings
-4. **Search indexes**: Full-text search, faceted search
-
 ## Error Handling
 
-The system handles various error scenarios:
+1. **Game not found**: 404 with a clear message
+2. **Database errors**: logged, 500
+3. **Permission errors**: 401 signed out, 403 non-admin
 
-1. **Game not found**: Returns 404 with clear message
-2. **Database errors**: Logs detailed error information
-3. **Partial deletion**: Warns about inconsistencies
-4. **Permission errors**: Returns 403 for non-admin users
+## Auditing
 
-## Testing
-
-The system includes comprehensive tests:
-
-- Unit tests for validation schemas
-- Integration tests for deletion consistency
-- Mock tests for cache invalidation
-- Error scenario testing
-
-## Monitoring and Auditing
-
-All deletions are logged with:
-
-- Game information (ID, slug)
-- Related data counts before deletion
-- Consistency verification results
-- Timestamps for audit trails
-- Admin user information
-
-## Performance Considerations
-
-- Batch operations for bulk deletions
-- Async cache invalidation to avoid blocking
-- Efficient database queries with proper indexing
-- Graceful degradation if cache systems are unavailable
-
-## Security
-
-- Admin-only access with proper authentication
-- Input validation for all parameters
-- SQL injection protection through parameterized queries
-- Audit logging for compliance
+Every deletion logs the game id, slug and the related data counts read before
+the deletion.

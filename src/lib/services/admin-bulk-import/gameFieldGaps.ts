@@ -25,36 +25,25 @@ export interface BulkImportGame {
   metascore: number | null;
 }
 
-/** Missing-data counts per field, excluding games whose field an admin overrode. */
+/**
+ * Missing-data counts per field, excluding games whose field an admin overrode.
+ * One RPC scan (migration 20261227000004); needs the service-role client.
+ */
 export async function countMissingGameFields(
   supabase: BulkImportClient
 ): Promise<Record<string, number>> {
-  const { data: overrides } = await supabase
-    .from("game_field_overrides")
-    .select("game_id, field_name");
+  const aliases = Object.keys(BULK_IMPORTABLE_COLUMNS).filter(isBulkFieldAlias);
+  const { data, error } = await supabase.rpc("count_games_missing_fields", {
+    p_fields: aliases.map((alias) => ({
+      alias,
+      column: BULK_IMPORTABLE_COLUMNS[alias],
+      override: BULK_FIELD_TO_OVERRIDE[alias],
+    })),
+  });
+  if (error) logger.warn("Bulk import counts failed", { error });
 
-  const overridesByField = new Map<string, string[]>();
-  for (const override of overrides ?? []) {
-    const list = overridesByField.get(override.field_name) ?? [];
-    list.push(override.game_id);
-    overridesByField.set(override.field_name, list);
-  }
-
-  const results: Record<string, number> = {};
-  for (const key of Object.keys(BULK_IMPORTABLE_COLUMNS).filter(isBulkFieldAlias)) {
-    const excludedIds = overridesByField.get(BULK_FIELD_TO_OVERRIDE[key]) ?? [];
-    let query = supabase
-      .from("games")
-      .select("id", { count: "exact", head: true })
-      .not("igdb_id", "is", null)
-      .is(BULK_IMPORTABLE_COLUMNS[key], null);
-    if (excludedIds.length > 0) query = query.not("id", "in", `(${excludedIds.join(",")})`);
-
-    const { count, error } = await query;
-    if (error) logger.warn(`Bulk import count failed for ${key}`, { error });
-    results[key] = count ?? 0;
-  }
-  return results;
+  const counts = (data ?? {}) as Record<string, number>;
+  return Object.fromEntries(aliases.map((alias) => [alias, Number(counts[alias] ?? 0)]));
 }
 
 async function fetchEnglishTitles(supabase: BulkImportClient, gameIds: string[]) {
@@ -69,36 +58,25 @@ async function fetchEnglishTitles(supabase: BulkImportClient, gameIds: string[])
     : {};
 }
 
-/** A page of games missing `field`, most viewed first; null when the query fails. */
+/** A page of games missing `field`, most viewed first; null when the query fails. Service role. */
 export async function listGamesMissingField(
   supabase: BulkImportClient,
   field: BulkFieldAlias,
   limit: number,
   offset: number
 ): Promise<{ games: BulkImportGame[]; total: number } | null> {
-  const { data: overrides } = await supabase
-    .from("game_field_overrides")
-    .select("game_id")
-    .eq("field_name", BULK_FIELD_TO_OVERRIDE[field]);
-  const excludedIds = (overrides ?? []).map((o) => o.game_id);
-
-  let query = supabase
-    .from("games")
-    .select("id, slug, igdb_id, cover_image_url, view_count, metascore", { count: "exact" })
-    .not("igdb_id", "is", null)
-    .is(BULK_IMPORTABLE_COLUMNS[field], null);
-  if (excludedIds.length > 0) query = query.not("id", "in", `(${excludedIds.join(",")})`);
-
-  const { data, count, error } = await query
-    .order("view_count", { ascending: false })
-    .order("metascore", { ascending: false, nullsFirst: false })
-    .range(offset, offset + limit - 1);
+  const { data, error } = await supabase.rpc("list_games_missing_field", {
+    p_column: BULK_IMPORTABLE_COLUMNS[field],
+    p_override: BULK_FIELD_TO_OVERRIDE[field],
+    p_limit: limit,
+    p_offset: offset,
+  });
   if (error) {
     logger.error("Error fetching games for bulk import", { field, error });
     return null;
   }
 
-  const rows = data || [];
+  const rows = data ?? [];
   const titles = await fetchEnglishTitles(
     supabase,
     rows.map((g) => g.id)
@@ -113,33 +91,35 @@ export async function listGamesMissingField(
       viewCount: g.view_count ?? 0,
       metascore: g.metascore ?? null,
     })),
-    total: count ?? 0,
+    total: Number(rows[0]?.total ?? 0),
   };
 }
 
-/** One page of `{ id, igdbId }` for games missing `field`, most viewed first. */
+/**
+ * One page of `{ id, igdbId }` for games missing `field`, in id order after
+ * `afterId`. Keyset paging stays correct while synced games leave the set.
+ * Throws on a query error so the caller does not mistake it for "finished".
+ */
 export async function fetchGamesMissingFieldPage(
   supabase: BulkImportClient,
   field: BulkFieldAlias,
-  offset: number,
+  afterId: string | null,
   pageSize: number
-): Promise<{ rowCount: number; games: Array<{ id: string; igdbId: number }> }> {
+): Promise<Array<{ id: string; igdbId: number }>> {
   const column = field === "metascore" ? "metascore" : BULK_IMPORTABLE_COLUMNS[field];
-  const { data } = await supabase
+  let query = supabase
     .from("games")
     .select("id, igdb_id")
     .not("igdb_id", "is", null)
-    .is(column, null)
-    .order("view_count", { ascending: false })
-    .range(offset, offset + pageSize - 1);
+    .is(column, null);
+  if (afterId) query = query.gt("id", afterId);
 
-  const rows = data ?? [];
-  return {
-    rowCount: rows.length,
-    games: rows
-      .filter((g): g is { id: string; igdb_id: number } => g.igdb_id !== null)
-      .map((g) => ({ id: g.id, igdbId: g.igdb_id })),
-  };
+  const { data, error } = await query.order("id", { ascending: true }).limit(pageSize);
+  if (error) throw new Error(`Failed to list games missing ${field}: ${error.message}`);
+
+  return (data ?? [])
+    .filter((g): g is { id: string; igdb_id: number } => g.igdb_id !== null)
+    .map((g) => ({ id: g.id, igdbId: g.igdb_id }));
 }
 
 /** Writes a placeholder so a game IGDB has no value for stays out of the missing list. */

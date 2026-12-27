@@ -1,11 +1,10 @@
 import type { TranslationMissingItem } from "@/types/admin-translations";
 
 /**
- * Entities per translate-batch request. The route translates them one after
- * another; 5 x ~11 s (DeepSeek) stays well under its 300 s maxDuration, even
- * with a slow call or two.
+ * Entities per translate-batch request. The route translates 3 at a time, so
+ * 6 x ~11 s (DeepSeek) is two rounds, well under its 300 s maxDuration.
  */
-export const TRANSLATION_BATCH_CHUNK_SIZE = 5;
+export const TRANSLATION_BATCH_CHUNK_SIZE = 6;
 
 /** Page sizes offered on the "to translate" list. */
 export const TRANSLATION_PAGE_SIZES = [20, 40, 60, 80, 100] as const;

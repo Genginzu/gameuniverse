@@ -1,14 +1,10 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { useEffect } from "react";
-import { useRouter } from "@/i18n/navigation";
+interface AdminPageProps {
+  params: Promise<{ locale: string }>;
+}
 
-export default function AdminPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/admin/games");
-  }, [router]);
-
-  return null;
+export default async function AdminPage({ params }: AdminPageProps) {
+  const { locale } = await params;
+  redirect(`/${locale}/admin/games`);
 }

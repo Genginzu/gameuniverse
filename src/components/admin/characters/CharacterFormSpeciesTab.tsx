@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CharacterFormTabProps } from "@/types/admin-characters";
 import { useAdminResource } from "@/hooks/useAdminResource";
+import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 import { speciesResource } from "@/lib/admin-resource/resources/species";
 import { useLocale } from "next-intl";
 import { Icon } from "@iconify/react";
@@ -10,8 +11,14 @@ import { cn } from "@/lib/utils";
 
 export function CharacterFormSpeciesTab({ form, t }: CharacterFormTabProps) {
   const locale = useLocale();
-  const { rows: species, isLoading: loading } = useAdminResource(speciesResource);
+  const {
+    rows: species,
+    isLoading: loading,
+    setSearch: setServerSearch,
+  } = useAdminResource(speciesResource);
   const [search, setSearch] = useState("");
+  // Search runs server-side over every species, not only the first page of 20.
+  const searchSpecies = useDebouncedCallback(setServerSearch, 300);
 
   const currentSpeciesId = form.watch("species_id") ?? null;
 
@@ -25,9 +32,7 @@ export function CharacterFormSpeciesTab({ form, t }: CharacterFormTabProps) {
     return tr?.name ?? sp.translations[0]?.name ?? sp.slug;
   };
 
-  const filtered = species.filter((sp) =>
-    getSpeciesName(sp).toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = species;
 
   return (
     <div className="space-y-6">
@@ -54,7 +59,10 @@ export function CharacterFormSpeciesTab({ form, t }: CharacterFormTabProps) {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  searchSpecies(e.target.value);
+                }}
                 placeholder={t("speciesTab.searchSpecies") ?? "Rechercher une espèce..."}
                 className="focus:border-primary focus:ring-primary w-full rounded-lg border border-gray-200 bg-white py-2 pr-3 pl-9 text-sm text-gray-900 focus:ring-1 focus:outline-hidden dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               />

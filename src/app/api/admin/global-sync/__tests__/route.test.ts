@@ -127,7 +127,7 @@ describe("GET /api/admin/global-sync", () => {
     expect(await res.json()).toEqual(entries);
     expect(mocks.listGlobalSyncEntries).toHaveBeenCalledWith(mocks.adminClient, {
       page: 2,
-      limit: 1000,
+      limit: 200,
       search: "zelda",
       filter: "matched",
     });
@@ -140,7 +140,7 @@ describe("GET /api/admin/global-sync", () => {
 
     expect(mocks.listGlobalSyncEntries).toHaveBeenCalledWith(mocks.adminClient, {
       page: 1,
-      limit: 1000,
+      limit: 100,
       search: "",
       filter: "all",
     });

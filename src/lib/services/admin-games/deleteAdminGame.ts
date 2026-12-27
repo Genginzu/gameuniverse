@@ -1,6 +1,5 @@
 import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { notifyGameDeleted, verifyGameDeletionConsistency } from "@/lib/realtime-updates";
 import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 import { logger } from "@/lib/logger";
 import {
@@ -14,7 +13,7 @@ import {
   type AdminGameResult,
 } from "@/lib/services/admin-games/result";
 
-/** Deletes a game (CASCADE cleans related data), verifies consistency, then notifies. */
+/** Deletes a game; ON DELETE CASCADE cleans its related data. */
 export async function deleteAdminGame(gameId: string): Promise<AdminGameResult<object>> {
   const supabase = await createRouteHandlerClient();
 
@@ -46,18 +45,6 @@ export async function deleteAdminGame(gameId: string): Promise<AdminGameResult<o
     return errorFailure("Failed to delete game");
   }
 
-  // Verify complete deletion using the consistency check function
-  const consistencyCheck = await verifyGameDeletionConsistency([gameId], supabase);
-
-  if (!consistencyCheck.isConsistent) {
-    logger.warn("Deletion consistency issues detected", {
-      gameId,
-      inconsistencies: consistencyCheck.inconsistencies,
-    });
-  }
-
-  // Send real-time notification for successful deletion
-  await notifyGameDeleted(gameId, existingGame.slug);
   revalidateGamePages([existingGame.slug]);
 
   return succeed({
@@ -66,7 +53,6 @@ export async function deleteAdminGame(gameId: string): Promise<AdminGameResult<o
     slug: existingGame.slug,
     deletionSummary: {
       relatedDataCounts,
-      consistencyCheck,
       timestamp: new Date().toISOString(),
     },
   });

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { defineRoute } from "@/lib/api/route";
 import { listAdminReviews } from "@/lib/services/adminReviewListService";
 import { adminReviewQuerySchema } from "@/lib/validations/admin-review-query";
@@ -11,7 +11,7 @@ export const GET = defineRoute(
   { auth: "admin", query: adminReviewQuerySchema },
   async ({ query }) => {
     const { page, limit } = query;
-    const supabase = await createRouteHandlerClient();
+    const supabase = getSupabaseAdmin();
     const result = await listAdminReviews(supabase, query);
     if (!result.ok) return NextResponse.json({ error: result.message }, { status: 500 });
 

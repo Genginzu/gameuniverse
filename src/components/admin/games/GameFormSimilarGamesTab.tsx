@@ -42,25 +42,31 @@ export function GameFormSimilarGamesTab({ gameId }: { gameId: string }) {
     if (query.trim().length < 2) {
       setResults([]);
       setShowDropdown(false);
+      setSearching(false);
       return;
     }
     setSearching(true);
+    // A newer keystroke aborts the request in flight, so an old answer never overwrites a new one.
+    const controller = new AbortController();
     debounceRef.current = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/admin/games/search?q=${encodeURIComponent(query.trim())}`);
+        const res = await fetch(`/api/admin/games/search?q=${encodeURIComponent(query.trim())}`, {
+          signal: controller.signal,
+        });
         if (res.ok) {
           const data = await res.json();
           setResults(Array.isArray(data) ? data : []);
           setShowDropdown(true);
         }
       } catch {
-        setResults([]);
+        if (!controller.signal.aborted) setResults([]);
       } finally {
-        setSearching(false);
+        if (!controller.signal.aborted) setSearching(false);
       }
     }, 300);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      controller.abort();
     };
   }, [query]);
 

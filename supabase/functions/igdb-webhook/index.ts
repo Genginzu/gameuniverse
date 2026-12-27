@@ -7,7 +7,8 @@
  * Responsibilities:
  *   1. Validate the X-Secret header against IGDB_WEBHOOK_SECRET
  *   2. Validate query params and payload shape
- *   3. Insert the event into igdb_webhook_events with status='received'
+ *   3. Record the event in igdb_webhook_events with status='received'
+ *      (record_igdb_webhook_event drops a payload already received in 24 h)
  *   4. Return 200 within seconds — IGDB deactivates webhooks after
  *      5 consecutive failures
  *
@@ -71,32 +72,32 @@ Deno.serve(async (req) => {
 
     const supabase = getSupabaseAdmin();
 
-    const { data: event, error } = await supabase
-      .from("igdb_webhook_events")
-      .insert({
-        event_type: method,
-        entity_type: entityType,
-        igdb_id: payload.id,
-        payload,
-        status: "received",
+    // Duplicate deliveries (same payload within 24 h) return the existing event
+    // without an INSERT, so the processor trigger does not run them again.
+    const { data, error } = await supabase
+      .rpc("record_igdb_webhook_event", {
+        p_event_type: method,
+        p_entity_type: entityType,
+        p_igdb_id: payload.id,
+        p_payload: payload,
       })
-      .select("id")
       .single();
+    const event = data as { event_id: string; duplicate: boolean } | null;
 
-    if (error) {
+    if (error || !event) {
       logger.error("Failed to insert webhook event", { error, entityType, method });
       // Always return 200 so IGDB doesn't disable the webhook on transient errors.
       return jsonResponse({ ok: false, error: "Insert failed" }, 200);
     }
 
-    logger.info("Webhook received", {
+    logger.info(event.duplicate ? "Duplicate webhook ignored" : "Webhook received", {
       entityType,
       method,
       igdbId: payload.id,
-      eventId: event.id,
+      eventId: event.event_id,
     });
 
-    return jsonResponse({ ok: true, eventId: event.id }, 200);
+    return jsonResponse({ ok: true, eventId: event.event_id, duplicate: event.duplicate }, 200);
   } catch (error) {
     logger.error("Webhook receiver error", { error });
     return jsonResponse({ ok: false }, 200);

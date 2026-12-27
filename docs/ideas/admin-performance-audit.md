@@ -10,24 +10,24 @@ Sévérité : **P0** critique, **P1** haute, **P2** moyenne, **P3** basse.
 
 ## Synthèse par priorité
 
-| #   | Sév. | Sujet                                                                 | Coût principal                    |
-| --- | ---- | --------------------------------------------------------------------- | --------------------------------- |
-| 1   | P0   | Trigger webhook IGDB qui se relance en boucle                         | Edge invocations, DB, ISR writes  |
-| 2   | P1   | Messages i18n admin absents côté client (régression #484)             | Bug fonctionnel                   |
-| 3   | P1   | Auth admin x3 + spinner client qui bloque le SSR                      | Latence, appels Auth              |
-| 4   | P1   | Bulk-import « all » : une requête pour tout le catalogue              | Timeout, IGDB, pagination fausse  |
-| 5   | P1   | `translate-batch` : 50 × ~10 s > `maxDuration = 300`                  | Timeout, coût IA                  |
-| 6   | P1   | Bulk delete : 8 requêtes séquentielles par jeu                        | Timeout, DB                       |
-| 7   | P1   | Client IGDB sans limiteur global ni retry 429, erreurs = « vide »     | 429, données marquées synchro     |
-| 8   | P1   | Boucles navigateur (global-sync ×7, import-all webhooks) sans arrêt   | Invocations Vercel non bornées    |
-| 9   | P2   | 27 liens sidebar en prefetch par défaut vers des routes dynamiques    | Invocations + appels Auth         |
-| 10  | P2   | Polling esport (2 s / 10 s + 30 s) et webhooks (30 s)                 | ~480 à 1 900 req/h par onglet     |
-| 11  | P2   | Aucun rate limit / verrou sur les endpoints admin coûteux             | Google CSE, DeepSeek, IGDB        |
-| 12  | P2   | RLS : `is_admin()` / `auth.uid()` non wrappés dans `(select …)`       | CPU DB par ligne                  |
-| 13  | P2   | Requêtes : `count: "exact"`, `ilike` sans trigram, listes non bornées | CPU DB, payload                   |
-| 14  | P2   | SWR global `revalidateOnFocus: true` hérité par l'admin               | Refetch à chaque focus            |
-| 15  | P2   | Tables sans rétention (`pandascore_sync_logs`, `game_import_events`…) | Stockage DB                       |
-| 16  | P3   | Divers : TipTap eager, Footer public, fuites `createObjectURL`…       | Bundle, mémoire                   |
+| #   | Sév. | Sujet                                                                 | Coût principal                   |
+| --- | ---- | --------------------------------------------------------------------- | -------------------------------- |
+| 1   | P0   | Trigger webhook IGDB qui se relance en boucle                         | Edge invocations, DB, ISR writes |
+| 2   | P1   | Messages i18n admin absents côté client (régression #484)             | Bug fonctionnel                  |
+| 3   | P1   | Auth admin x3 + spinner client qui bloque le SSR                      | Latence, appels Auth             |
+| 4   | P1   | Bulk-import « all » : une requête pour tout le catalogue              | Timeout, IGDB, pagination fausse |
+| 5   | P1   | `translate-batch` : 50 × ~10 s > `maxDuration = 300`                  | Timeout, coût IA                 |
+| 6   | P1   | Bulk delete : 8 requêtes séquentielles par jeu                        | Timeout, DB                      |
+| 7   | P1   | Client IGDB sans limiteur global ni retry 429, erreurs = « vide »     | 429, données marquées synchro    |
+| 8   | P1   | Boucles navigateur (global-sync ×7, import-all webhooks) sans arrêt   | Invocations Vercel non bornées   |
+| 9   | P2   | 27 liens sidebar en prefetch par défaut vers des routes dynamiques    | Invocations + appels Auth        |
+| 10  | P2   | Polling esport (2 s / 10 s + 30 s) et webhooks (30 s)                 | ~480 à 1 900 req/h par onglet    |
+| 11  | P2   | Aucun rate limit / verrou sur les endpoints admin coûteux             | Google CSE, DeepSeek, IGDB       |
+| 12  | P2   | RLS : `is_admin()` / `auth.uid()` non wrappés dans `(select …)`       | CPU DB par ligne                 |
+| 13  | P2   | Requêtes : `count: "exact"`, `ilike` sans trigram, listes non bornées | CPU DB, payload                  |
+| 14  | P2   | SWR global `revalidateOnFocus: true` hérité par l'admin               | Refetch à chaque focus           |
+| 15  | P2   | Tables sans rétention (`pandascore_sync_logs`, `game_import_events`…) | Stockage DB                      |
+| 16  | P3   | Divers : TipTap eager, Footer public, fuites `createObjectURL`…       | Bundle, mémoire                  |
 
 ---
 
@@ -52,8 +52,8 @@ Sévérité : **P0** critique, **P1** haute, **P2** moyenne, **P3** basse.
 - Le commentaire de la migration (l.61) dit que le processeur ignore les statuts
   ≠ `received` : `index.ts:97-131` ne fait pas ce contrôle.
 - Correctif :
-  - Trigger `AFTER INSERT` seulement (ou `AFTER UPDATE OF status WHEN
-    (OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'received')`).
+  - Trigger `AFTER INSERT` seulement (ou
+    `AFTER UPDATE OF status WHEN (OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'received')`).
   - Statut dédié `needs_review` pour les conflits.
   - Claim atomique dans le processeur :
     `update({status:'processing'}).eq('id',id).eq('status','received')`, sortir
@@ -67,10 +67,15 @@ Sévérité : **P0** critique, **P1** haute, **P2** moyenne, **P3** basse.
 
 ### 2. i18n admin : namespaces absents côté client
 
+> Corrigé : `ScopedIntlProvider scope="admin"` remis dans le layout admin (après
+> le contrôle d'accès). Le scope `admin` est calculé par
+> `i18n-client-namespaces.ts` comme les autres sections (16 namespaces, ~91 Ko
+> au lieu de ~180 Ko). `ALL_MESSAGES_SCOPES` supprimé.
+
 - Commit `1977232c` (#484) a retiré `<ScopedIntlProvider scope="admin">` de
   `src/app/[locale]/admin/layout.tsx`.
-- Seul provider restant : `[locale]/layout.tsx` avec le scope `root`
-  (`auth`, `common`, `errors`, `legal`).
+- Seul provider restant : `[locale]/layout.tsx` avec le scope `root` (`auth`,
+  `common`, `errors`, `legal`).
 - Tous les composants client admin appellent `useTranslations("admin…")`,
   `navigation`, `footer`, `webhooks`, `adminAchievements` → `MISSING_MESSAGE`.
 - À confirmer visuellement (clés brutes affichées ?).
@@ -85,14 +90,21 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 3. Auth admin répétée et rendu bloqué
 
+> Corrigé : le layout serveur passe `{ id, email, role }` à `AdminLayout`, qui
+> l'expose via `AdminAuthProvider`. `useAdminAuth` lit ce contexte (plus de
+> `getUser()` navigateur), le spinner et les branches 401/403 client sont
+> retirés, les appels ignorés (`esport`, `esport/sync`, `global-sync`)
+> supprimés, `/admin` redirige côté serveur. Option `getClaims()` dans
+> `defineRoute` non faite.
+
 - Serveur : `admin/layout.tsx:23-34` → `getUser()` (appel réseau Auth). Correct.
 - Client : `AdminLayout.tsx:20-21` → `useAuth()` + `useAdminAuth()`, ce dernier
   refait `getUser()` (`useAdminAuth.ts:37`).
 - `AdminLayout.tsx:62-71` : spinner tant que l'auth client n'est pas résolue →
   le HTML SSR ne contient pas `children`, les fetchs SWR démarrent après.
-- Pages qui rappellent `useAdminAuth()` (2ᵉ `getUser()` navigateur) :
-  `games`, `characters`, `reviews`, `esport`, `esport/sync`, `global-sync`
-  (résultat ignoré sur les 3 derniers).
+- Pages qui rappellent `useAdminAuth()` (2ᵉ `getUser()` navigateur) : `games`,
+  `characters`, `reviews`, `esport`, `esport/sync`, `global-sync` (résultat
+  ignoré sur les 3 derniers).
 - API : `routeEnvironment.ts:25-32` → `getUser()` à chaque requête admin.
 - Bilan d'une page liste avec 2 requêtes SWR : 4 à 5 appels Supabase Auth en
   série/partiel.
@@ -109,9 +121,17 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 4. Bulk-import « all » dans une seule requête
 
+> Corrigé : `maxDuration = 300` sur les 3 routes de synchro, budget de travail
+> de 240 s par requête, keyset `id > cursor` (plus d'offset), arrêt sur
+> déconnexion du client (`request.signal` + `cancel` du stream), `.max(200)` sur
+> `gameIds` / `games`. En mode « all », chaque requête traite un chunk et
+> renvoie `nextCursor` dans `done` ; `useBulkFieldSync` (partagé jeux /
+> personnages) enchaîne les chunks. Le mode « all » suit l'ordre des id, plus
+> celui des vues. Verrou de job non ajouté (voir point 11).
+
 - `src/app/api/admin/bulk-import/sync/route.ts` : pas de `maxDuration`.
-- `gameFieldSyncStream.ts:16-19, 92-100` : boucle sur tout le catalogue par pages
-  de 1 000, 2 workers × 500 ms → ~4 jeux/s, donc ~1 200 jeux max en 300 s.
+- `gameFieldSyncStream.ts:16-19, 92-100` : boucle sur tout le catalogue par
+  pages de 1 000, 2 workers × 500 ms → ~4 jeux/s, donc ~1 200 jeux max en 300 s.
 - Bug de pagination : `offset += page.rowCount` sur un ensemble filtré
   `is(column, null)` qui rétrécit à chaque synchro → saute ~la moitié des lignes
   (`gameFieldGaps.ts:118-138`).
@@ -124,6 +144,13 @@ mettre à jour `docs/systems/client-translations.md:17`.
   `maxDuration = 300`, `.max(200)` sur `gameIds`.
 
 ### 5. `translate-batch` dépasse son budget
+
+> Corrigé : `.max(20)`, pool de 3 traductions en parallèle, budget de 200 s (les
+> entités non démarrées renvoient une erreur au lieu d'être coupées),
+> traductions déjà complètes ignorées sans appel IA (`isTranslationComplete`),
+> plus de refresh des stats dans la route batch : le client appelle
+> `refresh-stats` une fois en fin de sélection. Chunk client passé de 5 à 6. La
+> route unitaire `translate` garde son refresh (une action par clic).
 
 - `translate-batch/route.ts:12-13` : `maxDuration = 300`, ~10 s par entité,
   boucle séquentielle.
@@ -138,9 +165,16 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 6. Bulk delete de jeux : N+1 séquentiel
 
+> Corrigé : plus de vérification après suppression (CASCADE suffit) dans
+> `bulkDeleteGames` et `deleteAdminGame`. `verifyGameDeletionConsistency` (route
+> `verify-deletion`) fait 8 requêtes `.in()` en parallèle. `.max(100)` sur
+> `game_ids`. Broadcast `game_updates` supprimé (aucun abonné).
+> `bulkUpdateGames` lit les slugs via `.update().select("slug")`.
+> `createAdminGame` n'invalide plus de page.
+
 - `src/lib/realtime-updates.ts:128-185` (`verifyGameDeletionConsistency`) : pour
-  chaque jeu, 1 requête `games` + 7 tables liées, toutes `await` en série →
-  8 × N round trips.
+  chaque jeu, 1 requête `games` + 7 tables liées, toutes `await` en série → 8 ×
+  N round trips.
 - Appelé par `bulkDeleteGames` (`bulkGameOperations.ts:59`) dont `game_ids` n'a
   pas de `.max()` (`src/lib/validations/game.ts:223`) et par
   `games/verify-deletion` (max 100 → 800 requêtes).
@@ -156,6 +190,13 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 7. Client IGDB
 
+> Corrigé : file partagée par instance (4 req/s, 8 en vol) dans `igdbHttp.ts`,
+> retry 429/5xx avec backoff / `Retry-After` puis `IgdbUnavailableError`, token
+> vidé et relance sur 401. Les helpers batch lèvent sur erreur (plus de
+> `markPhaseSynced` sur un lot throttlé, plus de primitives nulles au cron) et
+> paginent par 500. Restent : limiteur global multi-instances, appels batch dans
+> bulk / enrich, client Edge séparé. Voir `docs/systems/igdb-client.md`.
+
 - `igdbService.ts:94-112` : `fetch` nu, aucun limiteur partagé, aucun retry 429.
   Les pauses (`gameFieldSyncStream`, `syncBatch`, `popularityRefreshService`)
   sont par instance : 2 onglets + cron + Edge = dépassement de 4 req/s.
@@ -169,10 +210,19 @@ mettre à jour `docs/systems/client-translations.md:17`.
 - Bulk et enrich n'utilisent pas les helpers batch (`where id = (...)`) :
   plusieurs appels IGDB par jeu (`override-aware-sync.ts:46-75`).
 - Token Twitch : cache statique par instance, pas d'invalidation sur 401.
-- Correctif : retry avec backoff dans `igdbFetch`, lever une erreur sur
-  429/5xx, limiteur global (token bucket Postgres) ou verrou de job unique.
+- Correctif : retry avec backoff dans `igdbFetch`, lever une erreur sur 429/5xx,
+  limiteur global (token bucket Postgres) ou verrou de job unique.
 
 ### 8. Boucles pilotées par le navigateur
+
+> Corrigé : `useLoopStop` (drapeau levé au démontage + confirmation
+> `beforeunload` pendant un traitement) dans `useBatchSync`,
+> `useGlobalDownload`, `useGlobalSyncImport`, `useGlobalColorsSync`,
+> `useGlobalMetascoreSync` ; `useBulkFieldSync` (bulk-import jeux / personnages)
+> annule sa requête au démontage. « Import all » des webhooks : `for…of`
+> séquentiel, arrêt au démontage, un seul refresh final. Restent : job serveur +
+> polling à terme, pas de pause ajoutée entre lots (le débit IGDB est borné côté
+> serveur, point 7).
 
 - `useBatchSync.ts:42-76` : `while (!stopRef.current) await post()` sans pause ;
   monté 6 fois + `useGlobalSyncImport` + `useGlobalDownload` sur
@@ -180,9 +230,9 @@ mettre à jour `docs/systems/client-translations.md:17`.
 - Aucun `stopRef.current = true` au démontage : après navigation SPA la boucle
   continue sans bouton Stop.
 - `useGlobalSyncImport` : refetch de la liste (100 lignes) tous les 20 lots.
-- `WebhookEventList.tsx:102-139` (Import all) : un `setTimeout(i × 1000)` par id,
-  jamais annulé, sans attente de fin → imports qui se chevauchent, ~3 requêtes
-  par id, `onRefresh()` à chaque succès, en plus du polling 30 s.
+- `WebhookEventList.tsx:102-139` (Import all) : un `setTimeout(i × 1000)` par
+  id, jamais annulé, sans attente de fin → imports qui se chevauchent, ~3
+  requêtes par id, `onRefresh()` à chaque succès, en plus du polling 30 s.
 - `useBulkImport` / `useBulkImportCharacters` : `AbortController` présent mais
   pas d'`abort()` au démontage.
 - Correctif : stop au démontage + `beforeunload`, `for…of` séquentiel pour
@@ -194,19 +244,30 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 9. Prefetch de la sidebar
 
+> Corrigé : `prefetch={false}` sur les liens de `AdminSidebarNav` (desktop et
+> drawer), Footer public retiré de `AdminLayout`. Le scope client `admin` perd
+> `footer` et `legal`.
+
 - `AdminSidebarNav.tsx:20-94, 128-136` : 27 `<Link>` sans `prefetch`. Routes
   admin toutes dynamiques (`force-dynamic`) → chaque prefetch = invocation qui
   exécute les layouts `[locale]` + admin (dont `getUser()`).
 - `AdminSidebar` rend la nav deux fois (desktop + drawer).
-- Footer public (`AdminLayout.tsx:130`) ajoute des liens publics prefetchés et le
-  namespace `footer`.
+- Footer public (`AdminLayout.tsx:130`) ajoute des liens publics prefetchés et
+  le namespace `footer`.
 - Correctif : `prefetch={false}` sur la nav admin, retirer le Footer public.
 
 ### 10. Polling
 
+> Corrigé : `useEsportSyncJobs` interroge les jobs toutes les 4 s seulement
+> pendant un job actif (0 sinon, relance via `mutate` après les actions) et
+> rafraîchit l'historique à la fin du job (plus de polling 30 s).
+> `useWebhookEvents` utilise le fetcher global (lève sur non-2xx) et ne poll (10
+> s) que si un événement listé est `processing` ou `received` depuis moins de 2
+> min. `SyncJobCard` coupe son timer 1 s hors job actif.
+
 - `esport/sync/page.tsx:30-53` : jobs toutes les 2 s (job actif) ou 10 s
-  (inactif) + historique 30 s → ~480 req/h au repos, ~1 900 req/h pendant un job.
-  Correctif : `0` sans job actif, relancer après `startFullSync` /
+  (inactif) + historique 30 s → ~480 req/h au repos, ~1 900 req/h pendant un
+  job. Correctif : `0` sans job actif, relancer après `startFullSync` /
   `runIncrementalSync`, 3-5 s en actif, historique rafraîchi à la fin du job.
 - `useWebhookEvents.ts:46-48` : `refreshInterval: 30000` permanent + fetcher
   maison qui ne lève pas sur non-2xx (corps d'erreur mis en cache).
@@ -214,31 +275,61 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 11. Pas de rate limit ni verrou sur les endpoints coûteux
 
+> Corrigé : actions `adminImageSearch`, `adminTranslate`, `adminBulkSync`,
+> `adminEsportSync` dans `RATE_LIMITS`. Verrou de job expirant (`job_locks`,
+> migration `20261227000002`, `withJobLock`) sur les 13 phases global-sync et
+> les 3 routes bulk-import sync (409 si déjà pris, libéré à la fin du flux SSE).
+> `ai-image-search` : HEAD en parallèle, `maxDuration = 30`, cache 1 h par
+> instance, `imgType=photo` seulement pour le portrait, corps d'erreur CSE plus
+> journalisé. Pas de rate limit sur global-sync (le verrou suffit). Voir
+> `docs/systems/job-locks.md`.
+
 - `RATE_LIMITS` (`rateLimitService.ts:9-40`) : aucune action admin.
-- Exposés : `ai-image-search` (Google CSE, 100 req/jour gratuites),
-  `translate` / `translate-batch` (DeepSeek), `bulk-import*/sync`, phases
-  global-sync, `esport/*-sync` (PandaScore, verrou déjà en place pour full-sync).
+- Exposés : `ai-image-search` (Google CSE, 100 req/jour gratuites), `translate`
+  / `translate-batch` (DeepSeek), `bulk-import*/sync`, phases global-sync,
+  `esport/*-sync` (PandaScore, verrou déjà en place pour full-sync).
 - `ai-image-search/route.ts` : 5 HEAD séquentiels à 5 s → ~35 s, pas de
-  `maxDuration`, pas de cache par personnage ; bug `imgType` = `"photo"` dans les
-  deux branches (l.75).
+  `maxDuration`, pas de cache par personnage ; bug `imgType` = `"photo"` dans
+  les deux branches (l.75).
 - Global-sync : pas de claim, 2 runners traitent les mêmes lignes.
 - Correctif : actions admin dans `RATE_LIMITS`, verrou (advisory lock ou ligne
   de job), HEAD en parallèle, `maxDuration = 30`.
 
 ### 12. RLS évaluée par ligne
 
+> Corrigé : migration `20261227000003` qui réécrit (`ALTER POLICY`) toutes les
+> policies `public` et `storage` avec `(SELECT public.is_admin())` et
+> `(SELECT auth.uid())` (en local : 142 et 143 policies, 0 appel nu restant).
+> Règle ajoutée à `docs/systems/database-privileges.md` et au steering
+> `database.md`. Option `getSupabaseAdmin()` dans les routes admin non faite.
+
 - `is_admin()` (`20261018000006_is_admin_app_metadata.sql:17-33`) : plpgsql
   `STABLE SECURITY DEFINER`, lecture `auth.users`.
-- Policies avec `public.is_admin()` nu : `20260425000004_fix_rls_always_true.sql`
-  (66 occurrences), `20261018000007_admin_policies_use_is_admin.sql:22-64`.
-  Seules 4 occurrences utilisent `(select public.is_admin())` ; 18/288 pour
-  `auth.uid()`.
+- Policies avec `public.is_admin()` nu :
+  `20260425000004_fix_rls_always_true.sql` (66 occurrences),
+  `20261018000007_admin_policies_use_is_admin.sql:22-64`. Seules 4 occurrences
+  utilisent `(select public.is_admin())` ; 18/288 pour `auth.uid()`.
 - 63 routes admin passent par le client cookie, donc par la RLS.
-- Correctif : migration qui recrée les policies avec `(select public.is_admin())`
-  et `(select auth.uid())`. Option : `getSupabaseAdmin()` dans les routes admin
-  après `auth: "admin"` (pas de RLS).
+- Correctif : migration qui recrée les policies avec
+  `(select public.is_admin())` et `(select auth.uid())`. Option :
+  `getSupabaseAdmin()` dans les routes admin après `auth: "admin"` (pas de RLS).
 
 ### 13. Requêtes et index
+
+> Corrigé : migration `20261227000004` avec index trigram sur
+> `igdb_global_sync.name`, `esport_{teams,players,tournaments,matches}.name`,
+> `platform_game_matches.name`, et RPC `count_games_missing_fields` (un seul
+> scan, `NOT EXISTS` au lieu de `NOT IN (uuids)` dans l'URL) et
+> `list_games_missing_field` (page + total en fenêtre), appelées en service
+> role. Liste global-sync : limite 100 par défaut, 200 max,
+> `count: "estimated"`. Webhook events : colonnes explicites, `payload->>name`
+> seul au lieu du JSON complet (l'index `(entity_type, status, created_at DESC)`
+> existait déjà). Mode « all » du bulk-import : aperçu de 100 lignes au lieu de
+> `limit=99999`. Comptes personnages en parallèle. Suite : recherche reviews /
+> commentaires en RPC paginée et triée en SQL (`list_admin_reviews`,
+> `list_admin_comments`, migration `20261227000006`), colonnes explicites sur
+> les listes esport (plus de JSON `streams`), RPC `get_admin_games_listing`
+> réduite aux colonnes affichées (migration `20261227000007`).
 
 - Global-sync liste : `limit` par défaut 1 000 (`global-sync/route.ts:13`),
   `count: "exact"` + `ilike '%x%'` sur `igdb_global_sync.name` sans trigram
@@ -261,9 +352,22 @@ mettre à jour `docs/systems/client-translations.md:17`.
 - `countRemaining` (`phaseBatch.ts:44-52`) : count exact par lot, couvert par
   index partiels → acceptable.
 - Index à ajouter : trigram `igdb_global_sync.name`, `esport_players.name`,
-  `esport_matches.name`, `platform_game_matches.name` ; composite webhook events.
+  `esport_matches.name`, `platform_game_matches.name` ; composite webhook
+  events.
 
 ### 14. Configuration SWR et data fetching des formulaires
+
+> Corrigé : `<SWRConfig revalidateOnFocus: false>` dans `AdminLayout`. Données
+> de référence du formulaire jeu via SWR (`useGameFormReferenceData`, dédup 10
+> min, pas de revalidation au focus ni si périmé) ; `refreshGamePlatforms` met à
+> jour le cache. `/overrides` chargé une fois pour `useGameOverrides` et
+> `useGameSync` (`useGameOverrideRows`, clé SWR partagée) : une synchro de champ
+> = POST + 1 relecture. Recherche des jeux similaires : la requête précédente
+> est annulée à chaque frappe. Vérifié : `mutate(matcher)` de
+> `useAdminEntityForm` ne refetch que les clés montées (SWR 2), pas toutes les
+> pages en cache. Suite : jeux assignés d'un personnage chargés en un appel
+> (`/api/admin/games/summaries`), recherche d'espèce côté serveur, suppression
+> optimiste dans `useAdminResource` (rollback si le DELETE échoue).
 
 - `SWRProvider.tsx:21-28` : `revalidateOnFocus: true`, `dedupingInterval: 5000`
   hérités par webhooks, library-sync, bulk-import, translations, esport sync.
@@ -274,8 +378,8 @@ mettre à jour `docs/systems/client-translations.md:17`.
 - `useAdminResource` : suppression sans update optimiste.
 - `useGameForm.ts:98-139` : gros appel `reference-data` en `fetch` brut à chaque
   ouverture, sans cache. Passer en SWR avec `dedupingInterval` long.
-- `useCharacterForm.ts:84-145` : 3 listes de 100 + 1 requête par jeu assigné hors
-  top 100 (N+1), sans cache.
+- `useCharacterForm.ts:84-145` : 3 listes de 100 + 1 requête par jeu assigné
+  hors top 100 (N+1), sans cache.
 - `/overrides` chargé par `useGameOverrides` et `useGameSync` séparément ; une
   synchro de champ coûte ≥ 4 requêtes.
 - `CharacterFormSpeciesTab.tsx:13-14` : filtre en mémoire sur une page de 20.
@@ -283,8 +387,18 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 15. Rétention et crons
 
-- Sans purge : `pandascore_sync_logs` (~288 lignes/jour), `pandascore_sync_jobs`,
-  `game_import_events`.
+> Corrigé : migration `20261227000005` avec purges pg_cron quotidiennes
+> (`pandascore_sync_logs` après 30 j, jobs terminés après 30 j,
+> `game_import_events` après 7 j) et retrait du job pg_cron
+> `refresh-trending-scores` (le cron Vercel recalcule déjà les scores).
+> `cron/sync-libraries` : `maxDuration = 300` et budget de 240 s (comptes
+> restants reportés au run suivant). Purge de compte : listing Storage récursif
+> et paginé. Suite : un payload IGDB identique reçu dans les 24 h est ignoré à
+> la réception (`record_igdb_webhook_event`, migration `20261227000008`), sans
+> relancer `igdb-processor`.
+
+- Sans purge : `pandascore_sync_logs` (~288 lignes/jour),
+  `pandascore_sync_jobs`, `game_import_events`.
 - `refresh_trending_scores()` lancé deux fois par semaine : cron Vercel lundi
   05:00 et pg_cron lundi 05:45 (`20261022000002_trending_score.sql:164-168`).
   Garder un seul.
@@ -315,9 +429,11 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ## Vérifié OK
 
-- `src/proxy.ts` : next-intl seul, aucun appel Supabase, exclut `/api` et assets.
+- `src/proxy.ts` : next-intl seul, aucun appel Supabase, exclut `/api` et
+  assets.
 - Layout admin `force-dynamic` : pas de prérendu au build, pas d'ISR write.
-- Images : `remotePatterns: []`, `AppImage` partout, pas de quota d'optimisation.
+- Images : `remotePatterns: []`, `AppImage` partout, pas de quota
+  d'optimisation.
 - Listes CRUD paginées serveur (20/page), `keepPreviousData`, pas de refetch au
   focus ; recherche sur submit.
 - `listAdminGames` via une RPC unique, limite 100.
@@ -336,6 +452,6 @@ mettre à jour `docs/systems/client-translations.md:17`.
   `gameImportService` (appels IGDB par import).
 - `characterFieldSyncStream`, `metascoreSyncStream`, `mediaPhases`,
   `scorePhases`, `uploadService` (taille, compression, orphelins).
-- Mesures réelles : taille des chunks par route admin (bundle analyzer),
-  nombre réel de prefetchs sous le segment cache de Next 16, métriques Vercel et
+- Mesures réelles : taille des chunks par route admin (bundle analyzer), nombre
+  réel de prefetchs sous le segment cache de Next 16, métriques Vercel et
   Supabase (invocations, durée, CPU DB).

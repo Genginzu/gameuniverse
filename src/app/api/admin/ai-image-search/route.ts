@@ -11,7 +11,35 @@ const requestSchema = z.object({
   imageType: z.enum(["main", "background"]),
 });
 
+export const maxDuration = 30;
+
 const GOOGLE_CSE_API = "https://www.googleapis.com/customsearch/v1";
+const RESULT_CACHE_TTL_MS = 60 * 60_000;
+const RESULT_CACHE_MAX = 200;
+
+interface ImageSearchResult {
+  imageUrl: string | null;
+  source: string | null;
+}
+
+// Per-instance cache: the same character search re-run within the hour costs no CSE query.
+const resultCache = new Map<string, { result: ImageSearchResult; expiresAt: number }>();
+
+function readCache(query: string): ImageSearchResult | null {
+  const entry = resultCache.get(query);
+  if (!entry) return null;
+  if (entry.expiresAt > Date.now()) return entry.result;
+  resultCache.delete(query);
+  return null;
+}
+
+function writeCache(query: string, result: ImageSearchResult): void {
+  if (resultCache.size >= RESULT_CACHE_MAX) {
+    const oldest = resultCache.keys().next().value;
+    if (oldest !== undefined) resultCache.delete(oldest);
+  }
+  resultCache.set(query, { result, expiresAt: Date.now() + RESULT_CACHE_TTL_MS });
+}
 
 interface GoogleSearchItem {
   link: string;
@@ -53,52 +81,56 @@ async function isReachableImage(url: string): Promise<boolean> {
   }
 }
 
-export const POST = defineRoute({ auth: "admin", body: requestSchema }, async ({ body }) => {
-  const { characterName, gameNames, imageType } = body;
+export const POST = defineRoute(
+  { auth: "admin", rateLimit: "adminImageSearch", body: requestSchema },
+  async ({ body }) => {
+    const { characterName, gameNames, imageType } = body;
 
-  const apiKey = process.env.GOOGLE_CSE_API_KEY;
-  const cx = process.env.GOOGLE_CSE_CX;
+    const apiKey = process.env.GOOGLE_CSE_API_KEY;
+    const cx = process.env.GOOGLE_CSE_CX;
 
-  if (!apiKey || !cx) {
-    logger.error("Google CSE not configured — GOOGLE_CSE_API_KEY or GOOGLE_CSE_CX missing");
-    return NextResponse.json({ error: "Image search not configured" }, { status: 503 });
-  }
-
-  const query = buildQuery(characterName, gameNames, imageType);
-  const params = new URLSearchParams({
-    key: apiKey,
-    cx,
-    q: query,
-    searchType: "image",
-    num: "5",
-    safe: "active",
-    imgType: imageType === "main" ? "photo" : "photo",
-    imgSize: imageType === "main" ? "large" : "xlarge",
-  });
-
-  const res = await fetch(`${GOOGLE_CSE_API}?${params}`, {
-    signal: AbortSignal.timeout(10_000),
-  });
-
-  if (!res.ok) {
-    const errBody = await res.text().catch(() => "");
-    logger.error("Google CSE request failed", { status: res.status, body: errBody });
-    return NextResponse.json({ imageUrl: null, source: null });
-  }
-
-  const data = await res.json();
-  const items: GoogleSearchItem[] = data.items ?? [];
-
-  // Try each result until we find one that's actually reachable
-  for (const item of items) {
-    if (await isReachableImage(item.link)) {
-      return NextResponse.json({
-        imageUrl: item.link,
-        source: item.displayLink || item.image?.contextLink || null,
-      });
+    if (!apiKey || !cx) {
+      logger.error("Google CSE not configured — GOOGLE_CSE_API_KEY or GOOGLE_CSE_CX missing");
+      return NextResponse.json({ error: "Image search not configured" }, { status: 503 });
     }
-  }
 
-  // No valid image found
-  return NextResponse.json({ imageUrl: null, source: null });
-});
+    const query = buildQuery(characterName, gameNames, imageType);
+    const cacheKey = `${imageType}:${query}`;
+    const cached = readCache(cacheKey);
+    if (cached) return NextResponse.json(cached);
+
+    const params = new URLSearchParams({
+      key: apiKey,
+      cx,
+      q: query,
+      searchType: "image",
+      num: "5",
+      safe: "active",
+      imgSize: imageType === "main" ? "large" : "xlarge",
+    });
+    // Key art and wallpapers are not photos: only portraits filter on the image type.
+    if (imageType === "main") params.set("imgType", "photo");
+
+    const res = await fetch(`${GOOGLE_CSE_API}?${params}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!res.ok) {
+      logger.error("Google CSE request failed", { status: res.status });
+      return NextResponse.json({ imageUrl: null, source: null });
+    }
+
+    const data = await res.json();
+    const items: GoogleSearchItem[] = data.items ?? [];
+
+    // HEAD checks run in parallel; the first reachable result in ranking order wins.
+    const reachable = await Promise.all(items.map((item) => isReachableImage(item.link)));
+    const match = items.find((_, index) => reachable[index]);
+    const result: ImageSearchResult = match
+      ? { imageUrl: match.link, source: match.displayLink || match.image?.contextLink || null }
+      : { imageUrl: null, source: null };
+
+    writeCache(cacheKey, result);
+    return NextResponse.json(result);
+  }
+);

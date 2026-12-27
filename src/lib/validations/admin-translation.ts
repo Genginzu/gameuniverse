@@ -32,9 +32,11 @@ export const translateBodySchema = z.object({
 });
 
 /** Corps de la route POST /api/admin/translations/translate-batch */
+export const TRANSLATE_BATCH_MAX_ENTITIES = 20;
+
 export const translateBatchBodySchema = z.object({
   entityType: entityTypeSchema,
-  entityIds: z.array(z.string().uuid()).min(1).max(50),
+  entityIds: z.array(z.string().uuid()).min(1).max(TRANSLATE_BATCH_MAX_ENTITIES),
   targetLang: z.string().length(2),
 });
 

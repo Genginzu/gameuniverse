@@ -28,10 +28,11 @@ export async function listGlobalSyncEntries(
   { page, limit, search, filter }: GlobalSyncEntriesQuery
 ) {
   const offset = (page - 1) * limit;
+  // "estimated": exact under PostgREST's max-rows, planner estimate above (no full COUNT(*)).
   let query = supabase
     .from("igdb_global_sync")
     .select("id, igdb_id, name, cover_image_id, matched_game_id, created_at", {
-      count: "exact",
+      count: "estimated",
     });
 
   if (search) query = query.ilike("name", `%${search}%`);

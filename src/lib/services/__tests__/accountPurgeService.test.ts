@@ -64,11 +64,14 @@ beforeEach(() => {
 describe("purgeAccount (final purge)", () => {
   it("runs the atomic SQL purge, removes the user's files except retained ones, then emails", async () => {
     admin.storage.from("avatars").list.mockResolvedValue({
-      data: [{ name: "avatar.png" }],
+      data: [{ id: "f1", name: "avatar.png" }],
       error: null,
     });
     admin.storage.from("post-images").list.mockResolvedValue({
-      data: [{ name: "kept.png" }, { name: "gone.png" }],
+      data: [
+        { id: "f2", name: "kept.png" },
+        { id: "f3", name: "gone.png" },
+      ],
       error: null,
     });
 
@@ -87,6 +90,26 @@ describe("purgeAccount (final purge)", () => {
     expect(mockSendEmail).toHaveBeenCalledWith(
       expect.objectContaining({ to: "player@example.com", subject: "Votre compte a été supprimé" })
     );
+  });
+
+  it("removes files of nested folders and of every listing page", async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, i) => ({ id: `p${i}`, name: `${i}.png` }));
+    admin.storage
+      .from("post-images")
+      .list.mockImplementation(async (prefix: string, { offset }: { offset: number }) => {
+        if (prefix === "user-1" && offset === 0) return { data: firstPage, error: null };
+        if (prefix === "user-1") return { data: [{ id: null, name: "2026" }], error: null };
+        if (prefix === "user-1/2026")
+          return { data: [{ id: "n1", name: "deep.png" }], error: null };
+        return { data: [], error: null };
+      });
+
+    const outcome = await purgeAccount("user-1");
+
+    const removed = admin.storage.from("post-images").remove.mock.calls[0][0] as string[];
+    expect(removed).toHaveLength(1001);
+    expect(removed).toContain("user-1/2026/deep.png");
+    expect(outcome).toMatchObject({ ok: true, removedFiles: 1001 });
   });
 
   it("reads the email before the purge, since auth.users is gone afterwards", async () => {

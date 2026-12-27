@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useGameOverrideRows } from "@/hooks/useGameOverrideRows";
 import type { GameFieldOverride, TrackableField } from "@/types/admin-games";
 
 export interface UseGameSyncReturn {
@@ -27,104 +28,64 @@ export interface UseGameSyncReturn {
  * Requirements: 3.1, 3.3, 3.4, 3.6
  */
 export function useGameSync(gameId: string | undefined): UseGameSyncReturn {
-  const [overrides, setOverrides] = useState<GameFieldOverride[]>([]);
-  const [loadingOverrides, setLoadingOverrides] = useState(false);
+  const { rows, error: loadError, isLoading, refresh } = useGameOverrideRows(gameId);
   const [syncingField, setSyncingField] = useState<TrackableField | "all" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  const overrides = useMemo<GameFieldOverride[]>(
+    () =>
+      (rows ?? []).map((o) => ({
+        id: o.id,
+        gameId: o.game_id,
+        fieldName: o.field_name as TrackableField,
+        modifiedBy: o.modified_by,
+        modifiedAt: o.modified_at,
+      })),
+    [rows]
+  );
 
   const fetchOverrides = useCallback(async () => {
-    if (!gameId) return;
-    setLoadingOverrides(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/games/${gameId}/overrides`);
-      if (!res.ok) throw new Error("Failed to load overrides");
-      const json = await res.json();
-      const mapped: GameFieldOverride[] = (json.overrides ?? []).map(
-        (o: {
-          id: string;
-          game_id: string;
-          field_name: string;
-          modified_by: string | null;
-          modified_at: string;
-        }) => ({
-          id: o.id,
-          gameId: o.game_id,
-          fieldName: o.field_name as TrackableField,
-          modifiedBy: o.modified_by,
-          modifiedAt: o.modified_at,
-        })
-      );
-      setOverrides(mapped);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
-    } finally {
-      setLoadingOverrides(false);
-    }
-  }, [gameId]);
+    setSyncError(null);
+    await refresh();
+  }, [refresh]);
 
-  useEffect(() => {
-    fetchOverrides();
-  }, [fetchOverrides]);
-
-  const syncField = useCallback(
-    async (field: TrackableField): Promise<boolean> => {
+  const runSync = useCallback(
+    async (target: TrackableField | "all", body: Record<string, unknown>): Promise<boolean> => {
       if (!gameId) return false;
-      setSyncingField(field);
-      setError(null);
+      setSyncingField(target);
+      setSyncError(null);
       try {
         const res = await fetch(`/api/admin/games/${gameId}/sync`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ field }),
+          body: JSON.stringify(body),
         });
         if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body.error || "Sync failed");
+          const errorBody = await res.json().catch(() => ({}));
+          throw new Error(errorBody.error || "Sync failed");
         }
-        await fetchOverrides();
+        await refresh();
         return true;
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Sync failed");
+        setSyncError(err instanceof Error ? err.message : "Sync failed");
         return false;
       } finally {
         setSyncingField(null);
       }
     },
-    [gameId, fetchOverrides]
+    [gameId, refresh]
   );
 
-  const syncAll = useCallback(async (): Promise<boolean> => {
-    if (!gameId) return false;
-    setSyncingField("all");
-    setError(null);
-    try {
-      const res = await fetch(`/api/admin/games/${gameId}/sync`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || "Sync failed");
-      }
-      await fetchOverrides();
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sync failed");
-      return false;
-    } finally {
-      setSyncingField(null);
-    }
-  }, [gameId, fetchOverrides]);
+  const syncField = useCallback((field: TrackableField) => runSync(field, { field }), [runSync]);
+  const syncAll = useCallback(() => runSync("all", {}), [runSync]);
 
   return {
     overrides,
-    loadingOverrides,
+    loadingOverrides: isLoading,
     syncingField,
     syncField,
     syncAll,
-    error,
+    error: syncError ?? loadError?.message ?? null,
     refreshOverrides: fetchOverrides,
   };
 }

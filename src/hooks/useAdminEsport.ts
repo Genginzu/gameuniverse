@@ -4,10 +4,10 @@ import useSWR from "swr";
 import { useCallback } from "react";
 import { apiClient } from "@/lib/api-client";
 import type {
-  EsportTeam,
-  EsportPlayerWithTeam,
-  EsportTournament,
-  EsportMatchWithDetails,
+  AdminEsportTeamRow,
+  AdminEsportPlayerRow,
+  AdminEsportTournamentRow,
+  AdminEsportMatchRow,
 } from "@/types/esport";
 
 interface ListResponse<T> {
@@ -56,15 +56,15 @@ function useAdminEsportList<T>(
 }
 
 export function useAdminEsportTeams(page: number, limit: number, search: string) {
-  return useAdminEsportList<EsportTeam>("teams", page, limit, search);
+  return useAdminEsportList<AdminEsportTeamRow>("teams", page, limit, search);
 }
 
 export function useAdminEsportPlayers(page: number, limit: number, search: string) {
-  return useAdminEsportList<EsportPlayerWithTeam>("players", page, limit, search);
+  return useAdminEsportList<AdminEsportPlayerRow>("players", page, limit, search);
 }
 
 export function useAdminEsportTournaments(page: number, limit: number, search: string) {
-  return useAdminEsportList<EsportTournament>("tournaments", page, limit, search);
+  return useAdminEsportList<AdminEsportTournamentRow>("tournaments", page, limit, search);
 }
 
 export function useAdminEsportMatches(
@@ -73,7 +73,7 @@ export function useAdminEsportMatches(
   search: string,
   tournamentId?: string
 ) {
-  return useAdminEsportList<EsportMatchWithDetails>(
+  return useAdminEsportList<AdminEsportMatchRow>(
     "matches",
     page,
     limit,

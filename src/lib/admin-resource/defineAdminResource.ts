@@ -54,3 +54,25 @@ export async function readApiError(response: Response, fallback: string): Promis
   const body = await response.json().catch(() => ({}));
   return new Error(body.error || `${fallback} (${response.status})`);
 }
+
+type AdminListPage = Record<string, unknown> & { pagination?: { totalCount: number } };
+
+/** The list page without the row whose key is `key` (optimistic delete). */
+export function withoutAdminRow<TRow, TPage extends AdminListPage>(
+  page: TPage | undefined,
+  resource: Pick<AdminResource<TRow>, "listKey" | "keyOf" | "mapRow">,
+  key: string
+): TPage | undefined {
+  const rows = page?.[resource.listKey];
+  if (!page || !Array.isArray(rows)) return page;
+
+  const kept = (rows as AdminRawRow[]).filter(
+    (raw) => resource.keyOf(resource.mapRow(raw)) !== key
+  );
+  if (kept.length === rows.length) return page;
+
+  const pagination = page.pagination
+    ? { ...page.pagination, totalCount: Math.max(0, page.pagination.totalCount - 1) }
+    : page.pagination;
+  return { ...page, [resource.listKey]: kept, pagination };
+}

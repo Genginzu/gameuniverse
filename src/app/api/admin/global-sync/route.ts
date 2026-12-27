@@ -10,7 +10,7 @@ import { listGlobalSyncEntries } from "@/lib/services/global-sync/listEntries";
 export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   const { searchParams } = request.nextUrl;
   const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
-  const limit = Math.min(1000, parseInt(searchParams.get("limit") || "1000", 10));
+  const limit = Math.min(200, Math.max(1, parseInt(searchParams.get("limit") || "100", 10) || 100));
 
   const entries = await listGlobalSyncEntries(getSupabaseAdmin(), {
     page,

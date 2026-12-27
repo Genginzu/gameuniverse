@@ -55,6 +55,8 @@ directement via PostgREST (`/rest/v1`, `/rest/v1/rpc`).
   `GRANT ... ON ALL TABLES / ALL FUNCTIONS`.
 - ❌ Ne **jamais** lire `user_metadata` (modifiable par l'utilisateur) dans une
   policy : utiliser `public.is_admin()` (lit `app_metadata`).
+- ✅ Dans une policy, envelopper les appels : `(select public.is_admin())`,
+  `(select auth.uid())` (évalués une fois par requête, pas par ligne).
 
 Référence : `docs/systems/database-privileges.md`.
 

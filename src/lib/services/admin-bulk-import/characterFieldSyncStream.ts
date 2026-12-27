@@ -8,9 +8,10 @@ import { syncCharacterField } from "@/lib/services/bulkCharacterFieldSync";
 import { applyCharacterFieldFallback, fetchCharactersMissingFieldPage } from "./characterFieldGaps";
 import type { BulkImportClient } from "./gameFieldGaps";
 import { type SyncTally, createSseStream, sendDone, wait } from "./sseStream";
+import { runSyncQueue } from "./syncQueue";
 
 const DELAY_MS = 100;
-const PAGE_SIZE = 1000;
+const PAGE_SIZE = 200;
 const NO_IMAGE_FALLBACK = "/assets/no-cover.png";
 
 const FIELD_FALLBACKS: Record<string, { column: string; fallback: string }> = {
@@ -24,6 +25,8 @@ export interface CharacterFieldSyncRequest {
   field: string | undefined;
   /** null in "all" mode: the characters missing the field are fetched page by page. */
   characterIds: CharacterRef[] | null;
+  /** "All" mode resume point: the `nextCursor` of the previous chunk. */
+  cursor: string | null;
 }
 
 async function applyFallback(
@@ -39,14 +42,18 @@ async function applyFallback(
   }
 }
 
-/** Syncs characters one by one, streaming per-character events and a `done` summary. */
+/**
+ * Syncs characters one by one, streaming per-character events and a `done`
+ * summary whose `nextCursor` is non-null when "all" mode has more to do.
+ */
 export function createCharacterFieldSyncStream(
-  { field, characterIds }: CharacterFieldSyncRequest,
-  getClient: () => Promise<BulkImportClient>
+  { field, characterIds, cursor }: CharacterFieldSyncRequest,
+  getClient: () => Promise<BulkImportClient>,
+  requestSignal?: AbortSignal
 ): ReadableStream {
   const fallbackConfig = field ? FIELD_FALLBACKS[field] : undefined;
 
-  return createSseStream(async (send) => {
+  return createSseStream(async (send, signal) => {
     const tally: SyncTally = { successCount: 0, failCount: 0 };
 
     const syncChar = async (id: string, igdbId: number) => {
@@ -72,26 +79,23 @@ export function createCharacterFieldSyncStream(
       await wait(DELAY_MS);
     };
 
-    if (!characterIds && field) {
-      for (let offset = 0; ;) {
-        const rows = await fetchCharactersMissingFieldPage(
-          await getClient(),
-          field,
-          offset,
-          PAGE_SIZE
-        );
-        if (rows.length === 0) break;
-        for (const char of rows) {
-          if (char.igdb_id === null) continue;
-          await syncChar(char.id, char.igdb_id);
-        }
-        offset += rows.length;
-        if (rows.length < PAGE_SIZE) break;
-      }
-    } else if (characterIds) {
-      for (const { id, igdbId } of characterIds) await syncChar(id, igdbId);
-    }
+    const getPage = async (afterId: string | null) =>
+      field ? fetchCharactersMissingFieldPage(await getClient(), field, afterId, PAGE_SIZE) : [];
 
-    sendDone(send, tally);
-  });
+    try {
+      const nextCursor = await runSyncQueue({
+        items: characterIds,
+        fetchPage: getPage,
+        pageSize: PAGE_SIZE,
+        workers: 1,
+        cursor,
+        signal,
+        syncItem: ({ id, igdbId }) => syncChar(id, igdbId),
+      });
+      sendDone(send, tally, undefined, { nextCursor });
+    } catch (error) {
+      logger.error("Bulk character field sync aborted", { field, error });
+      send({ type: "fatal", error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  }, requestSignal);
 }
