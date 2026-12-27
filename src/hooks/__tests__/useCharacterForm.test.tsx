@@ -227,6 +227,62 @@ describe("useCharacterForm", () => {
     expect(result.current.isSubmitting).toBe(false);
   });
 
+  it("loads assigned games outside the top 100 with one batch request", async () => {
+    const assigned = [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        title: "Old A",
+        slug: "old-a",
+        coverImage: null,
+      },
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        title: "Old B",
+        slug: "old-b",
+        coverImage: null,
+      },
+    ];
+    const listFetch = createSuccessFetch() as unknown as ReturnType<typeof vi.fn>;
+    const fetchMock = vi.fn((url: string, options?: RequestInit) =>
+      url.includes("/api/admin/games/summaries")
+        ? Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () => Promise.resolve({ games: assigned }),
+          })
+        : listFetch(url, options)
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const initialData = {
+      slug: "c",
+      translations: [{ language_code: "fr", name: "C" }],
+      games: [
+        { game_id: assigned[0].id, is_primary: true },
+        { game_id: assigned[1].id, is_primary: false },
+        { game_id: "g1", is_primary: false },
+      ],
+      media: [],
+    };
+    const { result } = renderHook(() => useCharacterForm("edit", initialData as never, "char-1"));
+
+    await waitFor(() => expect(result.current.loadingOptions).toBe(false));
+
+    const summaryCalls = fetchMock.mock.calls.filter(([url]) => url.includes("/summaries"));
+    expect(summaryCalls).toHaveLength(1);
+    expect(summaryCalls[0][0]).toContain(`ids=${assigned[0].id},${assigned[1].id}`);
+    expect(
+      fetchMock.mock.calls.some(
+        ([url]) => /\/api\/admin\/games\/[^?/]+\?/.test(url) && !url.includes("summaries")
+      )
+    ).toBe(false);
+    expect(result.current.availableGames.map((g) => g.id)).toEqual([
+      "g1",
+      "g2",
+      ...assigned.map((g) => g.id),
+    ]);
+  });
+
   it("should reset form when initialData changes", async () => {
     const initialData = {
       slug: "initial-slug",
