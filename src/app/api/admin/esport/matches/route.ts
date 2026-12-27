@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { defineRoute } from "@/lib/api/route";
 import * as adminEsportService from "@/lib/services/adminEsportService";
-import type { EsportMatch } from "@/types/esport";
+import type { TablesInsert } from "@/lib/database.types";
 
 const matchBodySchema = z.looseObject({
   name: z.string().min(1),
@@ -22,6 +22,6 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
 });
 
 export const POST = defineRoute({ auth: "admin", body: matchBodySchema }, async ({ body }) => {
-  const match = await adminEsportService.upsertMatch(body as Partial<EsportMatch>);
+  const match = await adminEsportService.upsertMatch(body as TablesInsert<"esport_matches">);
   return NextResponse.json({ match }, { status: 201 });
 });

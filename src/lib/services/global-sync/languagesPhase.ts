@@ -3,6 +3,7 @@
  * registering every new language in `supported_languages`.
  */
 import "server-only";
+import type { TablesInsert } from "@/lib/database.types";
 import { IGDBService } from "@/lib/services/igdbService";
 import {
   markPhaseSynced,
@@ -69,7 +70,7 @@ export function syncLanguagesBatch(supabase: GlobalSyncClient) {
       );
 
     const supportedLangsMap = new Map<string, { name: string; native_name: string }>();
-    const gameLanguageRows: Array<Record<string, unknown>> = [];
+    const gameLanguageRows: TablesInsert<"game_languages">[] = [];
     for (const entry of entries) {
       const supports = igdbMap.get(entry.igdb_id)?.language_supports;
       if (!supports?.length) continue;

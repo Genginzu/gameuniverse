@@ -3,6 +3,7 @@
  * entries whose phase flag is still false, process them, then count the rest.
  */
 import "server-only";
+import type { TablesUpdate } from "@/lib/database.types";
 import type { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 
@@ -87,9 +88,10 @@ export async function markPhaseSynced(
   flag: GlobalSyncPhaseFlag,
   entryIds: number[]
 ) {
+  // A computed key widens to an index signature; `flag` is always a real column
   await supabase
     .from("igdb_global_sync")
-    .update({ [flag]: true })
+    .update({ [flag]: true } as TablesUpdate<"igdb_global_sync">)
     .in("id", entryIds);
 }
 

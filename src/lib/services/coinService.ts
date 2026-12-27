@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import type { TablesUpdate } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
 import type {
   PlayerWallet,
@@ -82,7 +83,8 @@ export class CoinService {
     const { data, error } = await supabase.rpc("award_activity_reward", {
       p_player_id: playerId,
       p_activity_type: activityType,
-      p_reference_id: referenceId ?? null,
+      // Nullable in SQL; generated RPC argument types don't express nullability
+      p_reference_id: (referenceId ?? null) as string,
     });
 
     if (error) {
@@ -180,7 +182,7 @@ export class CoinService {
     updates: Partial<Pick<CoinRewardConfig, "amount" | "cooldownSeconds" | "dailyCap" | "enabled">>
   ): Promise<CoinRewardConfig> {
     const supabase = getSupabaseAdmin();
-    const dbUpdates: Record<string, unknown> = {};
+    const dbUpdates: TablesUpdate<"coin_reward_config"> = {};
     if (updates.amount !== undefined) dbUpdates.amount = updates.amount;
     if (updates.cooldownSeconds !== undefined) dbUpdates.cooldown_seconds = updates.cooldownSeconds;
     if (updates.dailyCap !== undefined) dbUpdates.daily_cap = updates.dailyCap;

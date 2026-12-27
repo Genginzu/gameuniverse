@@ -1,4 +1,5 @@
 import "server-only";
+import type { TablesUpdate } from "@/lib/database.types";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 import { applyModerationAction } from "@/lib/services/reportModerationActions";
@@ -12,12 +13,6 @@ import {
   type ReportContentType,
   type ReportStatus,
 } from "@/types/report";
-
-// content_reports is not present in the generated Supabase types yet
-// (migration applied but types not regenerated), mirroring the disputes/
-// notifications approach.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedClient = any;
 
 const OPEN_STATUSES: ReportStatus[] = ["pending", "reviewed"];
 
@@ -67,7 +62,7 @@ export class ReportServerService {
     startOfDay.setHours(0, 0, 0, 0);
 
     const { count, error } = await supabase
-      .from("content_reports" as UntypedClient)
+      .from("content_reports")
       .select("id", { count: "exact", head: true })
       .eq("reporter_id", reporterId)
       .gte("created_at", startOfDay.toISOString());
@@ -96,7 +91,7 @@ export class ReportServerService {
 
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("content_reports" as UntypedClient)
+      .from("content_reports")
       .insert({
         reporter_id: reporterId,
         content_type: input.contentType,
@@ -123,7 +118,7 @@ export class ReportServerService {
   static async listReports(status: ReportStatus | "all" = "pending"): Promise<ContentReport[]> {
     const supabase = getSupabaseAdmin();
     let query = supabase
-      .from("content_reports" as UntypedClient)
+      .from("content_reports")
       .select(
         "id, reporter_id, content_type, content_id, reason, description, status, resolved_by, resolved_at, action_taken, created_at, reporter:profiles!reporter_id(username, avatar_url)"
       );
@@ -143,7 +138,7 @@ export class ReportServerService {
   static async getReport(id: string): Promise<ContentReport | null> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("content_reports" as UntypedClient)
+      .from("content_reports")
       .select(
         "id, reporter_id, content_type, content_id, reason, description, status, resolved_by, resolved_at, action_taken, created_at"
       )
@@ -182,16 +177,14 @@ export class ReportServerService {
       if (!applied) return "error";
     }
 
-    const updates: Record<string, unknown> = { status };
+    const updates: TablesUpdate<"content_reports"> = { status };
     if (status === "resolved" || status === "dismissed") {
       updates.resolved_by = adminId;
       updates.resolved_at = new Date().toISOString();
       updates.action_taken = status === "resolved" ? action : "none";
     }
 
-    const table = getSupabaseAdmin()
-      .from("content_reports" as UntypedClient)
-      .update(updates);
+    const table = getSupabaseAdmin().from("content_reports").update(updates);
     const query =
       status === "resolved"
         ? table

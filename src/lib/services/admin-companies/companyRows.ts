@@ -19,12 +19,8 @@ export const normalizeTranslations = (
 ) =>
   translations.map((t) => ({ language_code: t.language_code, description: t.description || "" }));
 
-// company_translations is not in the generated Supabase types.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedClient = any;
-
 export const companyTranslationsTable = (supabase: CompanyClient) =>
-  (supabase as UntypedClient).from("company_translations");
+  supabase.from("company_translations");
 
 /** Upserts the provided translations; a failure is logged and does not abort the save. */
 export async function upsertCompanyTranslations(

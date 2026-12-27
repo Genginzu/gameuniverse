@@ -3,10 +3,6 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
 import type { MyReport, ReportContentType, ReportStatus } from "@/types/report";
 
-// content_reports is not present in the generated Supabase types yet.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type UntypedClient = any;
-
 const CANCELLABLE_STATUSES: ReportStatus[] = ["pending", "reviewed"];
 
 interface MyReportRow {
@@ -22,7 +18,7 @@ export class ReportUserServerService {
   static async listMine(reporterId: string): Promise<MyReport[]> {
     const supabase = getSupabaseAdmin();
     const { data, error } = await supabase
-      .from("content_reports" as UntypedClient)
+      .from("content_reports")
       .select("id, content_type, content_id, status")
       .eq("reporter_id", reporterId);
 
@@ -50,7 +46,7 @@ export class ReportUserServerService {
   ): Promise<"ok" | "not_found" | "closed" | "error"> {
     const supabase = getSupabaseAdmin();
     const { data: report, error: fetchError } = await supabase
-      .from("content_reports" as UntypedClient)
+      .from("content_reports")
       .select("id, status")
       .eq("id", id)
       .eq("reporter_id", reporterId)
@@ -64,7 +60,7 @@ export class ReportUserServerService {
     if (!CANCELLABLE_STATUSES.includes((report as MyReportRow).status)) return "closed";
 
     const { error } = await supabase
-      .from("content_reports" as UntypedClient)
+      .from("content_reports")
       .delete()
       .eq("id", id)
       .eq("reporter_id", reporterId);

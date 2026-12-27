@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { defineRoute } from "@/lib/api/route";
 import * as adminEsportService from "@/lib/services/adminEsportService";
-import type { EsportTournament } from "@/types/esport";
+import type { TablesInsert } from "@/lib/database.types";
 
 const tournamentBodySchema = z.looseObject({
   name: z.string().min(1),
@@ -20,6 +20,8 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
 });
 
 export const POST = defineRoute({ auth: "admin", body: tournamentBodySchema }, async ({ body }) => {
-  const tournament = await adminEsportService.upsertTournament(body as Partial<EsportTournament>);
+  const tournament = await adminEsportService.upsertTournament(
+    body as TablesInsert<"esport_tournaments">
+  );
   return NextResponse.json({ tournament }, { status: 201 });
 });

@@ -154,7 +154,7 @@ export async function getPlayerDetail(id: number | string): Promise<EsportPlayer
 
     const { data, error } = isNumeric
       ? await query.eq("pandascore_id", numericId)
-      : await query.eq("id", id);
+      : await query.eq("id", String(id));
 
     if (error) throw error;
     const rows = (data as unknown as PlayerRow[] | null) ?? [];
