@@ -14,7 +14,6 @@ vi.mock("../AdminSidebar", () => ({
   ),
 }));
 vi.mock("@/components/shared/LanguageSwitcher", () => ({ LanguageSwitcher: () => null }));
-vi.mock("@/components/shared/Footer", () => ({ default: () => null }));
 
 const ADMIN: AdminUser = { id: "user-1", email: "a@b.c", role: "admin" };
 

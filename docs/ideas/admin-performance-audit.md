@@ -245,6 +245,10 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 9. Prefetch de la sidebar
 
+> Corrigé : `prefetch={false}` sur les liens de `AdminSidebarNav` (desktop et
+> drawer), Footer public retiré de `AdminLayout`. Le scope client `admin` perd
+> `footer` et `legal`.
+
 - `AdminSidebarNav.tsx:20-94, 128-136` : 27 `<Link>` sans `prefetch`. Routes
   admin toutes dynamiques (`force-dynamic`) → chaque prefetch = invocation qui
   exécute les layouts `[locale]` + admin (dont `getUser()`).

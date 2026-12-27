@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
-import Footer from "@/components/shared/Footer";
 import { AdminAuthProvider } from "@/components/providers/AdminAuthProvider";
 import type { AdminUser } from "@/types/admin-auth";
 
@@ -83,10 +82,7 @@ export function AdminLayout({ user, children }: AdminLayoutProps) {
             <LanguageSwitcher />
           </div>
           <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900">
-            <div className="flex min-h-full flex-col">
-              <div className="flex-1">{children}</div>
-              <Footer />
-            </div>
+            {children}
           </main>
         </div>
       </div>

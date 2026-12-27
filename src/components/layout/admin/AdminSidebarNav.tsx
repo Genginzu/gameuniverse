@@ -128,6 +128,7 @@ export function AdminSidebarNav({ onLinkClick }: AdminSidebarNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 className={linkClasses(item.href)}
                 onClick={onLinkClick}
               >
