@@ -297,6 +297,12 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 12. RLS évaluée par ligne
 
+> Corrigé : migration `20261227000003` qui réécrit (`ALTER POLICY`) toutes les
+> policies `public` et `storage` avec `(SELECT public.is_admin())` et
+> `(SELECT auth.uid())` (en local : 142 et 143 policies, 0 appel nu restant).
+> Règle ajoutée à `docs/systems/database-privileges.md` et au steering
+> `database.md`. Option `getSupabaseAdmin()` dans les routes admin non faite.
+
 - `is_admin()` (`20261018000006_is_admin_app_metadata.sql:17-33`) : plpgsql
   `STABLE SECURITY DEFINER`, lecture `auth.users`.
 - Policies avec `public.is_admin()` nu :

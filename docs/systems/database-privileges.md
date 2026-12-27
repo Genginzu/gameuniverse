@@ -69,6 +69,11 @@ GRANT EXECUTE ON FUNCTION public.ma_rpc(...) TO authenticated;
   (voir `enforce_coaching_session_write`, `enforce_coach_profile_write`).
 - Le rôle admin se lit dans `app_metadata` (`public.is_admin()`), jamais dans
   `user_metadata`.
+- Dans une policy, toujours envelopper les appels dans un sous-select :
+  `USING ((select public.is_admin()))`, `USING (user_id = (select auth.uid()))`.
+  Sans lui, Postgres évalue la fonction pour chaque ligne lue ; avec, une seule
+  fois par requête. La migration `20261227000003` a réécrit les policies
+  existantes.
 
 ## Vérification
 
