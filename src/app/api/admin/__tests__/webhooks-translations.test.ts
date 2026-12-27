@@ -12,6 +12,7 @@ const mockRpc = vi.fn();
 const mockTranslateFields = vi.fn();
 const mockGetSourceText = vi.fn();
 const mockUpsertTranslation = vi.fn();
+const mockIsTranslationComplete = vi.fn();
 const routeEnv = useTestRouteEnvironment({ signedInAs: "admin" });
 
 vi.mock("@/lib/supabase-server", () => ({
@@ -34,6 +35,7 @@ vi.mock("@/lib/services/translationAiSettingsService", () => ({
 vi.mock("@/lib/services/translationService", () => ({
   getSourceText: (...args: unknown[]) => mockGetSourceText(...args),
   upsertTranslation: (...args: unknown[]) => mockUpsertTranslation(...args),
+  isTranslationComplete: (...args: unknown[]) => mockIsTranslationComplete(...args),
   listTranslationEntities: vi.fn(async () => ({ items: [], totalCount: 0 })),
   getEntityTranslationDetail: vi.fn(async () => null),
 }));
@@ -91,6 +93,8 @@ beforeEach(() => {
   mockTranslateFields.mockReset();
   mockGetSourceText.mockReset();
   mockUpsertTranslation.mockReset();
+  mockIsTranslationComplete.mockReset();
+  mockIsTranslationComplete.mockResolvedValue(false);
 });
 
 describe("admin webhook and translation routes auth", () => {
@@ -255,5 +259,20 @@ describe("admin translation routes", () => {
       status: "error",
       error: "Entity not found",
     });
+  });
+
+  it("skips entities already complete in the target language without an AI call", async () => {
+    mockIsTranslationComplete.mockResolvedValue(true);
+    const res = await translateBatch(
+      req("/x", "POST", { entityType: "games", entityIds: [ENTITY_ID], targetLang: "fr" })
+    );
+    expect(JSON.parse((await res.text()).trim())).toEqual({
+      entityId: ENTITY_ID,
+      status: "success",
+      translatedFields: {},
+      skipped: true,
+    });
+    expect(mockTranslateFields).not.toHaveBeenCalled();
+    expect(mockRpc).not.toHaveBeenCalled();
   });
 });

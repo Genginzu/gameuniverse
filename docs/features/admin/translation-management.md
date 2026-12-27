@@ -27,8 +27,10 @@ supporte la traduction bidirectionnelle entre toutes les langues configurées
 - **Traduction avec relecture** : bouton "Traduire et relire" pour générer la
   traduction, la relire/modifier dans une modale, puis sauvegarder
 - **Traduction par lot** : cocher des fiches puis « Traduire la sélection ». Les
-  fiches partent une par une (requêtes de 5 vers `translate-batch`), avec
-  progression en temps réel (streaming NDJSON)
+  fiches partent par requêtes de 6 vers `translate-batch` (max 20 par requête),
+  traduites 3 à la fois côté serveur, avec progression en temps réel (streaming
+  NDJSON). Une langue déjà complète est ignorée sans appel IA. Le cache de
+  statistiques est rafraîchi une seule fois, en fin de traitement
 - **Annulation** : possibilité d'annuler un traitement par lot en cours (les
   traductions déjà sauvegardées sont conservées)
 - **Onglets « À traduire » / « Traduits »** : en cliquant sur une carte, la
@@ -130,8 +132,8 @@ Clés sous le namespace `admin.translations` dans `src/messages/fr.json` et
 1. Choisir le nombre de fiches affichées (**Par page** : 20, 40, 60, 80 ou 100)
    et, si besoin, filtrer avec la recherche
 2. Cocher les fiches (la case d'en-tête coche toute la page affichée)
-3. Cliquer sur **Traduire la sélection** : les fiches sont traduites une par
-   une, langue par langue, par requêtes de 5 vers `translate-batch`
+3. Cliquer sur **Traduire la sélection** : les fiches sont traduites langue par
+   langue, par requêtes de 6 vers `translate-batch`
 4. Suivre la progression en temps réel (barre de progression, compteur x/total)
 5. Possibilité d'annuler via le bouton **Annuler** (traductions déjà
    sauvegardées conservées)

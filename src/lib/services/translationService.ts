@@ -205,6 +205,28 @@ export async function getSourceText(params: {
 }
 
 /**
+ * True when the entity already has every required field in `lang`, so a batch
+ * can skip the paid AI call.
+ */
+export async function isTranslationComplete(params: {
+  supabase: SupabaseClient;
+  entityType: EntityType;
+  entityId: string;
+  lang: string;
+}): Promise<boolean> {
+  const { supabase, entityType, entityId, lang } = params;
+  const requiredFields = REQUIRED_FIELDS[entityType];
+  const { data, error } = await db(supabase)
+    .from(TRANSLATION_TABLE_MAP[entityType])
+    .select(requiredFields.join(", "))
+    .eq(FK_COLUMN_MAP[entityType], entityId)
+    .eq("language_code", lang)
+    .maybeSingle();
+  if (error) return false;
+  return classifyStatus(data, requiredFields) === "complete";
+}
+
+/**
  * Inserts or updates a translation row using upsert with ON CONFLICT
  * on the unique constraint (entity_fk, language_code).
  */

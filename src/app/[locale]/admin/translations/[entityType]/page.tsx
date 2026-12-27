@@ -94,7 +94,8 @@ function EntityTableView({
     const selection = swr.items.filter((i) => selectedIds.has(i.entityId));
     setSelectedIds(new Set());
     await batch.run(selection);
-  }, [batch, selectedIds, swr.items]);
+    await swr.refreshStats();
+  }, [batch, selectedIds, swr.items, swr.refreshStats]);
 
   const handlePageSizeChange = useCallback(
     (size: number) => {

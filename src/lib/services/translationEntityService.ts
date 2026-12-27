@@ -9,7 +9,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import { translateFields } from "@/lib/services/aiTranslateService";
-import { getSourceText, upsertTranslation } from "@/lib/services/translationService";
+import {
+  getSourceText,
+  isTranslationComplete,
+  upsertTranslation,
+} from "@/lib/services/translationService";
 import { tableByName } from "@/lib/utils/tableByName";
 import { ENTITY_TABLE_MAP, type EntityType } from "@/types/admin-translations";
 
@@ -108,7 +112,13 @@ export async function translateEntity(
 }
 
 export type BatchTranslationLine =
-  | { entityId: string; status: "success"; translatedFields: Record<string, string> }
+  | {
+      entityId: string;
+      status: "success";
+      translatedFields: Record<string, string>;
+      /** The target language was already complete: no AI call was made. */
+      skipped?: boolean;
+    }
   | { entityId: string; status: "error"; error: string };
 
 const BATCH_ERRORS = {
@@ -116,13 +126,16 @@ const BATCH_ERRORS = {
   no_source: "No source translation available",
 } as const;
 
-/** Translates and saves one entity of a batch; never throws. */
+/** Translates and saves one entity of a batch, skipping complete translations; never throws. */
 export async function translateBatchEntity(
   supabase: SupabaseClient,
   input: Omit<TranslateEntityInput, "saveToDb" | "resolveModel"> & { model: string }
 ): Promise<BatchTranslationLine> {
-  const { entityId, entityType, model } = input;
+  const { entityId, entityType, targetLang, model } = input;
   try {
+    if (await isTranslationComplete({ supabase, entityType, entityId, lang: targetLang })) {
+      return { entityId, status: "success", translatedFields: {}, skipped: true };
+    }
     const result = await translateEntity(supabase, {
       ...input,
       saveToDb: true,

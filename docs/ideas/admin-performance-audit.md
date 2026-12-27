@@ -145,6 +145,13 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 5. `translate-batch` dépasse son budget
 
+> Corrigé : `.max(20)`, pool de 3 traductions en parallèle, budget de 200 s
+> (les entités non démarrées renvoient une erreur au lieu d'être coupées),
+> traductions déjà complètes ignorées sans appel IA (`isTranslationComplete`),
+> plus de refresh des stats dans la route batch : le client appelle
+> `refresh-stats` une fois en fin de sélection. Chunk client passé de 5 à 6.
+> La route unitaire `translate` garde son refresh (une action par clic).
+
 - `translate-batch/route.ts:12-13` : `maxDuration = 300`, ~10 s par entité,
   boucle séquentielle.
 - `src/lib/validations/admin-translation.ts:37` : `.max(50)` → ~500 s.
