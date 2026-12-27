@@ -605,7 +605,8 @@
 .editorial-layout-main {
   flex: 1;
   min-width: 0;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes this a scroll container and breaks position: sticky. */
+  overflow-x: clip;
 }
 
 /*

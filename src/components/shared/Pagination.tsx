@@ -55,20 +55,20 @@ export function Pagination({
 
   if (variant === "editorial") {
     const edgeBtn =
-      "border-editorial-line text-editorial-muted hover:not-disabled:bg-editorial-accent/10 hover:not-disabled:border-editorial-accent/40 hover:not-disabled:text-white hidden min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 md:inline-flex md:px-4";
+      "border-editorial-line text-editorial-muted hover:not-disabled:bg-editorial-accent/10 hover:not-disabled:border-editorial-accent/40 hover:not-disabled:text-white hidden min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 @xl:inline-flex @3xl:px-4";
     const navBtn =
-      "border-editorial-line text-editorial-muted hover:not-disabled:bg-editorial-accent/10 hover:not-disabled:border-editorial-accent/40 hover:not-disabled:text-white inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 sm:px-4";
+      "border-editorial-line text-editorial-muted hover:not-disabled:bg-editorial-accent/10 hover:not-disabled:border-editorial-accent/40 hover:not-disabled:text-white inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 @2xl:px-4";
     return (
-      <div className="bg-editorial-2 border-editorial-line flex flex-col items-center gap-4 rounded-2xl border p-4 sm:gap-5 sm:px-6 sm:py-5">
+      <div className="bg-editorial-2 border-editorial-line @container flex flex-col items-center gap-4 rounded-2xl border p-4 sm:gap-5 sm:px-6 sm:py-5">
         {/* Page info */}
-        <div className="text-editorial-muted flex flex-col items-center gap-1 text-sm sm:flex-row sm:gap-2">
+        <div className="text-editorial-muted flex flex-col items-center gap-1 text-sm @md:flex-row @md:gap-2">
           <span>
             {t("page")} <span className="text-editorial-accent font-semibold">{currentPage}</span>{" "}
             {t("of")} <span className="font-semibold text-white">{totalPages}</span>
           </span>
           {totalCount > 0 && (
             <>
-              <span aria-hidden className="hidden sm:inline">
+              <span aria-hidden className="hidden @md:inline">
                 ·
               </span>
               <span>
@@ -88,7 +88,7 @@ export function Pagination({
             aria-label={t("first")}
           >
             <Icon icon="lucide:chevrons-left" className="size-4" />
-            <span className="hidden md:mx-1 md:inline">{t("first")}</span>
+            <span className="hidden @3xl:mx-1 @3xl:inline">{t("first")}</span>
           </button>
 
           <button
@@ -99,7 +99,7 @@ export function Pagination({
             aria-label={t("previous")}
           >
             <Icon icon="lucide:chevron-left" className="size-4" />
-            <span className="hidden sm:mx-1 sm:inline">{t("previous")}</span>
+            <span className="hidden @2xl:mx-1 @2xl:inline">{t("previous")}</span>
           </button>
 
           {visiblePages.map((page, index) => (
@@ -120,7 +120,7 @@ export function Pagination({
             className={navBtn}
             aria-label={t("next")}
           >
-            <span className="hidden sm:mx-1 sm:inline">{t("next")}</span>
+            <span className="hidden @2xl:mx-1 @2xl:inline">{t("next")}</span>
             <Icon icon="lucide:chevron-right" className="size-4" />
           </button>
 
@@ -131,7 +131,7 @@ export function Pagination({
             className={edgeBtn}
             aria-label={t("last")}
           >
-            <span className="hidden md:mx-1 md:inline">{t("last")}</span>
+            <span className="hidden @3xl:mx-1 @3xl:inline">{t("last")}</span>
             <Icon icon="lucide:chevrons-right" className="size-4" />
           </button>
         </div>
