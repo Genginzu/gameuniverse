@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.4](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.3...gameuniverse-v0.6.4) (2026-12-27)
+
+
+### Chores
+
+* show every commit type in the release changelog ([#491](https://github.com/Genginzu/gameuniverse/issues/491)) ([4c8f5b8](https://github.com/Genginzu/gameuniverse/commit/4c8f5b8443a629730ad82b9c4382628b42fd90f1))
+
 ## [0.6.3](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.2...gameuniverse-v0.6.3) (2026-12-27)
 
 
