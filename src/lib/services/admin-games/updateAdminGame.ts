@@ -1,6 +1,6 @@
 import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { notifyGameUpdated, invalidateGameCache } from "@/lib/realtime-updates";
+import { invalidateGameCache } from "@/lib/realtime-updates";
 import { logger } from "@/lib/logger";
 import { loadAdminGameMetadata } from "@/lib/services/adminGameMetadata";
 import type { UpdateGameInput } from "@/lib/validations/game";
@@ -41,8 +41,6 @@ export async function updateAdminGame(
 
   await trackGameFieldOverrides(supabase, gameId, userId, input, existingGame, existingMetadata);
 
-  // Send real-time notification for successful update
-  await notifyGameUpdated(gameId);
   await invalidateGameCache(gameId);
 
   return succeed({ message: "Game updated successfully", gameId });

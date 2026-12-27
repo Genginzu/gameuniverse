@@ -220,7 +220,10 @@ export const bulkGameOperationSchema = z.object({
   operation: z.enum(["delete", "update"], {
     message: "Operation must be either 'delete' or 'update'",
   }),
-  game_ids: z.array(z.string().uuid("Invalid game ID")).min(1, "At least one game ID is required"),
+  game_ids: z
+    .array(z.string().uuid("Invalid game ID"))
+    .min(1, "At least one game ID is required")
+    .max(100, "At most 100 games per bulk operation"),
   data: z.record(z.string(), z.any()).optional(), // For bulk updates
 });
 

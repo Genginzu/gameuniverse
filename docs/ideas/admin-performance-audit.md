@@ -165,6 +165,13 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 6. Bulk delete de jeux : N+1 séquentiel
 
+> Corrigé : plus de vérification après suppression (CASCADE suffit) dans
+> `bulkDeleteGames` et `deleteAdminGame`. `verifyGameDeletionConsistency` (route
+> `verify-deletion`) fait 8 requêtes `.in()` en parallèle. `.max(100)` sur
+> `game_ids`. Broadcast `game_updates` supprimé (aucun abonné). `bulkUpdateGames`
+> lit les slugs via `.update().select("slug")`. `createAdminGame` n'invalide
+> plus de page.
+
 - `src/lib/realtime-updates.ts:128-185` (`verifyGameDeletionConsistency`) : pour
   chaque jeu, 1 requête `games` + 7 tables liées, toutes `await` en série →
   8 × N round trips.

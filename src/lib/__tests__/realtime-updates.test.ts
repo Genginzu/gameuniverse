@@ -1,277 +1,101 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
-// Mock Supabase client
-const mockChannel = {
-  send: vi.fn(async () => {}),
-};
-
-const mockSupabaseClient = {
-  channel: vi.fn(() => mockChannel),
+const mockRevalidateGamePages = vi.fn();
+const slugsClient = {
   from: vi.fn(() => ({
     select: vi.fn(() => ({
-      eq: vi.fn(() => ({
-        limit: vi.fn(() => ({ data: null })),
-      })),
+      in: vi.fn(async () => ({ data: [{ slug: "a" }, { slug: "b" }], error: null })),
     })),
   })),
 };
 
 vi.mock("@/lib/supabase-server", () => ({
-  createServerClient: vi.fn(async () => mockSupabaseClient),
-  createRouteHandlerClient: vi.fn(async () => mockSupabaseClient),
+  createServerClient: vi.fn(async () => slugsClient),
+  createRouteHandlerClient: vi.fn(async () => slugsClient),
+}));
+vi.mock("@/lib/isr/revalidatePages", () => ({
+  revalidateGamePages: (...args: unknown[]) => mockRevalidateGamePages(...args),
 }));
 
+type RouteClient = Parameters<
+  typeof import("@/lib/realtime-updates").verifyGameDeletionConsistency
+>[1];
+
+/** Client whose `table` returns `rows`, recording every `from()` call. */
+function clientWithRows(rowsByTable: Record<string, Record<string, string>[]> = {}) {
+  const from = vi.fn((table: string) => ({
+    select: () => ({
+      in: () => ({
+        limit: async () => ({ data: rowsByTable[table] ?? [], error: null }),
+      }),
+    }),
+  }));
+  return { client: { from } as unknown as RouteClient, from };
+}
+
 describe("realtime-updates", () => {
-  let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
   let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    mockChannel.send.mockClear();
-    mockSupabaseClient.channel.mockClear();
+    mockRevalidateGamePages.mockClear();
   });
 
   afterEach(() => {
-    consoleWarnSpy.mockRestore();
     consoleErrorSpy.mockRestore();
   });
 
-  describe("broadcastGameUpdate", () => {
-    it("should broadcast game update event", async () => {
-      const { broadcastGameUpdate } = await import("@/lib/realtime-updates");
-
-      const event = {
-        type: "game_created" as const,
-        gameId: "123",
-        slug: "test-game",
-        timestamp: new Date().toISOString(),
-      };
-
-      await broadcastGameUpdate(event);
-
-      expect(mockSupabaseClient.channel).toHaveBeenCalledWith("game_updates");
-      expect(mockChannel.send).toHaveBeenCalledWith({
-        type: "broadcast",
-        event: "game_update",
-        payload: event,
-      });
-      // Logger uses structured format — no raw console.warn call
-      expect(mockChannel.send).toHaveBeenCalled();
-    });
-
-    it("should handle errors gracefully", async () => {
-      mockChannel.send.mockImplementationOnce(async () => {
-        throw new Error("Broadcast failed");
-      });
-
-      const { broadcastGameUpdate } = await import("@/lib/realtime-updates");
-
-      const event = {
-        type: "game_updated" as const,
-        gameId: "123",
-        timestamp: new Date().toISOString(),
-      };
-
-      // Should not throw
-      await expect(broadcastGameUpdate(event)).resolves.toBeUndefined();
-      // Logger outputs structured format via console.error
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "[ERROR]",
-        "Error broadcasting real-time update",
-        expect.any(Object)
-      );
-    });
-  });
-
-  describe("notifyGameCreated", () => {
-    it("should broadcast game_created event", async () => {
-      const { notifyGameCreated } = await import("@/lib/realtime-updates");
-
-      await notifyGameCreated("game-123", "test-game", { title: "Test Game" });
-
-      expect(mockChannel.send).toHaveBeenCalledWith({
-        type: "broadcast",
-        event: "game_update",
-        payload: expect.objectContaining({
-          type: "game_created",
-          gameId: "game-123",
-          slug: "test-game",
-          data: { title: "Test Game" },
-        }),
-      });
-    });
-  });
-
-  describe("notifyGameUpdated", () => {
-    it("should broadcast game_updated event", async () => {
-      const { notifyGameUpdated } = await import("@/lib/realtime-updates");
-
-      await notifyGameUpdated("game-123", "test-game", { rating: 5 });
-
-      expect(mockChannel.send).toHaveBeenCalledWith({
-        type: "broadcast",
-        event: "game_update",
-        payload: expect.objectContaining({
-          type: "game_updated",
-          gameId: "game-123",
-          slug: "test-game",
-          data: { rating: 5 },
-        }),
-      });
-    });
-
-    it("should work without optional parameters", async () => {
-      const { notifyGameUpdated } = await import("@/lib/realtime-updates");
-
-      await notifyGameUpdated("game-123");
-
-      expect(mockChannel.send).toHaveBeenCalledWith({
-        type: "broadcast",
-        event: "game_update",
-        payload: expect.objectContaining({
-          type: "game_updated",
-          gameId: "game-123",
-        }),
-      });
-    });
-  });
-
-  describe("notifyGameDeleted", () => {
-    it("should broadcast game_deleted event", async () => {
-      const { notifyGameDeleted } = await import("@/lib/realtime-updates");
-
-      await notifyGameDeleted("game-123", "test-game");
-
-      expect(mockChannel.send).toHaveBeenCalledWith({
-        type: "broadcast",
-        event: "game_update",
-        payload: expect.objectContaining({
-          type: "game_deleted",
-          gameId: "game-123",
-          slug: "test-game",
-        }),
-      });
-    });
-  });
-
-  describe("notifyBulkOperation", () => {
-    it("should broadcast bulk_operation event for delete", async () => {
-      const { notifyBulkOperation } = await import("@/lib/realtime-updates");
-
-      await notifyBulkOperation("delete", ["game-1", "game-2", "game-3"]);
-
-      expect(mockChannel.send).toHaveBeenCalledWith({
-        type: "broadcast",
-        event: "game_update",
-        payload: expect.objectContaining({
-          type: "bulk_operation",
-          gameIds: ["game-1", "game-2", "game-3"],
-          data: expect.objectContaining({
-            operation: "delete",
-            count: 3,
-          }),
-        }),
-      });
-    });
-
-    it("should broadcast bulk_operation event for update with data", async () => {
-      const { notifyBulkOperation } = await import("@/lib/realtime-updates");
-
-      await notifyBulkOperation("update", ["game-1", "game-2"], { status: "published" });
-
-      expect(mockChannel.send).toHaveBeenCalledWith({
-        type: "broadcast",
-        event: "game_update",
-        payload: expect.objectContaining({
-          type: "bulk_operation",
-          gameIds: ["game-1", "game-2"],
-          data: expect.objectContaining({
-            operation: "update",
-            count: 2,
-            status: "published",
-          }),
-        }),
-      });
-    });
-  });
-
   describe("invalidateGameCache", () => {
-    it.each([["game-123"], [["game-1", "game-2"]]])(
-      "resolves without broadcasting for %j",
-      async (ids) => {
-        const { invalidateGameCache } = await import("@/lib/realtime-updates");
+    it("revalidates the pages of the games' slugs", async () => {
+      const { invalidateGameCache } = await import("@/lib/realtime-updates");
+      await invalidateGameCache(["game-1", "game-2"]);
+      expect(mockRevalidateGamePages).toHaveBeenCalledWith(["a", "b"]);
+    });
 
-        await expect(invalidateGameCache(ids)).resolves.toBeUndefined();
-        expect(mockChannel.send).not.toHaveBeenCalled();
-      }
-    );
+    it("does nothing for an empty list", async () => {
+      const { invalidateGameCache } = await import("@/lib/realtime-updates");
+      await invalidateGameCache([]);
+      expect(mockRevalidateGamePages).not.toHaveBeenCalled();
+    });
   });
 
   describe("verifyGameDeletionConsistency", () => {
-    it("should return consistent when no games found", async () => {
-      const mockClient = {
-        from: vi.fn(() => ({
-          select: vi.fn(() => ({
-            eq: vi.fn(() => ({
-              limit: vi.fn(() => ({ data: [] })),
-            })),
-          })),
-        })),
-      };
-
+    it("checks every table once for the whole id list", async () => {
       const { verifyGameDeletionConsistency } = await import("@/lib/realtime-updates");
+      const { client, from } = clientWithRows();
 
-      const result = await verifyGameDeletionConsistency(
-        ["game-123"],
-        mockClient as unknown as Awaited<
-          ReturnType<typeof import("@/lib/supabase-server").createRouteHandlerClient>
-        >
-      );
+      const ids = Array.from({ length: 50 }, (_, i) => `game-${i}`);
+      const result = await verifyGameDeletionConsistency(ids, client);
 
-      expect(result.isConsistent).toBe(true);
-      expect(result.inconsistencies).toHaveLength(0);
+      expect(result).toEqual({ isConsistent: true, inconsistencies: [] });
+      expect(from).toHaveBeenCalledTimes(8);
     });
 
-    it("should return inconsistent when game still exists", async () => {
-      const mockClient = {
-        from: vi.fn(() => ({
-          select: vi.fn(() => ({
-            eq: vi.fn(() => ({
-              limit: vi.fn(() => ({ data: [{ id: "game-123" }] })),
-            })),
-          })),
-        })),
-      };
-
+    it("reports games and related rows still present", async () => {
       const { verifyGameDeletionConsistency } = await import("@/lib/realtime-updates");
+      const { client } = clientWithRows({
+        games: [{ id: "game-1" }],
+        game_videos: [{ game_id: "game-2" }],
+      });
 
-      const result = await verifyGameDeletionConsistency(
-        ["game-123"],
-        mockClient as unknown as Awaited<
-          ReturnType<typeof import("@/lib/supabase-server").createRouteHandlerClient>
-        >
-      );
+      const result = await verifyGameDeletionConsistency(["game-1", "game-2"], client);
 
       expect(result.isConsistent).toBe(false);
-      expect(result.inconsistencies.length).toBeGreaterThan(0);
+      expect(result.inconsistencies).toEqual([
+        "Game game-1 still exists in games table",
+        "Game game-2 still has data in game_videos",
+      ]);
     });
 
-    it("should handle errors and return inconsistent", async () => {
-      const mockClient = {
+    it("returns inconsistent when a query fails", async () => {
+      const { verifyGameDeletionConsistency } = await import("@/lib/realtime-updates");
+      const client = {
         from: vi.fn(() => {
           throw new Error("Database error");
         }),
-      };
+      } as unknown as RouteClient;
 
-      const { verifyGameDeletionConsistency } = await import("@/lib/realtime-updates");
-
-      const result = await verifyGameDeletionConsistency(
-        ["game-123"],
-        mockClient as unknown as Awaited<
-          ReturnType<typeof import("@/lib/supabase-server").createRouteHandlerClient>
-        >
-      );
+      const result = await verifyGameDeletionConsistency(["game-123"], client);
 
       expect(result.isConsistent).toBe(false);
       expect(result.inconsistencies[0]).toContain("Error during consistency check");

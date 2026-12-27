@@ -1,10 +1,5 @@
 import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import {
-  notifyBulkOperation,
-  invalidateGameCache,
-  verifyGameDeletionConsistency,
-} from "@/lib/realtime-updates";
 import { revalidateGamePages } from "@/lib/isr/revalidatePages";
 import { logger } from "@/lib/logger";
 import type { BulkGameOperationInput } from "@/lib/validations/game";
@@ -19,7 +14,7 @@ import {
   type AdminGameResult,
 } from "@/lib/services/admin-games/result";
 
-/** Bulk delete games with complete cleanup verification. */
+/** Bulk delete games; ON DELETE CASCADE removes their related rows. */
 export async function bulkDeleteGames(gameIds: string[]): Promise<AdminGameResult<object>> {
   const supabase = await createRouteHandlerClient();
 
@@ -47,7 +42,6 @@ export async function bulkDeleteGames(gameIds: string[]): Promise<AdminGameResul
 
   logger.warn("Bulk deleting games", { count: gamesToDelete.length, deletionSummary });
 
-  // Perform bulk deletion (CASCADE will handle all related data)
   const { error } = await supabase.from("games").delete().in("id", gameIds);
 
   if (error) {
@@ -55,24 +49,12 @@ export async function bulkDeleteGames(gameIds: string[]): Promise<AdminGameResul
     return errorFailure("Failed to delete games");
   }
 
-  // Verify complete deletion using the consistency check function
-  const consistencyCheck = await verifyGameDeletionConsistency(gameIds, supabase);
-
-  if (!consistencyCheck.isConsistent) {
-    logger.warn("Deletion consistency issues detected", {
-      inconsistencies: consistencyCheck.inconsistencies,
-    });
-  }
-
-  // Send real-time notification for bulk delete
-  await notifyBulkOperation("delete", gameIds);
   revalidateGamePages(gamesToDelete.map((game) => game.slug));
 
   return succeed({
     message: `Successfully deleted ${gameIds.length} games with complete cleanup`,
     deletedIds: gameIds,
     deletionSummary,
-    consistencyCheck,
     timestamp: new Date().toISOString(),
   });
 }
@@ -84,19 +66,19 @@ export async function bulkUpdateGames(
 ): Promise<AdminGameResult<object>> {
   const supabase = await createRouteHandlerClient();
 
-  const { error } = await supabase
+  // The slugs come back with the update: no second read to invalidate the pages.
+  const { data: updated, error } = await supabase
     .from("games")
     .update(data as Record<string, never>)
-    .in("id", gameIds);
+    .in("id", gameIds)
+    .select("slug");
 
   if (error) {
     logger.error("Error bulk updating games", { error });
     return errorFailure("Failed to update games");
   }
 
-  // Send real-time notification for bulk update
-  await notifyBulkOperation("update", gameIds, data);
-  await invalidateGameCache(gameIds);
+  revalidateGamePages((updated ?? []).map((game) => game.slug));
 
   return succeed({
     message: `Successfully updated ${gameIds.length} games`,

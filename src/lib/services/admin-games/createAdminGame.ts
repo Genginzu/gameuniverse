@@ -1,6 +1,5 @@
 import "server-only";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { notifyGameCreated, invalidateGameCache } from "@/lib/realtime-updates";
 import { logger } from "@/lib/logger";
 import type { CreateGameInput } from "@/lib/validations/game";
 import { insertGameRows } from "@/lib/services/admin-games/gameRows";
@@ -93,11 +92,5 @@ export async function createAdminGame(
     await supabase.from("games").delete().eq("id", gameId);
 
     return errorFailure("Failed to create game with related data", relatedDataError);
-  } finally {
-    // Send real-time notification for successful creation
-    if (createdGame) {
-      await notifyGameCreated(gameId, createdGame.slug);
-      await invalidateGameCache(gameId);
-    }
   }
 }
