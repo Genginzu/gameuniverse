@@ -3,10 +3,12 @@ import type { TablesInsert } from "@/lib/database.types";
 import type {
   EsportTeam,
   EsportPlayer,
-  EsportPlayerWithTeam,
   EsportTournament,
   EsportMatch,
-  EsportMatchWithDetails,
+  AdminEsportTeamRow,
+  AdminEsportPlayerRow,
+  AdminEsportTournamentRow,
+  AdminEsportMatchRow,
 } from "@/types/esport";
 
 function paginate(page: number, limit: number): [number, number] {
@@ -14,11 +16,21 @@ function paginate(page: number, limit: number): [number, number] {
   return [from, from + limit - 1];
 }
 
+// Lists select only what the admin tables display (no streams JSON, slugs, timestamps).
+// "estimated": exact under PostgREST's max-rows, planner estimate above (no full COUNT(*)).
+const TEAM_LIST_COLUMNS = "id, pandascore_id, name, acronym, image_url, location, game";
+const PLAYER_LIST_COLUMNS = "id, name, nationality, image_url, role, game, esport_teams(name)";
+const TOURNAMENT_LIST_COLUMNS = "id, name, begin_at, end_at, prizepool, tier, league_name, game";
+const MATCH_LIST_COLUMNS =
+  "id, name, status, begin_at, opponent1_score, opponent2_score, esport_tournaments(name), opponent1:esport_teams!opponent1_id(name), opponent2:esport_teams!opponent2_id(name)";
+
+type NamedRelation = { name: string } | null;
+
 // ─── Teams ───────────────────────────────────────────────────────────
 
 export async function getTeams(page: number, limit: number, search?: string) {
   const supabase = getSupabaseAdmin();
-  let query = supabase.from("esport_teams").select("*", { count: "exact" });
+  let query = supabase.from("esport_teams").select(TEAM_LIST_COLUMNS, { count: "estimated" });
   if (search) query = query.ilike("name", `%${search}%`);
 
   const [from, to] = paginate(page, limit);
@@ -26,7 +38,7 @@ export async function getTeams(page: number, limit: number, search?: string) {
     .order("created_at", { ascending: false })
     .range(from, to);
   if (error) throw error;
-  return { teams: (data ?? []) as EsportTeam[], total: count ?? 0 };
+  return { teams: (data ?? []) as AdminEsportTeamRow[], total: count ?? 0 };
 }
 
 export async function upsertTeam(teamData: TablesInsert<"esport_teams">) {
@@ -40,7 +52,7 @@ export async function upsertTeam(teamData: TablesInsert<"esport_teams">) {
 
 export async function getPlayers(page: number, limit: number, search?: string) {
   const supabase = getSupabaseAdmin();
-  let query = supabase.from("esport_players").select("*, esport_teams(name)", { count: "exact" });
+  let query = supabase.from("esport_players").select(PLAYER_LIST_COLUMNS, { count: "estimated" });
   if (search) query = query.ilike("name", `%${search}%`);
 
   const [from, to] = paginate(page, limit);
@@ -49,11 +61,10 @@ export async function getPlayers(page: number, limit: number, search?: string) {
     .range(from, to);
   if (error) throw error;
 
-  const players = ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+  const players: AdminEsportPlayerRow[] = (data ?? []).map(({ esport_teams, ...row }) => ({
     ...row,
-    team_name: (row.esport_teams as { name: string } | null)?.name ?? null,
-    esport_teams: undefined,
-  })) as unknown as EsportPlayerWithTeam[];
+    team_name: (esport_teams as NamedRelation)?.name ?? null,
+  }));
 
   return { players, total: count ?? 0 };
 }
@@ -73,7 +84,9 @@ export async function upsertPlayer(playerData: TablesInsert<"esport_players">) {
 
 export async function getTournaments(page: number, limit: number, search?: string) {
   const supabase = getSupabaseAdmin();
-  let query = supabase.from("esport_tournaments").select("*", { count: "exact" });
+  let query = supabase
+    .from("esport_tournaments")
+    .select(TOURNAMENT_LIST_COLUMNS, { count: "estimated" });
   if (search) query = query.ilike("name", `%${search}%`);
 
   const [from, to] = paginate(page, limit);
@@ -81,7 +94,7 @@ export async function getTournaments(page: number, limit: number, search?: strin
     .order("created_at", { ascending: false })
     .range(from, to);
   if (error) throw error;
-  return { tournaments: (data ?? []) as EsportTournament[], total: count ?? 0 };
+  return { tournaments: (data ?? []) as AdminEsportTournamentRow[], total: count ?? 0 };
 }
 
 export async function upsertTournament(tournamentData: TablesInsert<"esport_tournaments">) {
@@ -97,9 +110,6 @@ export async function upsertTournament(tournamentData: TablesInsert<"esport_tour
 
 // ─── Matches ─────────────────────────────────────────────────────────
 
-const MATCH_SELECT =
-  "*, esport_tournaments(name), opponent1:esport_teams!opponent1_id(name), opponent2:esport_teams!opponent2_id(name)";
-
 export async function getMatches(
   page: number,
   limit: number,
@@ -107,7 +117,7 @@ export async function getMatches(
   tournamentId?: string
 ) {
   const supabase = getSupabaseAdmin();
-  let query = supabase.from("esport_matches").select(MATCH_SELECT, { count: "exact" });
+  let query = supabase.from("esport_matches").select(MATCH_LIST_COLUMNS, { count: "estimated" });
   if (search) query = query.ilike("name", `%${search}%`);
   if (tournamentId) query = query.eq("tournament_id", tournamentId);
 
@@ -117,15 +127,14 @@ export async function getMatches(
     .range(from, to);
   if (error) throw error;
 
-  const matches = ((data ?? []) as Record<string, unknown>[]).map((row) => ({
-    ...row,
-    tournament_name: (row.esport_tournaments as { name: string } | null)?.name ?? null,
-    opponent1_name: (row.opponent1 as { name: string } | null)?.name ?? null,
-    opponent2_name: (row.opponent2 as { name: string } | null)?.name ?? null,
-    esport_tournaments: undefined,
-    opponent1: undefined,
-    opponent2: undefined,
-  })) as unknown as EsportMatchWithDetails[];
+  const matches: AdminEsportMatchRow[] = (data ?? []).map(
+    ({ esport_tournaments, opponent1, opponent2, ...row }) => ({
+      ...row,
+      tournament_name: (esport_tournaments as NamedRelation)?.name ?? null,
+      opponent1_name: (opponent1 as NamedRelation)?.name ?? null,
+      opponent2_name: (opponent2 as NamedRelation)?.name ?? null,
+    })
+  );
 
   return { matches, total: count ?? 0 };
 }

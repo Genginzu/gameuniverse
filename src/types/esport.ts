@@ -65,15 +65,30 @@ export interface EsportMatch {
   updated_at: string;
 }
 
-export interface EsportPlayerWithTeam extends EsportPlayer {
-  team_name: string | null;
-}
+/** Admin list rows: only the columns the admin esport tables display. */
+export type AdminEsportTeamRow = Pick<
+  EsportTeam,
+  "id" | "pandascore_id" | "name" | "acronym" | "image_url" | "location" | "game"
+>;
 
-export interface EsportMatchWithDetails extends EsportMatch {
+export type AdminEsportPlayerRow = Pick<
+  EsportPlayer,
+  "id" | "name" | "nationality" | "image_url" | "role"
+> & { game: string | null; team_name: string | null };
+
+export type AdminEsportTournamentRow = Pick<
+  EsportTournament,
+  "id" | "name" | "begin_at" | "end_at" | "prizepool" | "tier" | "league_name" | "game"
+>;
+
+export type AdminEsportMatchRow = Pick<
+  EsportMatch,
+  "id" | "name" | "status" | "begin_at" | "opponent1_score" | "opponent2_score"
+> & {
   tournament_name: string | null;
   opponent1_name: string | null;
   opponent2_name: string | null;
-}
+};
 
 export type AdminEsportTab = "teams" | "players" | "tournaments" | "matches";
 
