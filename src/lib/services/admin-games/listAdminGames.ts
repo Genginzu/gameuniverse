@@ -4,45 +4,15 @@ import { logger } from "@/lib/logger";
 import type { AdminGameQuery } from "@/lib/validations/game";
 import { errorFailure, succeed, type AdminGameResult } from "@/lib/services/admin-games/result";
 
-interface AdminGameCompanyLink {
-  id: string;
-  company_id: string;
-  name: string;
-  slug: string;
-  is_primary: boolean;
-}
-
-// Type for the RPC result rows from get_admin_games_listing()
+// Row shape of get_admin_games_listing() (slimmed in migration 20261227000007).
 interface AdminGameFromRpc {
   id: string;
   slug: string;
-  cover_image_url?: string;
-  background_image_url?: string;
-  background_color?: string;
-  release_date?: string;
-  metascore?: number;
-  system_requirements?: Record<string, unknown>;
+  title: string;
+  cover_image_url: string | null;
+  release_date: string | null;
   created_at: string;
   updated_at: string;
-  title: string;
-  description?: string;
-  translations: Array<{
-    id: string;
-    title: string;
-    description?: string;
-    language_code: string;
-  }>;
-  genres: Array<{ id: string; slug: string; name: string }>;
-  companies: {
-    developers: AdminGameCompanyLink[];
-    publishers: AdminGameCompanyLink[];
-  };
-  mediaCount: {
-    screenshots: number;
-    artwork: number;
-    videos: number;
-    prices: number;
-  };
 }
 
 // Map DB column names to the camelCase shape the frontend expects
@@ -51,17 +21,8 @@ function toListedGame(game: AdminGameFromRpc) {
     id: game.id,
     slug: game.slug,
     title: game.title,
-    description: game.description,
     coverImage: game.cover_image_url,
-    backgroundImage: game.background_image_url,
-    backgroundColor: game.background_color,
     releaseDate: game.release_date,
-    metascore: game.metascore,
-    systemRequirements: game.system_requirements,
-    genres: game.genres,
-    companies: game.companies,
-    mediaCount: game.mediaCount,
-    translations: game.translations,
     createdAt: game.created_at,
     updatedAt: game.updated_at,
   };
