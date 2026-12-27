@@ -216,6 +216,15 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 8. Boucles pilotées par le navigateur
 
+> Corrigé : `useLoopStop` (drapeau levé au démontage + confirmation
+> `beforeunload` pendant un traitement) dans `useBatchSync`,
+> `useGlobalDownload`, `useGlobalSyncImport`, `useGlobalColorsSync`,
+> `useGlobalMetascoreSync` ; `useBulkFieldSync` (bulk-import jeux /
+> personnages) annule sa requête au démontage. « Import all » des webhooks :
+> `for…of` séquentiel, arrêt au démontage, un seul refresh final. Restent :
+> job serveur + polling à terme, pas de pause ajoutée entre lots (le débit IGDB
+> est borné côté serveur, point 7).
+
 - `useBatchSync.ts:42-76` : `while (!stopRef.current) await post()` sans pause ;
   monté 6 fois + `useGlobalSyncImport` + `useGlobalDownload` sur
   `admin/global-sync/page.tsx:41-47`.

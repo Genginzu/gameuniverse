@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@iconify/react";
 import { toast } from "@/hooks/use-toast";
+import { useLoopStop } from "@/hooks/useLoopStop";
 import type { WebhookEventWithDetails } from "@/types/webhooks";
 import { WebhookEventRow } from "./WebhookEventRow";
 import { WebhookImportAllBar } from "./WebhookImportAllBar";
@@ -30,6 +31,7 @@ export function WebhookEventList({
   const [importingAll, setImportingAll] = useState(false);
   const [importCount, setImportCount] = useState(20);
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set());
+  const stopRef = useLoopStop(importingAll);
 
   const handleDelete = useCallback(
     async (gameId: string) => {
@@ -59,7 +61,7 @@ export function WebhookEventList({
   );
 
   const handleImport = useCallback(
-    async (igdbId: number) => {
+    async (igdbId: number, refresh = true) => {
       setImportingIds((prev) => new Set(prev).add(igdbId));
       toast({ title: t("importStarted", { id: igdbId }) });
       try {
@@ -78,7 +80,7 @@ export function WebhookEventList({
             }).catch(() => {});
           }
           toast({ title: t("importDone", { id: igdbId }), variant: "success" });
-          onRefresh?.();
+          if (refresh) onRefresh?.();
         } else {
           const body = await res.json().catch(() => ({}));
           toast({
@@ -101,6 +103,7 @@ export function WebhookEventList({
   );
 
   const handleImportAll = useCallback(async () => {
+    stopRef.current = false;
     setImportingAll(true);
     try {
       const res = await fetch(`/api/admin/webhooks/events/not-imported-ids?limit=${importCount}`);
@@ -115,21 +118,14 @@ export function WebhookEventList({
         return;
       }
       toast({ title: t("importAllStarted", { count: igdbIds.length }) });
-      const promises: Promise<void>[] = [];
-      for (let i = 0; i < igdbIds.length; i++) {
-        const igdbId = igdbIds[i];
-        const delay = i * 1000;
-        promises.push(
-          new Promise<void>((resolve) => {
-            setTimeout(async () => {
-              await handleImport(igdbId);
-              resolve();
-            }, delay);
-          })
-        );
+      // One import at a time, a single list refresh at the end; leaving the page stops the run.
+      let processed = 0;
+      for (const igdbId of igdbIds) {
+        if (stopRef.current) break;
+        await handleImport(igdbId, false);
+        processed++;
       }
-      await Promise.all(promises);
-      toast({ title: t("importAllDone", { count: igdbIds.length }), variant: "success" });
+      toast({ title: t("importAllDone", { count: processed }), variant: "success" });
       onRefresh?.();
     } catch {
       toast({ title: t("importFailed", { id: 0 }), variant: "destructive" });

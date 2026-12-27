@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
+import { useLoopStop } from "@/hooks/useLoopStop";
 import { apiClient } from "@/lib/api-client";
 
 export interface DownloadState {
@@ -16,7 +17,7 @@ export function useGlobalDownload(onComplete?: () => void) {
     error: null,
   });
 
-  const stopRef = useRef(false);
+  const stopRef = useLoopStop(downloadState.isDownloading);
 
   const startDownload = useCallback(async () => {
     stopRef.current = false;

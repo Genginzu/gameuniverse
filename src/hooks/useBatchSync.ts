@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
+import { useLoopStop } from "@/hooks/useLoopStop";
 import { apiClient } from "@/lib/api-client";
 
 export interface BatchSyncState {
@@ -31,7 +32,7 @@ const INITIAL_STATE: BatchSyncState = {
  */
 export function useBatchSync(endpoint: string) {
   const [state, setState] = useState<BatchSyncState>(INITIAL_STATE);
-  const stopRef = useRef(false);
+  const stopRef = useLoopStop(state.isSyncing);
 
   const start = useCallback(async () => {
     stopRef.current = false;

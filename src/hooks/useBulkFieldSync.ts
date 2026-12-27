@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useLoopStop } from "@/hooks/useLoopStop";
 import { readSseEvents, type SseEvent } from "@/lib/utils/readSseEvents";
 import type { BulkGame, GameSyncStatus } from "@/hooks/useBulkImport";
 
@@ -24,6 +25,10 @@ export function useBulkFieldSync(options: BulkFieldSyncOptions) {
   const [gameStatuses, setGameStatuses] = useState<Record<string, GameSyncStatus>>({});
   const [gameErrors, setGameErrors] = useState<Record<string, string>>({});
   const abortControllerRef = useRef<AbortController | null>(null);
+  useLoopStop(syncing);
+
+  // Leaving the page cancels the request in flight and the remaining chunks.
+  useEffect(() => () => abortControllerRef.current?.abort(), []);
 
   const handleSync = useCallback(async () => {
     if (!allMode && (!games || games.length === 0)) return;
