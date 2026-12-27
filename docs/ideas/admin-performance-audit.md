@@ -355,6 +355,17 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 14. Configuration SWR et data fetching des formulaires
 
+> Corrigé : `<SWRConfig revalidateOnFocus: false>` dans `AdminLayout`. Données
+> de référence du formulaire jeu via SWR (`useGameFormReferenceData`, dédup 10
+> min, pas de revalidation au focus ni si périmé) ; `refreshGamePlatforms` met à
+> jour le cache. `/overrides` chargé une fois pour `useGameOverrides` et
+> `useGameSync` (`useGameOverrideRows`, clé SWR partagée) : une synchro de champ
+> = POST + 1 relecture. Recherche des jeux similaires : la requête précédente
+> est annulée à chaque frappe. Vérifié : `mutate(matcher)` de
+> `useAdminEntityForm` ne refetch que les clés montées (SWR 2), pas toutes les
+> pages en cache. Restent : N+1 de `useCharacterForm`, filtre en mémoire de
+> `CharacterFormSpeciesTab`, delete optimiste de `useAdminResource`.
+
 - `SWRProvider.tsx:21-28` : `revalidateOnFocus: true`, `dedupingInterval: 5000`
   hérités par webhooks, library-sync, bulk-import, translations, esport sync.
   Les listes CRUD (`useListingQuery`) le désactivent déjà. Correctif :

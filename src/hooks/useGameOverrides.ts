@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo } from "react";
+import { useGameOverrideRows } from "@/hooks/useGameOverrideRows";
 import type { TrackableField } from "@/types/admin-games";
 
 export interface UseGameOverridesReturn {
@@ -28,33 +29,14 @@ export function useGameOverrides(
   gameId: string | undefined,
   igdbId: number | null | undefined
 ): UseGameOverridesReturn {
-  const [overriddenFields, setOverriddenFields] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(false);
-
   const hasIgdb = !!igdbId;
+  // On error, assume no overrides — indicators won't show.
+  const { rows, isLoading, refresh } = useGameOverrideRows(hasIgdb ? gameId : undefined);
 
-  const fetchOverrides = useCallback(async () => {
-    if (!gameId || !hasIgdb) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/admin/games/${gameId}/overrides`);
-      if (!res.ok) throw new Error("Failed to load overrides");
-      const json = await res.json();
-      const fieldNames = new Set<string>(
-        (json.overrides ?? []).map((o: { field_name: string }) => o.field_name)
-      );
-      setOverriddenFields(fieldNames);
-    } catch {
-      // On error, assume no overrides — indicators won't show
-      setOverriddenFields(new Set());
-    } finally {
-      setLoading(false);
-    }
-  }, [gameId, hasIgdb]);
-
-  useEffect(() => {
-    fetchOverrides();
-  }, [fetchOverrides]);
+  const overriddenFields = useMemo(
+    () => new Set((rows ?? []).map((row) => row.field_name)),
+    [rows]
+  );
 
   const isIgdbField = useCallback(
     (fieldName: TrackableField): boolean => {
@@ -69,5 +51,5 @@ export function useGameOverrides(
     return { isIgdbField: ALWAYS_FALSE, loading: false, refetchOverrides: async () => {} };
   }
 
-  return { isIgdbField, loading, refetchOverrides: fetchOverrides };
+  return { isIgdbField, loading: isLoading, refetchOverrides: refresh };
 }
