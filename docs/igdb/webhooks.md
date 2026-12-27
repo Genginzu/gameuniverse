@@ -284,7 +284,8 @@ architecture. Trois onglets :
 3. **Gestion des webhooks** — enregistrer/supprimer des webhooks auprès d'IGDB ;
    les nouvelles registrations pointent automatiquement vers l'Edge Function
 
-Les événements se rafraîchissent toutes les 30 secondes (SWR).
+La liste se rafraîchit toutes les 10 secondes (SWR) tant qu'un événement affiché
+est `processing` ou `received` depuis moins de 2 minutes, sinon pas de polling.
 
 ## Dépannage
 

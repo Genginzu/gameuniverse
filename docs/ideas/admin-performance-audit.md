@@ -259,6 +259,13 @@ mettre à jour `docs/systems/client-translations.md:17`.
 
 ### 10. Polling
 
+> Corrigé : `useEsportSyncJobs` interroge les jobs toutes les 4 s seulement
+> pendant un job actif (0 sinon, relance via `mutate` après les actions) et
+> rafraîchit l'historique à la fin du job (plus de polling 30 s).
+> `useWebhookEvents` utilise le fetcher global (lève sur non-2xx) et ne poll
+> (10 s) que si un événement listé est `processing` ou `received` depuis moins
+> de 2 min. `SyncJobCard` coupe son timer 1 s hors job actif.
+
 - `esport/sync/page.tsx:30-53` : jobs toutes les 2 s (job actif) ou 10 s
   (inactif) + historique 30 s → ~480 req/h au repos, ~1 900 req/h pendant un job.
   Correctif : `0` sans job actif, relancer après `startFullSync` /

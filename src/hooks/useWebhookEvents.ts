@@ -28,7 +28,24 @@ interface WebhookEventsResponse {
   };
 }
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const IN_FLIGHT_POLL_MS = 10_000;
+// Override conflicts leave events "received" for good: only fresh ones are still in flight.
+const RECEIVED_IN_FLIGHT_MS = 2 * 60_000;
+
+function isInFlight(event: WebhookEventWithDetails, now: number): boolean {
+  if (event.status === "processing") return true;
+  if (event.status !== "received") return false;
+  return now - new Date(event.created_at).getTime() < RECEIVED_IN_FLIGHT_MS;
+}
+
+/** Polls only while a listed event is still being processed. */
+export function webhookEventsRefreshInterval(
+  latest: WebhookEventsResponse | undefined,
+  now: number = Date.now()
+): number {
+  const events = latest?.events ?? [];
+  return events.some((event) => isInFlight(event, now)) ? IN_FLIGHT_POLL_MS : 0;
+}
 
 function buildUrl(filters: WebhookEventsFilters): string {
   const params = new URLSearchParams();
@@ -43,8 +60,8 @@ function buildUrl(filters: WebhookEventsFilters): string {
 
 export function useWebhookEvents(filters: WebhookEventsFilters = {}) {
   const url = buildUrl(filters);
-  const { data, error, isLoading, mutate } = useSWR<WebhookEventsResponse>(url, fetcher, {
-    refreshInterval: 30000, // Auto-refresh every 30s for near-realtime updates
+  const { data, error, isLoading, mutate } = useSWR<WebhookEventsResponse>(url, {
+    refreshInterval: (latest) => webhookEventsRefreshInterval(latest),
   });
 
   return {

@@ -106,8 +106,8 @@ porte une raison typée : `rate_limited` (429) ou `fatal` (4xx, clé API absente
 → job `failed` ; `transient` (5xx, réseau, timeout) → re-planifié sur la même
 page.
 
-L'UI admin poll `/api/admin/esport/sync-jobs` toutes les 5s pour afficher la
-progression.
+L'UI admin poll `/api/admin/esport/sync-jobs` toutes les 4 s pendant un job
+actif (aucun polling au repos) pour afficher la progression.
 
 ## Configuration
 
@@ -284,9 +284,10 @@ Accessible via **Admin → Esport → Sync**. La page propose :
    un job non terminé.
 3. **Carte de progression** : visible quand un job est `pending` ou `running`.
    Affiche pour chaque entité son cursor (page courante ou ✓ si done) +
-   les compteurs cumulés. Rafraîchie toutes les 5 secondes.
+   les compteurs cumulés. Rafraîchie toutes les 4 secondes.
 4. **Historique des syncs** : historique unifié (`/api/admin/esport/sync-history`,
-   runs incrémentaux + jobs full-sync), avec dialog pour les erreurs détaillées.
+   runs incrémentaux + jobs full-sync), rechargé après chaque action et à la fin
+   d'un job, avec dialog pour les erreurs détaillées.
 
 ## Dépannage
 

@@ -9,12 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/shared/Pagination";
 import { SyncErrorsDialog } from "@/components/admin/esport/SyncErrorsDialog";
 import { SyncJobCard } from "@/components/admin/esport/SyncJobCard";
-import type { SyncHistoryPage, SyncHistoryEntry, SyncJob } from "@/types/esport-sync";
+import { useEsportSyncJobs } from "@/hooks/useEsportSyncJobs";
+import type { SyncHistoryPage, SyncHistoryEntry } from "@/types/esport-sync";
 
 type HistoryResponse = SyncHistoryPage;
-interface JobsResponse {
-  jobs: SyncJob[];
-}
 
 export default function EsportSyncPage() {
   const t = useTranslations("admin.esport.syncPage");
@@ -26,29 +24,17 @@ export default function EsportSyncPage() {
   const [historyPage, setHistoryPage] = useState(1);
   const [errorsEntry, setErrorsEntry] = useState<SyncHistoryEntry | null>(null);
 
-  // Adaptive polling: 2s while a job is active, 10s otherwise.
-  const { data: jobsData, mutate: mutateJobs } = useSWR<JobsResponse>(
-    "/api/admin/esport/sync-jobs?limit=10",
-    {
-      refreshInterval: (latest) => {
-        const hasActive = (latest?.jobs ?? []).some(
-          (j) => j.status === "pending" || j.status === "running"
-        );
-        return hasActive ? 2000 : 10000;
-      },
-    }
-  );
-  const jobs = jobsData?.jobs ?? [];
-  const activeJob = jobs.find((j) => j.status === "pending" || j.status === "running") ?? null;
-
-  // Unified history (incremental sync_logs + full sync_jobs).
+  // Unified history (incremental sync_logs + full sync_jobs), refreshed on actions and job end.
   const {
     data: historyData,
     isLoading: historyLoading,
     mutate: mutateHistory,
-  } = useSWR<HistoryResponse>(`/api/admin/esport/sync-history?page=${historyPage}&limit=10`, {
-    refreshInterval: 30000,
-  });
+  } = useSWR<HistoryResponse>(`/api/admin/esport/sync-history?page=${historyPage}&limit=10`);
+
+  const refreshHistory = useCallback(() => {
+    void mutateHistory();
+  }, [mutateHistory]);
+  const { activeJob, refreshJobs: mutateJobs } = useEsportSyncJobs(refreshHistory);
 
   const runIncrementalSync = useCallback(async () => {
     setIncrementalSyncing(true);
