@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.3](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.2...gameuniverse-v0.6.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* stop igdb-processor re-trigger loop on webhook event updates ([#488](https://github.com/Genginzu/gameuniverse/issues/488)) ([0fe2320](https://github.com/Genginzu/gameuniverse/commit/0fe23200c724772114bb68d31bb0fd725cc2174e))
+
+
+### Performance
+
+* admin performance and resources audit fixes ([#490](https://github.com/Genginzu/gameuniverse/issues/490)) ([8f3fa75](https://github.com/Genginzu/gameuniverse/commit/8f3fa751d665313b6cb528ddfb85cdf245323631))
+
 ## [0.6.2](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.1...gameuniverse-v0.6.2) (2026-12-27)
 
 
