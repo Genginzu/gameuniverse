@@ -11,8 +11,8 @@
  *   4. Return 200 within seconds — IGDB deactivates webhooks after
  *      5 consecutive failures
  *
- * Processing happens asynchronously: a Database Webhook on
- * igdb_webhook_events (status='received') triggers the igdb-processor
+ * Processing happens asynchronously: a Postgres trigger on
+ * igdb_webhook_events (AFTER INSERT) invokes the igdb-processor
  * Edge Function for actual import / diff / popularity logic.
  *
  * The receiver intentionally does NO heavy work to keep response time low.

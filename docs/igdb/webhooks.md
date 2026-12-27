@@ -189,48 +189,29 @@ supabase secrets set IGDB_CLIENT_SECRET=...
 # SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont injectées automatiquement
 ```
 
-### Configuration du Database Webhook (déclenchement du processor)
+### Déclenchement du processor (trigger Postgres)
 
-Le déclenchement de `igdb-processor` à chaque INSERT/UPDATE dans
-`igdb_webhook_events` se fait via les **Database Webhooks** intégrés à Supabase,
-configurés depuis le dashboard.
+Le trigger `igdb_webhook_event_to_processor` (migrations `20261020000001` puis
+`20261227000001`) appelle `igdb-processor` via `public.invoke_edge_function`
+(`pg_net`, URL et service role key lues dans Supabase Vault : secrets
+`project_url` et `service_role_key`). Il remplace l'ancien Database Webhook du
+dashboard, qui portait le même nom.
 
-> ℹ️ L'approche initiale était un trigger Postgres custom appelant
-> `pg_net.http_post(...)` avec la service role key stockée dans des GUCs
-> `app.settings.*`. Cette approche **ne fonctionne pas sur Supabase managed**
-> car la commande `ALTER DATABASE postgres SET app.settings.*` requiert des
-> droits superuser que Supabase n'expose pas (erreur
-> `42501: permission denied`). Les Database Webhooks UI résolvent cela en
-> utilisant le service role en interne.
+- **AFTER INSERT uniquement** : seul un nouvel événement est traité
+  automatiquement. Les UPDATE (liaison `game_id`, remise en `received` après un
+  conflit d'override) ne relancent plus le processor, ce qui supprimait une
+  boucle infinie d'invocations.
+- **Claim atomique** : en mode automatique, le processor passe l'événement de
+  `received` à `processing` (`.eq("status", "received")`). Si aucune ligne n'est
+  modifiée (doublon, déjà traité), il répond 200 sans rien faire.
+- **Apply manuel** : la route admin envoie `force=true` et contourne le claim,
+  ce qui permet de retraiter un événement `received` (conflit) ou `failed`.
+- Un événement en conflit reste `received` jusqu'à l'apply manuel.
 
-**Procédure** (à faire **après** le déploiement des Edge Functions, sinon
-`igdb-processor` n'apparaîtra pas dans la liste de fonctions) :
-
-1. Dashboard Supabase → **Database** → **Webhooks** → **Create a new hook**
-2. Remplir :
-   - **Name** : `igdb_webhook_event_to_processor`
-   - **Table** : `public.igdb_webhook_events`
-   - **Events** : ☑ Insert ☑ Update
-   - **Type** : _Supabase Edge Functions_
-   - **Edge Function** : `igdb-processor`
-   - **HTTP Method** : POST
-   - **HTTP Headers** : `Content-Type: application/json`
-3. Sauvegarder.
-
-Le webhook s'exécute sur **tous** les inserts/updates de la table. Le filtrage
-`status='received'` est fait dans le code du processor : si l'event a déjà été
-processé ou est en `failed`, le router le détecte et ne fait rien.
-
-Le body envoyé par le Database Webhook Supabase a la forme :
+Le body envoyé par le trigger a la forme :
 
 ```json
-{
-  "type": "INSERT",
-  "table": "igdb_webhook_events",
-  "record": { "id": "...", "status": "received", ... },
-  "schema": "public",
-  "old_record": null
-}
+{ "record": { "id": "..." } }
 ```
 
 Le router `igdb-processor/index.ts` lit `body.record.id` (en plus de

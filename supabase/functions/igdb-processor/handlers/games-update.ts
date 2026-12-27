@@ -71,7 +71,8 @@ export async function handleGameUpdate(input: HandleGameUpdateInput): Promise<{
   }
 
   // When called from the receiver pipeline (force=false): leave conflicts
-  // as `received` for admin review.
+  // as `received` for admin review. The trigger fires on INSERT only, so
+  // this UPDATE does not re-invoke the processor.
   if (!force && result.skippedFields.length > 0) {
     await updateEventStatus(eventId, "received");
     logger.info("Webhook: game update partially applied, conflicts pending", {
