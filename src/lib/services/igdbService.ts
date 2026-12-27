@@ -10,6 +10,7 @@ import {
   IGDBCharacter,
 } from "@/types/igdb";
 import { logger } from "@/lib/logger";
+import { releaseYearRange } from "@/lib/utils/igdbReleaseYear";
 import { throttledIgdbRequest } from "./igdbHttp";
 import { IGDB_METADATA_FIELDS } from "./igdbMetadata";
 import {
@@ -571,11 +572,16 @@ export class IGDBService {
    */
   static async getGamesBatch(
     afterId: number,
-    limit: number = 500
+    limit: number = 500,
+    releaseYear: number | null = null
   ): Promise<Array<{ id: number; name: string; cover?: { image_id: string } }>> {
+    const yearRange = releaseYear === null ? null : releaseYearRange(releaseYear);
+    const yearFilter = yearRange
+      ? ` & first_release_date >= ${yearRange.start} & first_release_date < ${yearRange.end}`
+      : "";
     const body = `
       fields name, cover.image_id;
-      where version_parent = null & (game_type = 0 | game_type = 4) & id > ${afterId};
+      where version_parent = null & (game_type = 0 | game_type = 4) & id > ${afterId}${yearFilter};
       sort id asc;
       limit ${limit};
     `;

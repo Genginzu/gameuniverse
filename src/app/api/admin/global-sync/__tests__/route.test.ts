@@ -178,7 +178,7 @@ describe("POST /api/admin/global-sync/download", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ inserted: 500, hasMore: true, lastId: 1500 });
-    expect(mocks.downloadGlobalSyncBatch).toHaveBeenCalledWith(mocks.adminClient, 1000);
+    expect(mocks.downloadGlobalSyncBatch).toHaveBeenCalledWith(mocks.adminClient, 1000, null);
   });
 
   test("starts from 0 when the cursor is null", async () => {
@@ -192,7 +192,28 @@ describe("POST /api/admin/global-sync/download", () => {
     const res = await download(postRequest("/download", { afterId: null }));
 
     expect(res.status).toBe(200);
-    expect(mocks.downloadGlobalSyncBatch).toHaveBeenCalledWith(mocks.adminClient, 0);
+    expect(mocks.downloadGlobalSyncBatch).toHaveBeenCalledWith(mocks.adminClient, 0, null);
+  });
+
+  test("limits the batch to the requested release year", async () => {
+    mocks.downloadGlobalSyncBatch.mockResolvedValue({
+      status: "ok",
+      inserted: 12,
+      hasMore: false,
+      lastId: 900,
+    });
+
+    const res = await download(postRequest("/download", { afterId: 0, year: 2024 }));
+
+    expect(res.status).toBe(200);
+    expect(mocks.downloadGlobalSyncBatch).toHaveBeenCalledWith(mocks.adminClient, 0, 2024);
+  });
+
+  test("rejects an out-of-range year", async () => {
+    const res = await download(postRequest("/download", { afterId: 0, year: 1800 }));
+
+    expect(res.status).toBe(400);
+    expect(mocks.downloadGlobalSyncBatch).not.toHaveBeenCalled();
   });
 
   test("returns 500 when the batch insert fails", async () => {

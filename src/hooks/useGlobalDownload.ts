@@ -19,7 +19,8 @@ export function useGlobalDownload(onComplete?: () => void) {
 
   const stopRef = useLoopStop(downloadState.isDownloading);
 
-  const startDownload = useCallback(async () => {
+  /** `year` limits the download to games first released that year; null downloads every year. */
+  const startDownload = useCallback(async (year: number | null = null) => {
     stopRef.current = false;
     setDownloadState({ isDownloading: true, lastId: 0, totalInserted: 0, error: null });
 
@@ -33,7 +34,7 @@ export function useGlobalDownload(onComplete?: () => void) {
           inserted: number;
           hasMore: boolean;
           lastId: number;
-        }>("/api/admin/global-sync/download", { afterId });
+        }>("/api/admin/global-sync/download", { afterId, year });
 
         totalInserted += result.inserted;
         hasMore = result.hasMore;

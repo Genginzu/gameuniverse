@@ -27,9 +27,10 @@ async function localGameIdsByIgdbId(supabase: GlobalSyncClient, igdbIds: number[
 
 export async function downloadGlobalSyncBatch(
   supabase: GlobalSyncClient,
-  afterId: number
+  afterId: number,
+  releaseYear: number | null = null
 ): Promise<GlobalSyncDownloadResult> {
-  const games = await IGDBService.getGamesBatch(afterId, IGDB_BATCH_SIZE);
+  const games = await IGDBService.getGamesBatch(afterId, IGDB_BATCH_SIZE, releaseYear);
   if (games.length === 0) return { status: "ok", inserted: 0, hasMore: false, lastId: afterId };
 
   const igdbToGameMap = await localGameIdsByIgdbId(
