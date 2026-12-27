@@ -5803,6 +5803,47 @@ export type Database = {
         Args: { p_added_at: string; p_play_time_hours: number; p_rating: number; p_status: string };
         Returns: number;
       };
+      list_admin_comments: {
+        Args: {
+          p_ascending: boolean;
+          p_limit: number;
+          p_offset: number;
+          p_sort_by: string;
+          p_term: string;
+        };
+        Returns: {
+          character_id: string;
+          character_name: string;
+          content: string;
+          created_at: string;
+          id: string;
+          total: number;
+          updated_at: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
+      list_admin_reviews: {
+        Args: {
+          p_ascending: boolean;
+          p_limit: number;
+          p_offset: number;
+          p_sort_by: string;
+          p_term: string;
+        };
+        Returns: {
+          content: string;
+          created_at: string;
+          game_id: string;
+          game_title: string;
+          id: string;
+          rating: number;
+          total: number;
+          updated_at: string;
+          user_id: string;
+          username: string;
+        }[];
+      };
       list_franchises: {
         Args: { p_limit?: number; p_offset?: number; p_search?: string };
         Returns: {

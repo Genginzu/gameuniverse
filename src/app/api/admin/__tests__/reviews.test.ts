@@ -25,19 +25,14 @@ const sampleReviewRow = {
   games: { id: "game-1", game_translations: [{ title: "Zelda" }] },
 };
 
-const sampleReviewRow2 = {
-  ...sampleReviewRow,
-  id: "review-2",
-  user_id: "user-2",
-  rating: 8,
-  content: "<p>Average game</p>",
-  games: { id: "game-2", game_translations: [{ title: "Mario" }] },
+const listRow = {
+  game_id: "game-1",
+  rating: 15,
+  content: "<p>Great game with nice graphics</p>",
+  created_at: "2024-01-15T10:00:00Z",
+  updated_at: "2024-01-15T10:00:00Z",
+  total: 2,
 };
-
-const sampleProfiles = [
-  { id: "user-1", username: "player1" },
-  { id: "user-2", username: "player2" },
-];
 
 vi.mock("@/lib/supabase-server", () => ({
   createRouteHandlerClient: () =>
@@ -54,8 +49,10 @@ const AUTH_EMAILS: Record<string, string> = {
   "user-1": "player1@test.com",
   "user-2": "player2@test.com",
 };
+const mockRpc = vi.fn();
 vi.mock("@/lib/supabase-admin", () => ({
   getSupabaseAdmin: () => ({
+    rpc: mockRpc,
     auth: {
       admin: {
         getUserById: (id: string) =>
@@ -114,32 +111,42 @@ describe("Admin Reviews API", () => {
     });
 
     test("returns paginated reviews with correct structure", async () => {
-      const rows = [sampleReviewRow, sampleReviewRow2];
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "profiles") {
-          return {
-            select: vi.fn(() => ({
-              in: vi.fn(() => Promise.resolve({ data: sampleProfiles, error: null })),
-            })),
-          };
-        }
-        // game_reviews
-        return {
-          select: vi.fn((_cols: string, opts?: { count?: string; head?: boolean }) => {
-            if (opts?.head) return Promise.resolve({ count: 2, error: null });
-            return {
-              order: vi.fn(() => ({
-                range: vi.fn(() => Promise.resolve({ data: rows, error: null })),
-              })),
-            };
-          }),
-        };
+      mockRpc.mockResolvedValue({
+        data: [
+          {
+            ...listRow,
+            id: "review-1",
+            user_id: "user-1",
+            username: "player1",
+            game_title: "Zelda",
+          },
+          {
+            ...listRow,
+            id: "review-2",
+            user_id: "user-2",
+            rating: 8,
+            username: "player2",
+            game_title: "Mario",
+          },
+        ],
+        error: null,
       });
 
-      const res = await GET_LIST(makeRequest("http://localhost/api/admin/reviews"));
+      const res = await GET_LIST(
+        makeRequest(
+          "http://localhost/api/admin/reviews?search=zel&sort_by=game_title&sort_order=asc"
+        )
+      );
       expect(res.status).toBe(200);
       const body = await res.json();
 
+      expect(mockRpc).toHaveBeenCalledWith("list_admin_reviews", {
+        p_term: "zel",
+        p_sort_by: "game_title",
+        p_ascending: true,
+        p_limit: 20,
+        p_offset: 0,
+      });
       expect(body.reviews).toHaveLength(2);
       expect(body.pagination.totalCount).toBe(2);
       expect(body.pagination.currentPage).toBe(1);
@@ -151,30 +158,12 @@ describe("Admin Reviews API", () => {
       expect(review.playerEmail).toBe("player1@test.com");
       expect(review.gameTitle).toBe("Zelda");
       expect(review.rating).toBe(15);
-      expect(review.contentExcerpt).toBeDefined();
+      expect(review.contentExcerpt).toBe("Great game with nice graphics");
       expect(review.createdAt).toBeDefined();
     });
 
     test("returns empty list when no reviews exist", async () => {
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "profiles") {
-          return {
-            select: vi.fn(() => ({
-              in: vi.fn(() => Promise.resolve({ data: [], error: null })),
-            })),
-          };
-        }
-        return {
-          select: vi.fn((_cols: string, opts?: { count?: string; head?: boolean }) => {
-            if (opts?.head) return Promise.resolve({ count: 0, error: null });
-            return {
-              order: vi.fn(() => ({
-                range: vi.fn(() => Promise.resolve({ data: [], error: null })),
-              })),
-            };
-          }),
-        };
-      });
+      mockRpc.mockResolvedValue({ data: [], error: null });
 
       const res = await GET_LIST(makeRequest("http://localhost/api/admin/reviews"));
       expect(res.status).toBe(200);
@@ -183,33 +172,8 @@ describe("Admin Reviews API", () => {
       expect(body.pagination.totalCount).toBe(0);
     });
 
-    test("returns 500 when count query fails", async () => {
-      mockSupabaseFrom = vi.fn(() => ({
-        select: vi.fn((_cols: string, opts?: { count?: string; head?: boolean }) => {
-          if (opts?.head) return Promise.resolve({ count: null, error: { message: "DB error" } });
-          return {
-            order: vi.fn(() => ({
-              range: vi.fn(() => Promise.resolve({ data: [], error: null })),
-            })),
-          };
-        }),
-      }));
-
-      const res = await GET_LIST(makeRequest("http://localhost/api/admin/reviews"));
-      expect(res.status).toBe(500);
-    });
-
-    test("returns 500 when data query fails", async () => {
-      mockSupabaseFrom = vi.fn(() => ({
-        select: vi.fn((_cols: string, opts?: { count?: string; head?: boolean }) => {
-          if (opts?.head) return Promise.resolve({ count: 1, error: null });
-          return {
-            order: vi.fn(() => ({
-              range: vi.fn(() => Promise.resolve({ data: null, error: { message: "DB error" } })),
-            })),
-          };
-        }),
-      }));
+    test("returns 500 when the list RPC fails", async () => {
+      mockRpc.mockResolvedValue({ data: null, error: { message: "DB error" } });
 
       const res = await GET_LIST(makeRequest("http://localhost/api/admin/reviews"));
       expect(res.status).toBe(500);

@@ -22,8 +22,6 @@ const sampleCommentRow = {
   characters: { id: "char-1", character_translations: [{ name: "Link" }] },
 };
 
-const sampleProfiles = [{ id: "user-1", username: "player1" }];
-
 vi.mock("@/lib/supabase-server", () => ({
   createRouteHandlerClient: () =>
     Promise.resolve({
@@ -35,8 +33,10 @@ vi.mock("@/lib/supabase-server", () => ({
 }));
 
 // Emails come from auth.users through the auth admin API (issues #375, #387).
+const mockRpc = vi.fn();
 vi.mock("@/lib/supabase-admin", () => ({
   getSupabaseAdmin: () => ({
+    rpc: mockRpc,
     auth: {
       admin: {
         getUserById: (id: string) =>
@@ -95,35 +95,39 @@ describe("Admin Comments API", () => {
     });
 
     test("returns paginated comments with correct structure (Req 4.1)", async () => {
-      const rows = [sampleCommentRow];
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "profiles") {
-          return {
-            select: vi.fn(() => ({
-              in: vi.fn(() => Promise.resolve({ data: sampleProfiles, error: null })),
-            })),
-          };
-        }
-        // character_comments
-        return {
-          select: vi.fn((_cols: string, opts?: { count?: string; head?: boolean }) => {
-            if (opts?.head) return Promise.resolve({ count: 1, error: null });
-            return {
-              order: vi.fn(() => ({
-                range: vi.fn(() => Promise.resolve({ data: rows, error: null })),
-              })),
-            };
-          }),
-        };
+      mockRpc.mockResolvedValue({
+        data: [
+          {
+            id: "comment-1",
+            user_id: "user-1",
+            character_id: "char-1",
+            content: "Great character with amazing abilities",
+            created_at: "2024-02-15T10:00:00Z",
+            updated_at: "2024-02-15T10:00:00Z",
+            username: "player1",
+            character_name: "Link",
+            total: 1,
+          },
+        ],
+        error: null,
       });
 
-      const res = await GET_LIST(makeRequest("http://localhost/api/admin/comments"));
+      const res = await GET_LIST(
+        makeRequest("http://localhost/api/admin/comments?search=%20lin%20&page=2")
+      );
       expect(res.status).toBe(200);
       const body = await res.json();
 
+      expect(mockRpc).toHaveBeenCalledWith("list_admin_comments", {
+        p_term: "lin",
+        p_sort_by: "created_at",
+        p_ascending: false,
+        p_limit: 20,
+        p_offset: 20,
+      });
       expect(body.comments).toHaveLength(1);
       expect(body.pagination.totalCount).toBe(1);
-      expect(body.pagination.currentPage).toBe(1);
+      expect(body.pagination.currentPage).toBe(2);
       expect(body.pagination.limit).toBe(20);
 
       const comment = body.comments[0];
@@ -132,6 +136,12 @@ describe("Admin Comments API", () => {
       expect(comment.characterName).toBe("Link");
       expect(comment.contentExcerpt).toBeDefined();
       expect(comment.createdAt).toBeDefined();
+    });
+
+    test("returns 500 when the search RPC fails", async () => {
+      mockRpc.mockResolvedValue({ data: null, error: { message: "DB error" } });
+      const res = await GET_LIST(makeRequest("http://localhost/api/admin/comments"));
+      expect(res.status).toBe(500);
     });
   });
 
