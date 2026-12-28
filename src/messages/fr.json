@@ -3522,7 +3522,7 @@
       },
       "classificationsTab": {
         "title": "Classifications d'âge",
-        "description": "Synchronise les classifications d'âge (PEGI, ESRB, etc.) depuis IGDB par lots de 200.",
+        "description": "Synchronise les classifications d'âge (PEGI, ESRB, etc.) depuis IGDB par lots de 100.",
         "startSync": "Lancer",
         "syncing": "En cours...",
         "stop": "Arrêter",

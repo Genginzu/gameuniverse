@@ -140,10 +140,6 @@ export function SyncTabLayout(p: SyncTabLayoutProps) {
         </Button>
       </div>
 
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t("remaining", { count: p.total })}
-      </p>
-
       {p.isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 10 }).map((_, i) => (
