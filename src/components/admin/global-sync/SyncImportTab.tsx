@@ -26,7 +26,12 @@ export function SyncImportTab({ syncState, startSync, stopSync }: SyncImportTabP
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
 
-  const { entries, total, totalPages, isLoading } = useGlobalSync(page, search, "unsynced");
+  const { entries, total, totalPages, isLoading } = useGlobalSync(
+    page,
+    search,
+    "unsynced",
+    syncState
+  );
 
   const handleSearch = () => {
     setSearch(searchInput);

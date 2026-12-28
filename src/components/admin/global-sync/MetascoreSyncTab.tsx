@@ -29,7 +29,12 @@ export function MetascoreSyncTab({
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
 
-  const { entries, total, totalPages, isLoading } = useGlobalSync(page, search, "to_metascore");
+  const { entries, total, totalPages, isLoading } = useGlobalSync(
+    page,
+    search,
+    "to_metascore",
+    syncState
+  );
 
   const handleSearch = () => {
     setSearch(searchInput);

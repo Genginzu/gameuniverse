@@ -3519,7 +3519,7 @@
       },
       "classificationsTab": {
         "title": "Age Classifications",
-        "description": "Syncs age ratings (PEGI, ESRB, etc.) from IGDB in batches of 200.",
+        "description": "Syncs age ratings (PEGI, ESRB, etc.) from IGDB in batches of 100.",
         "startSync": "Start",
         "syncing": "Syncing...",
         "stop": "Stop",

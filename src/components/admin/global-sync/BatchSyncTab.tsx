@@ -32,7 +32,12 @@ export function BatchSyncTab({
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
 
-  const { entries, total, totalPages, isLoading } = useGlobalSync(page, search, filter);
+  const { entries, total, totalPages, isLoading } = useGlobalSync(
+    page,
+    search,
+    filter,
+    syncState
+  );
 
   const handleSearch = () => {
     setSearch(searchInput);
