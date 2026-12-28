@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.4...gameuniverse-v0.7.0) (2026-12-28)
+
+
+### Features
+
+* esport redesign, clearer predictions and editorial UI polish ([#493](https://github.com/Genginzu/gameuniverse/issues/493)) ([c000865](https://github.com/Genginzu/gameuniverse/commit/c00086516fe1e4739646cb258ad335ebcd0f15c8))
+
+
+### Bug Fixes
+
+* refresh global sync lists as games are processed ([#495](https://github.com/Genginzu/gameuniverse/issues/495)) ([d62b8fc](https://github.com/Genginzu/gameuniverse/commit/d62b8fc112f5b5c331ee0723921c09c8b7e4d524))
+
 ## [0.6.4](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.3...gameuniverse-v0.6.4) (2026-12-27)
 
 
