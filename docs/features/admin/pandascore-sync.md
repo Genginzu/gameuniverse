@@ -36,7 +36,7 @@ matchs) depuis l'API PandaScore. Toute la logique de sync est hébergée sur
          ┌──────────────────────────────┐
          │ pandascore-full-sync         │  Edge Function
          │  - claim job (status=running)│
-         │  - boucle ≤350s :            │
+         │  - boucle ≤30s :            │
          │     fetch 1 page de l'entité │
          │     upsert + advance cursor  │
          │  - si pas done :             │
@@ -90,7 +90,7 @@ après 6 minutes (au cas où une invocation crashée).
 ### Sync globale (chunked)
 
 Pour rapatrier ou réparer la totalité des entités (~100k matchs), une sync ne
-peut pas tenir dans une seule invocation Edge Function (limite 400s). Le flow
+peut pas tenir dans une seule invocation Edge Function (limite de 150 s sur ce projet). Le flow
 utilise un **job persistant** :
 
 1. L'admin clique "Sync complète" → insertion dans `pandascore_sync_jobs` avec
@@ -98,7 +98,7 @@ utilise un **job persistant** :
 2. La route Vercel POST directement la fonction `pandascore-full-sync` avec le
    `jobId` (fire-and-forget). `pandascore-full-sync`.
 3. La fonction claim atomiquement le job (transition `pending` → `running`),
-   puis boucle pendant ≤350s :
+   puis boucle pendant ≤30s ou 20 pages :
    - fetch 1 page de l'entité courante (teams → tournaments → players → matches)
    - bulk-upsert
    - avance le cursor (`page+1` ou `done=true` si page partielle)
@@ -324,15 +324,17 @@ Accessible via **Admin → Esport → Sync**. La page propose :
 
 ### Un job full-sync est bloqué
 
-- Si `status='running'` et `last_chunk_at` ancien (> 10 min), c'est un
-  zombie (probablement un crash de chunk). Depuis la migration
-  `20261228000003`, le watchdog le repasse automatiquement en `pending`
-  puis le relance depuis son cursor :
+- Si `status='running'` et `last_chunk_at` ancien (> 3 min), c'est un
+  zombie (probablement un chunk tué par la limite de 150 s). Depuis les
+  migrations `20261228000003` et `20261228000005`, le watchdog le repasse
+  automatiquement en `pending` puis le relance depuis son cursor. Chaque chunk
+  s'arrête de lui-même après 20 pages ou 30 s (`MAX_PAGES_PER_CHUNK`,
+  `CHUNK_BUDGET_MS`) puis se relance, pour rester loin de cette limite :
   ```sql
   UPDATE pandascore_sync_jobs
   SET status = 'pending'
   WHERE status = 'running'
-    AND last_chunk_at < now() - interval '10 minutes';
+    AND last_chunk_at < now() - interval '3 minutes';
 ````
 
 ### Les callbacks Edge → Vercel échouent
