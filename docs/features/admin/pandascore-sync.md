@@ -75,6 +75,14 @@ avancé (le prochain run reprend la même fenêtre), la ligne
 `error_message` (`[rate_limited] …`, `[transient] …`, `[fatal] …`), et la
 réponse est `429` (rate limit) ou `500` avec `{ ok: false, reason }`.
 
+Les échecs par élément ne font pas échouer le run : fetch par id ou upsert en
+erreur, et ids au-delà du plafond de 500 par type. Ces ids vont dans la file
+`pandascore_retry_ids` (migration `20261228000004`). Chaque run reprend les ids
+de la file avec son propre delta (les ids frais passent en premier sous le
+plafond), les retire une fois synchronisés ou supprimés côté PandaScore, et
+incrémente `attempts` en cas de nouvel échec. Après 10 échecs, l'id reste en
+table pour diagnostic mais n'est plus repris.
+
 Un verrou applicatif (`pandascore_sync_state.incremental_running_since`) empêche
 le cron et le bouton manuel de tourner simultanément. Le verrou est auto-libéré
 après 6 minutes (au cas où une invocation crashée).
@@ -276,6 +284,18 @@ Une ligne par run incrémental ; les full-syncs sont tracés uniquement dans
 Rétention (migration `20261227000005`, pg_cron quotidien) : logs de plus de
 30 jours supprimés, jobs terminés (`completed`, `failed`, `cancelled`) de plus
 de 30 jours supprimés. Les jobs `pending` / `running` ne sont jamais purgés.
+
+### pandascore_retry_ids (file de reprise de l'incrémentale)
+
+| Colonne       | Type        | Notes                                          |
+| ------------- | ----------- | ---------------------------------------------- |
+| entity_type   | text        | `team`, `player`, `tournament`, `match` (PK)   |
+| pandascore_id | bigint      | Id PandaScore (PK)                             |
+| attempts      | integer     | Échecs ; plus repris à partir de 10            |
+| last_error    | text        | `sync failed` ou `capped` (au-delà du plafond) |
+| updated_at    | timestamptz | Les plus anciens sont repris en premier        |
+
+Service role uniquement (RLS sans policy, aucun grant client).
 
 ## Interface admin
 

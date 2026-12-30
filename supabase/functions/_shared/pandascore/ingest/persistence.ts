@@ -22,6 +22,7 @@ export async function bulkUpsert(
 ): Promise<IngestResult> {
   let synced = 0;
   let errors = 0;
+  const failedIds: number[] = [];
 
   for (const batch of chunk(rows, BULK_UPSERT_SIZE)) {
     const { error } = await db.from(table).upsert(batch, {
@@ -38,6 +39,7 @@ export async function bulkUpsert(
     });
     errors += batch.length;
     for (const row of batch) {
+      if (typeof row.pandascore_id === "number") failedIds.push(row.pandascore_id);
       options.errorCollector?.add({
         type: options.errorType ?? table,
         id: typeof row.pandascore_id === "number" ? row.pandascore_id : null,
@@ -47,7 +49,7 @@ export async function bulkUpsert(
     }
   }
 
-  return { synced, errors };
+  return { synced, errors, failedIds };
 }
 
 export async function preloadIdMap(

@@ -39,4 +39,6 @@ export interface IngestDeps {
 export interface IngestResult {
   synced: number;
   errors: number;
+  /** PandaScore ids of the rows whose upsert failed. */
+  failedIds?: number[];
 }
