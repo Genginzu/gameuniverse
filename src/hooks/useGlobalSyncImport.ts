@@ -53,10 +53,14 @@ export function useGlobalSyncImport(onBatchSynced?: () => void) {
     let synced = 0;
     let failed = 0;
     let batchCount = 0;
+    // Failed games stay unsynced: skip them for the rest of this run.
+    const failedIgdbIds: number[] = [];
 
     while (!stopRef.current) {
       try {
-        const res = await apiClient.post<SyncResponse>("/api/admin/global-sync/sync", {});
+        const res = await apiClient.post<SyncResponse>("/api/admin/global-sync/sync", {
+          skipIgdbIds: failedIgdbIds,
+        });
 
         if (res.done) {
           setState((prev) => ({ ...prev, isSyncing: false, currentGame: null }));
@@ -66,7 +70,10 @@ export function useGlobalSyncImport(onBatchSynced?: () => void) {
 
         for (const r of res.results) {
           if (r.success) synced++;
-          else failed++;
+          else {
+            failed++;
+            failedIgdbIds.push(r.igdbId);
+          }
         }
 
         const lastName = res.results[res.results.length - 1]?.name ?? null;

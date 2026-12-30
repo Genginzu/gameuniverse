@@ -180,7 +180,8 @@ export const gameMusicSchema = z.object({
 
 // Complete game creation schema
 export const createGameSchema = z.object({
-  game: gameBaseSchema,
+  /** `id` is optional: the admin form picks it upfront to upload images under `games/<id>/`. */
+  game: gameBaseSchema.extend({ id: z.string().uuid().optional() }),
   translations: z.array(gameTranslationSchema).min(1, "At least one translation is required"),
   companies: z.array(gameCompanySchema).min(1, "At least one company is required"),
   genres: z.array(gameGenreSchema).min(1, "At least one genre is required"),
@@ -193,6 +194,7 @@ export const createGameSchema = z.object({
   languages: z.array(gameLanguageSchema).optional(),
   music: gameMusicSchema.optional(),
   game_platforms: z.array(gamePlatformLinkSchema).optional(),
+  metadata: z.object(adminGameMetadataUpdateFields).optional(),
 });
 
 // Game update schema (all fields optional except ID)

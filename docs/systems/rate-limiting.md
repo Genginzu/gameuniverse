@@ -44,6 +44,7 @@ journalise l'erreur.
 | `message`                | 60     | 1 min   | `POST /api/discussions/[id]/messages`                                           |
 | `report`                 | 10     | 1 h     | `POST /api/reports`                                                             |
 | `upload`                 | 20     | 10 min  | `POST /api/upload`                                                              |
+| `gameImageUpload`        | 200    | 10 min  | `POST /api/admin/games/[id]/images`                                             |
 | `friendRequest`          | 30     | 1 h     | `POST /api/players/[id]/friends`                                                |
 | `invitation`             | 30     | 1 h     | `POST /api/groups/[slug]/invitations`                                           |
 | `prediction`             | 30     | 10 min  | `POST /api/esport/predictions`                                                  |

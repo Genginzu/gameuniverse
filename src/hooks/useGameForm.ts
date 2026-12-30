@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale } from "next-intl";
 import { adminGameFormSchema, type AdminGameFormData } from "@/lib/validations/admin-game-form";
 import { buildGamePayload } from "./useGameFormSubmit";
-import { METADATA_DEFAULTS } from "@/lib/utils/game-api-transform";
+import { emptyGameFormData } from "@/lib/utils/game-form-defaults";
 import { submitAdminEntity } from "@/lib/admin-resource/defineAdminForm";
 import { useGameFormReferenceData } from "@/hooks/useGameFormReferenceData";
 import type {
@@ -40,10 +40,6 @@ export interface UseGameFormReturn {
   refreshGamePlatforms: () => Promise<void>;
 }
 
-const DEFAULT_TRANSLATIONS = (locale: string): AdminGameFormData["translations"] => [
-  { language_code: locale === "en" ? "en" : "fr", title: "", description: "" },
-];
-
 export function useGameForm(
   mode: "create" | "edit",
   initialData?: AdminGameFormData,
@@ -57,35 +53,7 @@ export function useGameForm(
   const form = useForm<AdminGameFormData>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(adminGameFormSchema) as any,
-    defaultValues: initialData ?? {
-      slug: "",
-      translations: DEFAULT_TRANSLATIONS(locale),
-      cover_image_url: "",
-      background_image_url: "",
-      background_color: "",
-      accent_color: "",
-      label_color: "",
-      text_color: "",
-      release_date: "",
-      metascore: "",
-      playtime_hastily: "",
-      playtime_normally: "",
-      playtime_completely: "",
-      screenshots: [],
-      artwork: [],
-      age_ratings: [],
-      versions: [],
-      languages: [],
-      prices: [],
-      genres: [],
-      companies: [],
-      music_composer: "",
-      music_spotify_embed_url: "",
-      music_youtube_video_url: "",
-      game_platforms: [],
-      is_esport: false,
-      ...METADATA_DEFAULTS,
-    },
+    defaultValues: initialData ?? emptyGameFormData(locale === "en" ? "en" : "fr"),
   });
 
   // Reset form when initialData changes (e.g. loading a different game).
@@ -108,7 +76,7 @@ export function useGameForm(
         await submitAdminEntity(
           url,
           mode === "create" ? "POST" : "PUT",
-          buildGamePayload(data, mode),
+          buildGamePayload(data, mode, gameId),
           `Failed to ${mode} game`
         );
       } catch (err) {

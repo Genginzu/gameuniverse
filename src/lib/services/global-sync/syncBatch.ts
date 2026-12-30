@@ -13,15 +13,22 @@ export type GlobalSyncBatchResult =
 /**
  * Phase 1: Lightweight import — game + translation + genres/companies/platforms.
  * No color extraction, no screenshots/artworks/videos/age ratings.
- * Processes the next unsynced entries sequentially, 100 ms apart.
+ * Processes the next unsynced entries sequentially, 100 ms apart. `skipIgdbIds`
+ * holds the games that already failed during the current run: without it a
+ * failing game is picked again by every batch and the run never ends.
  */
-export async function runGlobalSyncBatch(): Promise<GlobalSyncBatchResult> {
+export async function runGlobalSyncBatch(
+  skipIgdbIds: number[] = []
+): Promise<GlobalSyncBatchResult> {
   const supabase = getSupabaseAdmin();
+  const skipFilter = `(${skipIgdbIds.join(",")})`;
 
-  const { data: entries, error: fetchError } = await supabase
+  let entriesQuery = supabase
     .from("igdb_global_sync")
     .select("id, igdb_id, name, cover_image_id")
-    .eq("is_synced", false)
+    .eq("is_synced", false);
+  if (skipIgdbIds.length > 0) entriesQuery = entriesQuery.not("igdb_id", "in", skipFilter);
+  const { data: entries, error: fetchError } = await entriesQuery
     .order("igdb_id", { ascending: true })
     .limit(BATCH_SIZE);
 
@@ -42,10 +49,12 @@ export async function runGlobalSyncBatch(): Promise<GlobalSyncBatchResult> {
     }
   }
 
-  const { count: remaining } = await supabase
+  let remainingQuery = supabase
     .from("igdb_global_sync")
     .select("id", { count: "exact", head: true })
     .eq("is_synced", false);
+  if (skipIgdbIds.length > 0) remainingQuery = remainingQuery.not("igdb_id", "in", skipFilter);
+  const { count: remaining } = await remainingQuery;
 
   return { status: "ok", results, done: false, remaining: remaining ?? 0 };
 }

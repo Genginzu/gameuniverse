@@ -134,7 +134,12 @@ describe("GET /api/admin/global-sync", () => {
   });
 
   test("defaults to page 1 and the 'all' filter", async () => {
-    mocks.listGlobalSyncEntries.mockResolvedValue({ entries: [], total: 0, page: 1, totalPages: 0 });
+    mocks.listGlobalSyncEntries.mockResolvedValue({
+      entries: [],
+      total: 0,
+      page: 1,
+      totalPages: 0,
+    });
 
     await listEntries(new NextRequest(`${BASE_URL}?page=-3`));
 
@@ -254,6 +259,23 @@ describe("POST /api/admin/global-sync/sync", () => {
     const res = await sync(postRequest("/sync"));
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: "Failed to fetch" });
+  });
+
+  test("passes the games that already failed this run to the batch", async () => {
+    mocks.runGlobalSyncBatch.mockResolvedValue({
+      status: "ok",
+      results: [],
+      done: true,
+      remaining: 0,
+    });
+    await sync(postRequest("/sync", { skipIgdbIds: [422286] }));
+    expect(mocks.runGlobalSyncBatch).toHaveBeenCalledWith([422286]);
+  });
+
+  test("rejects an invalid skip list", async () => {
+    const res = await sync(postRequest("/sync", { skipIgdbIds: ["x"] }));
+    expect(res.status).toBe(400);
+    expect(mocks.runGlobalSyncBatch).not.toHaveBeenCalled();
   });
 });
 

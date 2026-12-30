@@ -40,6 +40,8 @@ export interface GameFormProps {
   onSubmit: (data: AdminGameFormData) => Promise<void>;
   isSubmitting: boolean;
   gameId?: string;
+  /** Storage folder of uploaded images; defaults to `gameId`. */
+  imageFolderId?: string;
   igdbId?: number | null;
   onSyncComplete?: () => void;
 }
@@ -60,6 +62,7 @@ export function GameForm({
   onSubmit,
   isSubmitting,
   gameId,
+  imageFolderId,
   igdbId,
   onSyncComplete,
 }: GameFormProps) {
@@ -272,6 +275,7 @@ export function GameForm({
             togglePlatform={togglePlatform}
             isIgdbField={igdbFieldProp}
             gameId={gameId}
+            imageFolderId={imageFolderId ?? gameId}
             igdbId={igdbId}
             onSyncComplete={handleSyncComplete}
           />

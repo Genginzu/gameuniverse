@@ -14,7 +14,7 @@ import { ColorsSyncTab } from "@/components/admin/global-sync/ColorsSyncTab";
 import { MetascoreSyncTab } from "@/components/admin/global-sync/MetascoreSyncTab";
 
 const TABS = [
-  "download",
+  "overview",
   "sync",
   "screenshots",
   "artworks",
@@ -33,7 +33,7 @@ const NS = "admin.globalSync";
 
 export default function GlobalSyncPage() {
   const t = useTranslations(NS);
-  const [activeTab, setActiveTab] = useState<Tab>("download");
+  const [activeTab, setActiveTab] = useState<Tab>("overview");
 
   const { downloadState, startDownload, stopDownload } = useGlobalDownload();
   const { syncState, startSync, stopSync } = useGlobalSyncImport();
@@ -73,7 +73,7 @@ export default function GlobalSyncPage() {
         ))}
       </div>
 
-      {activeTab === "download" && (
+      {activeTab === "overview" && (
         <GlobalSyncTab
           downloadState={downloadState}
           startDownload={startDownload}

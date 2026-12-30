@@ -12,6 +12,7 @@ export const RATE_LIMITS = {
   message: { limit: 60, windowSeconds: 60 },
   report: { limit: 10, windowSeconds: 3600 },
   upload: { limit: 20, windowSeconds: 600 },
+  gameImageUpload: { limit: 200, windowSeconds: 600 },
   friendRequest: { limit: 30, windowSeconds: 3600 },
   invitation: { limit: 30, windowSeconds: 3600 },
   prediction: { limit: 30, windowSeconds: 600 },

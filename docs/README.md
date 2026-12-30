@@ -89,6 +89,8 @@
 | [age-classification.md](features/admin/age-classification.md)                   | Classification d'âge                     |
 | [character-management.md](features/admin/character-management.md)               | Gestion des personnages                  |
 | [company-management.md](features/admin/company-management.md)                   | Gestion des entreprises                  |
+| [game-image-upload.md](features/admin/game-image-upload.md)                     | Upload des images d'un jeu (Storage)     |
+| [game-duplication.md](features/admin/game-duplication.md)                       | Dupliquer un jeu (base ou IGDB)          |
 | [game-color-preview.md](features/admin/game-color-preview.md)                   | Prévisualisation couleurs                |
 | [genre-management.md](features/admin/genre-management.md)                       | Gestion des genres                       |
 | [home-showcase.md](features/admin/home-showcase.md)                             | Vitrine de l'accueil (jeux, persos)      |

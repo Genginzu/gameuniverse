@@ -2060,6 +2060,7 @@
     "games": {
       "title": "Gestion des jeux",
       "newGame": "Nouveau jeu",
+      "duplicate": "Dupliquer",
       "searchPlaceholder": "Rechercher un jeu par titre...",
       "search": "Rechercher",
       "totalGames": "{count, plural, =0 {Aucun jeu} one {1 jeu} other {# jeux}}",
@@ -2078,6 +2079,16 @@
       "previousPage": "Page précédente",
       "nextPage": "Page suivante",
       "form": {
+        "imageUpload": {
+          "upload": "Téléverser une image",
+          "uploadMany": "Téléverser des images",
+          "uploading": "Envoi…",
+          "errors": {
+            "invalidFormat": "Format non pris en charge (JPEG, PNG, WebP ou GIF).",
+            "fileTooLarge": "Image trop lourde (5 Mo maximum après redimensionnement).",
+            "uploadFailed": "L'envoi de l'image a échoué."
+          }
+        },
         "generalInfo": "Informations générales",
         "design": "Design",
         "images": "Images",
@@ -2278,7 +2289,24 @@
         "title": "Créer un nouveau jeu",
         "success": "Jeu créé avec succès !",
         "errorDuplicate": "Un jeu avec ce slug existe déjà.",
-        "errorGeneric": "Une erreur est survenue lors de la création du jeu."
+        "errorGeneric": "Une erreur est survenue lors de la création du jeu.",
+        "duplicateTitle": "Dupliquer un jeu",
+        "duplicateNotice": "Formulaire pré-rempli à partir de « {title} » ({source}).",
+        "duplicateSourceLocal": "base GameUniverse",
+        "duplicateSourceIgdb": "IGDB",
+        "duplicateHint": "Modifie au moins le titre avant de créer le jeu : le slug est généré à partir du titre.",
+        "duplicateIgdbLimits": "Depuis IGDB, seuls les genres, entreprises, plateformes et métadonnées déjà présents dans la base sont repris. Classifications d'âge, versions, prix et durées restent à saisir.",
+        "duplicateLoadError": "Impossible de charger le jeu à dupliquer."
+      },
+      "duplicateDialog": {
+        "title": "Dupliquer un jeu",
+        "description": "Choisis un jeu de la base ou d'IGDB : ses données pré-rempliront le formulaire de création.",
+        "searchPlaceholder": "Rechercher un jeu…",
+        "searchHint": "Tape au moins 2 caractères pour rechercher.",
+        "searching": "Recherche…",
+        "noResults": "Aucun jeu trouvé.",
+        "sourceLocal": "Base",
+        "sourceIgdb": "IGDB"
       },
       "editPage": {
         "title": "Modifier le jeu",
@@ -3419,7 +3447,11 @@
       "linkButton": "Rechercher",
       "dialogTitle": "Lier à un jeu",
       "searchHint": "Tapez au moins 2 caractères pour rechercher",
-      "igdbHint": "Recherche directe dans IGDB — le jeu sera importé localement si besoin.",
+      "igdbHint": "Recherche dans les jeux du site et dans IGDB — un jeu IGDB sera importé localement si besoin.",
+      "sourceLocal": "Sur le site",
+      "sourceIgdb": "IGDB",
+      "searchFailed": "La recherche a échoué",
+      "resultCount": "{count, plural, one {# résultat} other {# résultats}}",
       "noGameResults": "Aucun jeu trouvé",
       "count": "{total} titre(s)",
       "loading": "Chargement…",
@@ -3444,16 +3476,16 @@
       "downloadComplete": "Téléchargement terminé : {count} jeux récupérés",
       "searchPlaceholder": "Rechercher un jeu...",
       "filter": {
-        "all": "Tous",
-        "matched": "Associés",
-        "unmatched": "Non associés"
+        "pending": "Non terminés",
+        "done": "Terminés"
       },
       "totalEntries": "{count, plural, =0 {Aucune entrée} one {1 entrée} other {# entrées}}",
       "noEntries": "Aucune entrée. Lancez le téléchargement pour remplir la table.",
-      "matched": "Associé",
-      "unmatched": "Non associé",
+      "entryDone": "Terminé",
+      "stepsProgress": "{done}/{total} étapes",
+      "noDoneEntries": "Aucun jeu terminé pour le moment.",
       "tabs": {
-        "download": "Téléchargement",
+        "overview": "Overview",
         "sync": "Synchronisation",
         "screenshots": "Screenshots",
         "artworks": "Artworks",
@@ -3468,7 +3500,7 @@
       },
       "syncTab": {
         "title": "Synchroniser les jeux",
-        "description": "Importe ou met à jour chaque jeu dans votre base de données depuis IGDB, un par un.",
+        "description": "Importe ou met à jour chaque jeu dans votre base de données depuis IGDB, trois par trois.",
         "startSync": "Lancer la synchronisation",
         "syncing": "Synchronisation en cours...",
         "stop": "Arrêter",
@@ -3587,7 +3619,7 @@
       },
       "colorsTab": {
         "title": "Extraction des couleurs",
-        "description": "Extrait les couleurs d'accent, de fond, de label et de texte depuis les covers. Un jeu à la fois (téléchargement d'image + analyse).",
+        "description": "Extrait les couleurs d'accent, de fond, de label et de texte depuis les covers. Traite 5 jeux en parallèle (téléchargement d'image + analyse).",
         "startSync": "Lancer",
         "syncing": "Extraction en cours...",
         "stop": "Arrêter",
@@ -3600,7 +3632,7 @@
       },
       "metascoreTab": {
         "title": "Synchronisation Metascore",
-        "description": "Récupère le score agrégé (aggregated_rating) depuis IGDB pour chaque jeu synchronisé. Traite 10 jeux en parallèle.",
+        "description": "Récupère le metascore depuis Metacritic pour chaque jeu synchronisé. Traite les jeux par lots de 3.",
         "startSync": "Lancer",
         "syncing": "En cours...",
         "stop": "Arrêter",

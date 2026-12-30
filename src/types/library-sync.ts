@@ -93,6 +93,19 @@ export interface LibrarySyncResult {
   privateProfile: boolean;
 }
 
+/** One candidate of the admin "link to a game" search: a site game or an IGDB game. */
+export interface GameLinkCandidate {
+  source: "local" | "igdb";
+  /** Local game id; null for an IGDB game not imported yet. */
+  gameId: string | null;
+  igdbId: number | null;
+  name: string;
+  slug: string;
+  coverUrl: string | null;
+  releaseYear: number | null;
+  developer: string | null;
+}
+
 export interface LibrarySyncJobOutcome {
   status: "succeeded" | "continuing" | "failed";
   total: number;

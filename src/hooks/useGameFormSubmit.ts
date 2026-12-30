@@ -2,9 +2,14 @@ import { generateSlugFromTitle } from "@/lib/utils/slug-utils";
 import type { AdminGameFormData } from "@/lib/validations/admin-game-form";
 
 /**
- * Builds the API payload from form data for game creation/editing
+ * Builds the API payload from form data for game creation/editing.
+ * In create mode, `gameId` is the id the game is created with (its image folder).
  */
-export function buildGamePayload(data: AdminGameFormData, mode: "create" | "edit") {
+export function buildGamePayload(
+  data: AdminGameFormData,
+  mode: "create" | "edit",
+  gameId?: string
+) {
   const validTranslations = data.translations
     .filter((t) => t.title && t.title.trim().length > 0)
     .map((t) => ({
@@ -22,6 +27,7 @@ export function buildGamePayload(data: AdminGameFormData, mode: "create" | "edit
 
   return {
     game: {
+      ...(mode === "create" && gameId ? { id: gameId } : {}),
       slug:
         mode === "edit"
           ? data.slug
@@ -100,8 +106,7 @@ export function buildGamePayload(data: AdminGameFormData, mode: "create" | "edit
       youtube_video_url: data.music_youtube_video_url || null,
     },
     game_platforms: data.game_platforms,
-    // IGDB metadata is edited on existing games only (the create API ignores it).
-    ...(mode === "edit" ? { metadata: buildMetadataPayload(data) } : {}),
+    metadata: buildMetadataPayload(data),
   };
 }
 

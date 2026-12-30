@@ -203,6 +203,19 @@ export class IGDBService {
     return games.map((game) => this.transformToSearchResult(game));
   }
 
+  /**
+   * Every IGDB game (main, standalone expansion, remake, remaster, expanded game,
+   * port; no editions) whose name contains every query word, unranked.
+   */
+  static async searchAllGames(query: string): Promise<IGDBSearchResult[]> {
+    const body = `
+      fields name, slug, cover.image_id, first_release_date, involved_companies.company.name, involved_companies.developer;
+      where ${buildNameContainsClause(query)} & version_parent = null & game_type = (0, 4, 8, 9, 10, 11);
+      sort id asc;`;
+    const games = await this.queryAllPages<IGDBGame>("searchAllGames", "games", body);
+    return games.map((game) => this.transformToSearchResult(game));
+  }
+
   private static transformToSearchResult(game: IGDBGame): IGDBSearchResult {
     return {
       id: game.id,

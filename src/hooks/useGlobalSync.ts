@@ -1,15 +1,7 @@
 import { useEffect, useRef } from "react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/swr/fetcher";
-
-interface GlobalSyncEntry {
-  id: number;
-  igdb_id: number;
-  name: string;
-  cover_image_id: string | null;
-  matched_game_id: string | null;
-  created_at: string;
-}
+import type { GlobalSyncEntry } from "@/types/global-sync";
 
 interface GlobalSyncResponse {
   entries: GlobalSyncEntry[];
@@ -28,9 +20,10 @@ export function useGlobalSync(
   page: number,
   search: string,
   filter: string,
-  progress?: GlobalSyncProgress
+  progress?: GlobalSyncProgress,
+  pageSize = 100
 ) {
-  const swrKey = `/api/admin/global-sync?page=${page}&limit=100&search=${encodeURIComponent(search)}&filter=${filter}`;
+  const swrKey = `/api/admin/global-sync?page=${page}&limit=${pageSize}&search=${encodeURIComponent(search)}&filter=${filter}`;
 
   const { data, error, isLoading, mutate } = useSWR<GlobalSyncResponse>(swrKey, fetcher, {
     revalidateOnFocus: false,

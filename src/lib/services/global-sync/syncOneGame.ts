@@ -31,6 +31,19 @@ async function upsertTranslation(
     );
 }
 
+/**
+ * IGDB slug, or `<slug>-<igdbId>` when another local game already owns it
+ * (a game created by hand, or an IGDB slug reassigned since an older import).
+ */
+async function resolveFreeSlug(supabase: GlobalSyncDb, slug: string, igdbId: number) {
+  const { data: owner } = await supabase
+    .from("games")
+    .select("igdb_id")
+    .eq("slug", slug)
+    .maybeSingle();
+  return owner && owner.igdb_id !== igdbId ? `${slug}-${igdbId}` : slug;
+}
+
 /** Imports one `igdb_global_sync` entry as a game; never throws. */
 export async function syncOneGame(
   supabase: GlobalSyncDb,
@@ -83,7 +96,7 @@ export async function syncOneGame(
       .from("games")
       .upsert(
         {
-          slug: igdb.slug,
+          slug: await resolveFreeSlug(supabase, igdb.slug, igdb.id),
           igdb_id: igdb.id,
           release_date: releaseDate,
           metascore,

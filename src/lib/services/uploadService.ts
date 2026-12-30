@@ -2,10 +2,16 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import {
   extractStoragePathFromUrl,
+  generateGameImagePath,
   generateStoragePath,
   getBucketName,
 } from "@/lib/utils/uploadUtils";
-import { type SignedUploadUrlParams, type SignedUploadUrlResult } from "@/types/upload";
+import {
+  GAME_IMAGE_BUCKET,
+  type GameImageKind,
+  type SignedUploadUrlParams,
+  type SignedUploadUrlResult,
+} from "@/types/upload";
 
 // Lazy-initialized Supabase admin client (service role) to avoid build-time errors
 let _supabaseAdmin: SupabaseClient | null = null;
@@ -32,9 +38,22 @@ export async function generateSignedUploadUrl(
   params: SignedUploadUrlParams
 ): Promise<SignedUploadUrlResult> {
   const { context, userId, extension } = params;
-  const bucket = getBucketName(context);
-  const storagePath = generateStoragePath(userId, extension);
+  return createSignedUploadUrlAt(getBucketName(context), generateStoragePath(userId, extension));
+}
 
+/** Signed upload URL for an admin game image, under `games/{gameId}/` in `game-images`. */
+export async function generateGameImageUploadUrl(
+  gameId: string,
+  kind: GameImageKind,
+  extension: string
+): Promise<SignedUploadUrlResult> {
+  return createSignedUploadUrlAt(GAME_IMAGE_BUCKET, generateGameImagePath(gameId, kind, extension));
+}
+
+async function createSignedUploadUrlAt(
+  bucket: string,
+  storagePath: string
+): Promise<SignedUploadUrlResult> {
   const { data, error } = await getSupabaseAdmin()
     .storage.from(bucket)
     .createSignedUploadUrl(storagePath);

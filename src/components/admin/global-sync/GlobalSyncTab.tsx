@@ -9,8 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Icon } from "@iconify/react";
 import { Pagination } from "@/components/shared/Pagination";
-import { GlobalSyncEntryRow } from "./GlobalSyncEntryRow";
+import { GlobalSyncEntryCard } from "./GlobalSyncEntryCard";
 import { GlobalDownloadCard } from "./GlobalDownloadCard";
+import { SYNC_SURFACE } from "./globalSyncStyles";
+
+const OVERVIEW_FILTERS = ["pending", "done"] as const;
+type OverviewFilter = (typeof OVERVIEW_FILTERS)[number];
+/** Multiple of 2 and 3 so the 2- and 3-column grids end on a full row. */
+const OVERVIEW_PAGE_SIZE = 120;
 
 interface GlobalSyncTabProps {
   downloadState: DownloadState;
@@ -23,9 +29,15 @@ export function GlobalSyncTab({ downloadState, startDownload, stopDownload }: Gl
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [filter, setFilter] = useState<"all" | "matched" | "unmatched">("all");
+  const [filter, setFilter] = useState<OverviewFilter>("pending");
 
-  const { entries, total, totalPages, isLoading } = useGlobalSync(page, search, filter);
+  const { entries, total, totalPages, isLoading } = useGlobalSync(
+    page,
+    search,
+    filter,
+    undefined,
+    OVERVIEW_PAGE_SIZE
+  );
 
   const handleSearch = () => {
     setSearch(searchInput);
@@ -57,7 +69,7 @@ export function GlobalSyncTab({ downloadState, startDownload, stopDownload }: Gl
           </Button>
         </div>
         <div className="flex gap-2">
-          {(["all", "matched", "unmatched"] as const).map((f) => (
+          {OVERVIEW_FILTERS.map((f) => (
             <button
               key={f}
               onClick={() => {
@@ -77,20 +89,24 @@ export function GlobalSyncTab({ downloadState, startDownload, stopDownload }: Gl
       </div>
 
       {isLoading ? (
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {Array.from({ length: 10 }).map((_, i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-xl" />
+            <Skeleton key={i} className="h-40 w-full rounded-xl" />
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <div className="glass-card flex flex-col items-center justify-center rounded-xl p-8 text-center">
+        <div
+          className={`${SYNC_SURFACE} flex flex-col items-center justify-center p-8 text-center`}
+        >
           <Icon icon="lucide:database" className="mb-3 size-10 text-gray-400" />
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t("noEntries")}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {t(filter === "done" ? "noDoneEntries" : "noEntries")}
+          </p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {entries.map((entry) => (
-            <GlobalSyncEntryRow key={entry.id} entry={entry} t={t} />
+            <GlobalSyncEntryCard key={entry.id} entry={entry} />
           ))}
         </div>
       )}

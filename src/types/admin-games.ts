@@ -54,6 +54,8 @@ export interface GameFormTabProps {
   isIgdbField?: (fieldName: TrackableField) => boolean;
   /** Game ID — needed for AI translation in the translations tab */
   gameId?: string;
+  /** Storage folder of uploaded images (`games/<id>/`): the game id, or the id a new game gets. */
+  imageFolderId?: string;
 }
 
 export type TabId =
@@ -205,4 +207,15 @@ export interface AdminCurrency {
   code: string;
   name: string;
   symbol: string;
+}
+
+/** Where a duplicated game comes from: a local game (uuid) or an IGDB game (id). */
+export type GameDuplicateOrigin = { kind: "local"; id: string } | { kind: "igdb"; id: number };
+
+/** Creation form pre-filled from an existing game (`/admin/games/new?duplicate=` / `?igdb=`). */
+export interface GameDuplicateSource {
+  formData: AdminGameFormData;
+  /** Companies of the source, merged into the picker even when inactive. */
+  companies: Company[];
+  sourceTitle: string;
 }
