@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useGlobalDownload } from "@/hooks/useGlobalDownload";
-import { useGlobalSyncImport } from "@/hooks/useGlobalSyncImport";
-import { useGlobalColorsSync } from "@/hooks/useGlobalColorsSync";
-import { useGlobalMetascoreSync } from "@/hooks/useGlobalMetascoreSync";
-import { useBatchSync } from "@/hooks/useBatchSync";
+import { useGlobalSyncJobs } from "@/hooks/useGlobalSyncJobs";
 import { GlobalSyncTab } from "@/components/admin/global-sync/GlobalSyncTab";
 import { SyncImportTab } from "@/components/admin/global-sync/SyncImportTab";
 import { BatchSyncTab } from "@/components/admin/global-sync/BatchSyncTab";
@@ -35,18 +31,13 @@ export default function GlobalSyncPage() {
   const t = useTranslations(NS);
   const [activeTab, setActiveTab] = useState<Tab>("overview");
 
-  const { downloadState, startDownload, stopDownload } = useGlobalDownload();
-  const { syncState, startSync, stopSync } = useGlobalSyncImport();
-  const screenshots = useBatchSync("/api/admin/global-sync/screenshots");
-  const artworks = useBatchSync("/api/admin/global-sync/artworks");
-  const videos = useBatchSync("/api/admin/global-sync/videos");
-  const classifications = useBatchSync("/api/admin/global-sync/classifications");
-  const languages = useBatchSync("/api/admin/global-sync/languages");
-  const versions = useBatchSync("/api/admin/global-sync/versions");
-  const playtime = useBatchSync("/api/admin/global-sync/playtime");
-  const popularity = useBatchSync("/api/admin/global-sync/popularity");
-  const { colorsState, startColors, stopColors } = useGlobalColorsSync();
-  const { metascoreState, startMetascoreSync, stopMetascoreSync } = useGlobalMetascoreSync();
+  const jobs = useGlobalSyncJobs();
+  const { downloadState, startDownload, stopDownload } = jobs.download;
+  const { syncState, startSync, stopSync } = jobs.sync;
+  const { screenshots, artworks, videos, classifications } = jobs;
+  const { languages, versions, playtime, popularity } = jobs;
+  const { colorsState, startColors, stopColors } = jobs.colors;
+  const { metascoreState, startMetascoreSync, stopMetascoreSync } = jobs.metascore;
 
   return (
     <div className="space-y-4 p-4 md:space-y-6 md:p-6 lg:p-8">
