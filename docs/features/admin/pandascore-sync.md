@@ -305,8 +305,9 @@ Accessible via **Admin → Esport → Sync**. La page propose :
 ### Un job full-sync est bloqué
 
 - Si `status='running'` et `last_chunk_at` ancien (> 10 min), c'est un
-  zombie (probablement un crash de chunk). Repasser manuellement à
-  `pending` via le SQL Editor ou ajouter un cron de housekeeping :
+  zombie (probablement un crash de chunk). Depuis la migration
+  `20261228000003`, le watchdog le repasse automatiquement en `pending`
+  puis le relance depuis son cursor :
   ```sql
   UPDATE pandascore_sync_jobs
   SET status = 'pending'
