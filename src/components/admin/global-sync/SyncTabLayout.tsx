@@ -8,6 +8,7 @@ import { Pagination } from "@/components/shared/Pagination";
 import { Icon } from "@iconify/react";
 import { AppImage } from "@/components/ui/app-image";
 import { SyncProgressBar } from "./SyncProgressBar";
+import { SYNC_SURFACE } from "./globalSyncStyles";
 
 const IGDB_IMG = "https://images.igdb.com/igdb/image/upload";
 
@@ -59,7 +60,7 @@ export function SyncTabLayout(p: SyncTabLayoutProps) {
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <div className="glass-card rounded-xl p-4 md:p-6">
+      <div className={`${SYNC_SURFACE} p-4 md:p-6`}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
@@ -147,7 +148,9 @@ export function SyncTabLayout(p: SyncTabLayoutProps) {
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <div className="glass-card flex flex-col items-center justify-center rounded-xl p-8 text-center">
+        <div
+          className={`${SYNC_SURFACE} flex flex-col items-center justify-center p-8 text-center`}
+        >
           <Icon icon="lucide:check-circle-2" className="mb-3 size-10 text-green-500" />
           <p className="text-sm text-gray-500 dark:text-gray-400">{t(p.emptyKey)}</p>
         </div>
@@ -156,7 +159,7 @@ export function SyncTabLayout(p: SyncTabLayoutProps) {
           {entries.map((entry) => (
             <div
               key={entry.id}
-              className="glass-card flex items-center gap-3 rounded-xl p-3 md:gap-4 md:p-4"
+              className={`${SYNC_SURFACE} flex items-center gap-3 p-3 md:gap-4 md:p-4`}
             >
               <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 md:size-12 dark:bg-gray-700">
                 {cover(entry.cover_image_id) ? (

@@ -7,6 +7,7 @@ import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
 import type { DownloadState } from "@/hooks/useGlobalDownload";
 import { globalSyncYears } from "@/lib/utils/igdbReleaseYear";
+import { SYNC_SURFACE } from "./globalSyncStyles";
 
 const ALL_YEARS = "all";
 
@@ -30,7 +31,7 @@ export function GlobalDownloadCard({
   const handleStart = () => startDownload(selectedYear === ALL_YEARS ? null : Number(selectedYear));
 
   return (
-    <div className="glass-card rounded-xl p-4 md:p-6">
+    <div className={`${SYNC_SURFACE} p-4 md:p-6`}>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h3 className="text-base font-semibold text-gray-900 sm:text-lg dark:text-white">
