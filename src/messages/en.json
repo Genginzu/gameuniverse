@@ -3445,16 +3445,16 @@
       "downloadComplete": "Download complete: {count} games fetched",
       "searchPlaceholder": "Search a game...",
       "filter": {
-        "all": "All",
-        "matched": "Matched",
-        "unmatched": "Unmatched"
+        "pending": "Not finished",
+        "done": "Finished"
       },
       "totalEntries": "{count, plural, =0 {No entries} one {1 entry} other {# entries}}",
       "noEntries": "No entries. Start the download to populate the table.",
-      "matched": "Matched",
-      "unmatched": "Unmatched",
+      "entryDone": "Finished",
+      "stepsProgress": "{done}/{total} steps",
+      "noDoneEntries": "No finished game yet.",
       "tabs": {
-        "download": "Download",
+        "overview": "Overview",
         "sync": "Synchronization",
         "screenshots": "Screenshots",
         "artworks": "Artworks",

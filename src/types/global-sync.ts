@@ -1,9 +1,17 @@
+import type { GlobalSyncStepFlags } from "@/lib/utils/globalSyncSteps";
+
 /** Row of `igdb_global_sync` picked for the lightweight import. */
 export interface GlobalSyncImportEntry {
   id: number;
   igdb_id: number;
   name: string;
   cover_image_id: string | null;
+}
+
+/** Row of the admin global sync listing, with the flag of every sync step. */
+export interface GlobalSyncEntry extends GlobalSyncImportEntry, GlobalSyncStepFlags {
+  matched_game_id: string | null;
+  created_at: string;
 }
 
 /** Outcome of importing one `igdb_global_sync` entry. */

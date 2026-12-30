@@ -2,6 +2,17 @@
 import "server-only";
 import { logger } from "@/lib/logger";
 import type { GlobalSyncClient, GlobalSyncPhaseFlag } from "@/lib/services/global-sync/phaseBatch";
+import { GLOBAL_SYNC_STEPS, PENDING_STEPS_FILTER } from "@/lib/utils/globalSyncSteps";
+
+const ENTRY_COLUMNS = [
+  "id",
+  "igdb_id",
+  "name",
+  "cover_image_id",
+  "matched_game_id",
+  "created_at",
+  ...GLOBAL_SYNC_STEPS.map((step) => step.column),
+].join(", ");
 
 const PENDING_PHASE_FILTERS = new Map<string, GlobalSyncPhaseFlag>([
   ["to_colors", "is_colors_synced"],
@@ -29,19 +40,17 @@ export async function listGlobalSyncEntries(
 ) {
   const offset = (page - 1) * limit;
   // "estimated": exact under PostgREST's max-rows, planner estimate above (no full COUNT(*)).
-  let query = supabase
-    .from("igdb_global_sync")
-    .select("id, igdb_id, name, cover_image_id, matched_game_id, created_at", {
-      count: "estimated",
-    });
+  let query = supabase.from("igdb_global_sync").select(ENTRY_COLUMNS, { count: "estimated" });
 
   if (search) query = query.ilike("name", `%${search}%`);
 
   const pendingFlag = PENDING_PHASE_FILTERS.get(filter);
-  if (filter === "matched") {
+  if (filter === "done") {
     query = query.not("matched_game_id", "is", null);
-  } else if (filter === "unmatched") {
-    query = query.is("matched_game_id", null);
+    for (const step of GLOBAL_SYNC_STEPS) query = query.eq(step.column, true);
+  } else if (filter === "pending") {
+    // A search also reaches finished games, so the admin can still find them.
+    if (!search) query = query.or(PENDING_STEPS_FILTER);
   } else if (filter === "unsynced") {
     query = query.eq("is_synced", false);
   } else if (filter === "synced") {

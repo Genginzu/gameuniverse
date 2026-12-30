@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { listGlobalSyncEntries } from "@/lib/services/global-sync/listEntries";
 
 /**
- * GET /api/admin/global-sync?page=1&limit=50&search=&filter=all|matched|unmatched
+ * GET /api/admin/global-sync?page=1&limit=50&search=&filter=pending|done|to_<step>|synced|unsynced
  * Returns paginated igdb_global_sync entries.
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
