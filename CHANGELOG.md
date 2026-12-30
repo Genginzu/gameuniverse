@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.8.0...gameuniverse-v0.9.0) (2026-12-30)
+
+
+### Features
+
+* list games without a Metacritic score in global sync and fill them by hand ([#498](https://github.com/Genginzu/gameuniverse/issues/498)) ([e955e51](https://github.com/Genginzu/gameuniverse/commit/e955e513c8db07f50e16e5c49f9352477bbc7e44))
+
 ## [0.8.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.7.0...gameuniverse-v0.8.0) (2026-12-30)
 
 
