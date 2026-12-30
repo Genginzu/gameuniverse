@@ -208,11 +208,13 @@ export function AdminLibrarySyncContent() {
         open={linkingMatch !== null}
         initialQuery={linkingMatch?.name ?? ""}
         onClose={() => setLinkingMatch(null)}
-        onSelect={async (igdbId) => {
+        onSelect={async (game) => {
           const m = linkingMatch;
           if (!m) return;
           try {
-            await importAndLink(m.platform, m.sourceId, igdbId);
+            if (game.gameId) await linkMatch(m.platform, m.sourceId, game.gameId);
+            else if (game.igdbId) await importAndLink(m.platform, m.sourceId, game.igdbId);
+            else return;
             toast({ title: t("linkedToast"), variant: "success" });
             setLinkingMatch(null);
           } catch {
