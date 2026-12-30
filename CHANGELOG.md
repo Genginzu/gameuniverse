@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.7.0...gameuniverse-v0.8.0) (2026-12-30)
+
+
+### Features
+
+* admin game duplication and image upload, global sync and esport improvements ([#496](https://github.com/Genginzu/gameuniverse/issues/496)) ([55ffc84](https://github.com/Genginzu/gameuniverse/commit/55ffc8471e1d96ddafcdd4658684cf73d07b8bd3))
+
 ## [0.7.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.6.4...gameuniverse-v0.7.0) (2026-12-28)
 
 
