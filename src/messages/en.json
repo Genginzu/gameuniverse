@@ -3469,7 +3469,7 @@
       },
       "syncTab": {
         "title": "Sync Games",
-        "description": "Imports or updates each game in your database from IGDB, one by one.",
+        "description": "Imports or updates each game in your database from IGDB, three at a time.",
         "startSync": "Start Sync",
         "syncing": "Syncing...",
         "stop": "Stop",
@@ -3588,7 +3588,7 @@
       },
       "colorsTab": {
         "title": "Color Extraction",
-        "description": "Extracts accent, background, label and text colors from game covers. One at a time (image download + analysis).",
+        "description": "Extracts accent, background, label and text colors from game covers. Processes 5 games in parallel (image download + analysis).",
         "startSync": "Start",
         "syncing": "Extracting...",
         "stop": "Stop",
@@ -3601,7 +3601,7 @@
       },
       "metascoreTab": {
         "title": "Metascore Sync",
-        "description": "Fetches the aggregated rating from IGDB for each synced game. Processes 10 games in parallel.",
+        "description": "Fetches the metascore from Metacritic for each synced game. Processes games in batches of 3.",
         "startSync": "Start",
         "syncing": "Syncing...",
         "stop": "Stop",

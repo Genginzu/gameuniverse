@@ -3472,7 +3472,7 @@
       },
       "syncTab": {
         "title": "Synchroniser les jeux",
-        "description": "Importe ou met à jour chaque jeu dans votre base de données depuis IGDB, un par un.",
+        "description": "Importe ou met à jour chaque jeu dans votre base de données depuis IGDB, trois par trois.",
         "startSync": "Lancer la synchronisation",
         "syncing": "Synchronisation en cours...",
         "stop": "Arrêter",
@@ -3591,7 +3591,7 @@
       },
       "colorsTab": {
         "title": "Extraction des couleurs",
-        "description": "Extrait les couleurs d'accent, de fond, de label et de texte depuis les covers. Un jeu à la fois (téléchargement d'image + analyse).",
+        "description": "Extrait les couleurs d'accent, de fond, de label et de texte depuis les covers. Traite 5 jeux en parallèle (téléchargement d'image + analyse).",
         "startSync": "Lancer",
         "syncing": "Extraction en cours...",
         "stop": "Arrêter",
@@ -3604,7 +3604,7 @@
       },
       "metascoreTab": {
         "title": "Synchronisation Metascore",
-        "description": "Récupère le score agrégé (aggregated_rating) depuis IGDB pour chaque jeu synchronisé. Traite 10 jeux en parallèle.",
+        "description": "Récupère le metascore depuis Metacritic pour chaque jeu synchronisé. Traite les jeux par lots de 3.",
         "startSync": "Lancer",
         "syncing": "En cours...",
         "stop": "Arrêter",
