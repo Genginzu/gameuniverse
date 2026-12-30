@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -10,6 +11,10 @@ import dynamic from "next/dynamic";
 import { AdminGamesTable } from "@/components/admin/games/AdminGamesTable";
 const AdminDeleteDialog = dynamic(
   () => import("@/components/admin/shared/AdminDeleteDialog").then((m) => m.AdminDeleteDialog),
+  { ssr: false }
+);
+const DuplicateGameDialog = dynamic(
+  () => import("@/components/admin/games/DuplicateGameDialog").then((m) => m.DuplicateGameDialog),
   { ssr: false }
 );
 import { Button } from "@/components/ui/button";
@@ -26,14 +31,22 @@ export default function AdminGamesPage() {
     onError: () => toast({ title: t("deleteDialog.errorGeneric"), variant: "destructive" }),
   });
 
+  const [duplicateOpen, setDuplicateOpen] = useState(false);
+
   return (
     <div className="p-4 lg:p-6">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="neon-text text-2xl font-bold text-gray-900 dark:text-white">{t("title")}</h1>
-        <Button onClick={() => router.push("/admin/games/new")}>
-          <Icon icon="fa:plus" className="h-4 w-4" />
-          {t("newGame")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setDuplicateOpen(true)}>
+            <Icon icon="mdi:content-copy" className="h-4 w-4" />
+            {t("duplicate")}
+          </Button>
+          <Button onClick={() => router.push("/admin/games/new")}>
+            <Icon icon="fa:plus" className="h-4 w-4" />
+            {t("newGame")}
+          </Button>
+        </div>
       </div>
 
       <AdminGamesTable
@@ -55,6 +68,8 @@ export default function AdminGamesPage() {
         translationNamespace="admin.games.deleteDialog"
         warningParams={{ title: deletion.target?.title ?? "" }}
       />
+
+      <DuplicateGameDialog open={duplicateOpen} onOpenChange={setDuplicateOpen} />
     </div>
   );
 }

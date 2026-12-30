@@ -1,4 +1,4 @@
-import type { UploadContext } from "@/types/upload";
+import type { GameImageKind, UploadContext } from "@/types/upload";
 
 const SUPABASE_PUBLIC_STORAGE_PREFIX = "/storage/v1/object/public/";
 
@@ -12,6 +12,16 @@ export function generateStoragePath(userId: string, extension: string): string {
   const timestamp = Date.now();
   const randomId = Math.random().toString(36).substring(2, 10);
   return `${userId}/${timestamp}-${randomId}.${extension}`;
+}
+
+/** Path of an admin game image: `games/{gameId}/{kind}-{timestamp}-{randomId}.{extension}`. */
+export function generateGameImagePath(
+  gameId: string,
+  kind: GameImageKind,
+  extension: string
+): string {
+  const randomId = Math.random().toString(36).substring(2, 10);
+  return `games/${gameId}/${kind}-${Date.now()}-${randomId}.${extension}`;
 }
 
 /**

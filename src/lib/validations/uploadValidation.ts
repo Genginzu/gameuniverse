@@ -1,10 +1,22 @@
 import { z } from "zod";
 
-import { ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES, type AllowedMimeType } from "@/types/upload";
+import {
+  ALLOWED_MIME_TYPES,
+  GAME_IMAGE_KINDS,
+  MAX_FILE_SIZE_BYTES,
+  type AllowedMimeType,
+} from "@/types/upload";
 
 export const uploadRequestSchema = z.object({
   context: z.enum(["avatars", "banners", "post-images", "group-images", "community-images"]),
   contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
+  fileSize: z.number().int().positive().max(MAX_FILE_SIZE_BYTES),
+});
+
+/** Signed upload URL request of an admin game image (`/api/admin/games/[id]/images`). */
+export const gameImageUploadRequestSchema = z.object({
+  kind: z.enum(GAME_IMAGE_KINDS),
+  contentType: z.enum(ALLOWED_MIME_TYPES),
   fileSize: z.number().int().positive().max(MAX_FILE_SIZE_BYTES),
 });
 

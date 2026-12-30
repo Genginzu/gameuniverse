@@ -61,6 +61,22 @@ export const POST_IMAGE_RESIZE = {
   quality: 0.85,
 } as const;
 
+/** Admin game images, stored in `game-images` under `games/<game id>/`. */
+export const GAME_IMAGE_KINDS = ["cover", "background", "screenshot", "artwork"] as const;
+export type GameImageKind = (typeof GAME_IMAGE_KINDS)[number];
+export const GAME_IMAGE_BUCKET = "game-images";
+
+/** Browser-side downscale before upload: covers are portrait, the rest landscape. */
+export const GAME_IMAGE_RESIZE: Record<
+  GameImageKind,
+  { maxWidth: number; maxHeight: number; format: string; quality: number }
+> = {
+  cover: { maxWidth: 1056, maxHeight: 1496, format: "image/webp", quality: 0.9 },
+  background: { maxWidth: 1920, maxHeight: 1920, format: "image/webp", quality: 0.88 },
+  screenshot: { maxWidth: 1920, maxHeight: 1920, format: "image/webp", quality: 0.88 },
+  artwork: { maxWidth: 1920, maxHeight: 1920, format: "image/webp", quality: 0.88 },
+};
+
 /** Limites de zoom */
 export const ZOOM_MIN = 1;
 export const ZOOM_MAX = 3;

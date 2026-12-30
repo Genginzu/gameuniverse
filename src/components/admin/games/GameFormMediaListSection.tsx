@@ -4,7 +4,9 @@ import { AppImage } from "@/components/ui/app-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { GameFormTabProps } from "@/types/admin-games";
+import type { GameImageKind } from "@/types/upload";
 import { IgdbFieldIndicator } from "./IgdbFieldIndicator";
+import { GameImageUploadButton } from "./GameImageUploadButton";
 import { Icon } from "@iconify/react";
 
 /** Reusable sub-component for screenshots/artwork lists */
@@ -12,29 +14,34 @@ export function MediaListSection({
   form,
   t,
   isIgdbField,
+  imageFolderId,
   fieldName,
   trackableField,
+  uploadKind,
   titleKey,
   fallbackTitle,
   addKey,
   emptyKey,
   fallbackEmpty,
   onAdd,
+  onUploaded,
 }: GameFormTabProps & {
   fieldName: "screenshots" | "artwork";
   trackableField: "screenshots" | "artworks";
+  uploadKind: Extract<GameImageKind, "screenshot" | "artwork">;
   titleKey: string;
   fallbackTitle: string;
   addKey: string;
   emptyKey: string;
   fallbackEmpty: string;
   onAdd: () => void;
+  onUploaded: (urls: string[]) => void;
 }) {
   const items = form.watch(fieldName);
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
           {t(titleKey) ?? fallbackTitle}{" "}
           {isIgdbField && (
@@ -45,10 +52,24 @@ export function MediaListSection({
           )}{" "}
           <span className="font-normal text-gray-400">({items.length})</span>
         </h3>
-        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={onAdd}>
-          <Icon icon="fa:plus" className="h-3 w-3" />
-          {t(addKey) ?? "Ajouter"}
-        </Button>
+        <div className="flex flex-wrap items-start justify-end gap-2">
+          <GameImageUploadButton
+            gameId={imageFolderId}
+            kind={uploadKind}
+            multiple
+            onUploaded={onUploaded}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-11 gap-1.5 md:min-h-8"
+            onClick={onAdd}
+          >
+            <Icon icon="fa:plus" className="h-3 w-3" />
+            {t(addKey) ?? "Ajouter"}
+          </Button>
+        </div>
       </div>
       {items.length === 0 ? (
         <p className="py-4 text-center text-sm text-gray-400">{t(emptyKey) ?? fallbackEmpty}</p>

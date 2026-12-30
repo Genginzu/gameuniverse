@@ -7,13 +7,26 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   toast: vi.fn(),
   submitGame: vi.fn(),
+  searchParams: new URLSearchParams(),
+  duplicateSource: vi.fn(),
+  useGameFormArgs: vi.fn(),
 }));
 
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string) => key,
+  useLocale: () => "fr",
+}));
+vi.mock("next/navigation", () => ({ useSearchParams: () => mocks.searchParams }));
+vi.mock("@/hooks/useGameDuplicateSource", () => ({
+  useGameDuplicateSource: (origin: unknown) => mocks.duplicateSource(origin),
+}));
 vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
 vi.mock("@/hooks/useGameForm", () => ({
-  useGameForm: () => ({ form: {}, submitGame: mocks.submitGame, isSubmitting: false }),
+  useGameForm: (...args: unknown[]) => {
+    mocks.useGameFormArgs(...args);
+    return { form: {}, companies: [], submitGame: mocks.submitGame, isSubmitting: false };
+  },
 }));
 vi.mock("@/components/admin/games/GameForm", () => ({
   GameForm: ({ onSubmit }: { onSubmit: (data: AdminGameFormData) => Promise<void> }) => (
@@ -35,6 +48,11 @@ describe("NewGamePage", () => {
     mocks.push.mockReset();
     mocks.toast.mockReset();
     mocks.submitGame.mockReset().mockResolvedValue(undefined);
+    mocks.searchParams = new URLSearchParams();
+    mocks.duplicateSource
+      .mockReset()
+      .mockReturnValue({ source: undefined, loading: false, failed: false });
+    mocks.useGameFormArgs.mockReset();
   });
 
   afterEach(() => {
@@ -87,5 +105,43 @@ describe("NewGamePage", () => {
     render(<NewGamePage />);
     fireEvent.click(screen.getByRole("button", { name: /form\.backToList/ }));
     expect(mocks.push).toHaveBeenCalledWith("/admin/games");
+  });
+
+  it("loads the local game to duplicate and pre-fills the form with it", () => {
+    const formData = { slug: "" } as AdminGameFormData;
+    mocks.searchParams = new URLSearchParams("duplicate=game-1");
+    mocks.duplicateSource.mockReturnValue({
+      source: { formData, companies: [], sourceTitle: "Halo" },
+      loading: false,
+      failed: false,
+    });
+    render(<NewGamePage />);
+
+    expect(mocks.duplicateSource).toHaveBeenCalledWith({ kind: "local", id: "game-1" });
+    expect(mocks.useGameFormArgs).toHaveBeenCalledWith("create", formData, expect.any(String));
+    expect(screen.getByText("createPage.duplicateTitle")).toBeInTheDocument();
+  });
+
+  it("reads an IGDB id from the URL", () => {
+    mocks.searchParams = new URLSearchParams("igdb=1942");
+    render(<NewGamePage />);
+
+    expect(mocks.duplicateSource).toHaveBeenCalledWith({ kind: "igdb", id: 1942 });
+  });
+
+  it("ignores an invalid IGDB id and shows the blank form", () => {
+    mocks.searchParams = new URLSearchParams("igdb=abc");
+    render(<NewGamePage />);
+
+    expect(mocks.duplicateSource).toHaveBeenCalledWith(null);
+    expect(screen.getByText("createPage.title")).toBeInTheDocument();
+  });
+
+  it("shows an error when the game to duplicate cannot be loaded", () => {
+    mocks.searchParams = new URLSearchParams("duplicate=missing");
+    mocks.duplicateSource.mockReturnValue({ source: undefined, loading: false, failed: true });
+    render(<NewGamePage />);
+
+    expect(screen.getByText("duplicateLoadError")).toBeInTheDocument();
   });
 });

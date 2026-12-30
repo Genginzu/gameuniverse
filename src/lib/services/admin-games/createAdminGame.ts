@@ -4,6 +4,9 @@ import { logger } from "@/lib/logger";
 import type { CreateGameInput } from "@/lib/validations/game";
 import { insertGameRows } from "@/lib/services/admin-games/gameRows";
 import { insertGameMusic } from "@/lib/services/admin-games/gameMusic";
+import { replaceAgeRatings } from "@/lib/services/admin-games/replaceAgeRatings";
+import { replaceVersions } from "@/lib/services/admin-games/replaceVersions";
+import { saveAdminGameMetadata } from "@/lib/services/adminGameMetadata";
 import {
   conflictFailure,
   errorFailure,
@@ -19,12 +22,14 @@ const REQUIRED_RELATIONS = [
   { key: "genres", table: "game_genres", label: "genre relations" },
 ] as const;
 
-/** Optional media and pricing data: a failure is only logged. */
+/** Optional media, pricing, language and platform data: a failure is only logged. */
 const OPTIONAL_RELATIONS = [
   { key: "screenshots", table: "game_screenshots", label: "screenshots" },
   { key: "artwork", table: "game_artwork", label: "artwork" },
   { key: "videos", table: "game_videos", label: "videos" },
   { key: "prices", table: "game_prices", label: "prices" },
+  { key: "languages", table: "game_languages", label: "languages" },
+  { key: "game_platforms", table: "game_platforms", label: "game platforms" },
 ] as const;
 
 async function insertRelatedData(
@@ -48,7 +53,24 @@ async function insertRelatedData(
     }
   }
 
+  if (input.age_ratings?.length) await replaceAgeRatings(supabase, gameId, input.age_ratings);
+  if (input.versions?.length) await replaceVersions(supabase, gameId, input.versions);
   await insertGameMusic(supabase, gameId, input.music);
+  await insertMetadata(supabase, gameId, input.metadata);
+}
+
+/** IGDB metadata (themes, franchises, websites...): a failure is only logged. */
+async function insertMetadata(
+  supabase: AdminGamesClient,
+  gameId: string,
+  metadata: CreateGameInput["metadata"]
+) {
+  if (!metadata) return;
+  try {
+    await saveAdminGameMetadata(supabase, gameId, metadata);
+  } catch (error) {
+    logger.warn("Failed to create game metadata", { error });
+  }
 }
 
 type CreatedGame = { message: string; game: { id: string; slug: string } };

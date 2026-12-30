@@ -1,6 +1,7 @@
 import { IGDBGame } from "@/types/igdb";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
+import { groupLanguageSupports } from "./languageSupports";
 
 /**
  * Creates language support entries for a game.
@@ -12,48 +13,7 @@ export async function createLanguages(gameId: string, igdbGame: IGDBGame): Promi
 
   const supabase = await getSupabaseAdmin();
 
-  // Group language supports by language to consolidate audio/subtitles/interface
-  const languageMap = new Map<
-    string,
-    {
-      name: string;
-      nativeName: string;
-      code: string;
-      hasAudio: boolean;
-      hasSubtitles: boolean;
-      hasInterface: boolean;
-    }
-  >();
-
-  for (const ls of igdbGame.language_supports) {
-    if (!ls.language?.locale) continue;
-
-    const langCode = ls.language.locale.split("-")[0].toLowerCase();
-    const langName = ls.language.name || ls.language.native_name || langCode;
-    const langNativeName = ls.language.native_name || ls.language.name || langCode;
-
-    const existing = languageMap.get(langCode) || {
-      name: langName,
-      nativeName: langNativeName,
-      code: langCode,
-      hasAudio: false,
-      hasSubtitles: false,
-      hasInterface: false,
-    };
-
-    const supportType = ls.language_support_type?.name?.toLowerCase() || "";
-    if (supportType.includes("audio")) {
-      existing.hasAudio = true;
-    } else if (supportType.includes("subtitle")) {
-      existing.hasSubtitles = true;
-    } else if (supportType.includes("interface")) {
-      existing.hasInterface = true;
-    }
-
-    languageMap.set(langCode, existing);
-  }
-
-  const langs = Array.from(languageMap.values());
+  const langs = groupLanguageSupports(igdbGame);
 
   if (langs.length > 0) {
     const supportedRows = langs.map((l) => ({

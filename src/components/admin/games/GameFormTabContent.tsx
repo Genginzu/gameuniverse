@@ -62,6 +62,7 @@ interface GameFormTabContentProps {
   togglePlatform: (platformId: string) => void;
   isIgdbField?: (field: TrackableField) => boolean;
   gameId?: string;
+  imageFolderId?: string;
   igdbId?: number | null;
   onSyncComplete?: () => void;
 }
@@ -85,6 +86,7 @@ export function GameFormTabContent({
   togglePlatform,
   isIgdbField,
   gameId,
+  imageFolderId,
   igdbId,
   onSyncComplete,
 }: GameFormTabContentProps) {
@@ -103,7 +105,14 @@ export function GameFormTabContent({
       case "general":
         return <GameFormGeneralTab form={form} t={t} isIgdbField={isIgdbField} />;
       case "images":
-        return <GameFormImagesTab form={form} t={t} isIgdbField={isIgdbField} />;
+        return (
+          <GameFormImagesTab
+            form={form}
+            t={t}
+            isIgdbField={isIgdbField}
+            imageFolderId={imageFolderId}
+          />
+        );
       case "translations":
         return (
           <GameFormTranslationsTab form={form} t={t} isIgdbField={isIgdbField} gameId={gameId} />

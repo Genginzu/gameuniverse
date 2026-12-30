@@ -1,149 +1,92 @@
 "use client";
 
-import { AppImage } from "@/components/ui/app-image";
-import { Input } from "@/components/ui/input";
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import type { GameFormTabProps } from "@/types/admin-games";
-import { IgdbFieldIndicator } from "./IgdbFieldIndicator";
 import { MediaListSection } from "./GameFormMediaListSection";
+import { GameFormImageUrlField } from "./GameFormImageUrlField";
 
-export function GameFormImagesTab({ form, t, isIgdbField }: GameFormTabProps) {
-  const coverImageUrl = form.watch("cover_image_url");
-  const backgroundImageUrl = form.watch("background_image_url");
+const emptyScreenshot = (url: string, displayOrder: number) => ({
+  url,
+  alt_text: "",
+  caption: "",
+  display_order: displayOrder,
+  is_featured: false,
+});
+
+const emptyArtwork = (url: string, displayOrder: number) => ({
+  ...emptyScreenshot(url, displayOrder),
+  artwork_type: "",
+});
+
+export function GameFormImagesTab(props: GameFormTabProps) {
+  const { form } = props;
+
+  const addScreenshots = (urls: string[]) => {
+    const current = form.getValues("screenshots");
+    form.setValue(
+      "screenshots",
+      [...current, ...urls.map((url, i) => emptyScreenshot(url, current.length + i))],
+      { shouldDirty: true }
+    );
+  };
+
+  const addArtworks = (urls: string[]) => {
+    const current = form.getValues("artwork");
+    form.setValue(
+      "artwork",
+      [...current, ...urls.map((url, i) => emptyArtwork(url, current.length + i))],
+      { shouldDirty: true }
+    );
+  };
 
   return (
     <div className="space-y-8">
       <div className="grid gap-6 sm:grid-cols-2">
-        <div className="space-y-3">
-          <FormField
-            control={form.control}
-            name="cover_image_url"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  {t("coverImage")}
-                  {isIgdbField && (
-                    <IgdbFieldIndicator
-                      fieldName="cover_image"
-                      isIgdbField={isIgdbField("cover_image")}
-                    />
-                  )}
-                </FormLabel>
-                <FormControl>
-                  <Input type="url" placeholder={t("coverImagePlaceholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {coverImageUrl && (
-            <div className="relative h-96 rounded-xl border border-gray-200 dark:border-gray-700">
-              <AppImage
-                src={coverImageUrl}
-                alt="Cover preview"
-                fill
-                unoptimized
-                className="rounded-xl object-contain"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).parentElement!.style.display = "none";
-                }}
-              />
-            </div>
-          )}
-        </div>
-        <div className="space-y-3">
-          <FormField
-            control={form.control}
-            name="background_image_url"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  {t("backgroundImage")}
-                  {isIgdbField && (
-                    <IgdbFieldIndicator
-                      fieldName="background_image"
-                      isIgdbField={isIgdbField("background_image")}
-                    />
-                  )}
-                </FormLabel>
-                <FormControl>
-                  <Input type="url" placeholder={t("backgroundImagePlaceholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {backgroundImageUrl && (
-            <div
-              className="relative overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700"
-              style={{ height: "360px" }}
-            >
-              <AppImage
-                src={backgroundImageUrl}
-                alt="Background preview"
-                fill
-                unoptimized
-                className="object-contain"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).parentElement!.style.display = "none";
-                }}
-              />
-            </div>
-          )}
-        </div>
+        <GameFormImageUrlField
+          {...props}
+          name="cover_image_url"
+          kind="cover"
+          trackableField="cover_image"
+          labelKey="coverImage"
+          placeholderKey="coverImagePlaceholder"
+          previewClassName="h-96"
+        />
+        <GameFormImageUrlField
+          {...props}
+          name="background_image_url"
+          kind="background"
+          trackableField="background_image"
+          labelKey="backgroundImage"
+          placeholderKey="backgroundImagePlaceholder"
+          previewClassName="h-[360px]"
+        />
       </div>
 
       <MediaListSection
-        form={form}
-        t={t}
-        isIgdbField={isIgdbField}
+        {...props}
         fieldName="screenshots"
         trackableField="screenshots"
+        uploadKind="screenshot"
         titleKey="screenshots"
         fallbackTitle="Captures d'écran"
         addKey="addScreenshot"
         emptyKey="noScreenshots"
         fallbackEmpty="Aucune capture d'écran"
-        onAdd={() => {
-          const current = form.getValues("screenshots");
-          form.setValue("screenshots", [
-            ...current,
-            {
-              url: "",
-              alt_text: "",
-              caption: "",
-              display_order: current.length,
-              is_featured: false,
-            },
-          ]);
-        }}
+        onAdd={() => addScreenshots([""])}
+        onUploaded={addScreenshots}
       />
 
       <MediaListSection
-        form={form}
-        t={t}
-        isIgdbField={isIgdbField}
+        {...props}
         fieldName="artwork"
         trackableField="artworks"
+        uploadKind="artwork"
         titleKey="artwork"
         fallbackTitle="Illustrations"
         addKey="addArtwork"
         emptyKey="noArtwork"
         fallbackEmpty="Aucune illustration"
-        onAdd={() => {
-          const current = form.getValues("artwork");
-          form.setValue("artwork", [
-            ...current,
-            {
-              url: "",
-              alt_text: "",
-              caption: "",
-              artwork_type: "",
-              display_order: current.length,
-              is_featured: false,
-            },
-          ]);
-        }}
+        onAdd={() => addArtworks([""])}
+        onUploaded={addArtworks}
       />
     </div>
   );
