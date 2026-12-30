@@ -38,6 +38,7 @@ export function ColorsSyncTab({ syncState, startColors, stopColors }: ColorsSync
 
   return (
     <SyncTabLayout
+      linkToGame
       t={t}
       syncState={syncState}
       onStart={startColors}

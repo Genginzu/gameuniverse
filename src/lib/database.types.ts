@@ -3379,6 +3379,7 @@ export type Database = {
           last_activity_at: string | null;
           last_synced_at: string | null;
           metascore: number | null;
+          metascore_tbd: boolean;
           playtime_completely: number | null;
           playtime_hastily: number | null;
           playtime_normally: number | null;
@@ -3424,6 +3425,7 @@ export type Database = {
           last_activity_at?: string | null;
           last_synced_at?: string | null;
           metascore?: number | null;
+          metascore_tbd?: boolean;
           playtime_completely?: number | null;
           playtime_hastily?: number | null;
           playtime_normally?: number | null;
@@ -3468,6 +3470,7 @@ export type Database = {
           last_activity_at?: string | null;
           last_synced_at?: string | null;
           metascore?: number | null;
+          metascore_tbd?: boolean;
           playtime_completely?: number | null;
           playtime_hastily?: number | null;
           playtime_normally?: number | null;

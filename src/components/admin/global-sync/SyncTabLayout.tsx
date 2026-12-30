@@ -6,11 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/shared/Pagination";
 import { Icon } from "@iconify/react";
-import { AppImage } from "@/components/ui/app-image";
 import { SyncProgressBar } from "./SyncProgressBar";
+import { SyncEntryRow, type SyncEntry } from "./SyncEntryRow";
 import { SYNC_SURFACE } from "./globalSyncStyles";
-
-const IGDB_IMG = "https://images.igdb.com/igdb/image/upload";
 
 interface SyncState {
   isSyncing: boolean;
@@ -19,13 +17,6 @@ interface SyncState {
   remaining: number;
   currentGame?: string | null;
   error?: string | null;
-}
-
-interface SyncEntry {
-  id: number;
-  igdb_id: number;
-  name: string;
-  cover_image_id: string | null;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,12 +42,15 @@ export interface SyncTabLayoutProps {
   showProgress?: boolean;
   renderExtraStats?: () => ReactNode;
   renderExtraErrors?: () => ReactNode;
+  renderListHeader?: () => ReactNode;
+  renderEntryAction?: (entry: SyncEntry) => ReactNode;
+  /** Rows link to the admin edit page of their matched game. */
+  linkToGame?: boolean;
 }
 
 export function SyncTabLayout(p: SyncTabLayoutProps) {
   const { t, syncState: s, entries } = p;
   const hasProgress = p.showProgress ?? (s.isSyncing || s.totalSynced > 0);
-  const cover = (id: string | null) => (id ? `${IGDB_IMG}/t_cover_small/${id}.jpg` : null);
 
   return (
     <div className="space-y-4 md:space-y-6">
@@ -128,6 +122,8 @@ export function SyncTabLayout(p: SyncTabLayoutProps) {
         {p.renderExtraErrors?.()}
       </div>
 
+      {p.renderListHeader?.()}
+
       <div className="flex gap-2">
         <Input
           value={p.searchInput}
@@ -157,32 +153,12 @@ export function SyncTabLayout(p: SyncTabLayoutProps) {
       ) : (
         <div className="space-y-2">
           {entries.map((entry) => (
-            <div
+            <SyncEntryRow
               key={entry.id}
-              className={`${SYNC_SURFACE} flex items-center gap-3 p-3 md:gap-4 md:p-4`}
-            >
-              <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-gray-200 md:size-12 dark:bg-gray-700">
-                {cover(entry.cover_image_id) ? (
-                  <AppImage
-                    src={cover(entry.cover_image_id)!}
-                    alt={entry.name}
-                    width={48}
-                    height={48}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center">
-                    <Icon icon="fa:gamepad" className="size-4 text-gray-400" />
-                  </div>
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                  {entry.name}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">IGDB #{entry.igdb_id}</p>
-              </div>
-            </div>
+              entry={entry}
+              linkToGame={p.linkToGame}
+              action={p.renderEntryAction?.(entry)}
+            />
           ))}
         </div>
       )}

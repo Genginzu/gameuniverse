@@ -35,6 +35,8 @@ export interface GlobalSyncPhaseSpec {
   batchSize: number;
   fetchErrorMessage: string;
   columns?: string;
+  /** Entries that already failed during the current run, left for the next one. */
+  skipIgdbIds?: number[];
 }
 
 export type GlobalSyncPhaseResult<R> =
@@ -42,13 +44,16 @@ export type GlobalSyncPhaseResult<R> =
 
 const DEFAULT_COLUMNS = "id, igdb_id, name, matched_game_id";
 
-async function countRemaining(supabase: GlobalSyncClient, flag: GlobalSyncPhaseFlag) {
-  const { count } = await supabase
+async function countRemaining(supabase: GlobalSyncClient, spec: GlobalSyncPhaseSpec) {
+  let query = supabase
     .from("igdb_global_sync")
     .select("id", { count: "exact", head: true })
     .eq("is_synced", true)
-    .eq(flag, false)
+    .eq(spec.flag, false)
     .not("matched_game_id", "is", null);
+  if (spec.skipIgdbIds?.length)
+    query = query.not("igdb_id", "in", `(${spec.skipIgdbIds.join(",")})`);
+  const { count } = await query;
   return count ?? 0;
 }
 
@@ -57,12 +62,15 @@ export async function runGlobalSyncPhase<R>(
   spec: GlobalSyncPhaseSpec,
   process: (entries: GlobalSyncPhaseEntry[]) => Promise<R[]>
 ): Promise<GlobalSyncPhaseResult<R>> {
-  const { data, error: fetchError } = await supabase
+  let query = supabase
     .from("igdb_global_sync")
     .select(spec.columns ?? DEFAULT_COLUMNS)
     .eq("is_synced", true)
     .eq(spec.flag, false)
-    .not("matched_game_id", "is", null)
+    .not("matched_game_id", "is", null);
+  if (spec.skipIgdbIds?.length)
+    query = query.not("igdb_id", "in", `(${spec.skipIgdbIds.join(",")})`);
+  const { data, error: fetchError } = await query
     .order("igdb_id", { ascending: true })
     .limit(spec.batchSize);
 
@@ -79,7 +87,7 @@ export async function runGlobalSyncPhase<R>(
     status: "ok",
     results,
     done: false,
-    remaining: await countRemaining(supabase, spec.flag),
+    remaining: await countRemaining(supabase, spec),
   };
 }
 

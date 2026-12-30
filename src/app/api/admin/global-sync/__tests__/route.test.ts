@@ -297,7 +297,7 @@ describe.each(phaseHandlers)("POST /api/admin/global-sync/$phase", ({ phase, ser
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ results: [{ id: 7 }], done: true, remaining: 0 });
-    expect(service).toHaveBeenCalledWith(mocks.adminClient);
+    expect(service.mock.calls[0]?.[0]).toBe(mocks.adminClient);
   });
 
   test("returns 500 when the phase cannot fetch its entries", async () => {
@@ -305,5 +305,35 @@ describe.each(phaseHandlers)("POST /api/admin/global-sync/$phase", ({ phase, ser
     const res = await POST(postRequest(`/${phase}`));
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: "Failed to fetch" });
+  });
+});
+
+describe("POST /api/admin/global-sync/metascore skip list", () => {
+  const metascore = phaseHandlers.find((handler) => handler.phase === "metascore")!;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.syncMetascoreBatch.mockResolvedValue({
+      status: "ok",
+      results: [],
+      done: true,
+      remaining: 0,
+    });
+  });
+
+  test("passes the games that already failed this run to the phase", async () => {
+    await metascore.POST(postRequest("/metascore", { skipIgdbIds: [42] }));
+    expect(mocks.syncMetascoreBatch).toHaveBeenCalledWith(mocks.adminClient, [42]);
+  });
+
+  test("defaults to an empty skip list", async () => {
+    await metascore.POST(postRequest("/metascore"));
+    expect(mocks.syncMetascoreBatch).toHaveBeenCalledWith(mocks.adminClient, []);
+  });
+
+  test("rejects an invalid skip list", async () => {
+    const res = await metascore.POST(postRequest("/metascore", { skipIgdbIds: ["x"] }));
+    expect(res.status).toBe(400);
+    expect(mocks.syncMetascoreBatch).not.toHaveBeenCalled();
   });
 });

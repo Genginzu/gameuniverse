@@ -3638,13 +3638,34 @@
         "stop": "Arrêter",
         "currentGame": "En cours : {name}",
         "synced": "{count} traité(s)",
-        "failed": "{count} échoué(s)",
+        "notFound": "{count} sans score Metacritic",
+        "failed": "{count} échec(s), réessayés au prochain lancement",
         "remaining": "{count} restant(s)",
         "complete": "Terminé : {count} jeux traités",
-        "source": "Dernière source : {source}",
-        "info": "Essaie d'abord Metacritic (scraping), puis se rabat sur le score agrégé IGDB. Les jeux sans score reçoivent la valeur -1. Un jeu à la fois à cause du rate limiting Metacritic (~2,5s par jeu).",
+        "blocked": "Metacritic ne répond plus (blocage ou indisponibilité). Synchronisation arrêtée, relance-la plus tard.",
         "searchPlaceholder": "Rechercher un jeu...",
-        "allDone": "Tous les metascores ont été synchronisés."
+        "allDone": "Tous les metascores ont été synchronisés.",
+        "noneMissing": "Aucun jeu sans metascore.",
+        "noneTbd": "Aucun jeu marqué TBD.",
+        "editGame": "Ajouter le metascore",
+        "editTbd": "Modifier",
+        "views": {
+          "to_metascore": "À traiter",
+          "metascore_missing": "Non trouvés sur Metacritic",
+          "metascore_tbd": "TBD"
+        },
+        "editDialog": {
+          "title": "Ajouter le metascore",
+          "label": "Metascore (0 à 100)",
+          "placeholder": "Ex : 85",
+          "invalid": "Saisis un nombre entier entre 0 et 100.",
+          "error": "Échec de l'enregistrement. Réessaie.",
+          "cancel": "Annuler",
+          "save": "Sauvegarder",
+          "saving": "Sauvegarde...",
+          "tbd": "TBD : pas de note Metacritic",
+          "tbdHint": "Ce jeu n'a pas de metascore et n'en aura pas. Il sort de la liste des jeux non trouvés."
+        }
       }
     },
     "coaching": {

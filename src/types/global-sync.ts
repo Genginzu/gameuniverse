@@ -25,3 +25,16 @@ export interface GlobalSyncImportResult {
 /** Service-role client, untyped because the import touches many tables. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type GlobalSyncDb = any;
+
+/**
+ * Outcome of the metascore phase for one entry. `not_found` entries are marked
+ * synced; `error` entries stay pending and are skipped for the rest of the run.
+ */
+export interface GlobalSyncMetascoreResult {
+  success: boolean;
+  igdbId: number;
+  name: string;
+  score: number | null;
+  status: "found" | "not_found" | "error";
+  error?: string;
+}

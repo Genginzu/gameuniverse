@@ -32,12 +32,7 @@ export function BatchSyncTab({
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
 
-  const { entries, total, totalPages, isLoading } = useGlobalSync(
-    page,
-    search,
-    filter,
-    syncState
-  );
+  const { entries, total, totalPages, isLoading } = useGlobalSync(page, search, filter, syncState);
 
   const handleSearch = () => {
     setSearch(searchInput);
@@ -46,6 +41,7 @@ export function BatchSyncTab({
 
   return (
     <SyncTabLayout
+      linkToGame
       t={t}
       syncState={syncState}
       onStart={onStart}
