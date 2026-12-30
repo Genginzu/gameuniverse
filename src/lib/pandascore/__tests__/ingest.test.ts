@@ -36,10 +36,15 @@ describe("PandaScore ingest", () => {
   it("upserts mapped teams and tournaments", async () => {
     const { deps, rowsFor } = setup();
 
-    await expect(ingestTeams(deps, [team(1), team(2)])).resolves.toEqual({ synced: 2, errors: 0 });
+    await expect(ingestTeams(deps, [team(1), team(2)])).resolves.toEqual({
+      synced: 2,
+      errors: 0,
+      failedIds: [],
+    });
     await expect(ingestTournaments(deps, [tournament(5)])).resolves.toEqual({
       synced: 1,
       errors: 0,
+      failedIds: [],
     });
 
     expect(rowsFor("esport_teams").map((r) => r.pandascore_id)).toEqual([1, 2]);
@@ -70,7 +75,7 @@ describe("PandaScore ingest", () => {
 
     const result = await ingestPlayers(deps, [player(1, 10), player(2, null), player(3, 99)]);
 
-    expect(result).toEqual({ synced: 3, errors: 0 });
+    expect(result).toEqual({ synced: 3, errors: 0, failedIds: [] });
     expect(rowsFor("esport_players").map((r) => r.team_id)).toEqual(["team-uuid-10", null, null]);
     expect(sideEffects.reconcilePlayerTeamHistory).toHaveBeenCalledWith([
       { playerLocalId: "player-uuid-1", newTeamLocalId: "team-uuid-10" },
@@ -117,7 +122,11 @@ describe("PandaScore ingest", () => {
       sideEffects
     );
 
-    await expect(ingestPlayers(deps, [player(1, null)])).resolves.toEqual({ synced: 1, errors: 0 });
+    await expect(ingestPlayers(deps, [player(1, null)])).resolves.toEqual({
+      synced: 1,
+      errors: 0,
+      failedIds: [],
+    });
     await ingestMatches(deps, [
       match(1, { status: "finished", winner_id: 10 }),
       match(2, { status: "finished", winner_id: 20 }),
@@ -145,7 +154,11 @@ describe("PandaScore ingest", () => {
     });
     const teams = Array.from({ length: 101 }, (_, i) => team(i + 1));
 
-    await expect(ingestTeams(deps, teams)).resolves.toEqual({ synced: 0, errors: 101 });
+    await expect(ingestTeams(deps, teams)).resolves.toEqual({
+      synced: 0,
+      errors: 101,
+      failedIds: teams.map((t) => t.id),
+    });
 
     expect(upserts.esport_teams.map((batch) => batch.length)).toEqual([100, 1]);
     expect(errors.count).toBe(101);

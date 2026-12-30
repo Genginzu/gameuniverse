@@ -3635,13 +3635,34 @@
         "stop": "Stop",
         "currentGame": "Current: {name}",
         "synced": "{count} processed",
-        "failed": "{count} failed",
+        "notFound": "{count} without a Metacritic score",
+        "failed": "{count} failed, retried on the next run",
         "remaining": "{count} remaining",
         "complete": "Complete: {count} games processed",
-        "source": "Last source: {source}",
-        "info": "Tries Metacritic first (scraping), then falls back to IGDB aggregated rating. Games without a score receive -1. One game at a time due to Metacritic rate limiting (~2.5s per game).",
+        "blocked": "Metacritic stopped answering (blocked or unavailable). Sync stopped, start it again later.",
         "searchPlaceholder": "Search a game...",
-        "allDone": "All metascores have been synced."
+        "allDone": "All metascores have been synced.",
+        "noneMissing": "No game without a metascore.",
+        "noneTbd": "No game marked TBD.",
+        "editGame": "Add metascore",
+        "editTbd": "Edit",
+        "views": {
+          "to_metascore": "To process",
+          "metascore_missing": "Not found on Metacritic",
+          "metascore_tbd": "TBD"
+        },
+        "editDialog": {
+          "title": "Add metascore",
+          "label": "Metascore (0 to 100)",
+          "placeholder": "e.g. 85",
+          "invalid": "Enter a whole number between 0 and 100.",
+          "error": "Save failed. Try again.",
+          "cancel": "Cancel",
+          "save": "Save",
+          "saving": "Saving...",
+          "tbd": "TBD: no Metacritic score",
+          "tbdHint": "This game has no metascore and will not get one. It leaves the not found list."
+        }
       }
     },
     "coaching": {

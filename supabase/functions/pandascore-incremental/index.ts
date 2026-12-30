@@ -19,6 +19,9 @@
  *   - Dispatches to sync-by-ids handlers for upsert; bulk-deletes for
  *     deletions. Order: teams → tournaments → players → matches (FK order).
  *   - Writes a pandascore_sync_logs row for audit.
+ *   - Ids that fail (fetch by id, upsert) or exceed the per-type cap go to
+ *     the pandascore_retry_ids queue; each run retries the queued ids with
+ *     its own delta and drops them once synced.
  *   - Advances the cursor to `now()` on success only. On failure, leaves
  *     the cursor untouched so the next run retries the same delta. A failed
  *     incident fetch (429, 5xx, network) fails the run before any upsert:
@@ -40,6 +43,12 @@ import {
 } from "../_shared/pandascore/sync-run/index.ts";
 import type { PandaScoreIncident, PandaScoreListParams } from "../_shared/pandascore/types.ts";
 import { acquireLock, releaseLock } from "./lib/lock.ts";
+import {
+  applyRetryChanges,
+  loadRetryEntries,
+  planUpserts,
+  retryChanges,
+} from "./lib/retry-queue.ts";
 import {
   completeLogEntry,
   createLogEntry,
@@ -190,20 +199,40 @@ Deno.serve(async (req) => {
       }
     }
 
-    const takeIds = (type: EntityType): number[] => {
-      const all = Array.from(upsertIdsByType.get(type) ?? []);
-      if (all.length > MAX_INCIDENTS_PER_TYPE) {
-        logger.warn("Capping incidents", { type, total: all.length, cap: MAX_INCIDENTS_PER_TYPE });
-        return all.slice(0, MAX_INCIDENTS_PER_TYPE);
+    // Queued ids of earlier runs (failed or above the cap) ride along with
+    // the fresh delta; fresh ids keep priority under the cap.
+    const retryEntries = await loadRetryEntries(supabase);
+    const plans = new Map<EntityType, { take: number[]; capped: number[] }>();
+    for (const type of ENTITY_TYPES) {
+      const retryIds = retryEntries
+        .filter((r) => r.entity_type === type)
+        .map((r) => r.pandascore_id);
+      const plan = planUpserts(
+        Array.from(upsertIdsByType.get(type) ?? []),
+        retryIds,
+        MAX_INCIDENTS_PER_TYPE
+      );
+      if (plan.capped.length > 0) {
+        logger.warn("Capping incidents, queued for the next run", {
+          type,
+          capped: plan.capped.length,
+        });
       }
-      return all;
-    };
+      plans.set(type, plan);
+    }
+    const takeIds = (type: EntityType): number[] => plans.get(type)?.take ?? [];
 
-    // ── 5. Sync upserts in FK-safe order ─────────────────────────────────
-    counts.teams = await syncTeamsByIds(supabase, takeIds("team"), errors);
-    counts.tournaments = await syncTournamentsByIds(supabase, takeIds("tournament"), errors);
-    counts.players = await syncPlayersByIds(supabase, takeIds("player"), errors);
-    counts.matches = await syncMatchesByIds(supabase, takeIds("match"), errors);
+    // ── 5. Sync upserts in FK-safe order ──────────────────────────────────
+    const upserted = {
+      team: await syncTeamsByIds(supabase, takeIds("team"), errors),
+      tournament: await syncTournamentsByIds(supabase, takeIds("tournament"), errors),
+      player: await syncPlayersByIds(supabase, takeIds("player"), errors),
+      match: await syncMatchesByIds(supabase, takeIds("match"), errors),
+    };
+    counts.teams = { synced: upserted.team.synced, errors: upserted.team.errors };
+    counts.tournaments = { synced: upserted.tournament.synced, errors: upserted.tournament.errors };
+    counts.players = { synced: upserted.player.synced, errors: upserted.player.errors };
+    counts.matches = { synced: upserted.match.synced, errors: upserted.match.errors };
 
     // ── 6. Apply deletions (one query per table) ─────────────────────────
     const deletionsByType = new Map<EntityType, number[]>();
@@ -220,6 +249,30 @@ Deno.serve(async (req) => {
       const key = (type === "match" ? "matches" : `${type}s`) as keyof SyncCounts;
       counts[key].synced += result.synced;
       counts[key].errors += result.errors;
+    }
+
+    // Update the retry queue: synced ids leave it, failed and capped ids stay.
+
+    for (const type of ENTITY_TYPES) {
+      const plan = plans.get(type) ?? { take: [], capped: [] };
+      const attemptsOfType = new Map(
+        retryEntries
+          .filter((r) => r.entity_type === type)
+          .map((r) => [r.pandascore_id, r.attempts] as const)
+      );
+      await applyRetryChanges(
+        supabase,
+        type,
+        retryChanges({
+          type,
+          take: plan.take,
+          failedIds: upserted[type].failedIds ?? [],
+          capped: plan.capped,
+          deletedIds: deletionsByType.get(type) ?? [],
+          previousAttempts: attemptsOfType,
+          now: new Date(),
+        })
+      );
     }
 
     // ── 7. Persist log + release lock + advance cursor ───────────────────

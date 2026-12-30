@@ -30,6 +30,8 @@ import { createIngestDeps } from "../../_shared/pandascore/ingest-deps.ts";
 export interface SyncResult {
   synced: number;
   errors: number;
+  /** Ids whose fetch or upsert failed, for the retry queue. */
+  failedIds?: number[];
 }
 
 type IdsSyncer = (
@@ -38,7 +40,7 @@ type IdsSyncer = (
   errors: SyncErrorCollector
 ) => Promise<SyncResult>;
 
-function idSource<T>(
+function idSource<T extends { id: number }>(
   errorType: string,
   fetcher: (id: number) => Promise<T>,
   ingest: (deps: IngestDeps, items: T[]) => Promise<IngestResult>
@@ -47,9 +49,12 @@ function idSource<T>(
     if (ids.length === 0) return { synced: 0, errors: 0 };
     const items = await fetchInBatches(ids, fetcher, errorType, errors);
     const result = await ingest(createIngestDeps(supabase, errors), items);
+    const fetchedIds = new Set(items.map((item) => item.id));
+    const failedIds = [...ids.filter((id) => !fetchedIds.has(id)), ...(result.failedIds ?? [])];
     return {
       synced: result.synced,
       errors: result.errors + (ids.length - items.length),
+      failedIds,
     };
   };
 }

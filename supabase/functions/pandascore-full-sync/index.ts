@@ -57,12 +57,14 @@ interface RequestBody {
   record?: { id?: string };
 }
 
-/** Hard budget per chunk. Leaves ~50s margin under Edge's 400s wall clock. */
-const CHUNK_BUDGET_MS = 350_000;
+/** Hard budget per chunk. Long chunks were killed mid-run (~95-140s, Edge
+ *  wall clock / resource limits), leaving the job stuck in `running`. Short
+ *  chunks that end on their own and self-reschedule stay well clear of it. */
+const CHUNK_BUDGET_MS = 30_000;
 
-/** Per-call safety cap on pages processed in one chunk. Prevents accidental
- *  ultra-fast loops if PandaScore returns empty pages. */
-const MAX_PAGES_PER_CHUNK = 200;
+/** Pages processed in one chunk, then the function persists the cursor and
+ *  re-invokes itself for the next chunk. */
+const MAX_PAGES_PER_CHUNK = 20;
 
 /** How often to persist the cursor + counters during a chunk. Smaller =
  *  smoother UI feedback but more DB writes. With ~5 pages/s, every 5

@@ -131,7 +131,7 @@ describe("incremental id source", () => {
 
     const result = await syncPlayersByIds(supabaseWith(fake), [1, 2, 3], errors);
 
-    expect(result).toEqual({ synced: 2, errors: 1 });
+    expect(result).toEqual({ synced: 2, errors: 1, failedIds: [3] });
     expect(errors.toJSON()[0]).toMatchObject({ type: "player", id: 3, phase: "fetch" });
     expect(callbacks.reconcilePlayerTeamHistory).toHaveBeenCalledTimes(1);
   });
@@ -148,7 +148,7 @@ describe("incremental id source", () => {
 
     const result = await syncMatchesByIds(supabaseWith(fake), [4], errors);
 
-    expect(result).toEqual({ synced: 1, errors: 0 });
+    expect(result).toEqual({ synced: 1, errors: 0, failedIds: [] });
     expect(callbacks.resolvePredictionsForMatch).toHaveBeenCalledWith(4, 20);
     expect(errors.toJSON()).toEqual([
       expect.objectContaining({ type: "match", id: 4, phase: "side_effect" }),

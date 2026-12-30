@@ -27,6 +27,9 @@ const PENDING_PHASE_FILTERS = new Map<string, GlobalSyncPhaseFlag>([
   ["to_popularity", "is_popularity_synced"],
 ]);
 
+/** Filters reading the metascore of the matched game (inner join on games). */
+const METASCORE_FILTERS = new Set(["metascore_missing", "metascore_tbd"]);
+
 export interface GlobalSyncEntriesQuery {
   page: number;
   limit: number;
@@ -39,8 +42,11 @@ export async function listGlobalSyncEntries(
   { page, limit, search, filter }: GlobalSyncEntriesQuery
 ) {
   const offset = (page - 1) * limit;
+  const columns = METASCORE_FILTERS.has(filter)
+    ? `${ENTRY_COLUMNS}, games!inner(metascore, metascore_tbd)`
+    : ENTRY_COLUMNS;
   // "estimated": exact under PostgREST's max-rows, planner estimate above (no full COUNT(*)).
-  let query = supabase.from("igdb_global_sync").select(ENTRY_COLUMNS, { count: "estimated" });
+  let query = supabase.from("igdb_global_sync").select(columns, { count: "estimated" });
 
   if (search) query = query.ilike("name", `%${search}%`);
 
@@ -55,6 +61,14 @@ export async function listGlobalSyncEntries(
     query = query.eq("is_synced", false);
   } else if (filter === "synced") {
     query = query.eq("is_synced", true);
+  } else if (filter === "metascore_missing") {
+    // Looked up on Metacritic without a score, and still not filled by hand.
+    query = query
+      .eq("is_metascore_synced", true)
+      .is("games.metascore", null)
+      .eq("games.metascore_tbd", false);
+  } else if (filter === "metascore_tbd") {
+    query = query.eq("games.metascore_tbd", true);
   } else if (pendingFlag) {
     query = query.eq("is_synced", true).eq(pendingFlag, false).not("matched_game_id", "is", null);
   }

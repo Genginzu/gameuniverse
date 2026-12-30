@@ -26,30 +26,44 @@ async function rateLimitedFetch(url: string): Promise<Response> {
 }
 
 /**
- * Attempts to scrape the Metascore from metacritic.com for a given game slug.
- * Returns the score (0-100) or null if not found / TBD.
+ * `not_found`: Metacritic answered and has no score (404 page, TBD, no score
+ * in the HTML). `error`: Metacritic could not answer (network, 429, 403, 5xx),
+ * so the score is unknown and the lookup is worth retrying later.
  */
-export async function fetchMetacriticScore(slug: string): Promise<number | null> {
+export type MetacriticLookup =
+  { status: "found"; score: number } | { status: "not_found" } | { status: "error"; error: string };
+
+/** Scrapes the Metascore of a game slug from metacritic.com. */
+export async function lookupMetacriticScore(slug: string): Promise<MetacriticLookup> {
   const url = `${METACRITIC_BASE}/${slug}`;
 
   try {
     const res = await rateLimitedFetch(url);
 
+    if (res.status === 404) {
+      logger.info("Metacritic: game not found", { slug });
+      return { status: "not_found" };
+    }
     if (!res.ok) {
-      if (res.status === 404) {
-        logger.info("Metacritic: game not found", { slug });
-        return null;
-      }
       logger.warn("Metacritic: unexpected status", { slug, status: res.status });
-      return null;
+      return { status: "error", error: `HTTP ${res.status}` };
     }
 
-    const html = await res.text();
-    return parseMetascore(html);
+    const score = parseMetascore(await res.text());
+    return score === null ? { status: "not_found" } : { status: "found", score };
   } catch (error) {
     logger.warn("Metacritic: fetch failed", { slug, error });
-    return null;
+    return { status: "error", error: error instanceof Error ? error.message : "Fetch failed" };
   }
+}
+
+/**
+ * Attempts to scrape the Metascore from metacritic.com for a given game slug.
+ * Returns the score (0-100) or null if not found / TBD / unreachable.
+ */
+export async function fetchMetacriticScore(slug: string): Promise<number | null> {
+  const lookup = await lookupMetacriticScore(slug);
+  return lookup.status === "found" ? lookup.score : null;
 }
 
 /**
