@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import type { SyncJob } from "@/types/esport-sync";
 
@@ -22,8 +22,13 @@ export function esportJobsRefreshInterval(latest: JobsResponse | undefined): num
  * so callers refresh dependent data (history) without polling it.
  */
 export function useEsportSyncJobs(onJobFinished: () => void) {
+  // SWR evaluates a function `refreshInterval` only when the polling effect
+  // starts, before the first response: a stable function never starts the
+  // polling. A number re-schedules it whenever it changes.
+  const [pollMs, setPollMs] = useState(0);
   const { data, mutate } = useSWR<JobsResponse>("/api/admin/esport/sync-jobs?limit=10", {
-    refreshInterval: esportJobsRefreshInterval,
+    refreshInterval: pollMs,
+    onSuccess: (latest) => setPollMs(esportJobsRefreshInterval(latest)),
   });
   const activeJob = findActiveJob(data?.jobs ?? []);
   const activeJobId = activeJob?.id ?? null;
