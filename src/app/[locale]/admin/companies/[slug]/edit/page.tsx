@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useAdminEntityForm } from "@/hooks/useAdminEntityForm";
 import { companyForm } from "@/lib/admin-resource/forms/catalogForms";
@@ -10,6 +11,7 @@ import { CompanyForm } from "@/components/admin/companies/CompanyForm";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { toast } from "@/hooks/use-toast";
+import { isDuplicateErrorMessage } from "@/lib/utils/duplicateError";
 
 import type { CompanyFormData } from "@/lib/validations/admin-company-form";
 import type { AdminCompany } from "@/types/admin-companies";
@@ -39,7 +41,10 @@ function EditCompanyForm({ initialData }: { initialData: CompanyFormData }) {
         setTimeout(() => router.push("/admin/companies"), 500);
       } catch (err) {
         const message = err instanceof Error ? err.message : t("editPage.errorGeneric");
-        toast({ title: message, variant: "destructive" });
+        toast({
+          title: isDuplicateErrorMessage(message) ? t("createPage.errorDuplicate") : message,
+          variant: "destructive",
+        });
       }
     },
     [submitCompany, router, t]
@@ -93,9 +98,11 @@ export default function EditCompanyPage() {
             logo_url: json.company.logo_url ?? "",
             founded_year: json.company.founded_year ?? undefined,
             headquarters: json.company.headquarters ?? "",
-            translations: (json.company.translations ?? []).map((tr) => ({
-              language_code: tr.language_code,
-              description: tr.description ?? "",
+            translations: routing.locales.map((code) => ({
+              language_code: code,
+              description:
+                json.company.translations?.find((tr) => tr.language_code === code)?.description ??
+                "",
             })),
           });
         }

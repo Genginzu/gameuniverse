@@ -1,6 +1,7 @@
 import { IGDBGame } from "@/types/igdb";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { logger } from "@/lib/logger";
+import { companyTypeFromRoles } from "@/lib/utils/companyType";
 import { RelatedEntities } from "./types";
 
 /**
@@ -102,17 +103,22 @@ async function ensureCompanies(
         .insert({
           name: ic.company.name,
           slug: ic.company.slug,
-          company_type: ic.developer ? "developer" : ic.publisher ? "publisher" : null,
+          company_type: companyTypeFromRoles(ic),
         })
         .select("id")
         .single();
 
-      if (!newCompany || error) {
+      // companies.name is unique: an IGDB homonym with another slug reuses the existing row.
+      const homonym = newCompany
+        ? null
+        : await supabase.from("companies").select("id").eq("name", ic.company.name).maybeSingle();
+      const resolvedId = newCompany?.id ?? homonym?.data?.id;
+      if (!resolvedId) {
         logger.error("Failed to create company", { name: ic.company.name, error });
         continue;
       }
 
-      companyId = newCompany.id;
+      companyId = resolvedId;
     }
 
     if (ic.developer) developerIds.push(companyId);

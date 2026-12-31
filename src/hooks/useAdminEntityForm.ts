@@ -41,8 +41,9 @@ export function useAdminEntityForm<TData extends FieldValues>(
     [config.path, pathKey]
   );
 
+  const schema = mode === "edit" && config.editSchema ? config.editSchema : config.schema;
   const form = useForm<TData, unknown, TData>({
-    resolver: zodResolver(config.schema) as unknown as Resolver<TData, unknown, TData>,
+    resolver: zodResolver(schema) as unknown as Resolver<TData, unknown, TData>,
     defaultValues: (initialData ?? config.defaultValues()) as DefaultValues<TData>,
   });
 

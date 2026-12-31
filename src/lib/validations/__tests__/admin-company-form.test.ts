@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  adminCompanyEditFormSchema,
   adminCompanyFormSchema,
   companyQuerySchema,
   type CompanyFormData,
@@ -10,6 +11,19 @@ const validForm: CompanyFormData = {
   slug: "cd-projekt-red",
   company_type: "developer",
 };
+
+describe("adminCompanyEditFormSchema", () => {
+  it.each(["q", "ca$a-games", "a".repeat(120)])(
+    "accepts the immutable imported slug %s",
+    (slug) => {
+      expect(adminCompanyEditFormSchema.safeParse({ ...validForm, slug }).success).toBe(true);
+    }
+  );
+
+  it("still validates the editable fields", () => {
+    expect(adminCompanyEditFormSchema.safeParse({ ...validForm, name: "" }).success).toBe(false);
+  });
+});
 
 describe("adminCompanyFormSchema", () => {
   describe("slug field", () => {
@@ -27,9 +41,9 @@ describe("adminCompanyFormSchema", () => {
       expect(result.success).toBe(false);
     });
 
-    it("rejects slug starting with a number", () => {
+    it("accepts slug starting with a number (IGDB slugs such as 2k-games)", () => {
       const result = adminCompanyFormSchema.safeParse({ ...validForm, slug: "2k-games" });
-      expect(result.success).toBe(false);
+      expect(result.success).toBe(true);
     });
 
     it("rejects slug ending with a hyphen", () => {

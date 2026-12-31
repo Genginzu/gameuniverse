@@ -5,6 +5,7 @@
 
 import { IGDBService } from "./igdbService";
 import type { IGDBGame } from "@/types/igdb";
+import { companyTypeFromRoles } from "@/lib/utils/companyType";
 import type { SyncSupabaseClient } from "./igdb-sync";
 
 // ---------------------------------------------------------------------------
@@ -178,12 +179,17 @@ export async function syncCompanies(
         .insert({
           name: ic.company.name,
           slug: ic.company.slug,
-          company_type: ic.developer ? "developer" : ic.publisher ? "publisher" : null,
+          company_type: companyTypeFromRoles(ic),
         })
         .select("id")
         .single();
-      if (!newCompany?.id) continue;
-      companyId = newCompany.id as string;
+      // companies.name is unique: an IGDB homonym with another slug reuses the existing row.
+      const homonym = newCompany?.id
+        ? null
+        : await supabase.from("companies").select("id").eq("name", ic.company.name).single();
+      const resolvedId = newCompany?.id ?? homonym?.data?.id;
+      if (!resolvedId) continue;
+      companyId = resolvedId as string;
     }
 
     if (ic.developer) {

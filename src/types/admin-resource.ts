@@ -6,6 +6,8 @@ export type AdminFormMode = "create" | "edit";
 
 export interface AdminFormConfig<TData extends FieldValues> {
   schema: Parameters<typeof zodResolver>[0];
+  /** Schema used in edit mode instead of `schema` (e.g. to skip rules on immutable keys). */
+  editSchema?: Parameters<typeof zodResolver>[0];
   /** Collection endpoint; items are edited at `<path>/<key>`. */
   path: string | ((pathParams: Record<string, string>) => string);
   defaultValues: () => DefaultValues<TData>;

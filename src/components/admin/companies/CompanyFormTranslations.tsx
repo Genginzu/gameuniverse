@@ -29,7 +29,8 @@ export function CompanyFormTranslations({
       return existing ?? { language_code: lang.code, description: "" };
     });
 
-    if (current.length !== updated.length) {
+    const outOfOrder = updated.some((tr, i) => current[i]?.language_code !== tr.language_code);
+    if (current.length !== updated.length || outOfOrder) {
       form.setValue("translations", updated);
     }
   }, [supportedLanguages, form]);

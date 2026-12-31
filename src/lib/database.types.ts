@@ -1186,7 +1186,7 @@ export type Database = {
       };
       companies: {
         Row: {
-          company_type: string | null;
+          company_type: string;
           created_at: string | null;
           founded_year: number | null;
           headquarters: string | null;
@@ -1200,7 +1200,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          company_type?: string | null;
+          company_type?: string;
           created_at?: string | null;
           founded_year?: number | null;
           headquarters?: string | null;
@@ -1213,7 +1213,7 @@ export type Database = {
           website_url?: string | null;
         };
         Update: {
-          company_type?: string | null;
+          company_type?: string;
           created_at?: string | null;
           founded_year?: number | null;
           headquarters?: string | null;
@@ -5495,6 +5495,10 @@ export type Database = {
       cleanup_orphaned_data: { Args: Record<PropertyKey, never>; Returns: undefined };
       cleanup_orphaned_prices: { Args: Record<PropertyKey, never>; Returns: undefined };
       cleanup_orphaned_rating_data: { Args: Record<PropertyKey, never>; Returns: undefined };
+      company_game_counts: {
+        Args: { p_company_ids: string[] };
+        Returns: { company_id: string; game_count: number }[];
+      };
       compare_game_prices: {
         Args: { game_uuid: string };
         Returns: {

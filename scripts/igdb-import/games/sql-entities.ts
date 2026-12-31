@@ -4,6 +4,11 @@
  */
 
 import { IGDB_RATING_CATEGORIES, IGDB_ALL_RATINGS, type IGDBGame } from "../../../src/types/igdb";
+import {
+  companyTypeFromRoles,
+  mergeCompanyTypes,
+  type CompanyType,
+} from "../../../src/lib/utils/companyType";
 import { languageCodeFromLocale } from "../../../src/lib/utils/languageCode";
 
 /** Escape a string for SQL (single quotes and newlines) */
@@ -43,7 +48,7 @@ export function slugify(name: string): string {
 
 // --- Collected entity types ---
 export type GenreEntry = { slug: string; name: string };
-export type CompanyEntry = { slug: string; name: string; type: string | null };
+export type CompanyEntry = { slug: string; name: string; type: CompanyType };
 export type PlatformEntry = { igdbId: number; name: string; slug: string };
 export type RatingEntry = {
   systemCode: string;
@@ -64,12 +69,12 @@ export function collectGenres(game: IGDBGame, map: Map<string, GenreEntry>) {
 export function collectCompanies(game: IGDBGame, map: Map<string, CompanyEntry>) {
   for (const ic of game.involved_companies ?? []) {
     const c = ic.company;
-    if (!map.has(c.slug)) {
-      map.set(c.slug, {
-        slug: c.slug,
-        name: c.name,
-        type: ic.developer ? "developer" : ic.publisher ? "publisher" : null,
-      });
+    const type = companyTypeFromRoles(ic);
+    const known = map.get(c.slug);
+    if (known) {
+      known.type = mergeCompanyTypes(known.type, type);
+    } else {
+      map.set(c.slug, { slug: c.slug, name: c.name, type });
     }
   }
 }

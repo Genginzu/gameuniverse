@@ -22,13 +22,13 @@ export const normalizeTranslations = (
 export const companyTranslationsTable = (supabase: CompanyClient) =>
   supabase.from("company_translations");
 
-/** Upserts the provided translations; a failure is logged and does not abort the save. */
+/** Upserts the provided translations. Returns false (and logs) when the write fails. */
 export async function upsertCompanyTranslations(
   supabase: CompanyClient,
   companyId: string,
   translations: CompanyTranslationInput | undefined
-): Promise<void> {
-  if (!translations || translations.length === 0) return;
+): Promise<boolean> {
+  if (!translations || translations.length === 0) return true;
   const rows = translations.map((t) => ({
     company_id: companyId,
     language_code: t.language_code,
@@ -38,13 +38,26 @@ export async function upsertCompanyTranslations(
     onConflict: "company_id,language_code",
   });
   if (error) logger.error("Error upserting company translations", { error });
+  return !error;
+}
+
+/** Distinct games per company: a game the company both developed and published counts once. */
+export async function countGamesByCompany(
+  supabase: CompanyClient,
+  companyIds: string[]
+): Promise<{ counts: Record<string, number>; error: unknown }> {
+  const counts: Record<string, number> = {};
+  if (companyIds.length === 0) return { counts, error: null };
+  const { data, error } = await supabase.rpc("company_game_counts", {
+    p_company_ids: companyIds,
+  });
+  for (const row of data ?? []) counts[row.company_id] = Number(row.game_count);
+  return { counts, error };
 }
 
 export async function countCompanyGames(supabase: CompanyClient, companyId: string) {
-  return supabase
-    .from("game_companies")
-    .select("game_id", { count: "exact", head: true })
-    .eq("company_id", companyId);
+  const { counts, error } = await countGamesByCompany(supabase, [companyId]);
+  return { count: counts[companyId] ?? 0, error };
 }
 
 export function companyValues(form: {

@@ -128,17 +128,26 @@ export async function ensureCompanies(
         .insert({
           name: ic.company.name,
           slug: ic.company.slug,
-          company_type: ic.developer ? "developer" : ic.publisher ? "publisher" : null,
+          company_type: ic.developer && !ic.publisher
+            ? "developer"
+            : ic.publisher && !ic.developer
+              ? "publisher"
+              : "both",
         })
         .select("id")
         .single();
 
-      if (!created || error) {
+      // companies.name is unique: an IGDB homonym with another slug reuses the existing row.
+      const homonym = created
+        ? null
+        : await supabase.from("companies").select("id").eq("name", ic.company.name).maybeSingle();
+      const resolvedId = created?.id ?? homonym?.data?.id;
+      if (!resolvedId) {
         logger.error("Failed to create company", { name: ic.company.name, error });
         continue;
       }
 
-      companyId = created.id as string;
+      companyId = resolvedId as string;
     }
 
     if (ic.developer) developerIds.push(companyId);

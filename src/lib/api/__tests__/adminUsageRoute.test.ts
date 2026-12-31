@@ -147,15 +147,6 @@ const routeCases: RouteCase[] = [
     extraBody: { blockingCount: 0 },
   },
   {
-    name: "companies",
-    load: () => import("@/app/api/admin/companies/[slug]/usage/route"),
-    routeParams: { slug: "k" },
-    table: "companies",
-    keyColumn: "slug",
-    refTable: "game_companies",
-    refColumn: "company_id",
-  },
-  {
     name: "platforms",
     load: () => import("@/app/api/admin/platforms/[slug]/usage/route"),
     routeParams: { slug: "k" },

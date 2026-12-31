@@ -10,6 +10,7 @@ import {
   COMPANY_COLUMNS,
   type CompanyClient as Client,
   companyValues,
+  countGamesByCompany,
   normalizeTranslations,
   upsertCompanyTranslations,
 } from "./companyRows";
@@ -45,17 +46,6 @@ function toListItem(c: CompanyRow, gameCount: number) {
 
 export type AdminCompanyListItem = ReturnType<typeof toListItem>;
 
-async function countGamesByCompany(supabase: Client, companyIds: string[]) {
-  const counts: Record<string, number> = {};
-  if (companyIds.length === 0) return counts;
-  const { data } = await supabase
-    .from("game_companies")
-    .select("company_id")
-    .in("company_id", companyIds);
-  for (const row of data || []) counts[row.company_id] = (counts[row.company_id] || 0) + 1;
-  return counts;
-}
-
 export async function listAdminCompanies(
   supabase: Client,
   { page, limit, search, sort_by, sort_order }: CompanyQueryParams
@@ -89,10 +79,11 @@ export async function listAdminCompanies(
   }
 
   const rows = (data || []) as unknown as CompanyRow[];
-  const gameCounts = await countGamesByCompany(
+  const { counts: gameCounts, error: gameCountError } = await countGamesByCompany(
     supabase,
     rows.map((c) => c.id)
   );
+  if (gameCountError) logger.error("Error counting company games", { error: gameCountError });
   return {
     ok: true,
     companies: rows.map((c) => toListItem(c, gameCounts[c.id] || 0)),
@@ -112,7 +103,16 @@ export async function createAdminCompany(supabase: Client, form: CompanyFormData
     return { status: "failed" as const };
   }
 
-  await upsertCompanyTranslations(supabase, company.id, form.translations);
+  const translationsSaved = await upsertCompanyTranslations(
+    supabase,
+    company.id,
+    form.translations
+  );
+  if (!translationsSaved) {
+    // Roll back so a retry does not hit the unique name/slug constraint.
+    await supabase.from("companies").delete().eq("id", company.id);
+    return { status: "failed" as const };
+  }
   return {
     status: "ok" as const,
     company: {

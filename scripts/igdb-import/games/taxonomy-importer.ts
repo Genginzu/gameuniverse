@@ -2,6 +2,7 @@
 
 import { createScriptClient } from "../shared/supabase-client";
 import type { IGDBGame } from "../../../src/types/igdb";
+import { companyTypeFromRoles } from "../../../src/lib/utils/companyType";
 
 type InvolvedCompany = NonNullable<IGDBGame["involved_companies"]>[number];
 
@@ -87,18 +88,22 @@ async function ensureCompanies(
     let companyId = existingCompany?.id;
 
     if (!companyId) {
-      const { data: newCompany, error } = await supabase
+      const { data: newCompany } = await supabase
         .from("companies")
         .insert({
           name: ic.company.name,
           slug: ic.company.slug,
-          company_type: ic.developer ? "developer" : ic.publisher ? "publisher" : null,
+          company_type: companyTypeFromRoles(ic),
         })
         .select("id")
         .single();
 
-      if (!newCompany || error) continue;
-      companyId = newCompany.id;
+      // companies.name is unique: an IGDB homonym with another slug reuses the existing row.
+      const homonym = newCompany
+        ? null
+        : await supabase.from("companies").select("id").eq("name", ic.company.name).maybeSingle();
+      companyId = newCompany?.id ?? homonym?.data?.id;
+      if (!companyId) continue;
     }
 
     if (ic.developer) developerIds.push(companyId);
