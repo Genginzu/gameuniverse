@@ -6,52 +6,21 @@
  * Calqué sur igdb-sync.ts pour les jeux.
  */
 
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CharacterTrackableField } from "@/types/admin-characters";
+import { CHARACTER_TRACKABLE_FIELDS } from "@/lib/services/admin-characters/characterTrackableFields";
+import { syncCharacterTaxonomy } from "@/lib/services/admin-characters/characterTaxonomySync";
 
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-export const CHARACTER_TRACKABLE_FIELDS: CharacterTrackableField[] = [
-  "translations",
-  "main_image",
-  "gender",
-  "species",
-  "games",
-];
+export { CHARACTER_TRACKABLE_FIELDS };
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
 
-/** Minimal Supabase client interface for sync operations */
-export interface CharacterSyncSupabaseClient {
-  from: (table: string) => {
-    update: (data: Record<string, unknown>) => {
-      eq: (col: string, val: string | number) => Promise<{ error: { message: string } | null }>;
-    };
-    delete: () => {
-      eq: (
-        col: string,
-        val: string
-      ) => {
-        eq: (col: string, val: string) => Promise<{ error: { message: string } | null }>;
-        in: (col: string, vals: string[]) => Promise<{ error: { message: string } | null }>;
-      };
-    };
-    select: (cols?: string) => {
-      eq: (
-        col: string,
-        val: string | number
-      ) => {
-        single: () => Promise<{
-          data: Record<string, unknown> | null;
-          error: { message: string } | null;
-        }>;
-      };
-    };
-  };
-}
+// Character tables are missing from the generated Supabase types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type CharacterSyncSupabaseClient = SupabaseClient<any>;
 
 export interface CharacterSyncResult {
   success: boolean;
@@ -70,9 +39,8 @@ type CharacterFieldSyncFn = (
 ) => Promise<void>;
 
 /**
- * Placeholder sync functions per field.
- * Each function would fetch from IGDB and update the local DB.
- * For now they perform a no-op update to mark the field as synced.
+ * Sync functions per field. Gender and species read IGDB; translations,
+ * main_image and games are still placeholders that only touch `updated_at`.
  */
 const FIELD_SYNC_MAP: Record<CharacterTrackableField, CharacterFieldSyncFn> = {
   translations: async (supabase, characterId) => {
@@ -87,18 +55,10 @@ const FIELD_SYNC_MAP: Record<CharacterTrackableField, CharacterFieldSyncFn> = {
       .update({ updated_at: new Date().toISOString() })
       .eq("id", characterId);
   },
-  gender: async (supabase, characterId) => {
-    await supabase
-      .from("characters")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", characterId);
-  },
-  species: async (supabase, characterId) => {
-    await supabase
-      .from("characters")
-      .update({ updated_at: new Date().toISOString() })
-      .eq("id", characterId);
-  },
+  gender: (supabase, characterId, igdbId) =>
+    syncCharacterTaxonomy(supabase, characterId, igdbId, "gender"),
+  species: (supabase, characterId, igdbId) =>
+    syncCharacterTaxonomy(supabase, characterId, igdbId, "species"),
   games: async (supabase, characterId) => {
     await supabase
       .from("characters")

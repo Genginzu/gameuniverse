@@ -204,6 +204,9 @@ export interface IGDBCharacter {
   country_name?: string;
 }
 
+/** Gender and species of one IGDB character, as returned by `getCharacterTaxonomy`. */
+export type IGDBCharacterTaxonomy = Pick<IGDBCharacter, "character_gender" | "character_species">;
+
 export interface IGDBSearchResult {
   id: number;
   name: string;

@@ -15,6 +15,7 @@ const AdminDeleteDialog = dynamic(
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { Icon } from "@iconify/react";
+import { taxonomyDisplayName } from "@/lib/utils/taxonomyDisplayName";
 
 export default function AdminGendersPage() {
   const t = useTranslations("admin.genders");
@@ -25,6 +26,8 @@ export default function AdminGendersPage() {
     onDeleted: () => toast({ title: t("deleteDialog.success"), variant: "success" }),
     onError: () => toast({ title: t("deleteDialog.errorGeneric"), variant: "destructive" }),
   });
+
+  const genderName = (g: AdminGenderListItem) => taxonomyDisplayName(g, locale);
 
   const genderColumns: AdminColumnDef<AdminGenderListItem>[] = [
     {
@@ -37,10 +40,7 @@ export default function AdminGendersPage() {
       key: "name",
       labelKey: "columns.name",
       sortable: true,
-      render: (g) => {
-        const tr = g.translations.find((t) => t.language_code === locale);
-        return tr?.name ?? g.translations[0]?.name ?? g.slug;
-      },
+      render: genderName,
       className: "px-4 py-3 font-medium text-gray-900 dark:text-white",
     },
     {
@@ -74,6 +74,7 @@ export default function AdminGendersPage() {
           onEdit={(gender) => router.push(`/admin/genders/${gender.id}/edit`)}
           onDelete={deletion.request}
           isLoading={genders.isLoading}
+          hasError={Boolean(genders.error)}
           currentSort={genders.sort}
           currentSearch={genders.search}
           translationNamespace="admin.genders"
@@ -84,7 +85,7 @@ export default function AdminGendersPage() {
         <AdminDeleteDialog
           {...deletion.dialog}
           translationNamespace="admin.genders.deleteDialog"
-          warningParams={{ name: deletion.target?.slug ?? "" }}
+          warningParams={{ name: deletion.target ? genderName(deletion.target) : "" }}
         />
       </section>
     </div>

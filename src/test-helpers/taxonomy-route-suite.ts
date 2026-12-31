@@ -59,13 +59,24 @@ export function runTaxonomyRouteSuite(config: TaxonomyRouteSuiteConfig) {
       expect(res.status).toBe(400);
     });
 
-    test("returns items with pagination and character counts", async () => {
+    const listRow = (id: string, slug: string, names: Record<string, string>, count = 0) => ({
+      id,
+      slug,
+      translations: Object.entries(names).map(([language_code, name]) => ({ language_code, name })),
+      characters: [{ count }],
+    });
+
+    test("returns items with pagination and embedded character counts", async () => {
       db.enqueue(
         table,
         { count: 3 },
-        { data: [row(ID_A, "alpha", { fr: "Alpha" }), row(ID_B, "beta", { fr: "Beta" })] }
+        {
+          data: [
+            listRow(ID_A, "alpha", { fr: "Alpha" }, 2),
+            listRow(ID_B, "beta", { fr: "Beta" }, 1),
+          ],
+        }
       );
-      db.enqueue("characters", { count: 2 }, { count: 1 });
 
       const res = await config.list.GET(makeRequest(`${listUrl}?limit=2`));
       const body = await res.json();
@@ -94,53 +105,67 @@ export function runTaxonomyRouteSuite(config: TaxonomyRouteSuiteConfig) {
         hasPreviousPage: false,
       });
       expect(db.callsFor(table, "range")).toEqual([[0, 1]]);
-      // Exact head counts per row: reading character rows would stop at 1000.
-      expect(db.callsFor("characters", "select")).toEqual([
-        ["id", { count: "exact", head: true }],
-        ["id", { count: "exact", head: true }],
-      ]);
-      expect(db.callsFor("characters", "eq")).toEqual([
-        [foreignKey, ID_A],
-        [foreignKey, ID_B],
-      ]);
+      expect(String(db.callsFor(table, "select")[1][0])).toContain("characters(count)");
+      expect(db.callsFor("characters", "select")).toEqual([]);
     });
 
-    test("counts characters only for the page sorted by name", async () => {
+    test("sorts by translated name, falling back to another language", async () => {
       db.enqueue(
         table,
-        { count: 2 },
-        { data: [row(ID_A, "aaa", { en: "Zebra" }), row(ID_B, "bbb", { en: "Ant" })] }
-      );
-      db.enqueue("characters", { count: 5 });
-
-      const res = await config.list.GET(makeRequest(`${listUrl}?sort_by=name&locale=en&limit=1`));
-      const body = await res.json();
-
-      expect(body[listKey]).toMatchObject([{ id: ID_B, characterCount: 5 }]);
-      expect(db.callsFor("characters", "eq")).toEqual([[foreignKey, ID_B]]);
-    });
-
-    test("sorts by translated name for the requested locale", async () => {
-      db.enqueue(
-        table,
-        { count: 2 },
-        { data: [row(ID_A, "aaa", { en: "Zebra" }), row(ID_B, "bbb", { en: "Ant" })] }
+        { count: 3 },
+        {
+          data: [
+            listRow(ID_A, "aaa", { en: "Zebra" }),
+            listRow(ID_B, "bbb", { en: "Ant" }),
+            listRow("00000000-0000-0000-0000-00000000000c", "ccc", { fr: "Mouton" }),
+          ],
+        }
       );
 
       const res = await config.list.GET(makeRequest(`${listUrl}?sort_by=name&locale=en`));
       const body = await res.json();
 
-      expect(body[listKey].map((item: { slug: string }) => item.slug)).toEqual(["bbb", "aaa"]);
+      expect(body[listKey].map((item: { slug: string }) => item.slug)).toEqual([
+        "bbb",
+        "ccc",
+        "aaa",
+      ]);
     });
 
-    test("searches slugs and translated names", async () => {
-      db.enqueue(translationsTable, { data: [{ [foreignKey]: ID_A }] });
-      db.enqueue(table, { count: 1 }, { data: [row(ID_A, "alpha", { fr: "Alpha" })] });
+    test("name sort loads every page past the 1000-row response cap", async () => {
+      const fullPage = Array.from({ length: 1000 }, (_, i) =>
+        listRow(`id-${String(i).padStart(4, "0")}`, `s-${i}`, { en: `B${i}` })
+      );
+      db.enqueue(
+        table,
+        { count: 1001 },
+        { data: fullPage },
+        { data: [listRow("id-last", "last", { en: "A" })] }
+      );
+
+      const res = await config.list.GET(makeRequest(`${listUrl}?sort_by=name&locale=en&limit=1`));
+      const body = await res.json();
+
+      expect(db.callsFor(table, "range")).toEqual([
+        [0, 999],
+        [1000, 1999],
+      ]);
+      expect(body[listKey].map((item: { slug: string }) => item.slug)).toEqual(["last"]);
+    });
+
+    test("searches slugs and names in every language", async () => {
+      db.enqueue(translationsTable, { data: [{ [foreignKey]: ID_A }, { [foreignKey]: ID_A }] });
+      db.enqueue(
+        table,
+        { count: 1 },
+        { data: [listRow(ID_A, "alpha", { fr: "Alpha" })] }
+      );
 
       const res = await config.list.GET(makeRequest(`${listUrl}?search=alp`));
 
       expect(res.status).toBe(200);
       expect(db.callsFor(translationsTable, "ilike")).toEqual([["name", "%alp%"]]);
+      expect(db.callsFor(translationsTable, "eq")).toEqual([]);
       expect(db.callsFor(table, "or")[0]).toEqual([`slug.ilike."%alp%",id.in.(${ID_A})`]);
     });
 
