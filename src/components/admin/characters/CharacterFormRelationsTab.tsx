@@ -2,37 +2,37 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { CharacterFormTabProps } from "@/types/admin-characters";
-import type { AvailableCharacter } from "@/hooks/useCharacterForm";
+import type { AvailableCharacter, CharacterFormTabProps } from "@/types/admin-characters";
 import { RelationRow, CharacterSearchPicker } from "./CharacterRelationParts";
 import { Icon } from "@iconify/react";
 
 interface RelationsTabProps extends CharacterFormTabProps {
-  availableCharacters: AvailableCharacter[];
+  knownCharacters: AvailableCharacter[];
+  onRememberCharacter: (character: AvailableCharacter) => void;
   currentCharacterId?: string;
 }
 
 export function CharacterFormRelationsTab({
   form,
   t,
-  availableCharacters,
+  knownCharacters,
+  onRememberCharacter,
   currentCharacterId,
 }: RelationsTabProps) {
   const [showPicker, setShowPicker] = useState(false);
   const watchedRelations = form.watch("relationships");
 
   const assignedIds = watchedRelations.map((r) => r.related_character_id);
-  const pickableCharacters = availableCharacters.filter(
-    (c) => c.id !== currentCharacterId && !assignedIds.includes(c.id)
-  );
+  const excludedIds = currentCharacterId ? [...assignedIds, currentCharacterId] : assignedIds;
 
-  const addRelation = (characterId: string) => {
+  const addRelation = (character: AvailableCharacter) => {
+    onRememberCharacter(character);
     const current = form.getValues("relationships");
     form.setValue(
       "relationships",
       [
         ...current,
-        { related_character_id: characterId, relationship_type: "ally", description: "" },
+        { related_character_id: character.id, relationship_type: "ally", description: "" },
       ],
       { shouldValidate: true }
     );
@@ -79,7 +79,7 @@ export function CharacterFormRelationsTab({
       ) : (
         <div className="space-y-2">
           {watchedRelations.map((rel) => {
-            const character = availableCharacters.find((c) => c.id === rel.related_character_id);
+            const character = knownCharacters.find((c) => c.id === rel.related_character_id);
             return (
               <RelationRow
                 key={rel.related_character_id}
@@ -101,7 +101,7 @@ export function CharacterFormRelationsTab({
 
       {showPicker ? (
         <CharacterSearchPicker
-          availableCharacters={pickableCharacters}
+          excludeIds={excludedIds}
           onSelect={addRelation}
           onClose={() => setShowPicker(false)}
           t={t}
@@ -113,7 +113,6 @@ export function CharacterFormRelationsTab({
           size="sm"
           onClick={() => setShowPicker(true)}
           className="gap-1.5"
-          disabled={pickableCharacters.length === 0}
         >
           <Icon icon="fa:plus" className="h-3 w-3" />
           {t("addRelation") ?? "Ajouter une relation"}

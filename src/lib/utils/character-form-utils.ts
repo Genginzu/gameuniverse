@@ -1,6 +1,30 @@
 import type { AdminCharacterFormData } from "@/lib/validations/admin-character-form";
 import type { CharacterPayload } from "@/types/admin-characters";
 
+type FormTranslation = AdminCharacterFormData["translations"][number];
+
+const hasContent = (t: FormTranslation) =>
+  [t.role, t.description, t.biography, t.weapons].some((value) => (value ?? "").trim() !== "");
+
+/**
+ * The form always shows fr and en, but a language the admin left untouched must not be
+ * saved: an empty-named row would hide the other language's name on that locale.
+ * A translation with content but no name borrows the first filled name.
+ */
+function toTranslationPayload(translations: FormTranslation[]): CharacterPayload["translations"] {
+  const fallbackName = translations.find((t) => (t.name ?? "").trim() !== "")?.name ?? "";
+  return translations
+    .filter((t) => (t.name ?? "").trim() !== "" || hasContent(t))
+    .map((t) => ({
+      language_code: t.language_code,
+      name: (t.name ?? "").trim() !== "" ? (t.name as string) : fallbackName,
+      role: t.role || null,
+      description: t.description || null,
+      biography: t.biography || null,
+      weapons: t.weapons || null,
+    }));
+}
+
 /**
  * Convertit les données du formulaire en payload API.
  * Les chaînes vides sont converties en null pour les champs optionnels.
@@ -15,14 +39,7 @@ export function characterFormToPayload(formData: AdminCharacterFormData): Charac
       gender_id: formData.gender_id ?? null,
       species_id: formData.species_id ?? null,
     },
-    translations: formData.translations.map((t) => ({
-      language_code: t.language_code,
-      name: t.name ?? "",
-      role: t.role || null,
-      description: t.description || null,
-      biography: t.biography || null,
-      weapons: t.weapons || null,
-    })),
+    translations: toTranslationPayload(formData.translations),
     games: formData.games ?? [],
     relationships: (formData.relationships ?? []).map((r) => ({
       related_character_id: r.related_character_id,

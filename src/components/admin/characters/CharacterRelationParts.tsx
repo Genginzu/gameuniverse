@@ -1,11 +1,16 @@
 "use client";
 
 import { AppImage } from "@/components/ui/app-image";
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState } from "react";
+import { useLocale } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { useAdminPickerSearch } from "@/hooks/useAdminPickerSearch";
 import { RELATIONSHIP_TYPES } from "@/lib/validations/admin-character-form";
-import type { AvailableCharacter } from "@/hooks/useCharacterForm";
+import type { AvailableCharacter } from "@/types/admin-characters";
 import { Icon } from "@iconify/react";
+import { CharacterFormSearchPicker } from "./CharacterFormSearchPicker";
+
+const PICKER_RESULTS = 20;
 
 /** Row for an existing relation */
 export function RelationRow({
@@ -89,99 +94,57 @@ export function RelationRow({
   );
 }
 
-/** Picker with search to find a character */
+interface CharacterListResponse {
+  characters?: AvailableCharacter[];
+}
+
+/** Picker searching every character server-side, from the global search threshold */
 export function CharacterSearchPicker({
-  availableCharacters,
+  excludeIds,
   onSelect,
   onClose,
   t,
 }: {
-  availableCharacters: AvailableCharacter[];
-  onSelect: (characterId: string) => void;
+  excludeIds: string[];
+  onSelect: (character: AvailableCharacter) => void;
   onClose: () => void;
   t: (key: string) => string;
 }) {
-  const [search, setSearch] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  const filteredCharacters = useMemo(() => {
-    if (!search.trim()) return availableCharacters;
-    const query = search.toLowerCase().trim();
-    return availableCharacters.filter((c) => c.name.toLowerCase().includes(query));
-  }, [availableCharacters, search]);
+  const locale = useLocale();
+  const [query, setQuery] = useState("");
+  const search = useAdminPickerSearch<CharacterListResponse, AvailableCharacter>(
+    query,
+    (q) =>
+      `/api/admin/characters?locale=${locale}&limit=${PICKER_RESULTS}&sort_by=name&sort_order=asc` +
+      `&search=${encodeURIComponent(q)}`,
+    (response) =>
+      (response.characters ?? []).map((c) => ({
+        id: c.id,
+        name: c.name,
+        slug: c.slug,
+        mainImage: c.mainImage ?? null,
+      }))
+  );
+  const characters = search.results.filter((c) => !excludeIds.includes(c.id));
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-700/30 dark:bg-gray-900/20">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-          {t("addRelation") ?? "Ajouter une relation"}
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-md p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-        >
-          <Icon icon="fa:times" className="h-3 w-3" />
-        </button>
-      </div>
-      <div className="relative mb-3">
-        <Icon
-          icon="fa:search"
-          className="absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
-        />
-        <Input
-          ref={inputRef}
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("searchCharacterPlaceholder") ?? "Rechercher un personnage..."}
-          className="pl-9"
-        />
-      </div>
-      {availableCharacters.length === 0 ? (
-        <p className="text-sm text-gray-400">
-          {t("allCharactersAdded") ?? "Tous les personnages sont déjà ajoutés"}
-        </p>
-      ) : filteredCharacters.length === 0 ? (
-        <p className="py-3 text-center text-sm text-gray-400">
-          {t("noCharacterFound") ?? "Aucun personnage trouvé"}
-        </p>
-      ) : (
-        <ul
-          className="max-h-60 space-y-1 overflow-y-auto"
-          role="listbox"
-          aria-label={t("selectCharacter") ?? "Sélectionner un personnage"}
-        >
-          {filteredCharacters.map((character) => (
-            <li key={character.id}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={false}
-                onClick={() => onSelect(character.id)}
-                className="hover:bg-primary/10 dark:hover:bg-primary/20 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors"
-              >
-                {character.mainImage && (
-                  <AppImage
-                    src={character.mainImage}
-                    alt=""
-                    width={32}
-                    height={32}
-                    className="h-8 w-8 shrink-0 rounded-full border border-gray-200 object-cover dark:border-gray-700"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = "none";
-                    }}
-                  />
-                )}
-                <span className="truncate text-gray-900 dark:text-white">{character.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <CharacterFormSearchPicker
+      title={t("addRelation")}
+      placeholder={t("searchCharacterPlaceholder")}
+      listLabel={t("selectCharacter")}
+      emptyLabel={t("noCharacterFound")}
+      query={query}
+      onQueryChange={setQuery}
+      tooShort={search.tooShort}
+      searching={search.searching}
+      items={characters.map((c) => ({ id: c.id, label: c.name, image: c.mainImage }))}
+      imageClassName="h-8 w-8 rounded-full"
+      onSelect={(id) => {
+        const character = characters.find((c) => c.id === id);
+        if (character) onSelect(character);
+      }}
+      onClose={onClose}
+      t={t}
+    />
   );
 }

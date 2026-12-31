@@ -24,12 +24,12 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
 /** PUT /api/admin/characters/[id] - Full update with relation replacement */
 export const PUT = defineRoute(
   { auth: "admin", body: adminCharacterFormSchema },
-  async ({ params, body }) => {
+  async ({ params, body, user }) => {
     const { id: characterId } = params;
 
     if (!characterId) throw validationError(undefined, "Character ID is required");
 
-    const result = await updateAdminCharacter(characterId, body);
+    const result = await updateAdminCharacter(characterId, body, user.id);
 
     if (result.status === "not_found") throw notFound("Character not found");
     if (result.status === "duplicate_slug") {

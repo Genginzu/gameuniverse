@@ -129,6 +129,33 @@ describe("GET /api/admin/characters", () => {
     expect(db.callsFor("characters", "range")).toEqual([[20, 39]]);
   });
 
+  test("sorts by translated name across every character, then fetches only that page", async () => {
+    const OTHER_ID = "00000000-0000-0000-0000-0000000000c2";
+    db.enqueue(
+      "characters",
+      {
+        data: [
+          { id: CHAR_ID, character_translations: [{ name: "Zelda", role: null, language_code: "en" }] },
+          { id: OTHER_ID, character_translations: [{ name: "Aloy", role: null, language_code: "en" }] },
+        ],
+      },
+      {
+        data: [
+          { id: CHAR_ID, slug: "zelda", character_translations: [{ name: "Zelda", role: null, language_code: "en" }] },
+          { id: OTHER_ID, slug: "aloy", character_translations: [{ name: "Aloy", role: null, language_code: "en" }] },
+        ],
+      }
+    );
+
+    const res = await list.GET(request(`${BASE_URL}?sort_by=name&sort_order=asc&locale=en`));
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(body.characters.map((c: { name: string }) => c.name)).toEqual(["Aloy", "Zelda"]);
+    expect(body.pagination).toMatchObject({ totalCount: 2 });
+    expect(db.callsFor("characters", "in")).toEqual([["id", [OTHER_ID, CHAR_ID]]]);
+  });
+
   test("falls back to 'Unnamed' when a character has no translation", async () => {
     db.enqueue("characters", { data: [{ id: CHAR_ID, slug: "x" }] }, { count: 1 });
     const body = await (await list.GET(request(BASE_URL))).json();

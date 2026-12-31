@@ -4,8 +4,12 @@ import { lazy, Suspense } from "react";
 import { type UseFormReturn } from "react-hook-form";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import type { AdminCharacterFormData } from "@/lib/validations/admin-character-form";
-import type { CharacterTabId } from "@/types/admin-characters";
-import type { AvailableGame, AvailableCharacter, AvailableRole } from "@/hooks/useCharacterForm";
+import type {
+  AvailableCharacter,
+  AvailableGame,
+  AvailableRole,
+  CharacterTabId,
+} from "@/types/admin-characters";
 
 // Lazy-loaded tab components — only the active tab's JS is loaded
 const CharacterFormGeneralTab = lazy(() =>
@@ -62,9 +66,11 @@ interface CharacterFormTabContentProps {
   mode: "create" | "edit";
   form: UseFormReturn<AdminCharacterFormData>;
   t: (key: string) => string;
-  availableGames: AvailableGame[];
-  availableCharacters: AvailableCharacter[];
+  knownGames: AvailableGame[];
+  knownCharacters: AvailableCharacter[];
   availableRoles: AvailableRole[];
+  onRememberGame: (game: AvailableGame) => void;
+  onRememberCharacter: (character: AvailableCharacter) => void;
   currentCharacterId?: string;
   /** Character ID for sync tab (edit mode only) */
   characterIgdbId?: number | null;
@@ -76,9 +82,11 @@ export function CharacterFormTabContent({
   mode,
   form,
   t,
-  availableGames,
-  availableCharacters,
+  knownGames,
+  knownCharacters,
   availableRoles,
+  onRememberGame,
+  onRememberCharacter,
   currentCharacterId,
   characterIgdbId,
 }: CharacterFormTabContentProps) {
@@ -87,19 +95,27 @@ export function CharacterFormTabContent({
       case "general":
         return <CharacterFormGeneralTab form={form} t={t} mode={mode} />;
       case "images":
-        return <CharacterFormImagesTab form={form} t={t} availableGames={availableGames} />;
+        return <CharacterFormImagesTab form={form} t={t} availableGames={knownGames} />;
       case "translations":
         return <CharacterFormTranslationsTab form={form} t={t} />;
       case "roles":
         return <CharacterFormRolesTab form={form} t={t} availableRoles={availableRoles} />;
       case "games":
-        return <CharacterFormGamesTab form={form} t={t} availableGames={availableGames} />;
+        return (
+          <CharacterFormGamesTab
+            form={form}
+            t={t}
+            knownGames={knownGames}
+            onRememberGame={onRememberGame}
+          />
+        );
       case "relationships":
         return (
           <CharacterFormRelationsTab
             form={form}
             t={t}
-            availableCharacters={availableCharacters}
+            knownCharacters={knownCharacters}
+            onRememberCharacter={onRememberCharacter}
             currentCharacterId={currentCharacterId}
           />
         );

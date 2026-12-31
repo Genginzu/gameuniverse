@@ -5,6 +5,11 @@ import { logger } from "@/lib/logger";
 import { revalidateCharacterPages } from "@/lib/isr/revalidatePages";
 import type { AdminCharacterFormData } from "@/lib/validations/admin-character-form";
 import type { CharacterPayload } from "@/types/admin-characters";
+import {
+  CHARACTER_TRACKED_SELECT,
+  trackCharacterFieldOverrides,
+  type CharacterTrackedSnapshot,
+} from "@/lib/services/admin-characters/trackCharacterFieldOverrides";
 
 export type CharacterUpdateResult =
   | { status: "ok" }
@@ -15,6 +20,24 @@ export type CharacterUpdateResult =
 // Relation tables are chosen at runtime, which the typed client can't express
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type CharacterDb = any;
+
+interface ExistingCharacterRow {
+  main_image: string | null;
+  gender_id: string | null;
+  species_id: string | null;
+  character_translations?: CharacterTrackedSnapshot["translations"];
+  character_games?: CharacterTrackedSnapshot["games"];
+}
+
+function toTrackedSnapshot(row: ExistingCharacterRow): CharacterTrackedSnapshot {
+  return {
+    main_image: row.main_image,
+    gender_id: row.gender_id,
+    species_id: row.species_id,
+    translations: row.character_translations ?? [],
+    games: row.character_games ?? [],
+  };
+}
 
 interface RelationReplacement {
   table: string;
@@ -87,7 +110,8 @@ async function replaceRelations(
 /** Full update with relation replacement. */
 export async function updateAdminCharacter(
   characterId: string,
-  form: AdminCharacterFormData
+  form: AdminCharacterFormData,
+  userId: string | null
 ): Promise<CharacterUpdateResult> {
   const payload = characterFormToPayload(form);
   const supabase = await createRouteHandlerClient();
@@ -95,11 +119,12 @@ export async function updateAdminCharacter(
 
   const { data: existing, error: checkError } = await db
     .from("characters")
-    .select("id, slug")
+    .select(`id, slug, ${CHARACTER_TRACKED_SELECT}`)
     .eq("id", characterId)
     .single();
 
   if (checkError || !existing) return { status: "not_found" };
+  const snapshot = toTrackedSnapshot(existing);
 
   const { error: updateError } = await db
     .from("characters")
@@ -123,6 +148,8 @@ export async function updateAdminCharacter(
 
   const relationError = await replaceRelations(db, characterId, payload);
   if (relationError) return { status: "failed", error: relationError };
+
+  await trackCharacterFieldOverrides(supabase, characterId, userId, snapshot, payload);
 
   // The old slug too: a renamed character leaves its previous page cached.
   revalidateCharacterPages([existing.slug, payload.character.slug]);

@@ -11,8 +11,10 @@ import {
   SUPPORTED_LANGUAGES,
   type CharacterTabId,
   type CharacterTab,
+  type AvailableGame,
+  type AvailableCharacter,
+  type AvailableRole,
 } from "@/types/admin-characters";
-import type { AvailableGame, AvailableCharacter, AvailableRole } from "@/hooks/useCharacterForm";
 import { CharacterHeroBanner } from "./CharacterFormShell";
 import { CharacterFormTabContent } from "./CharacterFormTabContent";
 import { CharacterTabNavigation, CharacterStickySubmitBar } from "./CharacterFormNavigation";
@@ -21,9 +23,11 @@ import { Icon } from "@iconify/react";
 export interface CharacterFormProps {
   mode: "create" | "edit";
   form: UseFormReturn<AdminCharacterFormData>;
-  availableGames: AvailableGame[];
-  availableCharacters: AvailableCharacter[];
+  knownGames: AvailableGame[];
+  knownCharacters: AvailableCharacter[];
   availableRoles: AvailableRole[];
+  onRememberGame: (game: AvailableGame) => void;
+  onRememberCharacter: (character: AvailableCharacter) => void;
   loadingOptions: boolean;
   onSubmit: (data: AdminCharacterFormData) => Promise<void>;
   isSubmitting: boolean;
@@ -69,9 +73,11 @@ const TABS: CharacterTab[] = [
 export function CharacterForm({
   mode,
   form,
-  availableGames,
-  availableCharacters,
+  knownGames,
+  knownCharacters,
   availableRoles,
+  onRememberGame,
+  onRememberCharacter,
   loadingOptions,
   onSubmit,
   isSubmitting,
@@ -162,9 +168,11 @@ export function CharacterForm({
             mode={mode}
             form={form}
             t={t}
-            availableGames={availableGames}
-            availableCharacters={availableCharacters}
+            knownGames={knownGames}
+            knownCharacters={knownCharacters}
             availableRoles={availableRoles}
+            onRememberGame={onRememberGame}
+            onRememberCharacter={onRememberCharacter}
             currentCharacterId={currentCharacterId}
             characterIgdbId={igdbId}
           />
