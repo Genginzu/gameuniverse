@@ -6,6 +6,7 @@ import { revalidateFranchisePages } from "@/lib/isr/revalidatePages";
 import { getAdminFranchise } from "@/lib/services/adminFranchiseService";
 import { addAdminFranchiseGame, listAdminFranchiseGames } from "@/lib/services/adminFranchiseGames";
 import { GameImportService } from "@/lib/services/gameImportService";
+import { invalidateGameCache } from "@/lib/realtime-updates";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 
 const querySchema = z.object({ locale: z.string().default("fr") });
@@ -47,6 +48,7 @@ export const POST = defineRoute(
       return NextResponse.json({ error: "Failed to import game from IGDB" }, { status: 502 });
     await addAdminFranchiseGame(supabase, params.id, gameId, user.id);
     revalidateFranchisePages([franchise.slug]);
+    await invalidateGameCache(gameId);
     return NextResponse.json({ success: true, gameId }, { status: 201 });
   }
 );

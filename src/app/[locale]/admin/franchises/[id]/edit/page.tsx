@@ -61,6 +61,7 @@ function EditFranchiseForm({ franchise }: { franchise: AdminFranchise }) {
       onSubmit={handleSubmit}
       isSubmitting={isSubmitting}
       supportedLanguages={supportedLanguages}
+      igdbManaged={franchise.igdbId !== null}
     />
   );
 }

@@ -34,6 +34,8 @@ interface FranchiseFormProps {
   onSubmit: (data: FranchiseFormData) => Promise<void>;
   isSubmitting: boolean;
   supportedLanguages: SupportedLanguage[];
+  /** IGDB franchise: name and slug come from IGDB and are read-only. */
+  igdbManaged?: boolean;
 }
 
 export function FranchiseForm({
@@ -42,6 +44,7 @@ export function FranchiseForm({
   onSubmit,
   isSubmitting,
   supportedLanguages,
+  igdbManaged = false,
 }: FranchiseFormProps) {
   const t = useTranslations("admin.franchises.form");
 
@@ -60,6 +63,7 @@ export function FranchiseForm({
                     {...field}
                     className="text-base"
                     maxLength={255}
+                    disabled={igdbManaged}
                     onChange={(event) => {
                       field.onChange(event);
                       if (mode === "create")
@@ -78,9 +82,16 @@ export function FranchiseForm({
               <FormItem>
                 <FormLabel>{t("slug")}</FormLabel>
                 <FormControl>
-                  <Input {...field} className="text-base" maxLength={120} />
+                  <Input
+                    {...field}
+                    className="text-base"
+                    maxLength={120}
+                    disabled={igdbManaged}
+                  />
                 </FormControl>
-                <FormDescription>{t("slugDescription")}</FormDescription>
+                <FormDescription>
+                  {t(igdbManaged ? "igdbManaged" : "slugDescription")}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
