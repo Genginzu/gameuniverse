@@ -6,6 +6,7 @@ export const achievementsResource = defineAdminResource<AdminAchievement>({
   listKey: "achievements",
   keyOf: (achievement) => achievement.id,
   defaultSort: { field: "sort_order", order: "asc" },
+  localized: true,
   usage: true,
   forceDelete: true,
 });

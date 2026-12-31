@@ -4682,7 +4682,6 @@
       "xpValue": "Valeur XP",
       "xpValuePlaceholder": "ex. 100",
       "icon": "Icône",
-      "iconPlaceholder": "ex. trophy",
       "nameFr": "Nom (FR)",
       "nameFrPlaceholder": "Nom du succès en français",
       "nameEn": "Nom (EN)",
@@ -4695,7 +4694,24 @@
       "sortOrderPlaceholder": "ex. 0",
       "create": "Créer le succès",
       "save": "Enregistrer",
-      "backToList": "Retour aux succès"
+      "backToList": "Retour aux succès",
+      "validation": {
+        "keyRequired": "La clé est requise.",
+        "keyTooLong": "La clé ne peut pas dépasser 50 caractères.",
+        "keyFormat": "Lettres minuscules, chiffres et underscores uniquement, en commençant par une lettre.",
+        "categoryRequired": "Sélectionnez une catégorie.",
+        "tierRequired": "Sélectionnez un palier.",
+        "thresholdInvalid": "Le seuil doit être un entier positif.",
+        "xpValueInvalid": "La valeur XP doit être un entier positif.",
+        "iconRequired": "Choisissez une icône.",
+        "iconTooLong": "L'identifiant de l'icône ne peut pas dépasser 50 caractères.",
+        "nameRequired": "Le nom est requis.",
+        "nameTooLong": "Le nom ne peut pas dépasser 200 caractères.",
+        "descriptionRequired": "La description est requise.",
+        "descriptionTooLong": "La description ne peut pas dépasser 500 caractères.",
+        "sortOrderInvalid": "L'ordre d'affichage doit être un entier positif ou nul.",
+        "invalid": "Valeur invalide."
+      }
     },
     "createPage": {
       "title": "Nouveau succès",
@@ -4715,7 +4731,7 @@
       "warning": "Êtes-vous sûr de vouloir supprimer « {name} » ?",
       "irreversible": "Cette action est irréversible. Le succès sera définitivement supprimé.",
       "usageWarning": "{count, plural, one {Ce succès a été débloqué par 1 joueur.} other {Ce succès a été débloqué par # joueurs.}}",
-      "forceWarning": "La suppression retirera ce succès de tous les joueurs concernés.",
+      "forceWarning": "La suppression retirera ce succès de tous les joueurs concernés, ainsi que l'XP qu'il leur a rapporté.",
       "confirm": "Supprimer",
       "forceConfirm": "Supprimer quand même",
       "cancel": "Annuler",

@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
 import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { sortAdminAchievements } from "@/lib/utils/achievementSort";
 import type {
   AchievementFormData,
   AchievementQueryParams,
@@ -68,36 +69,30 @@ function toRow(data: AchievementFormData) {
   };
 }
 
+/**
+ * The catalog is a small reference table (a few dozen rows), so the whole
+ * filtered list is sorted here: PostgREST can only sort tiers alphabetically
+ * and categories by their raw key, and it has no tie-breaker for pagination.
+ */
 export async function listAdminAchievements(supabase: Client, query: AchievementQueryParams) {
   const { page, limit, search, sort_by, sort_order, locale } = query;
   const offset = (page - 1) * limit;
   const nameColumn = locale === "en" ? "name_en" : "name_fr";
   const searchFilter = search?.trim() ? ilikeAnyFilter(["key", nameColumn], search) : null;
 
-  let countQuery = supabase
-    .from("achievement_catalog")
-    .select("id", { count: "exact", head: true });
-  if (searchFilter) countQuery = countQuery.or(searchFilter);
-  const { count: totalCount, error: countError } = await countQuery;
-  if (countError) {
-    logger.error("Error counting achievements", { error: countError });
-    throw countError;
-  }
-
-  const sortColumn = sort_by === "name" ? nameColumn : sort_by;
   let dataQuery = supabase.from("achievement_catalog").select(ACHIEVEMENT_COLUMNS);
   if (searchFilter) dataQuery = dataQuery.or(searchFilter);
-  const { data: rows, error: dataError } = await dataQuery
-    .order(sortColumn, { ascending: sort_order === "asc" })
-    .range(offset, offset + limit - 1);
+  const { data: rows, error: dataError } = await dataQuery;
   if (dataError) {
     logger.error("Error fetching achievements", { error: dataError });
     throw dataError;
   }
 
+  const achievements = ((rows || []) as AchievementRow[]).map(toAdminAchievement);
+  const sorted = sortAdminAchievements(achievements, sort_by, sort_order, locale);
   return {
-    achievements: ((rows || []) as AchievementRow[]).map(toAdminAchievement),
-    totalCount: totalCount || 0,
+    achievements: sorted.slice(offset, offset + limit),
+    totalCount: sorted.length,
   };
 }
 
@@ -185,21 +180,26 @@ export async function updateAdminAchievement(
   return { status: "ok", achievement: toAdminAchievement(updated as AchievementRow) };
 }
 
-export async function findAchievementKey(
+export interface AchievementRef {
+  key: string;
+  xpValue: number;
+}
+
+export async function findAchievementRef(
   supabase: Client,
   id: string,
   failureMessage: string
-): Promise<string | null> {
+): Promise<AchievementRef | null> {
   const { data, error } = await supabase
     .from("achievement_catalog")
-    .select("key")
+    .select("key, xp_value")
     .eq("id", id)
     .maybeSingle();
   if (error) {
     logger.error(failureMessage, { error, id });
     throw error;
   }
-  return data?.key ?? null;
+  return data ? { key: data.key, xpValue: data.xp_value } : null;
 }
 
 export async function countAchievementUsage(
@@ -218,10 +218,16 @@ export async function countAchievementUsage(
   return count ?? 0;
 }
 
-export async function deleteAdminAchievement(supabase: Client, id: string): Promise<void> {
-  const { error } = await supabase.from("achievement_catalog").delete().eq("id", id);
+/** Returns false when no row was deleted (already gone). */
+export async function deleteAdminAchievement(supabase: Client, id: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("achievement_catalog")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) {
     logger.error("Error deleting achievement", { error, id });
     throw error;
   }
+  return (data ?? []).length > 0;
 }
