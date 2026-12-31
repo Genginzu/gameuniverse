@@ -7,7 +7,10 @@ import {
   namedListValue,
   textValue,
 } from "../../../../supabase/functions/_shared/webhook-review/field-values.ts";
-import { incomingFieldValues } from "../../../../supabase/functions/_shared/webhook-review/incoming-values.ts";
+import {
+  VOLATILE_FIELDS,
+  incomingFieldValues,
+} from "../../../../supabase/functions/_shared/webhook-review/incoming-values.ts";
 import type { IGDBGame } from "../../../../supabase/functions/_shared/igdb-types.ts";
 
 const base = { hasOverride: false, forced: false };
@@ -62,6 +65,17 @@ describe("decideField", () => {
 
   it("refreshes volatile stats without review", () => {
     const input = { ...base, volatile: true, incoming: textValue("80.00"), local: textValue("75.00") };
+    expect(decideField(input)).toBe("filled");
+  });
+
+  it("refreshes similar games without review", () => {
+    expect(VOLATILE_FIELDS.has("similar_games")).toBe(true);
+    const input = {
+      ...base,
+      volatile: VOLATILE_FIELDS.has("similar_games"),
+      incoming: countedListValue(["1", "2", "3"]),
+      local: countedListValue(["4", "5"]),
+    };
     expect(decideField(input)).toBe("filled");
   });
 

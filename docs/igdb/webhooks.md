@@ -88,8 +88,8 @@ donc le jeu complet via l'API IGDB, puis décide champ par champ
   (« À vérifier »), sinon en `processed`.
 - Les 25 champs suivis (classifications d'âge comprises) sont toujours listés,
   ceux absents du payload en « Non envoyé ».
-- La note IGDB (`igdb_rating`) est une statistique : elle est rafraîchie sans
-  revue.
+- La note IGDB (`igdb_rating`) est une statistique et les jeux similaires
+  (`similar_games`) une simple information : ils sont rafraîchis sans revue.
 - Le metascore n'est demandé à Metacritic que pour remplir un metascore vide.
 - Le résultat par champ est stocké dans `igdb_webhook_events.field_diff` : la
   page diff affiche ce que le processor a décidé. Les événements antérieurs

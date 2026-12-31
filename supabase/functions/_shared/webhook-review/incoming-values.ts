@@ -58,8 +58,11 @@ export type ReviewField = (typeof REVIEW_FIELDS)[number];
 
 export type FieldValues = Partial<Record<ReviewField, FieldValue>>;
 
-/** Fields refreshed on every update without admin review. */
-export const VOLATILE_FIELDS: ReadonlySet<ReviewField> = new Set(["igdb_rating"]);
+/**
+ * Fields refreshed on every update without admin review: the IGDB rating is
+ * a stat, similar games are informational only.
+ */
+export const VOLATILE_FIELDS: ReadonlySet<ReviewField> = new Set(["igdb_rating", "similar_games"]);
 
 export const NAMED_METADATA_FIELDS = [
   "themes",

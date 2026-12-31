@@ -8,7 +8,7 @@
  *  - IGDB keeps every local item and adds new ones (7 -> 8 screenshots,
  *    one more genre) -> written automatically.
  *  - IGDB drops or replaces local data -> the field waits for an admin ("review").
- *  - Volatile stats (IGDB rating) are refreshed without review.
+ *  - Volatile fields (IGDB rating, similar games) are refreshed without review.
  *
  * No imports: the module is shared with the bun test suite.
  */
