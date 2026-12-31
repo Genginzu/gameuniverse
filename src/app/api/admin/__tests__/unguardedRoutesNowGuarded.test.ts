@@ -17,7 +17,6 @@ vi.mock("@/lib/logger", () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: 
 import { GET as bulkFields } from "@/app/api/admin/bulk-import/fields/route";
 import { GET as bulkGames } from "@/app/api/admin/bulk-import/games/route";
 import { POST as bulkSync } from "@/app/api/admin/bulk-import/sync/route";
-import { POST as bulkMetascore } from "@/app/api/admin/bulk-import/sync-metascore/route";
 import { GET as charsList } from "@/app/api/admin/bulk-import-characters/characters/route";
 import { GET as charsFields } from "@/app/api/admin/bulk-import-characters/fields/route";
 import { POST as charsSync } from "@/app/api/admin/bulk-import-characters/sync/route";
@@ -43,7 +42,6 @@ const handlers: Array<[string, () => Promise<Response>]> = [
   ["bulk-import/fields GET", () => bulkFields(req())],
   ["bulk-import/games GET", () => bulkGames(req())],
   ["bulk-import/sync POST", () => bulkSync(req("POST"))],
-  ["bulk-import/sync-metascore POST", () => bulkMetascore(req("POST"))],
   ["bulk-import-characters/characters GET", () => charsList(req())],
   ["bulk-import-characters/fields GET", () => charsFields(req())],
   ["bulk-import-characters/sync POST", () => charsSync(req("POST"))],

@@ -1,9 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import {
   countMissingGameFields,
+  fetchGamesMissingFieldPage,
   listGamesMissingField,
+  recordGameFieldAttempt,
   type BulkImportClient,
 } from "@/lib/services/admin-bulk-import/gameFieldGaps";
+import { createSupabaseQueryMock } from "@/test-helpers/supabase-query-mock";
 import {
   BULK_FIELD_TO_OVERRIDE,
   BULK_IMPORTABLE_COLUMNS,
@@ -74,5 +77,54 @@ describe("listGamesMissingField", () => {
   it("returns null when the RPC fails", async () => {
     const { client } = clientWith({ data: null, error: { message: "boom" } });
     expect(await listGamesMissingField(client, "cover", 20, 0)).toBeNull();
+  });
+});
+
+describe("fetchGamesMissingFieldPage", () => {
+  it("pages through the keyset RPC with the override exclusions", async () => {
+    const db = createSupabaseQueryMock();
+    db.enqueue("rpc:list_games_missing_field_after", { data: [{ id: "g2", igdb_id: 7 }] });
+
+    const page = await fetchGamesMissingFieldPage(
+      db.client as unknown as BulkImportClient,
+      "playtime",
+      "g1",
+      200
+    );
+
+    expect(page).toEqual([{ id: "g2", igdbId: 7 }]);
+    expect(db.callsFor("rpc:list_games_missing_field_after", "rpc")).toEqual([
+      [
+        {
+          p_column: BULK_IMPORTABLE_COLUMNS.playtime,
+          p_override: BULK_FIELD_TO_OVERRIDE.playtime,
+          p_after: "g1",
+          p_limit: 200,
+        },
+      ],
+    ]);
+  });
+
+  it("throws when the RPC fails", async () => {
+    const db = createSupabaseQueryMock();
+    db.enqueue("rpc:list_games_missing_field_after", { error: { message: "boom" } });
+
+    await expect(
+      fetchGamesMissingFieldPage(db.client as unknown as BulkImportClient, "cover", null, 200)
+    ).rejects.toThrow("boom");
+  });
+});
+
+describe("recordGameFieldAttempt", () => {
+  it("upserts the attempt under the override field name", async () => {
+    const db = createSupabaseQueryMock();
+
+    await recordGameFieldAttempt(db.client as unknown as BulkImportClient, "g1", "releaseDate");
+
+    const [[row, options]] = db.callsFor("game_bulk_import_attempts", "upsert") as [
+      [Record<string, unknown>, unknown],
+    ];
+    expect(row).toMatchObject({ game_id: "g1", field: BULK_FIELD_TO_OVERRIDE.releaseDate });
+    expect(options).toEqual({ onConflict: "game_id,field" });
   });
 });
