@@ -1953,7 +1953,7 @@
       "page": "Page {current} of {total}",
       "previousPage": "Previous page",
       "nextPage": "Next page",
-      "loadError": "Could not load the list. Try again in a moment."
+      "loadError": "Unable to load the list."
     },
     "title": "Administration",
     "forbidden": "You do not have the required permissions to access this page.",
@@ -2420,6 +2420,7 @@
       "search": "Search",
       "totalCharacters": "{count, plural, =0 {No characters} one {1 character} other {# characters}}",
       "noCharacters": "No characters found.",
+      "listError": "Could not load characters. Please try again in a moment.",
       "columns": {
         "image": "Image",
         "name": "Name",
@@ -2478,7 +2479,7 @@
         "noGames": "No games added.",
         "primaryGame": "Primary",
         "addGame": "Add a game",
-        "allGamesAdded": "All games have been added",
+        "searchMinChars": "Type at least 2 characters to search.",
         "selectGame": "Select a game...",
         "searchGamePlaceholder": "Search for a game...",
         "noGameFound": "No game found",
@@ -2501,7 +2502,6 @@
         "relationDescription": "Description",
         "relationDescriptionPlaceholder": "Describe the relationship...",
         "searchCharacterPlaceholder": "Search for a character...",
-        "allCharactersAdded": "All characters have been added",
         "noCharacterFound": "No character found",
         "selectCharacter": "Select a character",
         "relationTypes": {

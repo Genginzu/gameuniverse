@@ -1953,7 +1953,7 @@
       "page": "Page {current} sur {total}",
       "previousPage": "Page précédente",
       "nextPage": "Page suivante",
-      "loadError": "Impossible de charger la liste. Réessayez dans un instant."
+      "loadError": "Impossible de charger la liste."
     },
     "title": "Administration",
     "forbidden": "Vous n'avez pas les permissions nécessaires pour accéder à cette page.",
@@ -2423,6 +2423,7 @@
       "search": "Rechercher",
       "totalCharacters": "{count, plural, =0 {Aucun personnage} one {1 personnage} other {# personnages}}",
       "noCharacters": "Aucun personnage trouvé.",
+      "listError": "Impossible de charger les personnages. Réessaie dans un instant.",
       "columns": {
         "image": "Image",
         "name": "Nom",
@@ -2481,7 +2482,7 @@
         "noGames": "Aucun jeu ajouté.",
         "primaryGame": "Principal",
         "addGame": "Ajouter un jeu",
-        "allGamesAdded": "Tous les jeux sont déjà ajoutés",
+        "searchMinChars": "Tape au moins 2 caractères pour lancer la recherche.",
         "selectGame": "Sélectionner un jeu...",
         "searchGamePlaceholder": "Rechercher un jeu...",
         "noGameFound": "Aucun jeu trouvé",
@@ -2504,7 +2505,6 @@
         "relationDescription": "Description",
         "relationDescriptionPlaceholder": "Description de la relation...",
         "searchCharacterPlaceholder": "Rechercher un personnage...",
-        "allCharactersAdded": "Tous les personnages sont déjà ajoutés",
         "noCharacterFound": "Aucun personnage trouvé",
         "selectCharacter": "Sélectionner un personnage",
         "relationTypes": {

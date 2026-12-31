@@ -5,52 +5,46 @@ import { useForm, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale } from "next-intl";
 import { submitAdminEntity } from "@/lib/admin-resource/defineAdminForm";
+import { useCharacterFormOptions } from "@/hooks/useCharacterFormOptions";
 import {
   adminCharacterFormSchema,
   type AdminCharacterFormData,
 } from "@/lib/validations/admin-character-form";
+import type { AvailableCharacter, AvailableGame, AvailableRole } from "@/types/admin-characters";
 
-/** Minimal game info for the games selection tab */
-export interface AvailableGame {
-  id: string;
-  title: string;
-  slug: string;
-  coverImage: string | null;
-}
-
-/** Minimal character info for the relationships picker */
-export interface AvailableCharacter {
-  id: string;
-  name: string;
-  slug: string;
-  mainImage: string | null;
-}
-
-/** Minimal role info for the role selection */
-export interface AvailableRole {
-  id: string;
-  slug: string;
-  name: string;
-}
+export type { AvailableCharacter, AvailableGame, AvailableRole };
 
 export interface UseCharacterFormReturn {
   form: UseFormReturn<AdminCharacterFormData>;
-  availableGames: AvailableGame[];
-  availableCharacters: AvailableCharacter[];
+  /** Games linked to the character, plus those picked since the form opened */
+  knownGames: AvailableGame[];
+  /** Related characters, plus those picked since the form opened */
+  knownCharacters: AvailableCharacter[];
   availableRoles: AvailableRole[];
+  rememberGame: (game: AvailableGame) => void;
+  rememberCharacter: (character: AvailableCharacter) => void;
   loadingOptions: boolean;
   submitCharacter: (data: AdminCharacterFormData) => Promise<void>;
   isSubmitting: boolean;
   submitError: string | null;
 }
 
-/** Max ids per `/api/admin/games/summaries` request (route limit). */
-const SUMMARY_BATCH = 100;
-
-const DEFAULT_TRANSLATIONS = (): AdminCharacterFormData["translations"] => [
-  { language_code: "fr", name: "", role: "", description: "", biography: "", weapons: "" },
-  { language_code: "en", name: "", role: "", description: "", biography: "", weapons: "" },
-];
+const DEFAULT_VALUES = (): AdminCharacterFormData => ({
+  slug: "",
+  background_color: "",
+  main_image_url: "",
+  background_image_url: "",
+  translations: [
+    { language_code: "fr", name: "", role: "", description: "", biography: "", weapons: "" },
+    { language_code: "en", name: "", role: "", description: "", biography: "", weapons: "" },
+  ],
+  games: [],
+  relationships: [],
+  media: [],
+  role_ids: [],
+  gender_id: null,
+  species_id: null,
+});
 
 export function useCharacterForm(
   mode: "create" | "edit",
@@ -58,122 +52,15 @@ export function useCharacterForm(
   characterId?: string
 ): UseCharacterFormReturn {
   const locale = useLocale();
-  const [availableGames, setAvailableGames] = useState<AvailableGame[]>([]);
-  const [availableCharacters, setAvailableCharacters] = useState<AvailableCharacter[]>([]);
-  const [availableRoles, setAvailableRoles] = useState<AvailableRole[]>([]);
-  const [loadingOptions, setLoadingOptions] = useState(true);
+  const options = useCharacterFormOptions(locale, initialData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const form = useForm<AdminCharacterFormData>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(adminCharacterFormSchema) as any,
-    defaultValues: initialData ?? {
-      slug: "",
-      background_color: "",
-      main_image_url: "",
-      background_image_url: "",
-      translations: DEFAULT_TRANSLATIONS(),
-      games: [],
-      relationships: [],
-      media: [],
-      role_ids: [],
-      gender_id: null,
-      species_id: null,
-    },
+    defaultValues: initialData ?? DEFAULT_VALUES(),
   });
-
-  // Load available games and characters for selection tabs
-  useEffect(() => {
-    let mounted = true;
-
-    const loadOptions = async () => {
-      try {
-        const [gamesRes, charsRes, rolesRes] = await Promise.all([
-          fetch(`/api/admin/games?locale=${locale}&limit=100&sort_by=created_at&sort_order=desc`),
-          fetch(
-            `/api/admin/characters?locale=${locale}&limit=100&sort_by=created_at&sort_order=asc`
-          ),
-          fetch(`/api/admin/roles?locale=${locale}&limit=100&sort_by=name&sort_order=asc`),
-        ]);
-
-        if (!mounted) return;
-
-        if (gamesRes.ok) {
-          const gamesJson = await gamesRes.json();
-          const loadedGames: AvailableGame[] = (gamesJson.games ?? []).map(
-            (g: Record<string, unknown>) => ({
-              id: g.id as string,
-              title: g.title as string,
-              slug: g.slug as string,
-              coverImage: (g.coverImage as string) ?? null,
-            })
-          );
-
-          // In edit mode, ensure assigned games are included even if not in the top 100:
-          // one batch request for all of them instead of one detail request per game.
-          const assignedGameIds = (initialData?.games ?? []).map((g) => g.game_id);
-          const loadedIds = new Set(loadedGames.map((g) => g.id));
-          const missingIds = [...new Set(assignedGameIds.filter((id) => !loadedIds.has(id)))];
-
-          if (missingIds.length > 0) {
-            const chunks: string[][] = [];
-            for (let i = 0; i < missingIds.length; i += SUMMARY_BATCH) {
-              chunks.push(missingIds.slice(i, i + SUMMARY_BATCH));
-            }
-            const responses = await Promise.all(
-              chunks.map((ids) =>
-                fetch(`/api/admin/games/summaries?locale=${locale}&ids=${ids.join(",")}`)
-                  .then((r) => (r.ok ? (r.json() as Promise<{ games?: AvailableGame[] }>) : null))
-                  .catch(() => null)
-              )
-            );
-            for (const response of responses) loadedGames.push(...(response?.games ?? []));
-          }
-
-          setAvailableGames(loadedGames);
-        }
-
-        if (charsRes.ok) {
-          const charsJson = await charsRes.json();
-          const chars = (charsJson.characters ?? [])
-            .map((c: Record<string, unknown>) => ({
-              id: c.id as string,
-              name: c.name as string,
-              slug: c.slug as string,
-              mainImage: (c.mainImage as string) ?? null,
-            }))
-            .sort((a: AvailableCharacter, b: AvailableCharacter) => a.name.localeCompare(b.name));
-          setAvailableCharacters(chars);
-        }
-
-        if (rolesRes.ok) {
-          const rolesJson = await rolesRes.json();
-          setAvailableRoles(
-            (rolesJson.roles ?? []).map((r: Record<string, unknown>) => {
-              const translations =
-                (r.translations as Array<{ language_code: string; name: string }>) ?? [];
-              const tr = translations.find((t) => t.language_code === locale) ?? translations[0];
-              return {
-                id: r.id as string,
-                slug: r.slug as string,
-                name: tr?.name ?? (r.slug as string),
-              };
-            })
-          );
-        }
-      } catch {
-        // Erreur ignorée — les options seront vides
-      } finally {
-        if (mounted) setLoadingOptions(false);
-      }
-    };
-
-    loadOptions();
-    return () => {
-      mounted = false;
-    };
-  }, [locale]);
 
   // Reset form when initialData changes (edit mode)
   useEffect(() => {
@@ -207,14 +94,5 @@ export function useCharacterForm(
     [mode, characterId]
   );
 
-  return {
-    form,
-    availableGames,
-    availableCharacters,
-    availableRoles,
-    loadingOptions,
-    submitCharacter,
-    isSubmitting,
-    submitError,
-  };
+  return { form, ...options, submitCharacter, isSubmitting, submitError };
 }

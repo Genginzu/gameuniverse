@@ -93,9 +93,11 @@ function EditCharacterForm({
 
   const {
     form,
-    availableGames,
-    availableCharacters,
+    knownGames,
+    knownCharacters,
     availableRoles,
+    rememberGame,
+    rememberCharacter,
     loadingOptions,
     submitCharacter,
     isSubmitting,
@@ -131,9 +133,11 @@ function EditCharacterForm({
         <CharacterForm
           mode="edit"
           form={form}
-          availableGames={availableGames}
-          availableCharacters={availableCharacters}
+          knownGames={knownGames}
+          knownCharacters={knownCharacters}
           availableRoles={availableRoles}
+          onRememberGame={rememberGame}
+          onRememberCharacter={rememberCharacter}
           loadingOptions={loadingOptions}
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}

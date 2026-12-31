@@ -32,6 +32,10 @@ describe("adminCharacterQuerySchema", () => {
     });
   });
 
+  it("accepts sorting by role", () => {
+    expect(adminCharacterQuerySchema.parse({ sort_by: "role" }).sort_by).toBe("role");
+  });
+
   it.each([{ sort_by: "invalid_field" }, { page: "0" }, { limit: "101" }, { sort_order: "up" }])(
     "rejects %o",
     (input) => {

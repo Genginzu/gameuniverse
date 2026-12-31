@@ -46,6 +46,7 @@ export default function AdminCharactersPage() {
         onDelete={deletion.request}
         canDelete={canDelete}
         isLoading={characters.isLoading}
+        hasError={!!characters.error}
         currentSort={characters.sort}
         currentSearch={characters.search}
       />

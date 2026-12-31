@@ -99,23 +99,24 @@ describe("useCharacterForm", () => {
     expect(result.current.submitError).toBeNull();
   });
 
-  it("should load available games on mount", async () => {
+  it("loads only roles in create mode: pickers search games and characters on demand", async () => {
     const { result } = renderHook(() => useCharacterForm("create"));
 
     await waitFor(() => {
       expect(result.current.loadingOptions).toBe(false);
     });
 
-    expect(result.current.availableGames).toHaveLength(2);
-    expect(result.current.availableGames[0]).toEqual({
-      id: "g1",
-      title: "Super Mario Bros",
-      slug: "super-mario-bros",
-      coverImage: "/mario.png",
-    });
+    const urls = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      ([url]) => url as string
+    );
+    expect(urls.some((url) => url.startsWith("/api/admin/roles"))).toBe(true);
+    expect(urls.some((url) => url.startsWith("/api/admin/games"))).toBe(false);
+    expect(urls.some((url) => url.startsWith("/api/admin/characters"))).toBe(false);
+    expect(result.current.knownGames).toEqual([]);
+    expect(result.current.knownCharacters).toEqual([]);
   });
 
-  it("should handle games loading failure gracefully", async () => {
+  it("should handle options loading failure gracefully", async () => {
     globalThis.fetch = vi.fn(() =>
       Promise.resolve({
         ok: false,
@@ -131,7 +132,8 @@ describe("useCharacterForm", () => {
     });
 
     // Should gracefully degrade — empty list, no crash
-    expect(result.current.availableGames).toEqual([]);
+    expect(result.current.availableRoles).toEqual([]);
+    expect(result.current.knownGames).toEqual([]);
   });
 
   it("should submit character in create mode", async () => {
@@ -227,7 +229,7 @@ describe("useCharacterForm", () => {
     expect(result.current.isSubmitting).toBe(false);
   });
 
-  it("loads assigned games outside the top 100 with one batch request", async () => {
+  it("loads linked games and related characters with one batch request each", async () => {
     const assigned = [
       {
         id: "11111111-1111-4111-8111-111111111111",
@@ -242,16 +244,26 @@ describe("useCharacterForm", () => {
         coverImage: null,
       },
     ];
+    const related = {
+      id: "33333333-3333-4333-8333-333333333333",
+      name: "Yennefer",
+      slug: "yennefer",
+      mainImage: null,
+    };
     const listFetch = createSuccessFetch() as unknown as ReturnType<typeof vi.fn>;
-    const fetchMock = vi.fn((url: string, options?: RequestInit) =>
-      url.includes("/api/admin/games/summaries")
-        ? Promise.resolve({
-            ok: true,
-            status: 200,
-            json: () => Promise.resolve({ games: assigned }),
-          })
-        : listFetch(url, options)
-    );
+    const fetchMock = vi.fn((url: string, options?: RequestInit) => {
+      if (url.includes("/api/admin/games/summaries")) {
+        return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ games: assigned }) });
+      }
+      if (url.includes("/api/admin/characters/summaries")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ characters: [related] }),
+        });
+      }
+      return listFetch(url, options);
+    });
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
     const initialData = {
@@ -260,27 +272,31 @@ describe("useCharacterForm", () => {
       games: [
         { game_id: assigned[0].id, is_primary: true },
         { game_id: assigned[1].id, is_primary: false },
-        { game_id: "g1", is_primary: false },
       ],
+      relationships: [{ related_character_id: related.id, relationship_type: "ally" }],
       media: [],
     };
     const { result } = renderHook(() => useCharacterForm("edit", initialData as never, "char-1"));
 
     await waitFor(() => expect(result.current.loadingOptions).toBe(false));
 
-    const summaryCalls = fetchMock.mock.calls.filter(([url]) => url.includes("/summaries"));
-    expect(summaryCalls).toHaveLength(1);
-    expect(summaryCalls[0][0]).toContain(`ids=${assigned[0].id},${assigned[1].id}`);
-    expect(
-      fetchMock.mock.calls.some(
-        ([url]) => /\/api\/admin\/games\/[^?/]+\?/.test(url) && !url.includes("summaries")
-      )
-    ).toBe(false);
-    expect(result.current.availableGames.map((g) => g.id)).toEqual([
-      "g1",
-      "g2",
-      ...assigned.map((g) => g.id),
-    ]);
+    const gameCalls = fetchMock.mock.calls.filter(([url]) => url.includes("/games/summaries"));
+    expect(gameCalls).toHaveLength(1);
+    expect(gameCalls[0][0]).toContain(`ids=${assigned[0].id},${assigned[1].id}`);
+    expect(result.current.knownGames.map((g) => g.id)).toEqual(assigned.map((g) => g.id));
+    expect(result.current.knownCharacters).toEqual([related]);
+  });
+
+  it("remembers a picked game once", async () => {
+    const { result } = renderHook(() => useCharacterForm("create"));
+    await waitFor(() => expect(result.current.loadingOptions).toBe(false));
+
+    act(() => {
+      result.current.rememberGame(mockGames[0]);
+      result.current.rememberGame(mockGames[0]);
+    });
+
+    expect(result.current.knownGames).toEqual([mockGames[0]]);
   });
 
   it("should reset form when initialData changes", async () => {

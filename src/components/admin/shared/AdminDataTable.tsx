@@ -82,9 +82,11 @@ export function AdminDataTable<T>({
         placeholder={t("searchPlaceholder")}
         buttonLabel={t("search")}
       />
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t(totalCountKey, { count: pagination.totalCount })}
-      </p>
+      {!hasError && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t(totalCountKey, { count: pagination.totalCount })}
+        </p>
+      )}
 
       {isLoading ? (
         <AdminTableSkeleton columns={colCount} rows={8} />

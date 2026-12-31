@@ -6,6 +6,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import type { AdminCharacterQuery } from "@/lib/validations/admin-character-form";
+import {
+  findCharacterIdsByTranslation,
+  pickListTranslation,
+  type ListTranslation,
+} from "@/lib/services/admin-characters/characterListSort";
 
 interface CharacterRow {
   id: string;
@@ -13,7 +18,7 @@ interface CharacterRow {
   main_image: string | null;
   created_at: string;
   updated_at: string;
-  character_translations?: Array<{ name: string; role: string | null; language_code: string }>;
+  character_translations?: ListTranslation[];
   character_games?: Array<{
     is_primary: boolean;
     games?: { id: string; game_translations?: Array<{ title: string; language_code: string }> };
@@ -21,9 +26,7 @@ interface CharacterRow {
 }
 
 function toListItem(char: CharacterRow, locale: string) {
-  const translations = char.character_translations ?? [];
-  const translation =
-    translations.find((t) => t.language_code === locale) || translations[0] || null;
+  const translation = pickListTranslation(char.character_translations ?? [], locale);
 
   const primaryGameEntry = char.character_games?.find((cg) => cg.is_primary);
   const primaryGameTranslations = primaryGameEntry?.games?.game_translations ?? [];
@@ -57,19 +60,11 @@ function countCharacters(db: SupabaseClient, search: string) {
     .ilike("character_translations.name", `%${search}%`);
 }
 
-export async function listAdminCharacters(
-  supabase: SupabaseClient,
-  params: AdminCharacterQuery
-): Promise<CharacterListResult> {
-  const { page, limit, sort_by, sort_order, locale } = params;
-  const search = params.search?.trim() ?? "";
-  const offset = (page - 1) * limit;
-  const db = supabase;
-
-  // Inner join on translations only when searching. Restricting character_games to the
-  // primary link avoids fetching every game x language row; `!left` keeps unlinked characters.
+// Inner join on translations only when searching. Restricting character_games to the
+// primary link avoids fetching every game x language row; `!left` keeps unlinked characters.
+function selectCharacters(db: SupabaseClient, search: string) {
   const translationJoin = search ? "character_translations!inner" : "character_translations";
-  let query = db
+  const query = db
     .from("characters")
     .select(
       `
@@ -93,28 +88,83 @@ export async function listAdminCharacters(
       `
     )
     .eq("character_games.is_primary", true);
-  if (search) query = query.ilike("character_translations.name", `%${search}%`);
+  return search ? query.ilike("character_translations.name", `%${search}%`) : query;
+}
 
-  const { count: totalCount, error: countError } = await countCharacters(db, search);
-  if (countError) {
-    logger.error("Error counting characters", { error: countError });
-    return { ok: false, message: "Failed to count characters" };
+type PageResult = { rows: CharacterRow[]; totalCount: number } | { failure: string };
+
+/** Name and role live in translations: ids are ordered first, then the page is fetched. */
+async function fetchPageByTranslation(
+  db: SupabaseClient,
+  params: AdminCharacterQuery,
+  search: string,
+  offset: number
+): Promise<PageResult> {
+  let page: { ids: string[]; totalCount: number };
+  try {
+    page = await findCharacterIdsByTranslation(db, {
+      search,
+      field: params.sort_by === "role" ? "role" : "name",
+      ascending: params.sort_order === "asc",
+      locale: params.locale,
+      offset,
+      limit: params.limit,
+    });
+  } catch (error) {
+    logger.error("Error sorting admin characters", { error });
+    return { failure: "Failed to fetch characters" };
   }
+  if (page.ids.length === 0) return { rows: [], totalCount: page.totalCount };
 
-  const sortColumn = sort_by === "name" ? "character_translations.name" : sort_by;
-  const { data: characters, error } = await query
-    .order(sortColumn, { ascending: sort_order === "asc" })
-    .range(offset, offset + limit - 1);
+  const { data, error } = await selectCharacters(db, search).in("id", page.ids);
   if (error) {
     logger.error("Error fetching admin characters", { error });
-    return { ok: false, message: "Failed to fetch characters" };
+    return { failure: "Failed to fetch characters" };
   }
+  const byId = new Map(((data as unknown as CharacterRow[] | null) ?? []).map((r) => [r.id, r]));
+  const rows = page.ids.map((id) => byId.get(id)).filter((row): row is CharacterRow => !!row);
+  return { rows, totalCount: page.totalCount };
+}
+
+async function fetchPageByColumn(
+  db: SupabaseClient,
+  params: AdminCharacterQuery,
+  search: string,
+  offset: number
+): Promise<PageResult> {
+  const listQuery = selectCharacters(db, search);
+  const { count, error: countError } = await countCharacters(db, search);
+  if (countError) {
+    logger.error("Error counting characters", { error: countError });
+    return { failure: "Failed to count characters" };
+  }
+
+  const { data, error } = await listQuery
+    .order(params.sort_by, { ascending: params.sort_order === "asc" })
+    .range(offset, offset + params.limit - 1);
+  if (error) {
+    logger.error("Error fetching admin characters", { error });
+    return { failure: "Failed to fetch characters" };
+  }
+  return { rows: (data as unknown as CharacterRow[] | null) ?? [], totalCount: count || 0 };
+}
+
+export async function listAdminCharacters(
+  supabase: SupabaseClient,
+  params: AdminCharacterQuery
+): Promise<CharacterListResult> {
+  const search = params.search?.trim() ?? "";
+  const offset = (params.page - 1) * params.limit;
+  const sortsOnTranslation = params.sort_by === "name" || params.sort_by === "role";
+
+  const result = sortsOnTranslation
+    ? await fetchPageByTranslation(supabase, params, search, offset)
+    : await fetchPageByColumn(supabase, params, search, offset);
+  if ("failure" in result) return { ok: false, message: result.failure };
 
   return {
     ok: true,
-    characters: ((characters as unknown as CharacterRow[] | null) ?? []).map((char) =>
-      toListItem(char, locale)
-    ),
-    totalCount: totalCount || 0,
+    characters: result.rows.map((char) => toListItem(char, params.locale)),
+    totalCount: result.totalCount,
   };
 }

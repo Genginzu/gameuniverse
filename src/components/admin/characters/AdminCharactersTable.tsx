@@ -21,6 +21,7 @@ export interface AdminCharactersTableProps {
   onDelete: (character: AdminCharacter) => void;
   canDelete: boolean;
   isLoading: boolean;
+  hasError?: boolean;
   currentSort?: { field: string; order: "asc" | "desc" };
   currentSearch?: string;
 }
@@ -37,6 +38,7 @@ export function AdminCharactersTable({
   onDelete,
   canDelete,
   isLoading,
+  hasError = false,
   currentSort,
   currentSearch = "",
 }: AdminCharactersTableProps) {
@@ -79,6 +81,13 @@ export function AdminCharactersTable({
 
       {isLoading ? (
         <AdminTableSkeleton columns={5} rows={8} showImage />
+      ) : hasError ? (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50/60 p-8 text-center backdrop-blur-xl dark:border-red-800 dark:bg-red-900/20"
+        >
+          <p className="text-red-600 dark:text-red-400">{t("listError")}</p>
+        </div>
       ) : characters.length === 0 ? (
         <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noCharacters")}</p>
