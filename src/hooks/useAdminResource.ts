@@ -9,7 +9,7 @@ import {
   readApiError,
   withoutAdminRow,
 } from "@/lib/admin-resource/defineAdminResource";
-import type { AdminRawRow, AdminResource, AdminSort } from "@/types/admin-resource";
+import type { AdminRawRow, AdminResource, AdminSort, AdminUsage } from "@/types/admin-resource";
 import type { PaginationInfo } from "@/types/pagination";
 
 const EMPTY_PAGINATION: PaginationInfo = {
@@ -76,12 +76,15 @@ export function useAdminResource<TRow>(
   );
 
   const checkUsage = useCallback(
-    async (row: TRow): Promise<number | undefined> => {
+    async (row: TRow): Promise<AdminUsage | undefined> => {
       if (!resource.usage) return undefined;
       const response = await fetch(adminItemUrl(resource, stablePathParams, row, "/usage"));
       if (!response.ok) throw await readApiError(response, "Failed to read usage");
       const body = await response.json();
-      return (body.usageCount as number) ?? 0;
+      return {
+        usageCount: (body.usageCount as number) ?? 0,
+        blockingCount: (body.blockingCount as number) ?? 0,
+      };
     },
     [resource, stablePathParams]
   );
