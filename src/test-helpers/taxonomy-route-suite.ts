@@ -7,66 +7,21 @@
  */
 
 import { describe, test, expect, beforeEach } from "vitest";
-import type { NextRequest } from "next/server";
-import type { SupabaseQueryMock } from "./supabase-query-mock";
-import type { TestRouteEnvironment } from "./route-environment";
+import {
+  ID_A,
+  ID_B,
+  VALID_PAYLOAD,
+  makeRequest,
+  taxonomyFixtures,
+  type TaxonomyRouteSuiteConfig,
+} from "./taxonomy-route-fixtures";
+import { runTaxonomyWriteTests } from "./taxonomy-route-write-tests";
 
-type ListHandler = (request: NextRequest) => Promise<Response>;
-type DetailHandler = (
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) => Promise<Response>;
-
-export interface TaxonomyRouteSuiteConfig {
-  basePath: string;
-  table: string;
-  translationsTable: string;
-  foreignKey: string;
-  listKey: string;
-  itemKey: string;
-  notFoundMessage: string;
-  db: SupabaseQueryMock;
-  /** From `useTestRouteEnvironment({ signedInAs: "admin" })`. */
-  routeEnv: TestRouteEnvironment;
-  list: { GET: ListHandler; POST: ListHandler };
-  detail: { GET: DetailHandler; PUT: DetailHandler; DELETE: DetailHandler };
-}
-
-const ID_A = "00000000-0000-0000-0000-00000000000a";
-const ID_B = "00000000-0000-0000-0000-00000000000b";
-const VALID_PAYLOAD = {
-  slug: "sample-slug",
-  translations: [
-    { language_code: "fr", name: "Exemple" },
-    { language_code: "en", name: "Sample" },
-  ],
-};
-
-function makeRequest(url: string, method = "GET", body?: unknown): NextRequest {
-  const init: RequestInit = { method };
-  if (body !== undefined) {
-    init.headers = { "Content-Type": "application/json" };
-    init.body = JSON.stringify(body);
-  }
-  return new Request(url, init) as unknown as NextRequest;
-}
+export type { TaxonomyRouteSuiteConfig };
 
 export function runTaxonomyRouteSuite(config: TaxonomyRouteSuiteConfig) {
-  const { db, table, translationsTable, foreignKey, listKey, itemKey } = config;
-  const listUrl = `http://localhost${config.basePath}`;
-  const detailUrl = `${listUrl}/${ID_A}`;
-  const ctx = (id = ID_A) => ({ params: Promise.resolve({ id }) });
-
-  const row = (id: string, slug: string, names: Record<string, string>) => ({
-    id,
-    slug,
-    igdb_id: null,
-    [translationsTable]: Object.entries(names).map(([language_code, name]) => ({
-      [foreignKey]: id,
-      language_code,
-      name,
-    })),
-  });
+  const { db, listKey, foreignKey, translationsTable, table, itemKey } = config;
+  const { listUrl, detailUrl, ctx, row } = taxonomyFixtures(config);
 
   beforeEach(() => {
     db.reset();
@@ -110,9 +65,7 @@ export function runTaxonomyRouteSuite(config: TaxonomyRouteSuiteConfig) {
         { count: 3 },
         { data: [row(ID_A, "alpha", { fr: "Alpha" }), row(ID_B, "beta", { fr: "Beta" })] }
       );
-      db.enqueue("characters", {
-        data: [{ [foreignKey]: ID_A }, { [foreignKey]: ID_A }, { [foreignKey]: ID_B }],
-      });
+      db.enqueue("characters", { count: 2 }, { count: 1 });
 
       const res = await config.list.GET(makeRequest(`${listUrl}?limit=2`));
       const body = await res.json();
@@ -141,6 +94,30 @@ export function runTaxonomyRouteSuite(config: TaxonomyRouteSuiteConfig) {
         hasPreviousPage: false,
       });
       expect(db.callsFor(table, "range")).toEqual([[0, 1]]);
+      // Exact head counts per row: reading character rows would stop at 1000.
+      expect(db.callsFor("characters", "select")).toEqual([
+        ["id", { count: "exact", head: true }],
+        ["id", { count: "exact", head: true }],
+      ]);
+      expect(db.callsFor("characters", "eq")).toEqual([
+        [foreignKey, ID_A],
+        [foreignKey, ID_B],
+      ]);
+    });
+
+    test("counts characters only for the page sorted by name", async () => {
+      db.enqueue(
+        table,
+        { count: 2 },
+        { data: [row(ID_A, "aaa", { en: "Zebra" }), row(ID_B, "bbb", { en: "Ant" })] }
+      );
+      db.enqueue("characters", { count: 5 });
+
+      const res = await config.list.GET(makeRequest(`${listUrl}?sort_by=name&locale=en&limit=1`));
+      const body = await res.json();
+
+      expect(body[listKey]).toMatchObject([{ id: ID_B, characterCount: 5 }]);
+      expect(db.callsFor("characters", "eq")).toEqual([[foreignKey, ID_B]]);
     });
 
     test("sorts by translated name for the requested locale", async () => {
@@ -167,63 +144,23 @@ export function runTaxonomyRouteSuite(config: TaxonomyRouteSuiteConfig) {
       expect(db.callsFor(table, "or")[0]).toEqual([`slug.ilike."%alp%",id.in.(${ID_A})`]);
     });
 
+    test("matches LIKE wildcards in the search literally", async () => {
+      db.enqueue(translationsTable, { data: [] });
+      db.enqueue(table, { count: 0 }, { data: [] });
+
+      const res = await config.list.GET(
+        makeRequest(`${listUrl}?search=${encodeURIComponent("a_%")}`)
+      );
+
+      expect(res.status).toBe(200);
+      expect(db.callsFor(translationsTable, "ilike")).toEqual([["name", "%a\\_\\%%"]]);
+      expect(db.callsFor(table, "ilike")[0]).toEqual(["slug", "%a\\_\\%%"]);
+    });
+
     test("returns 500 when the count query fails", async () => {
       db.enqueue(table, { error: { message: "boom" } });
       const res = await config.list.GET(makeRequest(listUrl));
       expect(res.status).toBe(500);
-    });
-  });
-
-  describe(`POST ${config.basePath}`, () => {
-    test.each(["", "a", "A", "1abc", "ab cd"])("rejects invalid slug %j with 400", async (slug) => {
-      const res = await config.list.POST(makeRequest(listUrl, "POST", { ...VALID_PAYLOAD, slug }));
-      expect(res.status).toBe(400);
-    });
-
-    test("rejects missing or empty translations with 400", async () => {
-      const missing = await config.list.POST(makeRequest(listUrl, "POST", { slug: "valid" }));
-      const empty = await config.list.POST(
-        makeRequest(listUrl, "POST", { slug: "valid", translations: [] })
-      );
-      expect(missing.status).toBe(400);
-      expect(empty.status).toBe(400);
-    });
-
-    test("creates the item and its translations, returns 201", async () => {
-      db.enqueue(table, { data: { id: ID_A, slug: VALID_PAYLOAD.slug } });
-      db.enqueue(translationsTable, {});
-
-      const res = await config.list.POST(makeRequest(listUrl, "POST", VALID_PAYLOAD));
-      const body = await res.json();
-
-      expect(res.status).toBe(201);
-      expect(body[itemKey]).toEqual({
-        id: ID_A,
-        slug: VALID_PAYLOAD.slug,
-        characterCount: 0,
-        translations: VALID_PAYLOAD.translations,
-      });
-      expect(db.callsFor(translationsTable, "insert")).toEqual([
-        [VALID_PAYLOAD.translations.map((t) => ({ [foreignKey]: ID_A, ...t }))],
-      ]);
-    });
-
-    test("returns 409 on duplicate slug", async () => {
-      db.enqueue(table, { error: { code: "23505" } });
-      const res = await config.list.POST(makeRequest(listUrl, "POST", VALID_PAYLOAD));
-      expect(res.status).toBe(409);
-      expect((await res.json()).error).toContain("slug already exists");
-    });
-
-    test("rolls back the item when translation insert fails", async () => {
-      db.enqueue(table, { data: { id: ID_A, slug: VALID_PAYLOAD.slug } }, {});
-      db.enqueue(translationsTable, { error: { message: "boom" } });
-
-      const res = await config.list.POST(makeRequest(listUrl, "POST", VALID_PAYLOAD));
-
-      expect(res.status).toBe(500);
-      expect(db.callsFor(table, "delete")).toHaveLength(1);
-      expect(db.callsFor(table, "eq")).toContainEqual(["id", ID_A]);
     });
   });
 
@@ -253,75 +190,5 @@ export function runTaxonomyRouteSuite(config: TaxonomyRouteSuiteConfig) {
     });
   });
 
-  describe(`PUT ${config.basePath}/[id]`, () => {
-    test("returns 400 for invalid payload", async () => {
-      const res = await config.detail.PUT(
-        makeRequest(detailUrl, "PUT", { slug: "", translations: [] }),
-        ctx()
-      );
-      expect(res.status).toBe(400);
-    });
-
-    test("returns 404 when the item does not exist", async () => {
-      db.enqueue(table, { data: null });
-      const res = await config.detail.PUT(makeRequest(detailUrl, "PUT", VALID_PAYLOAD), ctx());
-      expect(res.status).toBe(404);
-    });
-
-    test("returns 409 on duplicate slug", async () => {
-      db.enqueue(table, { data: { id: ID_A } }, { error: { code: "23505" } });
-      const res = await config.detail.PUT(makeRequest(detailUrl, "PUT", VALID_PAYLOAD), ctx());
-      expect(res.status).toBe(409);
-    });
-
-    test("updates slug, upserts translations and returns the item", async () => {
-      db.enqueue(
-        table,
-        { data: { id: ID_A } },
-        {},
-        { data: row(ID_A, VALID_PAYLOAD.slug, { fr: "Exemple" }) }
-      );
-      db.enqueue(translationsTable, {});
-      db.enqueue("characters", { count: 1 });
-
-      const res = await config.detail.PUT(makeRequest(detailUrl, "PUT", VALID_PAYLOAD), ctx());
-      const body = await res.json();
-
-      expect(res.status).toBe(200);
-      expect(body[itemKey]).toMatchObject({ slug: VALID_PAYLOAD.slug, characterCount: 1 });
-      expect(db.callsFor(translationsTable, "upsert")[0][1]).toEqual({
-        onConflict: `${foreignKey},language_code`,
-      });
-    });
-  });
-
-  describe(`DELETE ${config.basePath}/[id]`, () => {
-    test("returns 404 when the item does not exist", async () => {
-      db.enqueue(table, { data: null });
-      const res = await config.detail.DELETE(makeRequest(detailUrl, "DELETE"), ctx());
-      expect(res.status).toBe(404);
-    });
-
-    test("deletes translations then the item and reports affected characters", async () => {
-      db.enqueue(table, { data: { id: ID_A } }, {});
-      db.enqueue("characters", { count: 3 });
-      db.enqueue(translationsTable, {});
-
-      const res = await config.detail.DELETE(makeRequest(detailUrl, "DELETE"), ctx());
-
-      expect(res.status).toBe(200);
-      expect(await res.json()).toEqual({ success: true, characterCount: 3 });
-      const deletes = db.calls.filter((c) => c.method === "delete").map((c) => c.table);
-      expect(deletes).toEqual([translationsTable, table]);
-    });
-
-    test("returns 500 when the delete fails", async () => {
-      db.enqueue(table, { data: { id: ID_A } }, { error: { message: "boom" } });
-      db.enqueue("characters", { count: 0 });
-      db.enqueue(translationsTable, {});
-
-      const res = await config.detail.DELETE(makeRequest(detailUrl, "DELETE"), ctx());
-      expect(res.status).toBe(500);
-    });
-  });
+  runTaxonomyWriteTests(config);
 }

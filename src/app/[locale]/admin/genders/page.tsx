@@ -71,7 +71,7 @@ export default function AdminGendersPage() {
           onPageChange={genders.setPage}
           onSearch={genders.setSearch}
           onSort={(field, order) => genders.setSort({ field, order })}
-          onEdit={(gender) => router.push(`/admin/genders/${gender.slug}/edit`)}
+          onEdit={(gender) => router.push(`/admin/genders/${gender.id}/edit`)}
           onDelete={deletion.request}
           isLoading={genders.isLoading}
           currentSort={genders.sort}

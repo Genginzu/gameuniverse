@@ -12,5 +12,6 @@ export const speciesResource = defineAdminResource<AdminSpeciesListItem>({
     translations: (raw.translations as AdminSpeciesListItem["translations"]) ?? [],
   }),
   defaultSort: { field: "slug", order: "asc" },
+  localized: true,
   usage: true,
 });

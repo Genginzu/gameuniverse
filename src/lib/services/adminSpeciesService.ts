@@ -8,7 +8,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
-import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { escapeLikeWildcards, ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { countCharactersByTaxonomy } from "@/lib/services/characterTaxonomyQueries";
 import type { SpeciesFormData, SpeciesQueryParams } from "@/lib/validations/admin-species-form";
 import type { AdminSpeciesListItem } from "@/types/admin-species";
 
@@ -38,23 +39,8 @@ async function findSpeciesIdsByName(supabase: SpeciesClient, search: string, loc
     .from("species_translations")
     .select("species_id")
     .eq("language_code", locale)
-    .ilike("name", `%${search.trim()}%`);
+    .ilike("name", `%${escapeLikeWildcards(search.trim())}%`);
   return ((data || []) as { species_id: string }[]).map((t) => t.species_id).filter(Boolean);
-}
-
-async function countCharactersBySpecies(supabase: SpeciesClient, speciesIds: string[]) {
-  if (speciesIds.length === 0) return {} as Record<string, number>;
-  const { data } = await supabase
-    .from("characters")
-    .select("species_id")
-    .in("species_id", speciesIds);
-  return ((data || []) as { species_id: string | null }[]).reduce(
-    (acc, c) => {
-      if (c.species_id) acc[c.species_id] = (acc[c.species_id] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
 }
 
 /** The name sort is applied after fetching, then paginated in memory. */
@@ -66,18 +52,15 @@ export async function listAdminSpecies(
 > {
   const { page, limit, search, sort_by, sort_order, locale } = query;
   const offset = (page - 1) * limit;
-  const searchSpeciesIds = search?.trim()
-    ? await findSpeciesIdsByName(supabase, search, locale)
-    : null;
+  const term = escapeLikeWildcards(search?.trim() ?? "");
+  const searchSpeciesIds = term ? await findSpeciesIdsByName(supabase, search ?? "", locale) : null;
 
   const applySearchFilter = <T extends SearchableQuery<T>>(dbQuery: T): T => {
-    if (!search?.trim()) return dbQuery;
+    if (!term) return dbQuery;
     if (searchSpeciesIds && searchSpeciesIds.length > 0) {
-      return dbQuery.or(
-        `${ilikeAnyFilter(["slug"], search)},id.in.(${searchSpeciesIds.join(",")})`
-      );
+      return dbQuery.or(`${ilikeAnyFilter(["slug"], term)},id.in.(${searchSpeciesIds.join(",")})`);
     }
-    return dbQuery.ilike("slug", `%${search.trim()}%`);
+    return dbQuery.ilike("slug", `%${term}%`);
   };
 
   const { count: totalCount, error: countError } = await applySearchFilter(
@@ -103,15 +86,10 @@ export async function listAdminSpecies(
     return { ok: false, message: "Failed to fetch species" };
   }
 
-  const rows = (speciesRaw || []) as SpeciesRow[];
-  const characterCounts = await countCharactersBySpecies(
-    supabase,
-    rows.map((s) => s.id)
-  );
-  let species = rows.map((s) => ({
+  let species: AdminSpeciesListItem[] = ((speciesRaw || []) as SpeciesRow[]).map((s) => ({
     id: s.id,
     slug: s.slug,
-    characterCount: characterCounts[s.id] || 0,
+    characterCount: 0,
     translations: toSpeciesTranslations(s.species_translations),
   }));
   if (sort_by === "name") {
@@ -123,6 +101,12 @@ export async function listAdminSpecies(
     });
     species = species.slice(offset, offset + limit);
   }
+  const characterCounts = await countCharactersByTaxonomy(
+    supabase,
+    "species_id",
+    species.map((s) => s.id)
+  );
+  species = species.map((s) => ({ ...s, characterCount: characterCounts[s.id] ?? 0 }));
   return { ok: true, species, totalCount: totalCount || 0 };
 }
 

@@ -4,7 +4,8 @@
  */
 import "server-only";
 import { logger } from "@/lib/logger";
-import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { escapeLikeWildcards, ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { countCharactersByTaxonomy } from "@/lib/services/characterTaxonomyQueries";
 import {
   conflictFailure,
   errorFailure,
@@ -30,23 +31,8 @@ async function findGenderIdsByName(supabase: AdminGamesClient, search: string, l
     .from("gender_translations")
     .select("gender_id")
     .eq("language_code", locale)
-    .ilike("name", `%${search.trim()}%`);
+    .ilike("name", `%${escapeLikeWildcards(search.trim())}%`);
   return (data || []).map((t: { gender_id: string }) => t.gender_id).filter(Boolean) as string[];
-}
-
-async function countCharactersByGender(supabase: AdminGamesClient, genderIds: string[]) {
-  if (genderIds.length === 0) return {} as Record<string, number>;
-  const { data } = await untyped(supabase)
-    .from("characters")
-    .select("gender_id")
-    .in("gender_id", genderIds);
-  return ((data || []) as { gender_id: string | null }[]).reduce(
-    (acc, row) => {
-      if (row.gender_id) acc[row.gender_id] = (acc[row.gender_id] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
 }
 
 function sortByTranslatedName(genders: AdminGenderListItem[], query: GenderQueryParams) {
@@ -65,14 +51,15 @@ export async function listAdminGenders(
   const { page, limit, search, sort_by, sort_order, locale } = query;
   const db = untyped(supabase);
   const offset = (page - 1) * limit;
-  const searchIds = search?.trim() ? await findGenderIdsByName(supabase, search, locale) : null;
+  const term = escapeLikeWildcards(search?.trim() ?? "");
+  const searchIds = term ? await findGenderIdsByName(supabase, search ?? "", locale) : null;
 
   const applySearchFilter = (dbQuery: ReturnType<typeof db.from>) => {
-    if (!search?.trim()) return dbQuery;
+    if (!term) return dbQuery;
     if (searchIds && searchIds.length > 0) {
-      return dbQuery.or(`${ilikeAnyFilter(["slug"], search)},id.in.(${searchIds.join(",")})`);
+      return dbQuery.or(`${ilikeAnyFilter(["slug"], term)},id.in.(${searchIds.join(",")})`);
     }
-    return dbQuery.ilike("slug", `%${search.trim()}%`);
+    return dbQuery.ilike("slug", `%${term}%`);
   };
 
   const { count: totalCount, error: countError } = await applySearchFilter(
@@ -98,15 +85,10 @@ export async function listAdminGenders(
     return errorFailure("Failed to fetch genders");
   }
 
-  const rows = (data || []) as GenderRow[];
-  const characterCounts = await countCharactersByGender(
-    supabase,
-    rows.map((g) => g.id)
-  );
-  let genders = rows.map((g) => ({
+  let genders: AdminGenderListItem[] = ((data || []) as GenderRow[]).map((g) => ({
     id: g.id,
     slug: g.slug,
-    characterCount: characterCounts[g.id] || 0,
+    characterCount: 0,
     translations: (g.gender_translations || []).map((t) => ({
       language_code: t.language_code,
       name: t.name,
@@ -117,6 +99,13 @@ export async function listAdminGenders(
     sortByTranslatedName(genders, query);
     genders = genders.slice(offset, offset + limit);
   }
+
+  const characterCounts = await countCharactersByTaxonomy(
+    db,
+    "gender_id",
+    genders.map((g) => g.id)
+  );
+  genders = genders.map((g) => ({ ...g, characterCount: characterCounts[g.id] ?? 0 }));
 
   return succeed({ genders, totalCount: totalCount || 0 });
 }
