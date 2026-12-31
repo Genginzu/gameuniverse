@@ -1987,7 +1987,11 @@
       "globalSync": "Synchro globale",
       "librarySync": "Synchro bibliothèque",
       "accountDeletions": "Suppressions de compte",
-      "homeShowcase": "Vitrine de l'accueil"
+      "homeShowcase": "Vitrine de l'accueil",
+      "railAriaLabel": "Navigation de l'administration",
+      "railToggle": "Afficher les libellés du menu",
+      "subSidebarAriaLabel": "Navigation {category}",
+      "closeSubSidebar": "Fermer le sous-menu"
     },
     "homeShowcase": {
       "title": "Vitrine de l'accueil",

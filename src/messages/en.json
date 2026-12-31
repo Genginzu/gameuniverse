@@ -1987,7 +1987,11 @@
       "globalSync": "Global Sync",
       "librarySync": "Library Sync",
       "accountDeletions": "Account deletions",
-      "homeShowcase": "Home showcase"
+      "homeShowcase": "Home showcase",
+      "railAriaLabel": "Admin navigation",
+      "railToggle": "Show menu labels",
+      "subSidebarAriaLabel": "{category} navigation",
+      "closeSubSidebar": "Close submenu"
     },
     "homeShowcase": {
       "title": "Home showcase",

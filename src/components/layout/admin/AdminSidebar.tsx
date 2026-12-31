@@ -7,6 +7,8 @@ import type { AdminUser } from "@/types/admin-auth";
 import { useDismissableLayer } from "@/hooks/useDismissableLayer";
 import { AdminSidebarNav } from "./AdminSidebarNav";
 import { AdminSidebarUserMenu } from "./AdminSidebarUserMenu";
+import { AdminDesktopNav } from "./AdminDesktopNav";
+import { AdminRoleBadge } from "./AdminRoleBadge";
 
 interface AdminSidebarProps {
   user: AdminUser;
@@ -39,20 +41,13 @@ export default function AdminSidebar({
     if (window.innerWidth < 1024) setSidebarOpen(false);
   };
 
-  const roleBadgeClasses =
-    user.role === "admin"
-      ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-      : "bg-palette-primary-100 text-palette-primary-800 dark:bg-palette-primary-900/30 dark:text-palette-primary-400";
-
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="border-b border-gray-200 p-4 dark:border-gray-700">
         <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("title")}</h2>
-        <span
-          className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${roleBadgeClasses}`}
-        >
-          {t(`roles.${user.role}`)}
-        </span>
+        <div className="mt-1">
+          <AdminRoleBadge role={user.role} />
+        </div>
       </div>
       <AdminSidebarNav onLinkClick={handleLinkClick} />
       <AdminSidebarUserMenu user={user} signOut={signOut} />
@@ -61,9 +56,7 @@ export default function AdminSidebar({
 
   return (
     <>
-      <div className="hidden h-full w-64 shrink-0 flex-col border-r border-gray-200 bg-white lg:flex dark:border-gray-700 dark:bg-gray-900">
-        {sidebarContent}
-      </div>
+      <AdminDesktopNav user={user} signOut={signOut} />
       <div
         id="admin-mobile-sidebar"
         ref={sidebarRef}

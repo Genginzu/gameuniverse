@@ -31,8 +31,13 @@ Chaque rendu de ce href est marqué actif (ex. `/library` dans le rail et dans l
 dropdown). L'Active Space et l'Active Entry suivent les `pathPrefixes` du
 catalogue.
 
-`resolveActiveHref(links, location)` est exporté seul pour l'admin
-(`AdminSidebarNav`), qui garde son propre catalogue.
+L'admin garde son propre catalogue (`src/lib/navigation/adminNav.ts`) :
+`resolveAdminActiveNav(pathname)` y applique `resolveActiveHref` et renvoie le
+lien et la catégorie actifs. Sur desktop (`lg+`), `AdminRail` affiche une icône
+par catégorie ; un clic ouvre `AdminSubSidebar` (220 px) avec ses liens, comme
+le rail éditorial. La catégorie ouverte est persistée (`useAdminRailState`, clé
+`gu.admin.openCategory.v1`). Sous `lg`, le tiroir mobile (`AdminSidebarNav`)
+liste toutes les catégories.
 
 ## Accès
 
