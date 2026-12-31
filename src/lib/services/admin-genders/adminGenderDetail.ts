@@ -1,9 +1,11 @@
 /**
  * One admin character gender by id (`/api/admin/genders/[id]`). Deleting a
- * gender sets `characters.gender_id` to null through the foreign key.
+ * gender sets `characters.gender_id` to null through the foreign key and
+ * cascades to its translations.
  */
 import "server-only";
 import { logger } from "@/lib/logger";
+import { deleteStaleTranslations } from "@/lib/services/characterTaxonomyQueries";
 import {
   conflictFailure,
   errorFailure,
@@ -104,6 +106,18 @@ export async function updateAdminGender(
     return errorFailure("Failed to update gender translations");
   }
 
+  const { error: staleError } = await deleteStaleTranslations(
+    db,
+    "gender_translations",
+    "gender_id",
+    id,
+    form.translations.map((t) => t.language_code)
+  );
+  if (staleError) {
+    logger.error("Error removing gender translations", { error: staleError });
+    return errorFailure("Failed to update gender translations");
+  }
+
   const { data: updated, error: fetchError } = await db
     .from("genders")
     .select(DETAIL_COLUMNS)
@@ -125,15 +139,7 @@ export async function deleteAdminGender(
   const { count, error: usageError } = await countGenderCharacters(supabase, id);
   if (usageError) logger.error("Error checking gender usage", { error: usageError });
 
-  const { error: translationDeleteError } = await db
-    .from("gender_translations")
-    .delete()
-    .eq("gender_id", id);
-  if (translationDeleteError) {
-    logger.error("Error deleting gender translations", { error: translationDeleteError });
-    return errorFailure("Failed to delete gender translations");
-  }
-
+  // gender_translations rows go with the gender (ON DELETE CASCADE), in the same statement.
   const { error: deleteError } = await db.from("genders").delete().eq("id", id);
   if (deleteError) {
     logger.error("Error deleting gender", { error: deleteError });

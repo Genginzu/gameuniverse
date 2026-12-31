@@ -2,13 +2,14 @@
  * Shared admin listing of a character taxonomy (genders, species): search on
  * the slug and on every translated name, character counts and name sort.
  * Counts come from an embedded `characters(count)` so they are not capped by
- * the PostgREST row limit. A name sort cannot run on the nested translations,
- * so it loads every row page by page and sorts in memory.
+ * the PostgREST row limit. LIKE wildcards in the search match literally. A
+ * name sort cannot run on the nested translations, so it loads every row page
+ * by page and sorts in memory.
  */
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logger } from "@/lib/logger";
-import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
+import { escapeLikeWildcards, ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
 import { taxonomyDisplayName } from "@/lib/utils/taxonomyDisplayName";
 
 // The taxonomy tables are missing from the generated Supabase types.
@@ -102,7 +103,7 @@ export async function listCharacterTaxonomy(
   query: TaxonomyListQuery
 ): Promise<{ ok: true; items: TaxonomyListItem[]; totalCount: number } | { ok: false; message: string }> {
   const { page, limit, sort_by, sort_order, locale } = query;
-  const search = query.search?.trim() ?? "";
+  const search = escapeLikeWildcards(query.search?.trim() ?? "");
   const offset = (page - 1) * limit;
   const nameMatchIds = search ? await findIdsByName(supabase, config, search) : [];
 

@@ -3,6 +3,7 @@
 import "server-only";
 
 import { logger } from "@/lib/logger";
+import { deleteStaleTranslations } from "@/lib/services/characterTaxonomyQueries";
 import {
   type SpeciesClient,
   type SpeciesWriteFailure,
@@ -94,13 +95,28 @@ export async function updateAdminSpecies(
     return { status: "failed", message: "Failed to update species translations" };
   }
 
+  const { error: staleError } = await deleteStaleTranslations(
+    supabase,
+    "species_translations",
+    "species_id",
+    id,
+    form.translations.map((t) => t.language_code)
+  );
+  if (staleError) {
+    logger.error("Error removing species translations", { error: staleError });
+    return { status: "failed", message: "Failed to update species translations" };
+  }
+
   const updated = await fetchSpeciesRow(supabase, id);
   if (!updated) return { status: "failed", message: "Failed to fetch updated species" };
   const { count } = await countSpeciesCharacters(supabase, id);
   return { status: "updated", species: toDetail(updated, count || 0) };
 }
 
-/** characters.species_id is ON DELETE SET NULL, so characters need no cleanup. */
+/**
+ * characters.species_id is ON DELETE SET NULL and species_translations is ON
+ * DELETE CASCADE, so one delete removes the species and its translations.
+ */
 export async function deleteAdminSpecies(
   supabase: SpeciesClient,
   id: string
@@ -112,15 +128,6 @@ export async function deleteAdminSpecies(
 
   const { count: characterCount, error: usageError } = await countSpeciesCharacters(supabase, id);
   if (usageError) logger.error("Error checking species usage", { error: usageError });
-
-  const { error: translationError } = await supabase
-    .from("species_translations")
-    .delete()
-    .eq("species_id", id);
-  if (translationError) {
-    logger.error("Error deleting species translations", { error: translationError });
-    return { status: "failed", message: "Failed to delete species translations" };
-  }
 
   const { error: deleteError } = await supabase.from("species").delete().eq("id", id);
   if (deleteError) {

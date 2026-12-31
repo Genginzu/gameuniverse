@@ -49,6 +49,8 @@ export interface AdminResourceConfig<TRow> {
   defaultSort?: AdminSort;
   /** Defaults to true. Unpaginated resources only send `search`. */
   paginated?: boolean;
+  /** Rows per page, at most 100 (the admin list routes' limit). Defaults to 20. */
+  pageSize?: number;
   /** Sends the current UI locale with every list request. */
   localized?: boolean;
   /** The entity exposes a read-only `GET <item>/usage` endpoint. */

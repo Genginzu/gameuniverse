@@ -1,5 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { ilikeAnyFilter, quoteFilterValue } from "@/lib/utils/postgrestFilter";
+import { escapeLikeWildcards, ilikeAnyFilter, quoteFilterValue } from "@/lib/utils/postgrestFilter";
+
+describe("escapeLikeWildcards", () => {
+  it("escapes %, _ and backslashes so they match literally", () => {
+    expect(escapeLikeWildcards("50%_off\\")).toBe("50\\%\\_off\\\\");
+  });
+
+  it("leaves plain text unchanged", () => {
+    expect(escapeLikeWildcards("male")).toBe("male");
+  });
+});
 
 describe("quoteFilterValue", () => {
   it("wraps the value in double quotes and escapes quotes and backslashes", () => {
