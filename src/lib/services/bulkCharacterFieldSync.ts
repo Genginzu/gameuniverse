@@ -1,29 +1,34 @@
-import { IGDBService } from "./igdbService";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
-import { logger } from "@/lib/logger";
+import "server-only";
 
-interface SyncResult {
+import { IGDBService } from "./igdbService";
+import { logger } from "@/lib/logger";
+import type { BulkImportClient } from "@/lib/services/admin-bulk-import/gameFieldGaps";
+import type { CharacterBulkField } from "@/lib/services/admin-bulk-import/characterFieldGaps";
+
+/**
+ * `success` with `value: null` means IGDB answered but has no value: the caller
+ * records an attempt. A failed IGDB call or write is `success: false` so the
+ * character stays in the missing list for a retry.
+ */
+export interface CharacterSyncResult {
   success: boolean;
-  value?: unknown;
+  value?: string | null;
   error?: string;
 }
 
-/**
- * Lightweight field-specific sync for characters from IGDB.
- */
+/** Lightweight field-specific sync of one IGDB character. */
 export async function syncCharacterField(
+  supabase: BulkImportClient,
   characterId: string,
   igdbId: number,
-  field: string
-): Promise<SyncResult> {
+  field: CharacterBulkField
+): Promise<CharacterSyncResult> {
   try {
     switch (field) {
       case "image":
-        return await syncImage(characterId, igdbId);
-      case "background":
-        return await syncBackground(characterId, igdbId);
+        return await syncImage(supabase, characterId, igdbId);
       default:
-        return { success: false, error: `Unknown field: ${field}` };
+        return { success: false, error: `Unknown field: ${String(field)}` };
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
@@ -32,39 +37,30 @@ export async function syncCharacterField(
   }
 }
 
-async function fetchCharacterFromIGDB(igdbId: number) {
-  // Access the private igdbFetch via the class
-  const body = `fields mug_shot.image_id; where id = ${igdbId};`;
-  const res = await IGDBService["igdbFetch"]("characters", body);
-  if (!res.ok) return null;
-  const data = await res.json();
-  return data.length > 0 ? data[0] : null;
+async function fetchMugShotImageId(igdbId: number): Promise<string | null> {
+  const res = await IGDBService.rawQuery(
+    "characters",
+    `fields mug_shot.image_id; where id = ${igdbId};`
+  );
+  if (!res.ok) throw new Error(`IGDB HTTP ${res.status}`);
+  const rows = (await res.json()) as Array<{ mug_shot?: { image_id?: string } }>;
+  return rows[0]?.mug_shot?.image_id ?? null;
 }
 
-async function syncImage(characterId: string, igdbId: number): Promise<SyncResult> {
-  const character = await fetchCharacterFromIGDB(igdbId);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const imageId = (character?.mug_shot as any)?.image_id;
-
+async function syncImage(
+  supabase: BulkImportClient,
+  characterId: string,
+  igdbId: number
+): Promise<CharacterSyncResult> {
+  const imageId = await fetchMugShotImageId(igdbId);
   if (!imageId) return { success: true, value: null };
 
   const imageUrl = IGDBService.buildImageUrl(imageId, "cover_big");
-  const supabase = await createRouteHandlerClient();
-  await supabase.from("characters").update({ main_image: imageUrl }).eq("id", characterId);
+  const { error } = await supabase
+    .from("characters")
+    .update({ main_image: imageUrl })
+    .eq("id", characterId)
+    .is("main_image", null);
+  if (error) return { success: false, error: `Failed to save the image: ${error.message}` };
   return { success: true, value: imageUrl };
-}
-
-async function syncBackground(characterId: string, igdbId: number): Promise<SyncResult> {
-  // IGDB characters don't have a dedicated background image
-  // Use the mug_shot in 1080p as background if available
-  const character = await fetchCharacterFromIGDB(igdbId);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const imageId = (character?.mug_shot as any)?.image_id;
-
-  if (!imageId) return { success: true, value: null };
-
-  const bgUrl = IGDBService.buildImageUrl(imageId, "1080p");
-  const supabase = await createRouteHandlerClient();
-  await supabase.from("characters").update({ background_image: bgUrl }).eq("id", characterId);
-  return { success: true, value: bgUrl };
 }

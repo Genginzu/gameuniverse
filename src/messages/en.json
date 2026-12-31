@@ -4926,8 +4926,7 @@
     "title": "Character Bulk Import",
     "description": "Sync missing data from IGDB for your existing characters.",
     "fields": {
-      "image": "Image",
-      "background": "Background"
+      "image": "Image"
     },
     "gamesCount": "{count, plural, =0 {No characters} one {1 character} other {# characters}} missing {field}",
     "batchSize": "Batch size",

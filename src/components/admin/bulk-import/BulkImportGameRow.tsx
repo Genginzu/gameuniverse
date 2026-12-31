@@ -14,10 +14,13 @@ const STATUS_CONFIG: Record<GameSyncStatus, { icon: string; className: string }>
 
 export function BulkImportGameRow({
   game,
+  href,
   status,
   errorMsg,
 }: {
   game: BulkGame;
+  /** Public page of the row (game or character). */
+  href: string;
   status?: GameSyncStatus;
   errorMsg?: string;
 }) {
@@ -62,7 +65,7 @@ export function BulkImportGameRow({
         )}
       </div>
       <Link
-        href={`/games/${game.slug}`}
+        href={href}
         className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg p-2 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-gray-200"
       >
         <Icon icon="lucide:external-link" className="size-4" />
