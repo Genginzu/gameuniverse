@@ -1,44 +1,37 @@
 /**
  * Unit tests for GET/POST/DELETE /api/admin/achievements/players
- * Tests auth, validation, assignment, revocation, XP clamping, and race conditions.
+ * Auth, validation, assignment, revocation (durable, exact XP) and rollbacks.
  */
 
 import { describe, test, expect, beforeEach, vi } from "vitest";
 import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
+import { createSupabaseQueryMock } from "@/test-helpers/supabase-query-mock";
 
-// --- Mutable mock references ---
-let mockSupabaseFrom: ReturnType<typeof vi.fn> | null;
-
+const db = createSupabaseQueryMock();
 const routeEnv = useTestRouteEnvironment({ signedInAs: "admin" });
 
-// --- Mock modules ---
-
 vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: () =>
-    Promise.resolve({
-      from: (table: string) => (mockSupabaseFrom ? mockSupabaseFrom(table) : {}),
-    }),
+  createRouteHandlerClient: () => Promise.resolve(db.client),
 }));
 
 vi.mock("@/lib/supabase-admin", () => ({
-  getSupabaseAdmin: () => ({
-    from: (table: string) => (mockSupabaseFrom ? mockSupabaseFrom(table) : {}),
-  }),
+  getSupabaseAdmin: () => db.client,
 }));
 
 vi.mock("@/lib/logger", () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock("@/lib/services/levelSystem", () => ({
-  computeLevel: vi.fn((xp: number) => Math.floor(0.3 * Math.sqrt(Math.max(xp, 0))) + 1),
-}));
-
-// Import after mocks
 const { GET, POST, DELETE: DEL } = await import("@/app/api/admin/achievements/players/route");
 
 const BASE_URL = "http://localhost/api/admin/achievements/players";
 const USER_ID = "aaaaaaaa-bbbb-4ccc-aaaa-eeeeeeeeeeee";
+const ROW = {
+  user_id: USER_ID,
+  achievement_key: "first_game",
+  unlocked_at: "2026-01-01T00:00:00Z",
+  xp_awarded: 80,
+};
 
 function makeRequest(url: string, init?: RequestInit) {
   return new Request(url, init) as unknown as import("next/server").NextRequest;
@@ -52,87 +45,14 @@ function jsonReq(method: string, body: object) {
   });
 }
 
-function denyAdmin() {
-  routeEnv.signIn("user");
-}
-
-/** Build a chainable mock for the supabase client that tracks calls per table */
-function buildSupabaseMock(config: {
-  catalog?: { data: unknown; error: unknown };
-  playerAchievementsSelect?: { data: unknown; error?: unknown };
-  playerAchievementsInsert?: { error: unknown };
-  playerAchievementsDelete?: { error: unknown };
-  playerXpSelect?: { data: unknown };
-  playerXpUpsert?: { error: unknown };
-  profilesUpdate?: { error: unknown };
-}) {
-  return vi.fn((table: string) => {
-    if (table === "achievement_catalog") {
-      return {
-        select: vi.fn(() => ({
-          eq: vi.fn(() => ({
-            maybeSingle: vi.fn(() =>
-              Promise.resolve(config.catalog ?? { data: null, error: null })
-            ),
-          })),
-        })),
-      };
-    }
-    if (table === "player_achievements") {
-      return {
-        select: vi.fn(() => ({
-          eq: vi.fn(() => {
-            // For GET: just .eq("user_id", ...) returns rows
-            // For POST/DELETE check: .eq("user_id", ...).eq("achievement_key", ...).maybeSingle()
-            return {
-              // GET path (no further chaining)
-              ...Promise.resolve(config.playerAchievementsSelect ?? { data: [], error: null }),
-              // POST/DELETE check path
-              eq: vi.fn(() => ({
-                maybeSingle: vi.fn(() =>
-                  Promise.resolve(config.playerAchievementsSelect ?? { data: null, error: null })
-                ),
-              })),
-            };
-          }),
-        })),
-        insert: vi.fn(() => Promise.resolve(config.playerAchievementsInsert ?? { error: null })),
-        delete: vi.fn(() => ({
-          eq: vi.fn(() => ({
-            eq: vi.fn(() => Promise.resolve(config.playerAchievementsDelete ?? { error: null })),
-          })),
-        })),
-      };
-    }
-    if (table === "player_xp") {
-      return {
-        select: vi.fn(() => ({
-          eq: vi.fn(() => ({
-            maybeSingle: vi.fn(() =>
-              Promise.resolve(config.playerXpSelect ?? { data: null, error: null })
-            ),
-          })),
-        })),
-        upsert: vi.fn(() => Promise.resolve(config.playerXpUpsert ?? { error: null })),
-      };
-    }
-    if (table === "profiles") {
-      return {
-        update: vi.fn(() => ({
-          eq: vi.fn(() => Promise.resolve(config.profilesUpdate ?? { error: null })),
-        })),
-      };
-    }
-    return {};
-  });
-}
+const action = { userId: USER_ID, achievementKey: "first_game" };
+const xpRpcArgs = () => db.callsFor("rpc:add_player_xp", "rpc").map(([args]) => args);
 
 describe("Admin Achievements — Player Achievements (GET/POST/DELETE)", () => {
   beforeEach(() => {
-    mockSupabaseFrom = null;
+    db.reset();
   });
 
-  // --- GET ---
   describe("GET /api/admin/achievements/players", () => {
     test("returns 401 when signed out", async () => {
       routeEnv.signOut();
@@ -141,7 +61,7 @@ describe("Admin Achievements — Player Achievements (GET/POST/DELETE)", () => {
     });
 
     test("returns 403 without admin auth", async () => {
-      denyAdmin();
+      routeEnv.signIn("user");
       const res = await GET(makeRequest(BASE_URL));
       expect(res.status).toBe(403);
       expect(await res.json()).toEqual({ error: "Admin access required", code: "forbidden" });
@@ -155,97 +75,98 @@ describe("Admin Achievements — Player Achievements (GET/POST/DELETE)", () => {
       expect(body.code).toBe("validation");
     });
 
-    test("returns list of achievement keys for a player", async () => {
-      const rows = [{ achievement_key: "first_game" }, { achievement_key: "ten_reviews" }];
-      mockSupabaseFrom = vi.fn(() => ({
-        select: vi.fn(() => ({
-          eq: vi.fn(() => Promise.resolve({ data: rows, error: null })),
-        })),
-      }));
+    test("returns the player's achievements with unlock date and awarded XP", async () => {
+      db.enqueue("player_achievements", {
+        data: [
+          { achievement_key: "first_game", unlocked_at: "2026-01-01T00:00:00Z", xp_awarded: 10 },
+          { achievement_key: "legacy", unlocked_at: "2025-01-01T00:00:00Z", xp_awarded: null },
+        ],
+      });
 
       const res = await GET(makeRequest(`${BASE_URL}?userId=${USER_ID}`));
+
       expect(res.status).toBe(200);
-      const body = await res.json();
-      expect(body.achievements).toEqual(["first_game", "ten_reviews"]);
+      expect((await res.json()).achievements).toEqual([
+        { key: "first_game", unlockedAt: "2026-01-01T00:00:00Z", xpAwarded: 10 },
+        { key: "legacy", unlockedAt: "2025-01-01T00:00:00Z", xpAwarded: null },
+      ]);
     });
 
-    test("returns empty array when player has no achievements", async () => {
-      mockSupabaseFrom = vi.fn(() => ({
-        select: vi.fn(() => ({
-          eq: vi.fn(() => Promise.resolve({ data: [], error: null })),
-        })),
-      }));
-
+    test("returns an empty array when the player has no achievements", async () => {
+      db.enqueue("player_achievements", { data: [] });
       const res = await GET(makeRequest(`${BASE_URL}?userId=${USER_ID}`));
-      expect(res.status).toBe(200);
       expect((await res.json()).achievements).toEqual([]);
     });
   });
 
-  // --- POST ---
   describe("POST /api/admin/achievements/players", () => {
     test("returns 403 without admin auth", async () => {
-      denyAdmin();
-      const res = await POST(jsonReq("POST", { userId: USER_ID, achievementKey: "k" }));
+      routeEnv.signIn("user");
+      const res = await POST(jsonReq("POST", action));
       expect(res.status).toBe(403);
     });
 
-    test("returns 400 with invalid body (missing fields)", async () => {
+    test("returns 400 with invalid body", async () => {
       const res = await POST(jsonReq("POST", { userId: "not-a-uuid" }));
       expect(res.status).toBe(400);
       expect((await res.json()).error).toBe("Invalid request body");
     });
 
-    test("returns 404 when achievement key not found in catalog", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: null, error: null },
-      });
-      const res = await POST(jsonReq("POST", { userId: USER_ID, achievementKey: "nope" }));
+    test("returns 404 when the achievement is not in the catalog", async () => {
+      db.enqueue("achievement_catalog", { data: null });
+      const res = await POST(jsonReq("POST", { ...action, achievementKey: "nope" }));
       expect(res.status).toBe(404);
       expect((await res.json()).error).toBe("Achievement not found");
     });
 
-    test("returns 409 when achievement already assigned", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: { xp_value: 100 }, error: null },
-        playerAchievementsSelect: { data: { achievement_key: "first_game" } },
-      });
-      const res = await POST(jsonReq("POST", { userId: USER_ID, achievementKey: "first_game" }));
+    test("returns 409 with reason already_assigned on a unique violation", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 50 } });
+      db.enqueue("player_achievements", { error: { code: "23505", message: "duplicate" } });
+
+      const res = await POST(jsonReq("POST", action));
+
       expect(res.status).toBe(409);
-      expect((await res.json()).error).toBe("Achievement already assigned");
+      expect(await res.json()).toEqual({
+        error: "Achievement already assigned",
+        code: "conflict",
+        reason: "already_assigned",
+      });
+      expect(xpRpcArgs()).toEqual([]);
     });
 
-    test("returns 201 on successful assignment", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: { xp_value: 100 }, error: null },
-        playerAchievementsSelect: { data: null },
-        playerAchievementsInsert: { error: null },
-        playerXpSelect: { data: { xp_total: 200 } },
-        playerXpUpsert: { error: null },
-        profilesUpdate: { error: null },
-      });
-      const res = await POST(jsonReq("POST", { userId: USER_ID, achievementKey: "first_game" }));
+    test("stores the awarded XP, adds it atomically and clears any revocation", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 100 } });
+      db.enqueue("rpc:add_player_xp", { data: [{ previous_xp: 200, new_xp: 300 }] });
+
+      const res = await POST(jsonReq("POST", action));
+
       expect(res.status).toBe(201);
-      expect((await res.json()).success).toBe(true);
+      expect(db.callsFor("player_achievements", "insert")[0][0]).toMatchObject({
+        user_id: USER_ID,
+        achievement_key: "first_game",
+        xp_awarded: 100,
+      });
+      expect(xpRpcArgs()).toEqual([{ p_user_id: USER_ID, p_delta: 100 }]);
+      expect(db.callsFor("profiles", "update")[0][0]).toEqual({ level: 6 });
+      expect(db.callsFor("player_achievement_revocations", "delete")).toHaveLength(1);
     });
 
-    test("handles race condition (23505 unique constraint)", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: { xp_value: 50 }, error: null },
-        playerAchievementsSelect: { data: null },
-        playerAchievementsInsert: { error: { code: "23505", message: "unique violation" } },
-      });
-      const res = await POST(jsonReq("POST", { userId: USER_ID, achievementKey: "first_game" }));
-      expect(res.status).toBe(409);
-      expect((await res.json()).error).toBe("Achievement already assigned");
+    test("removes the inserted achievement and fails when the XP write fails", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 100 } });
+      db.enqueue("rpc:add_player_xp", { error: { message: "xp down" } });
+
+      const res = await POST(jsonReq("POST", action));
+
+      expect(res.status).toBe(500);
+      expect(db.callsFor("player_achievements", "delete")).toHaveLength(1);
+      expect(db.callsFor("player_achievement_revocations", "delete")).toHaveLength(0);
     });
   });
 
-  // --- DELETE ---
   describe("DELETE /api/admin/achievements/players", () => {
     test("returns 403 without admin auth", async () => {
-      denyAdmin();
-      const res = await DEL(jsonReq("DELETE", { userId: USER_ID, achievementKey: "k" }));
+      routeEnv.signIn("user");
+      const res = await DEL(jsonReq("DELETE", action));
       expect(res.status).toBe(403);
     });
 
@@ -255,51 +176,75 @@ describe("Admin Achievements — Player Achievements (GET/POST/DELETE)", () => {
       expect((await res.json()).error).toBe("Invalid request body");
     });
 
-    test("returns 404 when achievement not found in catalog", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: null, error: null },
-      });
-      const res = await DEL(jsonReq("DELETE", { userId: USER_ID, achievementKey: "nope" }));
+    test("returns 404 when the achievement is not in the catalog", async () => {
+      db.enqueue("achievement_catalog", { data: null });
+      const res = await DEL(jsonReq("DELETE", { ...action, achievementKey: "nope" }));
       expect(res.status).toBe(404);
       expect((await res.json()).error).toBe("Achievement not found");
     });
 
-    test("returns 404 when achievement not assigned to player", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: { xp_value: 100 }, error: null },
-        playerAchievementsSelect: { data: null },
-      });
-      const res = await DEL(jsonReq("DELETE", { userId: USER_ID, achievementKey: "first_game" }));
+    test("returns 404 with reason not_assigned when the player lacks it", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 100 } });
+      db.enqueue("player_achievements", { data: [] });
+
+      const res = await DEL(jsonReq("DELETE", action));
+
       expect(res.status).toBe(404);
-      expect((await res.json()).error).toBe("Achievement not assigned to player");
+      expect(await res.json()).toEqual({
+        error: "Achievement not assigned to player",
+        code: "not_found",
+        reason: "not_assigned",
+      });
+      expect(db.callsFor("player_achievement_revocations", "upsert")).toHaveLength(0);
     });
 
-    test("returns 200 on successful revocation", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: { xp_value: 100 }, error: null },
-        playerAchievementsSelect: { data: { achievement_key: "first_game" } },
-        playerAchievementsDelete: { error: null },
-        playerXpSelect: { data: { xp_total: 300 } },
-        playerXpUpsert: { error: null },
-        profilesUpdate: { error: null },
-      });
-      const res = await DEL(jsonReq("DELETE", { userId: USER_ID, achievementKey: "first_game" }));
+    test("records the revocation and subtracts the XP granted at unlock", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 100 } });
+      db.enqueue("player_achievements", { data: [ROW] });
+      db.enqueue("rpc:add_player_xp", { data: [{ previous_xp: 300, new_xp: 220 }] });
+
+      const res = await DEL(jsonReq("DELETE", action));
+
       expect(res.status).toBe(200);
-      expect((await res.json()).success).toBe(true);
+      expect(db.callsFor("player_achievement_revocations", "upsert")[0][0]).toMatchObject({
+        user_id: USER_ID,
+        achievement_key: "first_game",
+      });
+      expect(xpRpcArgs()).toEqual([{ p_user_id: USER_ID, p_delta: -80 }]);
     });
 
-    test("clamps XP to 0 when revocation would go negative", async () => {
-      mockSupabaseFrom = buildSupabaseMock({
-        catalog: { data: { xp_value: 500 }, error: null },
-        playerAchievementsSelect: { data: { achievement_key: "big_one" } },
-        playerAchievementsDelete: { error: null },
-        playerXpSelect: { data: { xp_total: 100 } },
-        playerXpUpsert: { error: null },
-        profilesUpdate: { error: null },
-      });
-      const res = await DEL(jsonReq("DELETE", { userId: USER_ID, achievementKey: "big_one" }));
+    test("falls back to the catalog XP for legacy rows without awarded XP", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 100 } });
+      db.enqueue("player_achievements", { data: [{ ...ROW, xp_awarded: null }] });
+
+      const res = await DEL(jsonReq("DELETE", action));
+
       expect(res.status).toBe(200);
-      expect((await res.json()).success).toBe(true);
+      expect(xpRpcArgs()).toEqual([{ p_user_id: USER_ID, p_delta: -100 }]);
+    });
+
+    test("restores the achievement when recording the revocation fails", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 100 } });
+      db.enqueue("player_achievements", { data: [ROW] });
+      db.enqueue("player_achievement_revocations", { error: { message: "down" } });
+
+      const res = await DEL(jsonReq("DELETE", action));
+
+      expect(res.status).toBe(500);
+      expect(db.callsFor("player_achievements", "insert")[0][0]).toEqual(ROW);
+      expect(xpRpcArgs()).toEqual([]);
+    });
+
+    test("restores the achievement and drops the revocation when the XP write fails", async () => {
+      db.enqueue("achievement_catalog", { data: { xp_value: 100 } });
+      db.enqueue("player_achievements", { data: [ROW] });
+      db.enqueue("rpc:add_player_xp", { error: { message: "xp down" } });
+
+      const res = await DEL(jsonReq("DELETE", action));
+
+      expect(res.status).toBe(500);
+      expect(db.callsFor("player_achievement_revocations", "delete")).toHaveLength(1);
+      expect(db.callsFor("player_achievements", "insert")[0][0]).toEqual(ROW);
     });
   });
 });

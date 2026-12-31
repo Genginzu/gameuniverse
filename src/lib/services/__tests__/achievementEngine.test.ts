@@ -3,9 +3,11 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 // --- Mock setup ---
 
 const mockFrom = vi.fn();
+const mockRpc = vi.fn();
 
 const mockSupabaseClient = {
   from: mockFrom,
+  rpc: mockRpc,
 };
 
 vi.mock("@/lib/supabase-admin", () => ({
@@ -64,6 +66,7 @@ function setupFromMock(tableMap: Record<string, ReturnType<typeof buildChain>>) 
 beforeEach(() => {
   vi.clearAllMocks();
   mockAchievementUnlocked.mockResolvedValue({ delivered: 1 });
+  mockRpc.mockResolvedValue({ data: [{ previous_xp: 0, new_xp: 35 }], error: null });
 });
 
 describe("AchievementEngine.evaluate", () => {
@@ -329,5 +332,75 @@ describe("AchievementEngine.evaluate", () => {
       "Achievement evaluation failed",
       expect.objectContaining({ userId: "user-1", category: "library" })
     );
+  });
+});
+
+describe("AchievementEngine.evaluate — revocations and XP", () => {
+  function setupLibraryPlayer(options: {
+    revoked: string[];
+    insertChain: ReturnType<typeof buildChain>;
+  }) {
+    let playerAchievementsCalls = 0;
+    mockFrom.mockImplementation((table: string) => {
+      switch (table) {
+        case "achievement_catalog":
+          return buildChain({
+            data: [
+              { key: "library_1", threshold: 1, xp_value: 10 },
+              { key: "library_5", threshold: 5, xp_value: 25 },
+            ],
+            error: null,
+          });
+        case "player_achievements":
+          playerAchievementsCalls++;
+          return playerAchievementsCalls === 1
+            ? buildChain({ data: [], error: null })
+            : options.insertChain;
+        case "player_achievement_revocations":
+          return buildChain({
+            data: options.revoked.map((key) => ({ achievement_key: key })),
+            error: null,
+          });
+        case "user_library":
+          return buildChain({ data: null, count: 7, error: null });
+        default:
+          return buildChain({ data: null, error: null });
+      }
+    });
+  }
+
+  it("never re-unlocks an achievement an admin revoked", async () => {
+    const insertChain = buildChain({ error: null });
+    setupLibraryPlayer({ revoked: ["library_1"], insertChain });
+
+    const result = await AchievementEngine.evaluate("user-1", "library");
+
+    expect(result.newlyUnlocked.map((entry) => entry.key)).toEqual(["library_5"]);
+    expect(insertChain.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("stores the awarded XP and adds the total through the atomic RPC", async () => {
+    const insertChain = buildChain({ error: null });
+    setupLibraryPlayer({ revoked: [], insertChain });
+
+    const result = await AchievementEngine.evaluate("user-1", "library");
+
+    expect(insertChain.insert).toHaveBeenCalledWith({
+      user_id: "user-1",
+      achievement_key: "library_1",
+      xp_awarded: 10,
+    });
+    expect(mockRpc).toHaveBeenCalledWith("add_player_xp", { p_user_id: "user-1", p_delta: 35 });
+    expect(result.newLevel).toBe(2);
+  });
+
+  it("keeps the unlocks and reports no level change when the XP write fails", async () => {
+    mockRpc.mockResolvedValue({ data: null, error: { message: "down" } });
+    setupLibraryPlayer({ revoked: [], insertChain: buildChain({ error: null }) });
+
+    const result = await AchievementEngine.evaluate("user-1", "library");
+
+    expect(result.newlyUnlocked).toHaveLength(2);
+    expect(result.newLevel).toBeNull();
   });
 });

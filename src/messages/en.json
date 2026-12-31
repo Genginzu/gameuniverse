@@ -4729,6 +4729,11 @@
       "playerAchievements": "{player}'s Achievements",
       "unlocked": "Unlocked",
       "locked": "Locked",
+      "noAchievements": "No achievements in the catalog.",
+      "loadError": "Could not load this player's achievements.",
+      "catalogError": "Could not load the achievement catalog.",
+      "searchError": "Player search failed.",
+      "retry": "Retry",
       "unlockedOn": "Unlocked on {date}",
       "assign": "Assign",
       "revoke": "Revoke",
@@ -4751,6 +4756,7 @@
         "cancel": "Cancel",
         "revoking": "Revoking...",
         "success": "Achievement revoked successfully!",
+        "durableInfo": "This achievement will no longer unlock automatically for this player.",
         "errorNotAssigned": "This achievement is not assigned to this player.",
         "errorGeneric": "An error occurred while revoking the achievement."
       }

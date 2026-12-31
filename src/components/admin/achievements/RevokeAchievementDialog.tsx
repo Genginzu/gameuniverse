@@ -11,10 +11,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { LoadingButton } from "@/components/ui/loading-button";
-import type { AdminAchievement } from "@/types/admin-achievements";
 
 export interface RevokeAchievementDialogProps {
-  achievement: AdminAchievement | null;
+  achievementName: string;
+  xpValue: number;
   playerName: string;
   isOpen: boolean;
   onClose: () => void;
@@ -23,7 +23,8 @@ export interface RevokeAchievementDialogProps {
 }
 
 export function RevokeAchievementDialog({
-  achievement,
+  achievementName,
+  xpValue,
   playerName,
   isOpen,
   onClose,
@@ -39,15 +40,14 @@ export function RevokeAchievementDialog({
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
             {t("message", {
-              achievement: achievement?.key ?? "",
+              achievement: achievementName,
               player: playerName,
             })}
           </DialogDescription>
         </DialogHeader>
 
-        <p className="text-destructive text-sm font-medium">
-          {t("xpInfo", { xp: achievement?.xpValue ?? 0 })}
-        </p>
+        <p className="text-destructive text-sm font-medium">{t("xpInfo", { xp: xpValue })}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t("durableInfo")}</p>
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isRevoking}>

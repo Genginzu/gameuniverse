@@ -55,7 +55,7 @@ Accès réservé aux utilisateurs avec le rôle **admin** (vérifié par
 
 ### Tables existantes
 
-Aucune migration nécessaire. Les tables utilisées sont :
+Les tables utilisées sont :
 
 | Table                 | Rôle                              |
 | --------------------- | --------------------------------- |
@@ -63,6 +63,18 @@ Aucune migration nécessaire. Les tables utilisées sont :
 | `player_achievements` | Succès débloqués par joueur       |
 | `player_xp`           | XP total et niveau par joueur     |
 | `profiles`            | Recherche de joueurs par username |
+
+La migration `20270102000001_admin_player_achievement_integrity.sql` ajoute
+(objets server-only, aucun grant client) :
+
+- `player_achievements.xp_awarded` : XP accordé au déblocage, retiré tel quel au
+  retrait même si le catalogue a changé depuis.
+- `player_achievement_revocations` : retraits faits par un admin. L'
+  `AchievementEngine` ne redébloque jamais automatiquement un succès retiré ;
+  une nouvelle attribution admin efface la ligne.
+- RPC `add_player_xp(p_user_id, p_delta)` : ajout/retrait d'XP atomique (verrou
+  de ligne, clampé à 0), utilisé par l'engine et l'admin via
+  `src/lib/services/playerXpService.ts`.
 
 ### Traductions
 
@@ -87,9 +99,13 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
 2. Rechercher un joueur par username ou UUID
 3. Visualiser ses succès : débloqués (avec date) et verrouillés (grisés)
 4. Attribuer un succès verrouillé : confirmation avec XP ajouté, recalcul du
-   niveau via `computeLevel()`
+   niveau via `computeLevel()`. Si l'écriture d'XP échoue, l'attribution est
+   annulée
 5. Retirer un succès débloqué : confirmation avec XP retiré (clampé à 0),
-   recalcul du niveau
+   recalcul du niveau. Le retrait est durable : le succès ne se redébloque plus
+   automatiquement pour ce joueur
+6. Le gestionnaire charge tout le catalogue (jusqu'à 100 succès, plafond de la
+   route liste) ; les erreurs de chargement s'affichent avec un bouton Réessayer
 
 ## Architecture
 
@@ -105,24 +121,26 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
 
 ### Composants UI (`src/components/admin/achievements/`)
 
-| Fichier                        | Rôle                                  |
-| ------------------------------ | ------------------------------------- |
-| `AchievementsTable.tsx`        | Tableau paginé avec recherche et tri  |
-| `AchievementForm.tsx`          | Orchestrateur du formulaire           |
-| `AchievementFormFields.tsx`    | Champs du formulaire avec validation  |
-| `DeleteAchievementDialog.tsx`  | Dialog de confirmation de suppression |
-| `PlayerAchievementManager.tsx` | Orchestrateur du gestionnaire joueur  |
-| `PlayerAchievementList.tsx`    | Liste succès débloqués/verrouillés    |
-| `PlayerSearchResults.tsx`      | Résultats de recherche joueur         |
-| `AssignAchievementDialog.tsx`  | Dialog de confirmation d'attribution  |
-| `RevokeAchievementDialog.tsx`  | Dialog de confirmation de retrait     |
+| Fichier                          | Rôle                                              |
+| -------------------------------- | ------------------------------------------------- |
+| `AchievementsTable.tsx`          | Tableau paginé avec recherche et tri              |
+| `AchievementForm.tsx`            | Orchestrateur du formulaire                       |
+| `AchievementFormFields.tsx`      | Champs du formulaire avec validation              |
+| `DeleteAchievementDialog.tsx`    | Dialog de confirmation de suppression             |
+| `PlayerAchievementManager.tsx`   | Orchestrateur du gestionnaire joueur              |
+| `SelectedPlayerAchievements.tsx` | Succès du joueur choisi, dialogs, toasts, erreurs |
+| `PlayerAchievementList.tsx`      | Liste succès débloqués/verrouillés                |
+| `PlayerSearchResults.tsx`        | Résultats de recherche joueur                     |
+| `AssignAchievementDialog.tsx`    | Dialog de confirmation d'attribution              |
+| `RevokeAchievementDialog.tsx`    | Dialog de confirmation de retrait                 |
 
 ### Hooks (`src/hooks/`)
 
-| Fichier                          | Rôle                                    |
-| -------------------------------- | --------------------------------------- |
-| `useAdminAchievements.ts`        | Fetch paginé, suppression, vérif. usage |
-| `usePlayerAchievementManager.ts` | Recherche joueur, attribution, retrait  |
+| Fichier                          | Rôle                                         |
+| -------------------------------- | -------------------------------------------- |
+| `useAdminAchievements.ts`        | Fetch paginé, suppression, vérif. usage      |
+| `useAdminPlayerSearch.ts`        | Recherche joueur debouncée (SWR)             |
+| `usePlayerAchievementManager.ts` | Succès du joueur (SWR), attribution, retrait |
 
 ### Autres fichiers
 

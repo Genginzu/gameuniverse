@@ -9,3 +9,15 @@ export const achievementsResource = defineAdminResource<AdminAchievement>({
   usage: true,
   forceDelete: true,
 });
+
+/**
+ * The whole catalog in one page (the list route caps `limit` at 100), for the
+ * player achievement manager which assigns from every achievement.
+ */
+export const achievementCatalogResource = defineAdminResource<AdminAchievement>({
+  path: "/api/admin/achievements",
+  listKey: "achievements",
+  keyOf: (achievement) => achievement.id,
+  defaultSort: { field: "sort_order", order: "asc" },
+  pageSize: 100,
+});
