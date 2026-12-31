@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { defineRoute, notFound, validationError } from "@/lib/api/route";
 import {
   type ReviewFailure,
@@ -19,7 +19,7 @@ function failureResponse(failure: ReviewFailure): NextResponse {
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
   if (!params.id) throw validationError(undefined, "Review ID is required");
-  const supabase = await createRouteHandlerClient();
+  const supabase = getSupabaseAdmin();
   const result = await getAdminReview(supabase, params.id);
   if (result.status !== "found") return failureResponse(result);
   return NextResponse.json(result.review);
@@ -30,7 +30,7 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
  */
 export const PUT = defineRoute({ auth: "admin", body: reviewSchema }, async ({ params, body }) => {
   if (!params.id) throw validationError(undefined, "Review ID is required");
-  const supabase = await createRouteHandlerClient();
+  const supabase = getSupabaseAdmin();
   const result = await updateAdminReview(supabase, params.id, body);
   if (result.status !== "updated") return failureResponse(result);
   return NextResponse.json(result.review);
@@ -41,7 +41,7 @@ export const PUT = defineRoute({ auth: "admin", body: reviewSchema }, async ({ p
  */
 export const DELETE = defineRoute({ auth: "admin" }, async ({ params }) => {
   if (!params.id) throw validationError(undefined, "Review ID is required");
-  const supabase = await createRouteHandlerClient();
+  const supabase = getSupabaseAdmin();
   const result = await deleteAdminReview(supabase, params.id);
   if (result.status !== "deleted") return failureResponse(result);
   return NextResponse.json({ success: true });

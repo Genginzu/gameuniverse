@@ -1474,6 +1474,19 @@
       "rating": {
         "ariaLabel": "Rating out of {max}"
       },
+      "validation": {
+        "ratingRequired": "Rating is required",
+        "ratingInteger": "Rating must be a whole number",
+        "ratingMin": "Rating must be at least 0",
+        "ratingMax": "Rating must be at most 20",
+        "contentRequired": "Review content is required",
+        "contentTooLong": "Content must not exceed 5000 characters",
+        "pointEmpty": "A point cannot be empty",
+        "pointTooLong": "A point must not exceed 200 characters",
+        "positivePointsMax": "Maximum 10 positive points",
+        "negativePointsMax": "Maximum 10 negative points",
+        "invalid": "Invalid value"
+      },
       "votes": {
         "helpful": "Helpful",
         "notHelpful": "Not helpful",
@@ -2942,6 +2955,7 @@
       "nextPage": "Next page",
       "anonymousPlayer": "Anonymous player",
       "ratingOutOf": "{rating}/20",
+      "loadError": "Could not load reviews. Please try again later.",
       "editPage": {
         "title": "Edit Review",
         "loading": "Loading review...",
@@ -2956,7 +2970,8 @@
         "ratingLabel": "Rating",
         "contentLabel": "Content",
         "positivePointsLabel": "Positive points",
-        "negativePointsLabel": "Negative points"
+        "negativePointsLabel": "Negative points",
+        "saveError": "An error occurred while saving the review."
       },
       "deleteDialog": {
         "title": "Delete Review",

@@ -15,7 +15,6 @@ const REVIEW: AdminReview = {
   createdAt: "2024-01-15T10:00:00Z",
   updatedAt: "2024-01-15T10:00:00Z",
   playerName: "player1",
-  playerEmail: "player1@example.com",
   gameTitle: "Zelda",
   gameId: "game-1",
 };
@@ -68,6 +67,13 @@ describe("AdminReviewsTable", () => {
   it("shows the empty state when there are no reviews", () => {
     renderTable({ reviews: [] });
     expect(screen.getByText("noReviews")).toBeInTheDocument();
+  });
+
+  it("shows a load error instead of the empty state when the list failed", () => {
+    renderTable({ reviews: [], hasError: true });
+    expect(screen.getByRole("alert")).toHaveTextContent("loadError");
+    expect(screen.queryByText("noReviews")).not.toBeInTheDocument();
+    expect(screen.queryByText("totalReviews")).not.toBeInTheDocument();
   });
 
   it("sorts each header with asc/desc toggling on the active column", () => {

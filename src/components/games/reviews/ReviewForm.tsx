@@ -10,6 +10,7 @@ import { LoadingButton } from "@/components/ui/loading-button";
 import { RatingInput } from "./RatingInput";
 import { RichTextEditor } from "./RichTextEditor";
 import { ReviewPointsList } from "./ReviewPointsList";
+import { ReviewFieldError } from "./ReviewFieldError";
 
 interface ReviewFormProps {
   gameId: string;
@@ -71,7 +72,7 @@ export function ReviewForm({
             <RatingInput value={field.value} onChange={field.onChange} max={20} />
           )}
         />
-        {errors.rating && <p className="text-destructive text-sm">{errors.rating.message}</p>}
+        <ReviewFieldError error={errors.rating} />
       </div>
 
       {/* Rich text content */}
@@ -84,7 +85,7 @@ export function ReviewForm({
           name="content"
           render={({ field }) => <RichTextEditor content={field.value} onChange={field.onChange} />}
         />
-        {errors.content && <p className="text-destructive text-sm">{errors.content.message}</p>}
+        <ReviewFieldError error={errors.content} />
       </div>
 
       {/* Points section */}
@@ -103,11 +104,7 @@ export function ReviewForm({
               />
             )}
           />
-          {errors.positivePoints && (
-            <p className="text-destructive mt-2 text-sm">
-              {errors.positivePoints.message ?? errors.positivePoints.root?.message}
-            </p>
-          )}
+          <ReviewFieldError error={errors.positivePoints} className="mt-2" />
         </div>
 
         {/* Negative points */}
@@ -124,11 +121,7 @@ export function ReviewForm({
               />
             )}
           />
-          {errors.negativePoints && (
-            <p className="text-destructive mt-2 text-sm">
-              {errors.negativePoints.message ?? errors.negativePoints.root?.message}
-            </p>
-          )}
+          <ReviewFieldError error={errors.negativePoints} className="mt-2" />
         </div>
       </div>
       {submitError && (
