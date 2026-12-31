@@ -60,6 +60,15 @@ describe("AdminDeleteDialog", () => {
     expect(screen.getByRole("button", { name: "cancel" })).toBeInTheDocument();
   });
 
+  it("blocks the delete and hides the usage warning when blocking references exist", () => {
+    renderDialog({ usageCount: 3, blockingCount: 2, forceConfirmKey: "forceConfirm" });
+    expect(screen.getByText("blockedWarning")).toBeInTheDocument();
+    expect(screen.queryByText("usageWarning")).not.toBeInTheDocument();
+    expect(screen.queryByText("irreversible")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "forceConfirm" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "cancel" })).toBeInTheDocument();
+  });
+
   it("calls onConfirm and onClose from the footer buttons", () => {
     const props = renderDialog();
     fireEvent.click(screen.getByRole("button", { name: "confirm" }));

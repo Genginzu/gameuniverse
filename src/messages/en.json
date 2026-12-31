@@ -2681,6 +2681,7 @@
         "warning": "Are you sure you want to delete \"{name}\"?",
         "irreversible": "This action is irreversible. The genre will be permanently deleted.",
         "usageWarning": "{count, plural, one {This genre is used by 1 game.} other {This genre is used by # games.}}",
+        "blockedWarning": "{count, plural, one {This genre is linked to 1 group or community. Remove it from that group or community before deleting it.} other {This genre is linked to # groups or communities. Remove it from them before deleting it.}}",
         "confirm": "Delete",
         "cancel": "Cancel",
         "deleting": "Deleting...",

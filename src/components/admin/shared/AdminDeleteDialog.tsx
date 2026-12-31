@@ -27,6 +27,10 @@ interface AdminDeleteDialogProps {
   confirmKey?: string;
   /** Optional usage count — shows orange warning when > 0 */
   usageCount?: number;
+  /** References that forbid the delete: red notice, no delete button when > 0 */
+  blockingCount?: number;
+  /** Key used for the blocking notice (default: "blockedWarning") */
+  blockingWarningKey?: string;
   /** When true, hides the delete button if usageCount > 0 */
   blockOnUsage?: boolean;
   /** Key used for the force confirm button when hasUsage (e.g. "forceConfirm") */
@@ -45,13 +49,16 @@ export function AdminDeleteDialog({
   warningKey = "warning",
   confirmKey = "confirm",
   usageCount,
+  blockingCount,
+  blockingWarningKey = "blockedWarning",
   blockOnUsage = false,
   forceConfirmKey,
   forceWarningKey,
 }: AdminDeleteDialogProps) {
   const t = useTranslations(translationNamespace);
-  const hasUsage = usageCount !== null && usageCount !== undefined && usageCount > 0;
-  const showDeleteButton = !blockOnUsage || !hasUsage;
+  const isBlocked = (blockingCount ?? 0) > 0;
+  const hasUsage = !isBlocked && usageCount !== undefined && usageCount > 0;
+  const showDeleteButton = !isBlocked && (!blockOnUsage || !hasUsage);
   const buttonKey = hasUsage && forceConfirmKey ? forceConfirmKey : confirmKey;
 
   return (
@@ -61,6 +68,12 @@ export function AdminDeleteDialog({
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t(warningKey, warningParams)}</DialogDescription>
         </DialogHeader>
+
+        {isBlocked && (
+          <p className="text-destructive text-sm font-medium">
+            {t(blockingWarningKey, { count: blockingCount ?? 0 })}
+          </p>
+        )}
 
         {hasUsage && (
           <div className={forceWarningKey ? "space-y-2" : undefined}>
@@ -73,7 +86,7 @@ export function AdminDeleteDialog({
           </div>
         )}
 
-        {(!blockOnUsage || !hasUsage) && (
+        {showDeleteButton && (
           <p className="text-destructive text-sm font-medium">{t("irreversible")}</p>
         )}
 

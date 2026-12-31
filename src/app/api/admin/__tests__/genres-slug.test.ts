@@ -351,7 +351,26 @@ describe("Admin Genres [slug] API", () => {
       expect(body.error).toBe("Genre not found");
     });
 
-    test("returns 409 when genre is in use without force", async () => {
+    function mockDeleteTables({
+      gameCount = 0,
+      groupCount = 0,
+      communityCount = 0,
+      failingCount,
+      deleteError = null,
+    }: {
+      gameCount?: number;
+      groupCount?: number;
+      communityCount?: number;
+      failingCount?: string;
+      deleteError?: { message: string } | null;
+    } = {}) {
+      const deletedTables: string[] = [];
+      const counts: Record<string, number> = {
+        game_genres: gameCount,
+        groups: groupCount,
+        communities: communityCount,
+      };
+
       mockSupabaseFrom = vi.fn((table: string) => {
         if (table === "genres") {
           return {
@@ -365,17 +384,34 @@ describe("Admin Genres [slug] API", () => {
                 ),
               })),
             })),
+            delete: vi.fn(() => {
+              deletedTables.push(table);
+              return { eq: vi.fn(() => Promise.resolve({ error: deleteError })) };
+            }),
           };
         }
-        if (table === "game_genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ count: 3, error: null })),
-            })),
-          };
-        }
-        return {};
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() =>
+              Promise.resolve(
+                failingCount === table
+                  ? { count: null, error: { message: "DB error" } }
+                  : { count: counts[table] ?? 0, error: null }
+              )
+            ),
+          })),
+          delete: vi.fn(() => {
+            deletedTables.push(table);
+            return { eq: vi.fn(() => Promise.resolve({ error: null })) };
+          }),
+        };
       });
+
+      return deletedTables;
+    }
+
+    test("returns 409 when genre is in use without force", async () => {
+      const deletedTables = mockDeleteTables({ gameCount: 3 });
 
       const req = makeRequest("http://localhost/api/admin/genres/tower-defense");
       const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
@@ -386,226 +422,66 @@ describe("Admin Genres [slug] API", () => {
       expect(body.type).toBe("IN_USE");
       expect(body.usageCount).toBe(3);
       expect(body.message).toContain("3 game(s)");
+      expect(deletedTables).toEqual([]);
     });
 
-    test("deletes genre successfully when not in use (cascade: translations then genre)", async () => {
-      let translationsDeleted = false;
-      let genreDeleted = false;
+    test("returns 409 BLOCKED when groups or communities use the genre, even with force", async () => {
+      const deletedTables = mockDeleteTables({ gameCount: 5, groupCount: 1, communityCount: 2 });
 
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                single: vi.fn(() =>
-                  Promise.resolve({
-                    data: { id: "genre-uuid-1", slug: "tower-defense" },
-                    error: null,
-                  })
-                ),
-              })),
-            })),
-            delete: vi.fn(() => {
-              genreDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
-          };
-        }
-        if (table === "game_genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ count: 0, error: null })),
-            })),
-          };
-        }
-        if (table === "genre_translations") {
-          return {
-            delete: vi.fn(() => {
-              translationsDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
-          };
-        }
-        return {};
-      });
+      const req = makeRequest("http://localhost/api/admin/genres/tower-defense?force=true");
+      const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
+
+      expect(res.status).toBe(409);
+      const body = await res.json();
+      expect(body.type).toBe("BLOCKED");
+      expect(body.blockingCount).toBe(3);
+      expect(deletedTables).toEqual([]);
+    });
+
+    test("deletes only the genre row when not in use (FK cascade removes translations)", async () => {
+      const deletedTables = mockDeleteTables();
 
       const req = makeRequest("http://localhost/api/admin/genres/tower-defense");
       const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
 
       expect(res.status).toBe(200);
-      const body = await res.json();
-      expect(body.success).toBe(true);
-      expect(translationsDeleted).toBe(true);
-      expect(genreDeleted).toBe(true);
+      expect((await res.json()).success).toBe(true);
+      expect(deletedTables).toEqual(["genres"]);
     });
 
-    test("deletes genre with force=true: game_genres, translations, then genre", async () => {
-      let gameGenresDeleted = false;
-      let translationsDeleted = false;
-      let genreDeleted = false;
-
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                single: vi.fn(() =>
-                  Promise.resolve({
-                    data: { id: "genre-uuid-1", slug: "tower-defense" },
-                    error: null,
-                  })
-                ),
-              })),
-            })),
-            delete: vi.fn(() => {
-              genreDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
-          };
-        }
-        if (table === "game_genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ count: 5, error: null })),
-            })),
-            delete: vi.fn(() => {
-              gameGenresDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
-          };
-        }
-        if (table === "genre_translations") {
-          return {
-            delete: vi.fn(() => {
-              translationsDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
-          };
-        }
-        return {};
-      });
+    test("deletes a genre used by games with force=true in a single delete", async () => {
+      const deletedTables = mockDeleteTables({ gameCount: 5 });
 
       const req = makeRequest("http://localhost/api/admin/genres/tower-defense?force=true");
       const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
 
       expect(res.status).toBe(200);
-      const body = await res.json();
-      expect(body.success).toBe(true);
-      expect(gameGenresDeleted).toBe(true);
-      expect(translationsDeleted).toBe(true);
-      expect(genreDeleted).toBe(true);
+      expect((await res.json()).success).toBe(true);
+      expect(deletedTables).toEqual(["genres"]);
     });
 
-    test("returns 500 when usage check fails", async () => {
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                single: vi.fn(() =>
-                  Promise.resolve({
-                    data: { id: "genre-uuid-1", slug: "tower-defense" },
-                    error: null,
-                  })
-                ),
-              })),
-            })),
-          };
-        }
-        if (table === "game_genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ count: null, error: { message: "DB error" } })),
-            })),
-          };
-        }
-        return {};
-      });
+    test.each(["game_genres", "groups", "communities"])(
+      "returns 500 when the %s usage check fails",
+      async (failingCount) => {
+        const deletedTables = mockDeleteTables({ failingCount });
+
+        const req = makeRequest("http://localhost/api/admin/genres/tower-defense?force=true");
+        const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
+
+        expect(res.status).toBe(500);
+        expect((await res.json()).error).toBe("Failed to check genre usage");
+        expect(deletedTables).toEqual([]);
+      }
+    );
+
+    test("returns 500 when the genre delete fails", async () => {
+      mockDeleteTables({ deleteError: { message: "delete error" } });
 
       const req = makeRequest("http://localhost/api/admin/genres/tower-defense");
       const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
 
       expect(res.status).toBe(500);
-      const body = await res.json();
-      expect(body.error).toBe("Failed to check genre usage");
-    });
-
-    test("returns 500 when force cleanup of game_genres fails", async () => {
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                single: vi.fn(() =>
-                  Promise.resolve({
-                    data: { id: "genre-uuid-1", slug: "tower-defense" },
-                    error: null,
-                  })
-                ),
-              })),
-            })),
-          };
-        }
-        if (table === "game_genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ count: 2, error: null })),
-            })),
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ error: { message: "cleanup error" } })),
-            })),
-          };
-        }
-        return {};
-      });
-
-      const req = makeRequest("http://localhost/api/admin/genres/tower-defense?force=true");
-      const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
-
-      expect(res.status).toBe(500);
-      const body = await res.json();
-      expect(body.error).toBe("Failed to remove genre references from games");
-    });
-
-    test("returns 500 when translation delete fails", async () => {
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                single: vi.fn(() =>
-                  Promise.resolve({
-                    data: { id: "genre-uuid-1", slug: "tower-defense" },
-                    error: null,
-                  })
-                ),
-              })),
-            })),
-          };
-        }
-        if (table === "game_genres") {
-          return {
-            select: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ count: 0, error: null })),
-            })),
-          };
-        }
-        if (table === "genre_translations") {
-          return {
-            delete: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ error: { message: "delete error" } })),
-            })),
-          };
-        }
-        return {};
-      });
-
-      const req = makeRequest("http://localhost/api/admin/genres/tower-defense");
-      const res = await DELETE_HANDLER(req, makeParams("tower-defense"));
-
-      expect(res.status).toBe(500);
-      const body = await res.json();
-      expect(body.error).toBe("Failed to delete genre translations");
+      expect((await res.json()).error).toBe("Failed to delete genre");
     });
   });
 });

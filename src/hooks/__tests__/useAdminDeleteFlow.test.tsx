@@ -8,11 +8,16 @@ interface Row {
 }
 
 function setup(
-  overrides: Partial<{ remove: () => Promise<void>; usage: number | undefined }> = {}
+  overrides: Partial<{
+    remove: () => Promise<void>;
+    usage: { usageCount: number; blockingCount?: number } | undefined;
+  }> = {}
 ) {
   const list = {
     remove: vi.fn(overrides.remove ?? (() => Promise.resolve())),
-    checkUsage: vi.fn(() => Promise.resolve("usage" in overrides ? overrides.usage : 3)),
+    checkUsage: vi.fn(() =>
+      Promise.resolve("usage" in overrides ? overrides.usage : { usageCount: 3 })
+    ),
   };
   const onDeleted = vi.fn();
   const onError = vi.fn();
@@ -30,6 +35,15 @@ describe("useAdminDeleteFlow", () => {
     expect(result.current.dialog.isOpen).toBe(true);
     await waitFor(() => expect(result.current.dialog.usageCount).toBe(3));
     expect(list.remove).not.toHaveBeenCalled();
+  });
+
+  it("exposes the blocking count read with the usage", async () => {
+    const { result } = setup({ usage: { usageCount: 4, blockingCount: 2 } });
+
+    act(() => result.current.request({ slug: "rpg" }));
+
+    await waitFor(() => expect(result.current.dialog.blockingCount).toBe(2));
+    expect(result.current.dialog.usageCount).toBe(4);
   });
 
   it("leaves usage unknown when it cannot be read", async () => {

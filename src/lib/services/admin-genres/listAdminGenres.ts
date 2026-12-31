@@ -5,6 +5,7 @@
 import "server-only";
 import { logger } from "@/lib/logger";
 import { ilikeAnyFilter, type SearchableQuery } from "@/lib/utils/postgrestFilter";
+import { fetchGameFilterCounts } from "@/lib/services/gameFilterCounts";
 import {
   conflictFailure,
   errorFailure,
@@ -33,18 +34,6 @@ async function findGenreIdsByName(supabase: AdminGamesClient, search: string, lo
     .eq("language_code", locale)
     .ilike("name", `%${search.trim()}%`);
   return (data || []).map((t) => t.genre_id).filter(Boolean) as string[];
-}
-
-async function countGamesByGenre(supabase: AdminGamesClient, genreIds: string[]) {
-  if (genreIds.length === 0) return {} as Record<string, number>;
-  const { data } = await supabase.from("game_genres").select("genre_id").in("genre_id", genreIds);
-  return (data || []).reduce(
-    (acc, row) => {
-      acc[row.genre_id] = (acc[row.genre_id] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
 }
 
 function sortByTranslatedName(genres: AdminGenre[], query: GenreQueryParams) {
@@ -98,14 +87,12 @@ export async function listAdminGenres(
   }
 
   const rows = (data || []) as GenreRow[];
-  const gameCounts = await countGamesByGenre(
-    supabase,
-    rows.map((g) => g.id)
-  );
+  const gameCounts =
+    rows.length > 0 ? (await fetchGameFilterCounts(supabase)).genre : new Map<string, number>();
   let genres = rows.map((g) => ({
     id: g.id,
     slug: g.slug,
-    gameCount: gameCounts[g.id] || 0,
+    gameCount: gameCounts.get(g.id) ?? 0,
     translations: (g.genre_translations || []).map((t) => ({
       language_code: t.language_code,
       name: t.name,

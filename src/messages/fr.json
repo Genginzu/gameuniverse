@@ -2684,6 +2684,7 @@
         "warning": "Êtes-vous sûr de vouloir supprimer « {name} » ?",
         "irreversible": "Cette action est irréversible. Le genre sera définitivement supprimé.",
         "usageWarning": "{count, plural, one {Ce genre est utilisé par 1 jeu.} other {Ce genre est utilisé par # jeux.}}",
+        "blockedWarning": "{count, plural, one {Ce genre est rattaché à 1 groupe ou communauté. Retirez-le de ce groupe ou de cette communauté avant de le supprimer.} other {Ce genre est rattaché à # groupes ou communautés. Retirez-le de ces groupes et communautés avant de le supprimer.}}",
         "confirm": "Supprimer",
         "cancel": "Annuler",
         "deleting": "Suppression...",

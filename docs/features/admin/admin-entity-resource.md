@@ -32,6 +32,12 @@ modifie jamais rien. Avant ce module, plusieurs pages lisaient l'usage via un
 `DELETE` sans `force`, ce qui supprimait l'élément non utilisé dès l'ouverture
 du dialog.
 
+Une spec peut déclarer des `blockingReferences` : la réponse ajoute alors
+`blockingCount`, que `useAdminDeleteFlow` transmet à `AdminDeleteDialog`. Si
+`blockingCount > 0`, le dialog affiche la clé `blockedWarning` du namespace et
+masque le bouton de suppression, même pour une ressource `forceDelete` (cas des
+genres rattachés à des groupes ou communautés).
+
 ## Accès
 
 Toutes les pages `/admin/*` de liste d'entités (genres, companies, platforms,
