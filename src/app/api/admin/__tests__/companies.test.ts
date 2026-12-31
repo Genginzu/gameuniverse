@@ -3,11 +3,14 @@ import { useTestRouteEnvironment } from "@/test-helpers/route-environment";
 
 const routeEnv = useTestRouteEnvironment({ signedInAs: "admin" });
 let mockSupabaseFrom: any;
+let mockRpc: any;
 
 vi.mock("@/lib/supabase-server", () => ({
   createRouteHandlerClient: () =>
     Promise.resolve({
       from: (t: string) => mockSupabaseFrom?.(t) ?? {},
+      rpc: (fn: string, args: unknown) =>
+        mockRpc?.(fn, args) ?? Promise.resolve({ data: [], error: null }),
     }),
 }));
 
@@ -36,6 +39,7 @@ function supaChain(result: { data?: any; error?: any; count?: number }) {
 
 beforeEach(() => {
   mockSupabaseFrom = undefined;
+  mockRpc = undefined;
 });
 
 describe("GET /api/admin/companies", () => {
@@ -71,11 +75,9 @@ describe("GET /api/admin/companies", () => {
       if (table === "companies") {
         return supaChain({ data: [company], error: null, count: 1 });
       }
-      if (table === "game_companies") {
-        return supaChain({ data: [{ company_id: "c1" }], error: null });
-      }
       return supaChain({ data: [], error: null });
     };
+    mockRpc = () => Promise.resolve({ data: [{ company_id: "c1", game_count: 1 }], error: null });
 
     const res = await GET(makeRequest("http://localhost/api/admin/companies?page=1&limit=20"));
     expect(res.status).toBe(200);
@@ -173,5 +175,38 @@ describe("POST /api/admin/companies", () => {
     expect(res.status).toBe(409);
     const json = await res.json();
     expect(json.error).toContain("already exists");
+  });
+});
+
+describe("POST /api/admin/companies - translation failure", () => {
+  test("rolls the company back and returns 500 when translations fail", async () => {
+    const calls: string[] = [];
+    mockSupabaseFrom = (table: string) => {
+      if (table === "company_translations") {
+        return supaChain({ data: null, error: { message: "rls" } });
+      }
+      const chain = supaChain({ data: { id: "c3", name: "New Co", slug: "new-co" }, error: null });
+      return new Proxy(chain, {
+        get: (target, prop) => {
+          if (prop === "delete") calls.push(`delete:${table}`);
+          return target[prop];
+        },
+      });
+    };
+
+    const res = await POST(
+      makeRequest("http://localhost/api/admin/companies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "New Co",
+          slug: "new-co",
+          company_type: "developer",
+          translations: [{ language_code: "fr", description: "Desc" }],
+        }),
+      })
+    );
+    expect(res.status).toBe(500);
+    expect(calls).toContain("delete:companies");
   });
 });

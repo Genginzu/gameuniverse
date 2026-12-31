@@ -132,8 +132,10 @@ function generateSingleGameSql(game: IGDBGame): string[] {
     for (const role of roles) {
       const isPrimary = !primaryTaken[role];
       primaryTaken[role] = true;
+      // companies.name is unique: an IGDB homonym skipped at insert links to the same-name row.
+      const companyId = `COALESCE((SELECT id FROM companies WHERE slug = ${esc(ic.company.slug)}), (SELECT id FROM companies WHERE name = ${esc(ic.company.name)}))`;
       lines.push(
-        `INSERT INTO game_companies (game_id, company_id, role, is_primary) SELECT g.id, c.id, ${esc(role)}, ${isPrimary} FROM games g, companies c WHERE g.igdb_id = ${igdbId} AND c.slug = ${esc(ic.company.slug)} ON CONFLICT DO NOTHING;`
+        `INSERT INTO game_companies (game_id, company_id, role, is_primary) SELECT g.id, c.id, ${esc(role)}, ${isPrimary} FROM games g, companies c WHERE g.igdb_id = ${igdbId} AND c.id = ${companyId} ON CONFLICT DO NOTHING;`
       );
     }
   }

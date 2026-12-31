@@ -19,7 +19,7 @@ export const adminCompanyFormSchema = z.object({
     .string()
     .min(2, "Le slug doit contenir au moins 2 caractères")
     .max(100, "Le slug ne peut pas dépasser 100 caractères")
-    .regex(/^[a-z]([a-z0-9-]*[a-z0-9])?$/, "Lettres minuscules, chiffres et tirets uniquement"),
+    .regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, "Lettres minuscules, chiffres et tirets uniquement"),
   company_type: z.enum(["developer", "publisher", "both"]),
   website_url: z.string().url("URL invalide").optional().or(z.literal("")),
   logo_url: z.string().optional().or(z.literal("")),
@@ -45,6 +45,14 @@ export const adminCompanyFormSchema = z.object({
 });
 
 export type CompanyFormData = z.infer<typeof adminCompanyFormSchema>;
+
+/**
+ * Edit form: the slug is immutable and only identifies the row, so imported slugs that do not
+ * match the creation rules (IGDB allows them) must not block saving the other fields.
+ */
+export const adminCompanyEditFormSchema = adminCompanyFormSchema.extend({
+  slug: z.string().min(1),
+});
 
 // Query parameters validation for admin company list
 export const companyQuerySchema = z.object({

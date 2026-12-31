@@ -68,6 +68,15 @@ async function findCompany(supabase: Client, slug: string) {
   return error || !data ? null : data;
 }
 
+/** Distinct games using the company, or null when the slug is unknown. Throws on query error. */
+export async function getAdminCompanyUsage(supabase: Client, slug: string) {
+  const existing = await findCompany(supabase, slug);
+  if (!existing) return null;
+  const { count, error } = await countCompanyGames(supabase, existing.id);
+  if (error) throw error;
+  return count;
+}
+
 /** Updates the company (the slug is immutable), upserts translations, reads them back. */
 export async function updateAdminCompany(
   supabase: Client,
@@ -83,12 +92,18 @@ export async function updateAdminCompany(
     .eq("id", existing.id)
     .select(COMPANY_COLUMNS)
     .single();
+  if (updateError?.code === "23505") return { status: "conflict" as const };
   if (updateError || !updated) {
     logger.error("Error updating company", { error: updateError });
     return { status: "failed" as const };
   }
 
-  await upsertCompanyTranslations(supabase, existing.id, form.translations);
+  const translationsSaved = await upsertCompanyTranslations(
+    supabase,
+    existing.id,
+    form.translations
+  );
+  if (!translationsSaved) return { status: "translations_failed" as const };
   const { data: freshTranslations } = await companyTranslationsTable(supabase)
     .select("language_code, description")
     .eq("company_id", existing.id);

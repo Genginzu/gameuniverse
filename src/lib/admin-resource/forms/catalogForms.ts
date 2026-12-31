@@ -1,5 +1,9 @@
 import { defineAdminForm } from "@/lib/admin-resource/defineAdminForm";
-import { adminCompanyFormSchema, type CompanyFormData } from "@/lib/validations/admin-company-form";
+import {
+  adminCompanyEditFormSchema,
+  adminCompanyFormSchema,
+  type CompanyFormData,
+} from "@/lib/validations/admin-company-form";
 import {
   adminLanguageFormSchema,
   type LanguageFormData,
@@ -7,6 +11,7 @@ import {
 
 export const companyForm = defineAdminForm<CompanyFormData>({
   schema: adminCompanyFormSchema,
+  editSchema: adminCompanyEditFormSchema,
   path: "/api/admin/companies",
   defaultValues: () => ({
     name: "",

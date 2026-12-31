@@ -30,6 +30,15 @@ export const PUT = defineRoute(
     const supabase = await createRouteHandlerClient();
     const result = await updateAdminCompany(supabase, params.slug, body);
     if (result.status === "not_found") throw notFound("Company not found");
+    if (result.status === "conflict") {
+      throw conflict("A company with this name already exists");
+    }
+    if (result.status === "translations_failed") {
+      return NextResponse.json(
+        { error: "Company saved but its descriptions could not be saved" },
+        { status: 500 }
+      );
+    }
     if (result.status === "failed") {
       return NextResponse.json({ error: "Failed to update company" }, { status: 500 });
     }
