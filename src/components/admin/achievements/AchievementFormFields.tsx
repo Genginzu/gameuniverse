@@ -10,22 +10,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FormField, FormItem, FormLabel, FormControl, FormDescription } from "@/components/ui/form";
+import { IconPicker } from "@/components/shared/IconPicker";
 import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormDescription,
-  FormMessage,
-} from "@/components/ui/form";
-import type { AchievementFormData } from "@/lib/validations/admin-achievement-form";
+  ACHIEVEMENT_KEY_MAX_LENGTH,
+  type AchievementFormData,
+} from "@/lib/validations/admin-achievement-form";
+import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_TIERS } from "@/types/achievement";
+import { AchievementFieldMessage } from "./AchievementFieldMessage";
 import {
   AchievementTranslationsSection,
   AchievementNumericSection,
 } from "./AchievementFormSections";
-
-const CATEGORIES = ["library", "playtime", "reviews", "social", "collections"] as const;
-const TIERS = ["bronze", "silver", "gold"] as const;
 
 interface AchievementFormFieldsProps {
   form: UseFormReturn<AchievementFormData>;
@@ -54,11 +50,11 @@ export function AchievementFormFields({ form, mode }: AchievementFormFieldsProps
                     {...field}
                     disabled={mode === "edit"}
                     className={mode === "edit" ? "bg-gray-50 dark:bg-gray-900/50" : ""}
-                    maxLength={100}
+                    maxLength={ACHIEVEMENT_KEY_MAX_LENGTH}
                   />
                 </FormControl>
                 <FormDescription>{t("keyDescription")}</FormDescription>
-                <FormMessage />
+                <AchievementFieldMessage />
               </FormItem>
             )}
           />
@@ -69,9 +65,12 @@ export function AchievementFormFields({ form, mode }: AchievementFormFieldsProps
               <FormItem>
                 <FormLabel>{t("icon")}</FormLabel>
                 <FormControl>
-                  <Input placeholder={t("iconPlaceholder")} {...field} maxLength={50} />
+                  <IconPicker
+                    value={field.value || null}
+                    onChange={(iconName) => field.onChange(iconName ?? "")}
+                  />
                 </FormControl>
-                <FormMessage />
+                <AchievementFieldMessage />
               </FormItem>
             )}
           />
@@ -88,14 +87,14 @@ export function AchievementFormFields({ form, mode }: AchievementFormFieldsProps
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {CATEGORIES.map((cat) => (
+                    {ACHIEVEMENT_CATEGORIES.map((cat) => (
                       <SelectItem key={cat} value={cat}>
                         {tCat(cat)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <FormMessage />
+                <AchievementFieldMessage />
               </FormItem>
             )}
           />
@@ -112,14 +111,14 @@ export function AchievementFormFields({ form, mode }: AchievementFormFieldsProps
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {TIERS.map((tier) => (
+                    {ACHIEVEMENT_TIERS.map((tier) => (
                       <SelectItem key={tier} value={tier}>
                         {tTier(tier)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <FormMessage />
+                <AchievementFieldMessage />
               </FormItem>
             )}
           />

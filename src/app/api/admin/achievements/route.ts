@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { conflict, defineRoute } from "@/lib/api/route";
 import {
   achievementQuerySchema,
@@ -10,6 +10,8 @@ import {
   listAdminAchievements,
 } from "@/lib/services/admin-achievements/achievementCatalog";
 
+// achievement_catalog only has a public SELECT policy: writes need the service role.
+
 /**
  * GET /api/admin/achievements — List achievements with pagination, search, sort
  */
@@ -17,8 +19,7 @@ export const GET = defineRoute(
   { auth: "admin", query: achievementQuerySchema },
   async ({ query }) => {
     const { page, limit } = query;
-    const supabase = await createRouteHandlerClient();
-    const { achievements, totalCount } = await listAdminAchievements(supabase, query);
+    const { achievements, totalCount } = await listAdminAchievements(getSupabaseAdmin(), query);
     const totalPages = Math.ceil(totalCount / limit);
 
     return NextResponse.json({
@@ -41,8 +42,7 @@ export const GET = defineRoute(
 export const POST = defineRoute(
   { auth: "admin", body: adminAchievementFormSchema },
   async ({ body }) => {
-    const supabase = await createRouteHandlerClient();
-    const achievement = await createAdminAchievement(supabase, body);
+    const achievement = await createAdminAchievement(getSupabaseAdmin(), body);
     if (!achievement) throw conflict("Achievement key already exists");
     return NextResponse.json({ achievement }, { status: 201 });
   }

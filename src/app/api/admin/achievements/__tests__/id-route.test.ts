@@ -10,11 +10,17 @@ let mockSupabaseFrom: ReturnType<typeof vi.fn> | null;
 
 const routeEnv = useTestRouteEnvironment({ signedInAs: "admin" });
 
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: () =>
-    Promise.resolve({
-      from: (table: string) => (mockSupabaseFrom ? mockSupabaseFrom(table) : {}),
-    }),
+vi.mock("@/lib/supabase-admin", () => ({
+  getSupabaseAdmin: () => ({
+    from: (table: string) => (mockSupabaseFrom ? mockSupabaseFrom(table) : {}),
+  }),
+}));
+
+const removeAchievementFromPlayers = vi.fn((_client: unknown, _key: string, _xp: number) =>
+  Promise.resolve(0)
+);
+vi.mock("@/lib/services/admin-achievements/achievementRemoval", () => ({
+  removeAchievementFromPlayers,
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -99,6 +105,7 @@ function denyAdmin() {
 describe("Admin Achievements API — GET/PUT/DELETE [id]", () => {
   beforeEach(() => {
     mockSupabaseFrom = null;
+    removeAchievementFromPlayers.mockClear();
   });
 
   describe("GET [id]", () => {
@@ -215,37 +222,59 @@ describe("Admin Achievements API — GET/PUT/DELETE [id]", () => {
       expect(body.usageCount).toBe(5);
     });
 
-    test("returns 200 with force=true even when in use", async () => {
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "achievement_catalog")
-          return {
-            ...mockSelectEqMaybe({ id: ID, key: "first_game" }),
-            delete: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) })),
-          };
-        return {};
-      });
+    test("force=true takes the achievement and its XP back from players, then deletes it", async () => {
+      const deleteMock = deleteReturning([{ id: ID }]);
+      mockSupabaseFrom = vi.fn(() => ({
+        ...mockSelectEqMaybe({ key: "first_game", xp_value: 50 }),
+        delete: deleteMock,
+      }));
       const res = await DEL(req(`${URL}/${ID}?force=true`, { method: "DELETE" }), ctx());
       expect(res.status).toBe(200);
       expect((await res.json()).success).toBe(true);
+      expect(removeAchievementFromPlayers).toHaveBeenCalledWith(
+        expect.anything(),
+        "first_game",
+        50
+      );
+      expect(deleteMock).toHaveBeenCalled();
     });
 
-    test("returns 200 when no usage", async () => {
-      let n = 0;
-      mockSupabaseFrom = vi.fn((table: string) => {
-        if (table === "achievement_catalog") {
-          n++;
-          if (n === 1) return mockSelectEqMaybe({ id: ID, key: "first_game" });
-          return { delete: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) })) };
-        }
-        return {
-          select: vi.fn(() => ({
-            eq: vi.fn(() => Promise.resolve({ count: 0, error: null })),
-          })),
-        };
-      });
+    test("returns 200 when no usage, without touching players", async () => {
+      catalogDeleteFlow([{ id: ID }]);
       const res = await DEL(req(`${URL}/${ID}`, { method: "DELETE" }), ctx());
       expect(res.status).toBe(200);
       expect((await res.json()).success).toBe(true);
+      expect(removeAchievementFromPlayers).not.toHaveBeenCalled();
+    });
+
+    test("returns 404 instead of success when no row was deleted", async () => {
+      catalogDeleteFlow([]);
+      const res = await DEL(req(`${URL}/${ID}`, { method: "DELETE" }), ctx());
+      expect(res.status).toBe(404);
     });
   });
 });
+
+/** Helper: mock a delete→eq→select chain returning the deleted rows */
+function deleteReturning(rows: unknown[]) {
+  return vi.fn(() => ({
+    eq: vi.fn(() => ({ select: vi.fn(() => Promise.resolve({ data: rows, error: null })) })),
+  }));
+}
+
+/** Catalog lookup, zero usage, then a catalog delete returning `deleted` */
+function catalogDeleteFlow(deleted: unknown[]) {
+  let n = 0;
+  mockSupabaseFrom = vi.fn((table: string) => {
+    if (table === "achievement_catalog") {
+      n++;
+      if (n === 1) return mockSelectEqMaybe({ key: "first_game", xp_value: 50 });
+      return { delete: deleteReturning(deleted) };
+    }
+    return {
+      select: vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ count: 0, error: null })),
+      })),
+    };
+  });
+}

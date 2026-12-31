@@ -3,8 +3,18 @@
 import { type UseFormReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
-import type { AchievementFormData } from "@/lib/validations/admin-achievement-form";
+import { FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form";
+import {
+  ACHIEVEMENT_DESCRIPTION_MAX_LENGTH,
+  ACHIEVEMENT_NAME_MAX_LENGTH,
+  type AchievementFormData,
+} from "@/lib/validations/admin-achievement-form";
+import { AchievementFieldMessage } from "./AchievementFieldMessage";
+
+/** An emptied number input stays empty (NaN): the schema then reports the field. */
+function numberInputValue(value: number): number | "" {
+  return Number.isNaN(value) ? "" : value;
+}
 
 interface TranslationsSectionProps {
   form: UseFormReturn<AchievementFormData>;
@@ -22,9 +32,13 @@ export function AchievementTranslationsSection({ form, t }: TranslationsSectionP
             <FormItem>
               <FormLabel>{t("nameFr")}</FormLabel>
               <FormControl>
-                <Input placeholder={t("nameFrPlaceholder")} {...field} maxLength={200} />
+                <Input
+                  placeholder={t("nameFrPlaceholder")}
+                  {...field}
+                  maxLength={ACHIEVEMENT_NAME_MAX_LENGTH}
+                />
               </FormControl>
-              <FormMessage />
+              <AchievementFieldMessage />
             </FormItem>
           )}
         />
@@ -35,9 +49,13 @@ export function AchievementTranslationsSection({ form, t }: TranslationsSectionP
             <FormItem>
               <FormLabel>{t("nameEn")}</FormLabel>
               <FormControl>
-                <Input placeholder={t("nameEnPlaceholder")} {...field} maxLength={200} />
+                <Input
+                  placeholder={t("nameEnPlaceholder")}
+                  {...field}
+                  maxLength={ACHIEVEMENT_NAME_MAX_LENGTH}
+                />
               </FormControl>
-              <FormMessage />
+              <AchievementFieldMessage />
             </FormItem>
           )}
         />
@@ -48,9 +66,13 @@ export function AchievementTranslationsSection({ form, t }: TranslationsSectionP
             <FormItem>
               <FormLabel>{t("descriptionFr")}</FormLabel>
               <FormControl>
-                <Textarea placeholder={t("descriptionFrPlaceholder")} {...field} maxLength={500} />
+                <Textarea
+                  placeholder={t("descriptionFrPlaceholder")}
+                  {...field}
+                  maxLength={ACHIEVEMENT_DESCRIPTION_MAX_LENGTH}
+                />
               </FormControl>
-              <FormMessage />
+              <AchievementFieldMessage />
             </FormItem>
           )}
         />
@@ -61,9 +83,13 @@ export function AchievementTranslationsSection({ form, t }: TranslationsSectionP
             <FormItem>
               <FormLabel>{t("descriptionEn")}</FormLabel>
               <FormControl>
-                <Textarea placeholder={t("descriptionEnPlaceholder")} {...field} maxLength={500} />
+                <Textarea
+                  placeholder={t("descriptionEnPlaceholder")}
+                  {...field}
+                  maxLength={ACHIEVEMENT_DESCRIPTION_MAX_LENGTH}
+                />
               </FormControl>
-              <FormMessage />
+              <AchievementFieldMessage />
             </FormItem>
           )}
         />
@@ -87,10 +113,11 @@ export function AchievementNumericSection({ form, t }: TranslationsSectionProps)
                   type="number"
                   placeholder={t("thresholdPlaceholder")}
                   {...field}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber || 0)}
+                  value={numberInputValue(field.value)}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
                 />
               </FormControl>
-              <FormMessage />
+              <AchievementFieldMessage />
             </FormItem>
           )}
         />
@@ -105,10 +132,11 @@ export function AchievementNumericSection({ form, t }: TranslationsSectionProps)
                   type="number"
                   placeholder={t("xpValuePlaceholder")}
                   {...field}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber || 0)}
+                  value={numberInputValue(field.value)}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
                 />
               </FormControl>
-              <FormMessage />
+              <AchievementFieldMessage />
             </FormItem>
           )}
         />
@@ -123,10 +151,11 @@ export function AchievementNumericSection({ form, t }: TranslationsSectionProps)
                   type="number"
                   placeholder={t("sortOrderPlaceholder")}
                   {...field}
-                  onChange={(e) => field.onChange(e.target.valueAsNumber || 0)}
+                  value={numberInputValue(field.value)}
+                  onChange={(e) => field.onChange(e.target.valueAsNumber)}
                 />
               </FormControl>
-              <FormMessage />
+              <AchievementFieldMessage />
             </FormItem>
           )}
         />

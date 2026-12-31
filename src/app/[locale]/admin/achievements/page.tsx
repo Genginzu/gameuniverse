@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useAdminResource } from "@/hooks/useAdminResource";
 import { useAdminDeleteFlow } from "@/hooks/useAdminDeleteFlow";
@@ -17,12 +17,16 @@ import { Icon } from "@iconify/react";
 
 export default function AdminAchievementsPage() {
   const t = useTranslations("adminAchievements");
+  const locale = useLocale();
   const router = useRouter();
   const achievements = useAdminResource(achievementsResource);
   const deletion = useAdminDeleteFlow(achievements, {
     onDeleted: () => toast({ title: t("deleteDialog.success"), variant: "success" }),
     onError: () => toast({ title: t("deleteDialog.errorGeneric"), variant: "destructive" }),
   });
+
+  const target = deletion.target;
+  const deletionName = target ? (locale === "en" ? target.nameEn : target.nameFr) : "";
 
   return (
     <div className="space-y-8 p-4 lg:p-6">
@@ -59,7 +63,7 @@ export default function AdminAchievementsPage() {
         <AdminDeleteDialog
           {...deletion.dialog}
           translationNamespace="adminAchievements.deleteDialog"
-          warningParams={{ name: deletion.target?.key ?? "" }}
+          warningParams={{ name: deletionName }}
           forceConfirmKey="forceConfirm"
           forceWarningKey="forceWarning"
         />

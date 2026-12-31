@@ -4,31 +4,33 @@ import "server-only";
 
 import { logger } from "@/lib/logger";
 
-import type { BulkImportClient } from "./gameFieldGaps";
+import type { BulkImportClient, BulkImportGame } from "./gameFieldGaps";
 
-export const CHARACTER_IMPORTABLE_FIELDS: Record<string, string> = {
+/**
+ * Bulk field alias -> `characters` column, also the `character_field_overrides`
+ * / attempts field name. IGDB has no character background, so only the image.
+ */
+export const CHARACTER_IMPORTABLE_FIELDS = {
   image: "main_image",
-  background: "background_image",
-};
+} as const;
 
-export const isCharacterBulkField = (field: string | null | undefined): field is string =>
-  Boolean(field && CHARACTER_IMPORTABLE_FIELDS[field]);
+export type CharacterBulkField = keyof typeof CHARACTER_IMPORTABLE_FIELDS;
 
+export const isCharacterBulkField = (
+  field: string | null | undefined
+): field is CharacterBulkField =>
+  Boolean(field && Object.prototype.hasOwnProperty.call(CHARACTER_IMPORTABLE_FIELDS, field));
+
+/**
+ * Missing-image counts, excluding characters an admin overrode or IGDB had
+ * nothing for (migration 20270101000001). Needs the service-role client.
+ */
 export async function countMissingCharacterFields(
   supabase: BulkImportClient
-): Promise<Record<string, number>> {
-  const entries = await Promise.all(
-    Object.entries(CHARACTER_IMPORTABLE_FIELDS).map(async ([key, column]) => {
-      const { count, error } = await supabase
-        .from("characters")
-        .select("id", { count: "exact", head: true })
-        .not("igdb_id", "is", null)
-        .is(column, null);
-      if (error) logger.warn(`Bulk import character count failed for ${key}`, { error });
-      return [key, count ?? 0] as const;
-    })
-  );
-  return Object.fromEntries(entries);
+): Promise<Record<CharacterBulkField, number>> {
+  const { data, error } = await supabase.rpc("count_characters_missing_image");
+  if (error) logger.warn("Bulk import character count failed", { error });
+  return { image: Number(data ?? 0) };
 }
 
 async function fetchEnglishNames(supabase: BulkImportClient, characterIds: string[]) {
@@ -46,26 +48,22 @@ async function fetchEnglishNames(supabase: BulkImportClient, characterIds: strin
     : {};
 }
 
-/** A page of characters missing `field`, shaped like the bulk-import games list; null on failure. */
-export async function listCharactersMissingField(
+/** A page of characters missing an image, most viewed first; null on failure. Service role. */
+export async function listCharactersMissingImage(
   supabase: BulkImportClient,
-  field: string,
   limit: number,
   offset: number
-) {
-  const { data, count, error } = await supabase
-    .from("characters")
-    .select("id, slug, igdb_id, main_image, view_count", { count: "exact" })
-    .not("igdb_id", "is", null)
-    .is(CHARACTER_IMPORTABLE_FIELDS[field], null)
-    .order("view_count", { ascending: false })
-    .range(offset, offset + limit - 1);
+): Promise<{ games: BulkImportGame[]; total: number } | null> {
+  const { data, error } = await supabase.rpc("list_characters_missing_image", {
+    p_limit: limit,
+    p_offset: offset,
+  });
   if (error) {
-    logger.error("Error fetching characters for bulk import", { field, error });
+    logger.error("Error fetching characters for bulk import", { error });
     return null;
   }
 
-  const rows = data || [];
+  const rows = data ?? [];
   const names = await fetchEnglishNames(
     supabase,
     rows.map((c) => c.id)
@@ -76,46 +74,49 @@ export async function listCharactersMissingField(
       slug: c.slug,
       igdbId: c.igdb_id,
       title: names[c.id] || c.slug,
-      coverImage: c.main_image,
+      coverImage: null,
       viewCount: c.view_count ?? 0,
       metascore: null,
     })),
-    total: count ?? 0,
+    total: Number(rows[0]?.total ?? 0),
   };
 }
 
-/** Characters missing `field` in id order after `afterId` (keyset paging); throws on error. */
-export async function fetchCharactersMissingFieldPage(
+/**
+ * Characters missing an image in id order after `afterId` (keyset paging), with
+ * the list exclusions. Throws on error so the caller does not mistake it for
+ * "finished".
+ */
+export async function fetchCharactersMissingImagePage(
   supabase: BulkImportClient,
-  field: string,
   afterId: string | null,
   pageSize: number
 ): Promise<Array<{ id: string; igdbId: number }>> {
-  let query = supabase
-    .from("characters")
-    .select("id, igdb_id")
-    .not("igdb_id", "is", null)
-    .is(CHARACTER_IMPORTABLE_FIELDS[field], null);
-  if (afterId) query = query.gt("id", afterId);
+  const { data, error } = await supabase.rpc("list_characters_missing_image_after", {
+    p_after: afterId,
+    p_limit: pageSize,
+  });
+  if (error) throw new Error(`Failed to list characters missing an image: ${error.message}`);
 
-  const { data, error } = await query.order("id", { ascending: true }).limit(pageSize);
-  if (error) throw new Error(`Failed to list characters missing ${field}: ${error.message}`);
-
-  return (data ?? [])
-    .filter((c): c is { id: string; igdb_id: number } => c.igdb_id !== null)
-    .map((c) => ({ id: c.id, igdbId: c.igdb_id }));
+  return (data ?? []).map((c) => ({ id: c.id, igdbId: c.igdb_id }));
 }
 
-export async function applyCharacterFieldFallback(
+/**
+ * Remembers that IGDB had no value for `field`, so the character leaves the
+ * missing list without a placeholder value. Service role.
+ */
+export async function recordCharacterFieldAttempt(
   supabase: BulkImportClient,
   characterId: string,
-  column: string,
-  fallback: string
+  field: CharacterBulkField
 ): Promise<void> {
-  await supabase
-    .from("characters")
-    // @ts-expect-error column is dynamic; the caller guarantees a valid characters column
-    .update({ [column]: fallback })
-    .eq("id", characterId)
-    .is(column, null);
+  const { error } = await supabase.from("character_bulk_import_attempts").upsert(
+    {
+      character_id: characterId,
+      field: CHARACTER_IMPORTABLE_FIELDS[field],
+      attempted_at: new Date().toISOString(),
+    },
+    { onConflict: "character_id,field" }
+  );
+  if (error) throw new Error(`Failed to record character bulk import attempt: ${error.message}`);
 }

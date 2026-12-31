@@ -8,9 +8,9 @@ import type { CharacterImportField } from "@/hooks/useBulkImportCharacters";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
+// IGDB has no character background image: only the portrait is importable.
 const FIELDS: { key: CharacterImportField; icon: string }[] = [
   { key: "image", icon: "lucide:image" },
-  { key: "background", icon: "lucide:wallpaper" },
 ];
 
 export default function AdminBulkImportCharactersPage() {
@@ -27,7 +27,7 @@ export default function AdminBulkImportCharactersPage() {
         <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t("description")}</p>
       </div>
 
-      <div className="xs:grid-cols-2 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2">
+      <div className="xs:grid-cols-2 grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {FIELDS.map(({ key, icon }) => {
           const count = fieldCounts?.[key] ?? 0;
 

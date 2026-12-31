@@ -191,6 +191,33 @@ export type Database = {
           },
         ];
       };
+      character_bulk_import_attempts: {
+        Row: {
+          attempted_at: string;
+          character_id: string;
+          field: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempted_at?: string;
+          character_id: string;
+          field: string;
+        };
+        Update: {
+          attempted_at?: string;
+          character_id?: string;
+          field?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "character_bulk_import_attempts_character_id_fkey";
+            columns: ["character_id"];
+            isOneToOne: false;
+            referencedRelation: "characters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       character_field_overrides: {
         Row: {
           character_id: string;
@@ -5562,6 +5589,7 @@ export type Database = {
         Args: { p_key: string; p_limit: number; p_window_seconds: number };
         Returns: Json;
       };
+      count_characters_missing_image: { Args: Record<PropertyKey, never>; Returns: number };
       count_games_missing_fields: { Args: { p_fields: Json }; Returns: Json };
       count_recent_game_imports: {
         Args: { target_user_id: string; window_seconds: number };
@@ -5911,6 +5939,23 @@ export type Database = {
           updated_at: string;
           user_id: string;
           username: string;
+        }[];
+      };
+      list_characters_missing_image: {
+        Args: { p_limit: number; p_offset: number };
+        Returns: {
+          id: string;
+          igdb_id: number;
+          slug: string;
+          total: number;
+          view_count: number;
+        }[];
+      };
+      list_characters_missing_image_after: {
+        Args: { p_after: string | null; p_limit: number };
+        Returns: {
+          id: string;
+          igdb_id: number;
         }[];
       };
       list_franchises: {

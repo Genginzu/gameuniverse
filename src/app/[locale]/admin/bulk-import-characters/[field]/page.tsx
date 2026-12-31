@@ -10,7 +10,7 @@ import {
 } from "@/hooks/useBulkImportCharacters";
 import { BulkImportGameList } from "@/components/admin/bulk-import/BulkImportGameList";
 
-const VALID_FIELDS: CharacterImportField[] = ["image", "background"];
+const VALID_FIELDS: CharacterImportField[] = ["image"];
 
 export default function BulkImportCharacterFieldPage() {
   const params = useParams();
@@ -72,6 +72,8 @@ export default function BulkImportCharacterFieldPage() {
       </div>
 
       <BulkImportGameList
+        translationNamespace="bulkImportCharacters"
+        itemHrefPrefix="/characters"
         games={games}
         total={gamesTotal}
         loading={gamesLoading}

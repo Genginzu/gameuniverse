@@ -4679,7 +4679,6 @@
       "xpValue": "XP Value",
       "xpValuePlaceholder": "e.g. 100",
       "icon": "Icon",
-      "iconPlaceholder": "e.g. trophy",
       "nameFr": "Name (FR)",
       "nameFrPlaceholder": "Achievement name in French",
       "nameEn": "Name (EN)",
@@ -4692,7 +4691,24 @@
       "sortOrderPlaceholder": "e.g. 0",
       "create": "Create Achievement",
       "save": "Save",
-      "backToList": "Back to achievements"
+      "backToList": "Back to achievements",
+      "validation": {
+        "keyRequired": "The key is required.",
+        "keyTooLong": "The key cannot exceed 50 characters.",
+        "keyFormat": "Lowercase letters, digits and underscores only, starting with a letter.",
+        "categoryRequired": "Select a category.",
+        "tierRequired": "Select a tier.",
+        "thresholdInvalid": "The threshold must be a positive integer.",
+        "xpValueInvalid": "The XP value must be a positive integer.",
+        "iconRequired": "Choose an icon.",
+        "iconTooLong": "The icon id cannot exceed 50 characters.",
+        "nameRequired": "The name is required.",
+        "nameTooLong": "The name cannot exceed 200 characters.",
+        "descriptionRequired": "The description is required.",
+        "descriptionTooLong": "The description cannot exceed 500 characters.",
+        "sortOrderInvalid": "The display order must be zero or a positive integer.",
+        "invalid": "Invalid value."
+      }
     },
     "createPage": {
       "title": "New Achievement",
@@ -4712,7 +4728,7 @@
       "warning": "Are you sure you want to delete \"{name}\"?",
       "irreversible": "This action is irreversible. The achievement will be permanently deleted.",
       "usageWarning": "{count, plural, one {This achievement has been unlocked by 1 player.} other {This achievement has been unlocked by # players.}}",
-      "forceWarning": "Deleting will remove this achievement from all affected players.",
+      "forceWarning": "Deleting will remove this achievement from all affected players, along with the XP it gave them.",
       "confirm": "Delete",
       "forceConfirm": "Delete anyway",
       "cancel": "Cancel",
@@ -4941,8 +4957,7 @@
     "title": "Character Bulk Import",
     "description": "Sync missing data from IGDB for your existing characters.",
     "fields": {
-      "image": "Image",
-      "background": "Background"
+      "image": "Image"
     },
     "gamesCount": "{count, plural, =0 {No characters} one {1 character} other {# characters}} missing {field}",
     "batchSize": "Batch size",

@@ -10,6 +10,10 @@ import { BulkImportGameRow } from "./BulkImportGameRow";
 const BATCH_SIZES = [20, 40, 60, 80, 100, 200];
 
 interface BulkImportGameListProps {
+  /** Messages of the page: `bulkImport` (games) or `bulkImportCharacters`. */
+  translationNamespace?: "bulkImport" | "bulkImportCharacters";
+  /** Public page of a row, e.g. `/games` or `/characters` (+ `/{slug}`). */
+  itemHrefPrefix?: "/games" | "/characters";
   games: BulkGame[];
   total: number;
   loading: boolean;
@@ -25,6 +29,8 @@ interface BulkImportGameListProps {
 }
 
 export function BulkImportGameList({
+  translationNamespace = "bulkImport",
+  itemHrefPrefix = "/games",
   games,
   total,
   loading,
@@ -38,7 +44,7 @@ export function BulkImportGameList({
   onSync,
   onAbort,
 }: BulkImportGameListProps) {
-  const t = useTranslations("bulkImport");
+  const t = useTranslations(translationNamespace);
   const processed = progress.done + progress.failed;
 
   return (
@@ -132,6 +138,7 @@ export function BulkImportGameList({
             <BulkImportGameRow
               key={game.id}
               game={game}
+              href={`${itemHrefPrefix}/${game.slug}`}
               status={gameStatuses[game.id]}
               errorMsg={gameErrors[game.id]}
             />

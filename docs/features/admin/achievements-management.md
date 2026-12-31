@@ -13,13 +13,27 @@ FR/EN.
 
 - **CRUD catalogue** : liste paginée avec recherche et tri, création, édition et
   suppression de succès avec vérification d'usage
-- **Validation Zod** : clé technique (`^[a-z][a-z0-9_]*$`), seuils et XP entiers
-  positifs, champs bilingues obligatoires
+- **Tri stable** : le catalogue (quelques dizaines de lignes) est trié côté
+  serveur en JS (`sortAdminAchievements`, `src/lib/utils/achievementSort.ts`).
+  Paliers dans l'ordre bronze → argent → or, catégories dans l'ordre du
+  formulaire, noms dans la langue de l'interface. Les égalités retombent sur
+  catégorie, `sort_order` puis clé : aucune ligne ne se répète d'une page à
+  l'autre
+- **Recherche localisée** : la liste envoie la locale, la recherche et le tri
+  par nom portent sur `name_fr` ou `name_en` selon la langue affichée
+- **Validation Zod** : clé technique (`^[a-z][a-z0-9_]*$`, 50 caractères max,
+  comme la colonne `VARCHAR(50)`), seuils et XP entiers positifs, champs
+  bilingues obligatoires. Les messages d'erreur sont des clés traduites
+  (`adminAchievements.form.validation`)
+- **Icône** : sélecteur `IconPicker` (identifiants Iconify). Les noms Lucide des
+  succès seedés (`BookOpen`) sont convertis à l'ouverture du formulaire
+- **Suppression forcée** : retire le succès de tous les joueurs et leur reprend
+  l'XP gagnée (clampée à 0, niveau recalculé), puis supprime l'entrée
 - **Player Achievement Manager** : recherche de joueur, visualisation des succès
   débloqués/verrouillés, attribution et retrait manuels avec recalcul XP/niveau
 - **Protection admin** : toutes les routes protégées par
   `defineRoute({ auth: "admin" })`
-- **Internationalisation** : namespace `adminAchievements` avec 102 clés FR/EN
+- **Internationalisation** : namespace `adminAchievements` FR/EN
 
 ## Accès
 
@@ -52,6 +66,13 @@ FR/EN.
 
 Accès réservé aux utilisateurs avec le rôle **admin** (vérifié par
 `defineRoute({ auth: "admin" })` sur chaque route).
+
+### Client Supabase
+
+`achievement_catalog` n'a qu'une policy RLS de lecture publique : les routes du
+catalogue utilisent le client service role (`getSupabaseAdmin()`) après le
+contrôle admin de `defineRoute`. Avec le client de session, la création et la
+modification échouaient et la suppression ne supprimait rien.
 
 ### Tables existantes
 
@@ -91,7 +112,7 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
    icône, noms et descriptions FR/EN, ordre d'affichage)
 4. Modifier un succès existant via le bouton d'édition
 5. Supprimer un succès : confirmation requise, mode force si des joueurs l'ont
-   débloqué
+   débloqué (le succès et son XP leur sont retirés)
 
 ### Attribution/retrait de succès
 
@@ -125,8 +146,9 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
 | -------------------------------- | ------------------------------------------------- |
 | `AchievementsTable.tsx`          | Tableau paginé avec recherche et tri              |
 | `AchievementForm.tsx`            | Orchestrateur du formulaire                       |
-| `AchievementFormFields.tsx`      | Champs du formulaire avec validation              |
-| `DeleteAchievementDialog.tsx`    | Dialog de confirmation de suppression             |
+| `AchievementFormFields.tsx`      | Clé, icône, catégorie, palier                     |
+| `AchievementFormSections.tsx`    | Champs numériques et traductions                  |
+| `AchievementFieldMessage.tsx`    | Message d'erreur traduit d'un champ               |
 | `PlayerAchievementManager.tsx`   | Orchestrateur du gestionnaire joueur              |
 | `SelectedPlayerAchievements.tsx` | Succès du joueur choisi, dialogs, toasts, erreurs |
 | `PlayerAchievementList.tsx`      | Liste succès débloqués/verrouillés                |
@@ -134,49 +156,45 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
 | `AssignAchievementDialog.tsx`    | Dialog de confirmation d'attribution              |
 | `RevokeAchievementDialog.tsx`    | Dialog de confirmation de retrait                 |
 
+La liste utilise `useAdminResource(achievementsResource)` et
+`useAdminDeleteFlow` (`src/lib/admin-resource/resources/achievements.ts`), avec
+le dialog partagé `AdminDeleteDialog`.
+
+### Services (`src/lib/services/admin-achievements/`)
+
+| Fichier                 | Rôle                                                |
+| ----------------------- | --------------------------------------------------- |
+| `achievementCatalog.ts` | CRUD du catalogue, comptage d'usage                 |
+| `achievementRemoval.ts` | Retrait d'un succès à tous ses joueurs + reprise XP |
+| `playerAchievements.ts` | Attribution/retrait durable pour un joueur          |
+
+`src/lib/services/playerXpService.ts` applique les deltas d'XP via la RPC
+`add_player_xp` (engine et attribution/retrait joueur).
+
 ### Hooks (`src/hooks/`)
 
 | Fichier                          | Rôle                                         |
 | -------------------------------- | -------------------------------------------- |
-| `useAdminAchievements.ts`        | Fetch paginé, suppression, vérif. usage      |
 | `useAdminPlayerSearch.ts`        | Recherche joueur debouncée (SWR)             |
 | `usePlayerAchievementManager.ts` | Succès du joueur (SWR), attribution, retrait |
 
 ### Autres fichiers
 
-| Fichier                                         | Rôle                   |
-| ----------------------------------------------- | ---------------------- |
-| `src/types/admin-achievements.ts`               | Types TypeScript admin |
-| `src/lib/validations/admin-achievement-form.ts` | Schémas Zod            |
+| Fichier                                         | Rôle                            |
+| ----------------------------------------------- | ------------------------------- |
+| `src/types/admin-achievements.ts`               | Types TypeScript admin          |
+| `src/types/achievement.ts`                      | Catégories et paliers (ordre)   |
+| `src/lib/validations/admin-achievement-form.ts` | Schémas Zod, clés de validation |
+| `src/lib/utils/achievementSort.ts`              | Tri du catalogue admin          |
+| `src/lib/utils/achievementFormDefaults.ts`      | Valeurs initiales du formulaire |
+| `src/hooks/usePlayerAchievementManager.ts`      | Recherche joueur, attribution   |
 
 ## Tests
 
-| Fichier                                                                      | Type           | Contenu                                    |
-| ---------------------------------------------------------------------------- | -------------- | ------------------------------------------ |
-| `test/unit/lib/validations/admin-achievement-form.property.test.ts`          | Property-based | P4 : validation Zod, P10 : parité i18n     |
-| `test/unit/api/admin/achievements/route.test.ts`                             | Unitaire       | GET/POST catalogue (8 tests)               |
-| `test/unit/api/admin/achievements/id-route.test.ts`                          | Unitaire       | GET/PUT/DELETE par ID (13 tests)           |
-| `test/unit/api/admin/achievements/achievements-crud.property.test.ts`        | Property-based | P1-P3, P5-P6 : pagination, recherche, tri  |
-| `test/unit/api/admin/achievements/achievements-crud-delete.property.test.ts` | Property-based | P7-P9 : usage, delete force, auth          |
-| `test/unit/api/admin/achievements/players-route.test.ts`                     | Unitaire       | Attribution/retrait joueur (16 tests)      |
-| `test/unit/api/admin/achievements/players-search-route.test.ts`              | Unitaire       | Recherche joueur (6 tests)                 |
-| `test/unit/hooks/useAdminAchievements.test.ts`                               | Unitaire       | Hook catalogue (9 tests)                   |
-| `test/unit/hooks/usePlayerAchievementManager.test.ts`                        | Unitaire       | Hook player manager (8 tests)              |
-| `test/unit/lib/services/player-achievement-xp.property.test.ts`              | Property-based | P11-P15 : partition, round-trip, XP/niveau |
-| `test/unit/components/admin/achievements/AchievementsTable.test.ts`          | Unitaire       | Tableau (15 tests)                         |
-| `test/unit/components/admin/achievements/AchievementForm.test.ts`            | Unitaire       | Formulaire (9 tests)                       |
-| `test/unit/components/admin/achievements/DeleteAchievementDialog.test.ts`    | Unitaire       | Dialog suppression (11 tests)              |
-
 ```bash
-# Lancer tous les tests
-bun run test:all
-
-# Lancer les tests property-based de validation
-bun run test test/unit/lib/validations/admin-achievement-form.property.test.ts
-
-# Lancer les tests API CRUD
-bun run test test/unit/api/admin/achievements/route.test.ts
-
-# Lancer les tests property-based XP/niveau
-bun run test test/unit/lib/services/player-achievement-xp.property.test.ts
+bun run test src/app/api/admin/achievements/__tests__/
+bun run test src/lib/validations/__tests__/admin-achievement-form
+bun run test src/lib/utils/__tests__/achievement
+bun run test src/lib/services/__tests__/achievementRemoval
+bun run test src/components/admin/achievements/__tests__/
 ```
