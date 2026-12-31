@@ -1,53 +1,88 @@
 /**
  * Global sync phase replacing `game_languages` from IGDB language supports and
- * registering every new language in `supported_languages`.
+ * registering every new language in `supported_languages`. Grouping and codes
+ * come from the import (`groupLanguageSupports`); a game IGDB lists no language
+ * for keeps its local languages.
  */
 import "server-only";
 import type { TablesInsert } from "@/lib/database.types";
+import { logger } from "@/lib/logger";
 import { IGDBService } from "@/lib/services/igdbService";
+import {
+  groupLanguageSupports,
+  type GroupedLanguageSupport,
+} from "@/lib/services/game-import/languageSupports";
 import {
   markPhaseSynced,
   runGlobalSyncPhase,
   successResults,
   type GlobalSyncClient,
+  type GlobalSyncPhaseEntry,
 } from "@/lib/services/global-sync/phaseBatch";
 
 const BATCH_SIZE = 200;
 
-type LanguageBatch = Awaited<ReturnType<typeof IGDBService.getLanguagesBatch>>;
-type LanguageSupports = NonNullable<
-  NonNullable<ReturnType<LanguageBatch["get"]>>["language_supports"]
->;
-
-interface LanguageSupport {
-  name: string;
-  nativeName: string;
-  hasAudio: boolean;
-  hasSubtitles: boolean;
-  hasInterface: boolean;
+interface GameLanguages {
+  gameId: string;
+  languages: GroupedLanguageSupport[];
 }
 
-function aggregateSupports(supports: LanguageSupports) {
-  const languageMap = new Map<string, LanguageSupport>();
-  for (const ls of supports) {
-    if (!ls.language?.locale) continue;
-    const langCode = ls.language.locale.split("-")[0].toLowerCase();
-    const existing = languageMap.get(langCode) || {
-      name: ls.language.name || langCode,
-      nativeName: ls.language.native_name || langCode,
-      hasAudio: false,
-      hasSubtitles: false,
-      hasInterface: false,
-    };
+async function fetchGameLanguages(entries: GlobalSyncPhaseEntry[]): Promise<GameLanguages[]> {
+  const igdbMap = await IGDBService.getLanguagesBatch(entries.map((e) => e.igdb_id));
+  return entries.flatMap((entry) => {
+    const igdbGame = igdbMap.get(entry.igdb_id);
+    const languages = igdbGame ? groupLanguageSupports(igdbGame) : [];
+    return languages.length > 0 ? [{ gameId: entry.matched_game_id, languages }] : [];
+  });
+}
 
-    const supportType = ls.language_support_type?.name?.toLowerCase() || "";
-    if (supportType.includes("audio")) existing.hasAudio = true;
-    else if (supportType.includes("subtitle")) existing.hasSubtitles = true;
-    else if (supportType.includes("interface")) existing.hasInterface = true;
+/** Registers unknown languages, then returns the canonical name of every code. */
+async function canonicalNames(supabase: GlobalSyncClient, games: GameLanguages[]) {
+  const byCode = new Map<string, GroupedLanguageSupport>();
+  for (const lang of games.flatMap((g) => g.languages)) byCode.set(lang.code, lang);
 
-    languageMap.set(langCode, existing);
+  const { error: upsertError } = await supabase.from("supported_languages").upsert(
+    Array.from(byCode.values(), (l) => ({ code: l.code, name: l.name, native_name: l.nativeName })),
+    { onConflict: "code", ignoreDuplicates: true }
+  );
+  if (upsertError) logger.warn("Failed to upsert supported_languages", { error: upsertError });
+
+  const { data } = await supabase
+    .from("supported_languages")
+    .select("code, name")
+    .in("code", [...byCode.keys()]);
+  return new Map((data ?? []).map((row) => [row.code, row.name]));
+}
+
+async function replaceGameLanguages(supabase: GlobalSyncClient, games: GameLanguages[]) {
+  if (games.length === 0) return true;
+  const names = await canonicalNames(supabase, games);
+  const rows: TablesInsert<"game_languages">[] = games.flatMap(({ gameId, languages }) =>
+    languages.map((lang) => ({
+      game_id: gameId,
+      language_code: lang.code,
+      language_name: names.get(lang.code) ?? lang.name,
+      has_audio: lang.hasAudio,
+      has_subtitles: lang.hasSubtitles,
+      has_interface: lang.hasInterface,
+    }))
+  );
+
+  const gameIds = games.map((g) => g.gameId);
+  const { error: deleteError } = await supabase
+    .from("game_languages")
+    .delete()
+    .in("game_id", gameIds);
+  if (deleteError) {
+    logger.error("Failed to clear game languages", { error: deleteError });
+    return false;
   }
-  return languageMap;
+  const { error: insertError } = await supabase.from("game_languages").insert(rows);
+  if (insertError) {
+    logger.error("Failed to insert game languages", { error: insertError });
+    return false;
+  }
+  return true;
 }
 
 export function syncLanguagesBatch(supabase: GlobalSyncClient) {
@@ -58,49 +93,11 @@ export function syncLanguagesBatch(supabase: GlobalSyncClient) {
     fetchErrorMessage: "Error fetching for languages sync",
   } as const;
   return runGlobalSyncPhase(supabase, spec, async (entries) => {
-    const igdbMap = await IGDBService.getLanguagesBatch(entries.map((e) => e.igdb_id));
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (supabase as any)
-      .from("game_languages")
-      .delete()
-      .in(
-        "game_id",
-        entries.map((e) => e.matched_game_id)
-      );
-
-    const supportedLangsMap = new Map<string, { name: string; native_name: string }>();
-    const gameLanguageRows: TablesInsert<"game_languages">[] = [];
-    for (const entry of entries) {
-      const supports = igdbMap.get(entry.igdb_id)?.language_supports;
-      if (!supports?.length) continue;
-      for (const [code, lang] of aggregateSupports(supports)) {
-        supportedLangsMap.set(code, { name: lang.name, native_name: lang.nativeName });
-        gameLanguageRows.push({
-          game_id: entry.matched_game_id,
-          language_code: code,
-          language_name: lang.name,
-          has_audio: lang.hasAudio,
-          has_subtitles: lang.hasSubtitles,
-          has_interface: lang.hasInterface,
-        });
-      }
+    const games = await fetchGameLanguages(entries);
+    // Unmarked entries would come back in the next batch forever: stop the run instead.
+    if (!(await replaceGameLanguages(supabase, games))) {
+      throw new Error("Failed to replace game languages");
     }
-
-    if (supportedLangsMap.size > 0) {
-      const supportedRows = Array.from(supportedLangsMap, ([code, v]) => ({
-        code,
-        name: v.name,
-        native_name: v.native_name,
-      }));
-      await supabase
-        .from("supported_languages")
-        .upsert(supportedRows, { onConflict: "code", ignoreDuplicates: true });
-    }
-    if (gameLanguageRows.length > 0) {
-      await supabase.from("game_languages").insert(gameLanguageRows);
-    }
-
     await markPhaseSynced(
       supabase,
       flag,
