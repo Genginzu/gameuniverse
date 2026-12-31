@@ -97,7 +97,8 @@ export async function listGamesMissingField(
 
 /**
  * One page of `{ id, igdbId }` for games missing `field`, in id order after
- * `afterId`. Keyset paging stays correct while synced games leave the set.
+ * `afterId`, with the same exclusions as the list (admin overrides, fruitless
+ * attempts). Keyset paging stays correct while synced games leave the set.
  * Throws on a query error so the caller does not mistake it for "finished".
  */
 export async function fetchGamesMissingFieldPage(
@@ -106,41 +107,33 @@ export async function fetchGamesMissingFieldPage(
   afterId: string | null,
   pageSize: number
 ): Promise<Array<{ id: string; igdbId: number }>> {
-  const column = field === "metascore" ? "metascore" : BULK_IMPORTABLE_COLUMNS[field];
-  let query = supabase
-    .from("games")
-    .select("id, igdb_id")
-    .not("igdb_id", "is", null)
-    .is(column, null);
-  if (afterId) query = query.gt("id", afterId);
-
-  const { data, error } = await query.order("id", { ascending: true }).limit(pageSize);
+  const { data, error } = await supabase.rpc("list_games_missing_field_after", {
+    p_column: BULK_IMPORTABLE_COLUMNS[field],
+    p_override: BULK_FIELD_TO_OVERRIDE[field],
+    p_after: afterId,
+    p_limit: pageSize,
+  });
   if (error) throw new Error(`Failed to list games missing ${field}: ${error.message}`);
 
-  return (data ?? [])
-    .filter((g): g is { id: string; igdb_id: number } => g.igdb_id !== null)
-    .map((g) => ({ id: g.id, igdbId: g.igdb_id }));
+  return (data ?? []).map((g) => ({ id: g.id, igdbId: g.igdb_id }));
 }
 
-/** Writes a placeholder so a game IGDB has no value for stays out of the missing list. */
-export async function applyGameFieldFallback(
+/**
+ * Remembers that the source had no value for `field`, so the game leaves the
+ * missing list without a placeholder value. Service role.
+ */
+export async function recordGameFieldAttempt(
   supabase: BulkImportClient,
   gameId: string,
-  column: string,
-  fallback: string | number | null
+  field: BulkFieldAlias
 ): Promise<void> {
-  await supabase
-    .from("games")
-    // @ts-expect-error column is dynamic; the caller guarantees a valid games column
-    .update({ [column]: fallback })
-    .eq("id", gameId)
-    .is(column, null);
-}
-
-export async function updateGameMetascore(
-  supabase: BulkImportClient,
-  gameId: string,
-  score: number | null
-): Promise<void> {
-  await supabase.from("games").update({ metascore: score }).eq("id", gameId);
+  const { error } = await supabase.from("game_bulk_import_attempts").upsert(
+    {
+      game_id: gameId,
+      field: BULK_FIELD_TO_OVERRIDE[field],
+      attempted_at: new Date().toISOString(),
+    },
+    { onConflict: "game_id,field" }
+  );
+  if (error) throw new Error(`Failed to record bulk import attempt: ${error.message}`);
 }

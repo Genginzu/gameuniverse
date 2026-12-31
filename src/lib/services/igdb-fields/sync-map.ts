@@ -1,4 +1,4 @@
-import { fetchMetacriticScore } from "../metacriticService";
+import { type MetacriticLookup, lookupMetacriticScore } from "../metacriticService";
 import type { SyncSupabaseClient } from "../igdb-sync";
 import type { TrackableField } from "@/types/admin-games";
 import type { IGDBGame } from "@/types/igdb";
@@ -42,16 +42,31 @@ function fromIgdbId(
   return { source: "igdb-id", run };
 }
 
+/**
+ * Writes the Metacritic score when one is found. The lookup tells "no score"
+ * (`not_found`) from "Metacritic unreachable" (`error`); null when the game has no slug.
+ */
+export async function applyMetacriticScore(
+  supabase: SyncSupabaseClient,
+  gameId: string
+): Promise<MetacriticLookup | null> {
+  const { data: game } = await supabase.from("games").select("slug").eq("id", gameId).single();
+  if (!game?.slug) return null;
+  const lookup = await lookupMetacriticScore(game.slug as string);
+  if (lookup.status !== "found") return lookup;
+  const { error } = await supabase
+    .from("games")
+    .update({ metascore: lookup.score })
+    .eq("id", gameId);
+  if (error) throw new Error(`Failed to sync metascore: ${error.message}`);
+  return lookup;
+}
+
 export async function syncMetascoreFromMetacritic(
   supabase: SyncSupabaseClient,
   gameId: string
 ): Promise<void> {
-  const { data: game } = await supabase.from("games").select("slug").eq("id", gameId).single();
-  if (!game?.slug) return;
-  const score = await fetchMetacriticScore(game.slug as string);
-  if (score === null) return;
-  const { error } = await supabase.from("games").update({ metascore: score }).eq("id", gameId);
-  if (error) throw new Error(`Failed to sync metascore: ${error.message}`);
+  await applyMetacriticScore(supabase, gameId);
 }
 
 export const FIELD_SYNC_MAP: Readonly<Record<TrackableField, FieldSyncer>> = {

@@ -27,6 +27,7 @@ vi.mock("@/lib/services/igdb-sync", () => ({
 }));
 vi.mock("@/lib/services/metacriticService", () => ({
   fetchMetacriticScore: mocks.fetchMetacriticScore,
+  lookupMetacriticScore: vi.fn(),
 }));
 
 const { POST } = await import("@/app/api/admin/games/[id]/sync/route");
