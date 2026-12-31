@@ -29,7 +29,7 @@ interface WebhookEventsResponse {
 }
 
 const IN_FLIGHT_POLL_MS = 10_000;
-// Override conflicts leave events "received" for good: only fresh ones are still in flight.
+// Events left "received" for minutes are stuck, not in flight: only fresh ones are polled.
 const RECEIVED_IN_FLIGHT_MS = 2 * 60_000;
 
 function isInFlight(event: WebhookEventWithDetails, now: number): boolean {

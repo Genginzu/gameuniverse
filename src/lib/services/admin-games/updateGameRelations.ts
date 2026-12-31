@@ -6,6 +6,7 @@ import { replaceGameRows } from "@/lib/services/admin-games/gameRows";
 import { replaceAgeRatings } from "@/lib/services/admin-games/replaceAgeRatings";
 import { replaceVersions } from "@/lib/services/admin-games/replaceVersions";
 import { saveGameMusic } from "@/lib/services/admin-games/gameMusic";
+import { withPriceTimestamps } from "@/lib/services/admin-games/priceTimestamps";
 import {
   conflictFailure,
   errorFailure,
@@ -89,10 +90,14 @@ async function replaceOptionalRelations(
 export async function updateGameRelations(
   supabase: AdminGamesClient,
   gameId: string,
-  input: UpdateGameInput
+  payload: UpdateGameInput
 ): Promise<AdminGameFailure | null> {
-  const gameFailure = await updateGameRow(supabase, gameId, input.game);
+  const gameFailure = await updateGameRow(supabase, gameId, payload.game);
   if (gameFailure) return gameFailure;
+
+  const input: UpdateGameInput = payload.prices
+    ? { ...payload, prices: await withPriceTimestamps(supabase, gameId, payload.prices) }
+    : payload;
 
   const relationFailure = await replaceCriticalRelations(supabase, gameId, input);
   if (relationFailure) return relationFailure;

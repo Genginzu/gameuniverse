@@ -6,6 +6,7 @@
 import { getSupabaseAdmin } from "../supabase-admin.ts";
 import { IGDBService } from "../igdb-service.ts";
 import { untypedTable } from "../untyped-table.ts";
+import { logger } from "../logger.ts";
 import type { IGDBGame } from "../igdb-types.ts";
 
 export async function createMedia(gameId: string, igdbGame: IGDBGame): Promise<void> {
@@ -36,8 +37,8 @@ export async function createMedia(gameId: string, igdbGame: IGDBGame): Promise<v
     const videos = igdbGame.videos.map((video, index) => ({
       game_id: gameId,
       url: `https://www.youtube.com/watch?v=${video.video_id}`,
-      thumbnail_url: `https://img.youtube.com/vi/${video.video_id}/maxresdefault.jpg`,
-      title: video.name || "Video",
+      thumbnail_url: `https://img.youtube.com/vi/${video.video_id}/hqdefault.jpg`,
+      title: video.name || "Trailer",
       video_type: "trailer",
       display_order: index,
       is_featured: index === 0,
@@ -72,15 +73,16 @@ export async function createTranslations(gameId: string, igdbGame: IGDBGame): Pr
 
 export async function updateTranslations(gameId: string, igdbGame: IGDBGame): Promise<void> {
   const supabase = getSupabaseAdmin();
-  const description = igdbGame.summary || null;
-  const storyline = igdbGame.storyline || null;
+  // Upsert creates a missing EN row; texts IGDB lacks are left out, so local ones are kept.
+  const texts = Object.fromEntries(
+    Object.entries({ description: igdbGame.summary, storyline: igdbGame.storyline }).filter(
+      ([, text]) => Boolean(text)
+    )
+  );
 
-  await untypedTable(supabase, "game_translations")
-    .update({
-      title: igdbGame.name,
-      description,
-      storyline,
-    })
-    .eq("game_id", gameId)
-    .eq("language_code", "en");
+  const { error } = await untypedTable(supabase, "game_translations").upsert(
+    { game_id: gameId, language_code: "en", title: igdbGame.name, ...texts },
+    { onConflict: "game_id,language_code" }
+  );
+  if (error) logger.error("Failed to update EN translation", { gameId, error: error.message });
 }

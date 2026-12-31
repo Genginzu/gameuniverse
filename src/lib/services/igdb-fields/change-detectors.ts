@@ -60,6 +60,7 @@ export const detectTranslationsChange: TrackedFieldChangeDetector = (current, su
     "language_code",
     "title",
     "description",
+    "storyline",
   ]);
 
 export const detectGenresChange: TrackedFieldChangeDetector = (current, submitted) =>

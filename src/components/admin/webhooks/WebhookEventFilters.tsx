@@ -117,6 +117,7 @@ export function WebhookEventFilters({
         <option value="received">{t("statuses.received")}</option>
         <option value="processing">{t("statuses.processing")}</option>
         <option value="processed">{t("statuses.processed")}</option>
+        <option value="needs_review">{t("statuses.needs_review")}</option>
         <option value="failed">{t("statuses.failed")}</option>
         <option value="ignored">{t("statuses.ignored")}</option>
       </select>

@@ -16,10 +16,11 @@ interface GameLanguage {
 
 /** EN translation only: IGDB data is English. */
 export async function createTranslations(gameId: string, igdbGame: IGDBGame): Promise<void> {
-  const description = igdbGame.summary || igdbGame.storyline || null;
+  const description = igdbGame.summary || null;
+  const storyline = igdbGame.storyline || null;
   await createScriptClient()
     .from("game_translations")
-    .insert([{ game_id: gameId, language_code: "en", title: igdbGame.name, description }]);
+    .insert([{ game_id: gameId, language_code: "en", title: igdbGame.name, description, storyline }]);
 }
 
 /** Screenshots and artworks in IGDB order; the first of each is featured. */

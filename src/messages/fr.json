@@ -4743,7 +4743,8 @@
       "processing": "En cours",
       "processed": "Traité",
       "failed": "Échoué",
-      "ignored": "Ignoré"
+      "ignored": "Ignoré",
+      "needs_review": "À vérifier"
     },
     "filters": {
       "eventType": "Type d'événement",
@@ -4794,8 +4795,11 @@
     "diff": {
       "title": "Diff : {name}",
       "back": "Retour aux webhooks",
+      "openGame": "Ouvrir la fiche admin du jeu",
+      "openImage": "Ouvrir l'image en taille réelle",
       "changedCount": "{count, plural, =0 {Aucune modification} one {1 modification} other {# modifications}}",
-      "conflictCount": "{count, plural, one {1 conflit} other {# conflits}}",
+      "reviewCount": "{count, plural, one {1 champ à vérifier} other {# champs à vérifier}}",
+      "itemCount": "{count, plural, one {1 élément} other {# éléments}}",
       "noChanges": "Aucune différence détectée entre les données IGDB et locales.",
       "columns": {
         "field": "Champ",
@@ -4820,18 +4824,31 @@
         "artworks": "Artworks",
         "videos": "Vidéos",
         "ageRatings": "Classifications d'âge",
-        "similarGames": "Jeux similaires"
+        "similarGames": "Jeux similaires",
+        "themes": "Thèmes",
+        "gameModes": "Modes de jeu",
+        "playerPerspectives": "Perspectives",
+        "multiplayerModes": "Modes multijoueur",
+        "franchises": "Franchises et séries",
+        "keywords": "Mots-clés",
+        "gameEngines": "Moteurs de jeu",
+        "websites": "Liens officiels",
+        "igdbRating": "Note IGDB"
       },
       "statuses": {
         "unchanged": "Identique",
-        "changed": "Modifié",
-        "conflict": "Conflit"
+        "filled": "Ajouté",
+        "review": "À vérifier",
+        "kept": "Non envoyé",
+        "overwritten": "Écrasé"
       },
       "adminEdited": "Modifié par un admin",
       "autoApply": "Auto",
       "overwrite": "Écraser",
       "willOverwrite": "Sera écrasé",
-      "applyChanges": "Appliquer les modifications",
+      "keptLocal": "Valeur locale conservée",
+      "keepLocal": "Garder les valeurs locales",
+      "applyChanges": "Écraser les champs sélectionnés",
       "applySuccess": "Modifications appliquées avec succès.",
       "applyError": "Erreur lors de l'application des modifications.",
       "applied": "Appliqués",

@@ -52,6 +52,7 @@ interface AdminGameRating {
 
 interface AdminGameVersion {
   id: string;
+  igdb_id: number | null;
   version_title: string;
   description: string | null;
   cover_image_url: string | null;

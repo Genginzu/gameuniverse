@@ -244,6 +244,14 @@ export async function syncPlatforms(gameId: string, igdbGame: IGDBGame): Promise
   const existingIds = new Set((existingLinks ?? []).map((l) => l.platform_id));
   const newIds = platformIds.filter((id) => !existingIds.has(id));
 
+  // IGDB sent platforms: those it no longer lists are removed.
+  const { error: pruneError } = await supabase
+    .from("game_platforms")
+    .delete()
+    .eq("game_id", gameId)
+    .not("platform_id", "in", `(${platformIds.join(",")})`);
+  if (pruneError) logger.error("Error pruning platforms", { gameId, error: pruneError });
+
   if (newIds.length === 0) return;
 
   const rows = newIds.map((platformId) => ({

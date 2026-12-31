@@ -1,6 +1,7 @@
 import { IGDBGame } from "@/types/igdb";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { IGDBService } from "../igdbService";
+import { logger } from "@/lib/logger";
 
 /**
  * Creates media entries (screenshots, artwork, videos) for a game.
@@ -35,8 +36,8 @@ export async function createMedia(gameId: string, igdbGame: IGDBGame): Promise<v
     const videos = igdbGame.videos.map((video, index) => ({
       game_id: gameId,
       url: `https://www.youtube.com/watch?v=${video.video_id}`,
-      thumbnail_url: `https://img.youtube.com/vi/${video.video_id}/maxresdefault.jpg`,
-      title: video.name || "Video",
+      thumbnail_url: `https://img.youtube.com/vi/${video.video_id}/hqdefault.jpg`,
+      title: video.name || "Trailer",
       video_type: "trailer",
       display_order: index,
       is_featured: index === 0,
@@ -84,12 +85,18 @@ export async function createTranslations(gameId: string, igdbGame: IGDBGame): Pr
  */
 export async function updateTranslations(gameId: string, igdbGame: IGDBGame): Promise<void> {
   const supabase = await getSupabaseAdmin();
-  const description = igdbGame.summary || null;
-  const storyline = igdbGame.storyline || null;
+  // Upsert creates a missing EN row; texts IGDB lacks are left out, so local ones are kept.
+  const texts = Object.fromEntries(
+    Object.entries({ description: igdbGame.summary, storyline: igdbGame.storyline }).filter(
+      ([, text]) => Boolean(text)
+    )
+  );
 
-  await supabase
+  const { error } = await supabase
     .from("game_translations")
-    .update({ title: igdbGame.name, description, storyline } as unknown as Record<string, never>)
-    .eq("game_id", gameId)
-    .eq("language_code", "en");
+    .upsert(
+      { game_id: gameId, language_code: "en", title: igdbGame.name, ...texts },
+      { onConflict: "game_id,language_code" }
+    );
+  if (error) logger.error("Failed to update EN translation", { gameId, error });
 }

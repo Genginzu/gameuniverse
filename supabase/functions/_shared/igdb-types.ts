@@ -220,4 +220,10 @@ export type WebhookEventType = "create" | "update" | "delete";
 
 export const IGDB_ENTITY_TYPES = ["games", "characters", "popularity_primitives"] as const;
 
-export type WebhookEventStatus = "received" | "processing" | "processed" | "failed" | "ignored";
+export type WebhookEventStatus =
+  | "received"
+  | "processing"
+  | "processed"
+  | "needs_review"
+  | "failed"
+  | "ignored";

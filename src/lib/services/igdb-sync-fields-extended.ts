@@ -4,7 +4,9 @@
  */
 
 import { IGDBService } from "./igdbService";
-import { IGDB_RATING_CATEGORIES, IGDB_ALL_RATINGS, type IGDBGame } from "@/types/igdb";
+import type { IGDBGame } from "@/types/igdb";
+import { updateAgeRatings } from "./game-import/age-ratings";
+import { updateLanguages } from "./game-import/languages";
 import type { SyncSupabaseClient } from "./igdb-sync";
 import { deleteByGameId } from "./igdb-sync-fields";
 import { tableByName } from "@/lib/utils/tableByName";
@@ -12,66 +14,17 @@ import { toGameVersionRows } from "@/lib/utils/gameVersionRows";
 import { transformIgdbVideos } from "../../../scripts/igdb-import/games/video-transform";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** Synchronise les age ratings */
+/**
+ * Syncs age ratings with the import logic (PEGI primary, icons, descriptors,
+ * missing rating systems created). IGDB having none, or failing, keeps the
+ * local ratings.
+ */
 export async function syncAgeRatings(
-  supabase: SyncSupabaseClient,
+  _supabase: SyncSupabaseClient,
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_ratings", gameId);
-  if (!igdbGame.age_ratings || igdbGame.age_ratings.length === 0) return;
-
-  for (let idx = 0; idx < igdbGame.age_ratings.length; idx++) {
-    const ageRating = igdbGame.age_ratings[idx];
-    if (ageRating.organization === undefined || ageRating.rating_category === undefined) continue;
-
-    const systemCode = IGDB_RATING_CATEGORIES[ageRating.organization];
-    if (!systemCode) continue;
-
-    const ratingInfo = IGDB_ALL_RATINGS[ageRating.rating_category];
-    const ratingCode = ratingInfo?.code ?? String(ageRating.rating_category);
-    const displayName = ratingInfo?.name ?? `${systemCode} ${ageRating.rating_category}`;
-    const minimumAge = ratingInfo?.age ?? null;
-
-    const { data: ratingSystem } = await supabase
-      .from("rating_systems")
-      .select("id")
-      .eq("code", systemCode)
-      .single();
-    if (!ratingSystem) continue;
-
-    let { data: rating } = await supabase
-      .from("ratings")
-      .select("id")
-      .eq("rating_system_id", ratingSystem.id as string)
-      .eq("code", ratingCode)
-      .single();
-
-    if (!rating) {
-      const { data: newRating } = await supabase
-        .from("ratings")
-        .insert({
-          rating_system_id: ratingSystem.id,
-          code: ratingCode,
-          display_name: displayName,
-          minimum_age: minimumAge,
-        })
-        .select("id")
-        .single();
-      if (!newRating) continue;
-      rating = newRating;
-    }
-
-    await supabase
-      .from("game_ratings")
-      .insert({
-        game_id: gameId,
-        rating_id: rating.id,
-        is_primary: idx === 0,
-      })
-      .select("id")
-      .single();
-  }
+  await updateAgeRatings(gameId, igdbGame);
 }
 
 /** Synchronise les versions (éditions) du jeu */
@@ -81,6 +34,8 @@ export async function syncVersions(
   igdbId: number
 ): Promise<void> {
   const versions = await IGDBService.getGameVersions(igdbId);
+  // IGDB returning nothing (or failing) keeps the local versions.
+  if (!versions || versions.length === 0) return;
   await deleteByGameId(supabase, "game_versions", gameId);
 
   for (const row of toGameVersionRows(gameId, versions)) {
@@ -88,66 +43,16 @@ export async function syncVersions(
   }
 }
 
-/** Synchronise les langues supportées */
+/**
+ * Syncs supported languages with the import logic (canonical names from
+ * supported_languages). IGDB having none keeps the local languages.
+ */
 export async function syncLanguages(
-  supabase: SyncSupabaseClient,
+  _supabase: SyncSupabaseClient,
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_languages", gameId);
-  if (!igdbGame.language_supports || igdbGame.language_supports.length === 0) return;
-
-  // Agréger les supports par langue
-  const languageMap = new Map<
-    string,
-    {
-      name: string;
-      nativeName: string;
-      hasAudio: boolean;
-      hasSubtitles: boolean;
-      hasInterface: boolean;
-    }
-  >();
-
-  for (const ls of igdbGame.language_supports) {
-    if (!ls.language?.locale) continue;
-    const langCode = ls.language.locale.split("-")[0].toLowerCase();
-    const existing = languageMap.get(langCode) || {
-      name: ls.language.name || langCode,
-      nativeName: ls.language.native_name || langCode,
-      hasAudio: false,
-      hasSubtitles: false,
-      hasInterface: false,
-    };
-
-    const supportType = ls.language_support_type?.name?.toLowerCase() || "";
-    if (supportType.includes("audio")) existing.hasAudio = true;
-    else if (supportType.includes("subtitle")) existing.hasSubtitles = true;
-    else if (supportType.includes("interface")) existing.hasInterface = true;
-
-    languageMap.set(langCode, existing);
-  }
-
-  for (const [code, lang] of languageMap) {
-    await supabase
-      .from("supported_languages")
-      .upsert(
-        { code, name: lang.name, native_name: lang.nativeName },
-        { onConflict: "code", ignoreDuplicates: true }
-      );
-    await supabase
-      .from("game_languages")
-      .insert({
-        game_id: gameId,
-        language_code: code,
-        language_name: lang.name,
-        has_audio: lang.hasAudio,
-        has_subtitles: lang.hasSubtitles,
-        has_interface: lang.hasInterface,
-      })
-      .select("id")
-      .single();
-  }
+  await updateLanguages(gameId, igdbGame);
 }
 
 /** Synchronise le playtime */
@@ -164,14 +69,18 @@ export async function syncPlaytime(
     return hours > 99999.9 ? null : hours;
   };
 
+  const playtime = {
+    playtime_hastily: secondsToHours(timeToBeat?.hastily),
+    playtime_normally: secondsToHours(timeToBeat?.normally),
+    playtime_completely: secondsToHours(timeToBeat?.completely),
+  };
+  // IGDB has no time-to-beat data: the local playtime is kept.
+  const known = Object.fromEntries(Object.entries(playtime).filter(([, hours]) => hours !== null));
+  if (Object.keys(known).length === 0) return;
+
   const { error } = await supabase
     .from("games")
-    .update({
-      playtime_hastily: timeToBeat ? secondsToHours(timeToBeat.hastily) : null,
-      playtime_normally: timeToBeat ? secondsToHours(timeToBeat.normally) : null,
-      playtime_completely: timeToBeat ? secondsToHours(timeToBeat.completely) : null,
-      playtime_updated_at: new Date().toISOString(),
-    })
+    .update({ ...known, playtime_updated_at: new Date().toISOString() })
     .eq("id", gameId);
   if (error) throw new Error(`Failed to sync playtime: ${error.message}`);
 }
@@ -205,8 +114,8 @@ export async function syncVideos(
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_videos", gameId);
   if (!igdbGame.videos || igdbGame.videos.length === 0) return;
+  await deleteByGameId(supabase, "game_videos", gameId);
 
   const rows = transformIgdbVideos(igdbGame.videos, gameId);
   for (const row of rows) {
@@ -224,8 +133,8 @@ export async function syncSimilarGames(
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_similar_games", gameId);
   if (!igdbGame.similar_games || igdbGame.similar_games.length === 0) return;
+  await deleteByGameId(supabase, "game_similar_games", gameId);
 
   // Resolve local game IDs for similar games that are already imported
   const { data: localGames } = await supabase

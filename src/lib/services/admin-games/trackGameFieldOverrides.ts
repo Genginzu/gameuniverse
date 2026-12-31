@@ -82,6 +82,7 @@ export async function trackGameFieldOverrides(
         language_code: t.language_code ?? "",
         title: t.title ?? undefined,
         description: t.description ?? undefined,
+        storyline: t.storyline ?? undefined,
       })),
       genres: genres ?? currentGameData.genres,
       companies: companies ?? currentGameData.companies,

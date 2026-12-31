@@ -65,8 +65,42 @@ relancé. La réponse vaut `{ ok: true, eventId, duplicate: true }`, toujours en
 | Événement | Games                                      | Characters     | Popularity primitives |
 | --------- | ------------------------------------------ | -------------- | --------------------- |
 | `create`  | Auto-import via GameImportService          | Log uniquement | Refresh popularity    |
-| `update`  | Diff applier (respect des overrides admin) | Log uniquement | Refresh popularity    |
+| `update`  | Diff applier (politique de revue, voir ci-dessous) | Log uniquement | Refresh popularity    |
 | `delete`  | Cascade delete                             | Log uniquement | Refresh popularity    |
+
+### Mise à jour d'un jeu : politique de revue
+
+Le payload d'un webhook `games` ne contient que des ids pour les sous-entités
+(cover, genres, plateformes, entreprises, screenshots...). Le diff applier lit
+donc le jeu complet via l'API IGDB, puis décide champ par champ
+(`supabase/functions/_shared/webhook-review/`) :
+
+| Cas                                            | Décision      | Effet                              |
+| ---------------------------------------------- | ------------- | ---------------------------------- |
+| IGDB n'envoie rien (clé absente, vide, appel API en échec) | `kept`        | Donnée locale conservée            |
+| Même valeur                                    | `unchanged`   | Rien                               |
+| Champ local vide, sans override admin          | `filled`      | Valeur IGDB écrite automatiquement |
+| Ajout pur (IGDB garde tout l'existant et ajoute), sans override admin | `filled` | Valeur IGDB écrite automatiquement |
+| Valeur locale existante retirée ou remplacée, ou override admin | `review`      | Rien n'est écrit, l'admin décide   |
+| Champ coché « Écraser » par l'admin             | `overwritten` | Valeur IGDB écrite                 |
+
+- S'il reste au moins un champ `review`, l'événement passe en `needs_review`
+  (« À vérifier »), sinon en `processed`.
+- Les 25 champs suivis (classifications d'âge comprises) sont toujours listés,
+  ceux absents du payload en « Non envoyé ».
+- La note IGDB (`igdb_rating`) est une statistique : elle est rafraîchie sans
+  revue.
+- Le metascore n'est demandé à Metacritic que pour remplir un metascore vide.
+- Le résultat par champ est stocké dans `igdb_webhook_events.field_diff` : la
+  page diff affiche ce que le processor a décidé. Les événements antérieurs
+  (sans `field_diff`) gardent le calcul depuis le payload.
+- Sur la page diff, « Garder les valeurs locales » ou « Écraser les champs
+  sélectionnés » relance le processor en `force=true` et clôt la revue
+  (`processed`).
+- La liste admin est triée par `list_priority` (colonne générée) puis par date :
+  « À vérifier », puis « À importer » (jeu absent de la base), puis le reste.
+  Un événement change de groupe dès que son statut ou son lien au jeu change.
+- Les événements `needs_review` ne sont pas purgés par la rétention de 7 jours.
 
 ### Rafraîchissement des fiches jeu (ISR)
 
@@ -207,15 +241,15 @@ Le trigger `igdb_webhook_event_to_processor` (migrations `20261020000001` puis
 dashboard, qui portait le même nom.
 
 - **AFTER INSERT uniquement** : seul un nouvel événement est traité
-  automatiquement. Les UPDATE (liaison `game_id`, remise en `received` après un
-  conflit d'override) ne relancent plus le processor, ce qui supprimait une
+  automatiquement. Les UPDATE (liaison `game_id`, passage en `needs_review`)
+  ne relancent plus le processor, ce qui supprimait une
   boucle infinie d'invocations.
 - **Claim atomique** : en mode automatique, le processor passe l'événement de
   `received` à `processing` (`.eq("status", "received")`). Si aucune ligne n'est
   modifiée (doublon, déjà traité), il répond 200 sans rien faire.
 - **Apply manuel** : la route admin envoie `force=true` et contourne le claim,
-  ce qui permet de retraiter un événement `received` (conflit) ou `failed`.
-- Un événement en conflit reste `received` jusqu'à l'apply manuel.
+  ce qui permet de retraiter un événement `needs_review` ou `failed`.
+- Un événement à vérifier reste `needs_review` jusqu'à la décision de l'admin.
 
 Le body envoyé par le trigger a la forme :
 
@@ -267,7 +301,7 @@ Body: JSON de l'entité IGDB (non expandée)
 
 ## Table `igdb_webhook_events`
 
-Inchangée par rapport à l'ancienne architecture :
+Colonnes principales :
 
 | Colonne       | Type        | Description                                                |
 | ------------- | ----------- | ---------------------------------------------------------- |
@@ -278,7 +312,8 @@ Inchangée par rapport à l'ancienne architecture :
 | game_id       | uuid FK     | Lien vers `games` si applicable                            |
 | character_id  | uuid FK     | Lien vers `characters` si applicable                       |
 | payload       | jsonb       | Body brut reçu d'IGDB                                      |
-| status        | text        | `received`, `processing`, `processed`, `failed`, `ignored` |
+| status        | text        | `received`, `processing`, `processed`, `needs_review`, `failed`, `ignored` |
+| field_diff    | jsonb       | Décision par champ d'un `update` (page diff admin)          |
 | error_message | text        | Détails en cas d'échec                                     |
 | processed_at  | timestamptz | Date de traitement                                         |
 | created_at    | timestamptz | Date de réception                                          |

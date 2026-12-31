@@ -14,7 +14,9 @@ import {
   fetchLocalVideos,
 } from "@/lib/services/webhook-diff-helpers";
 import { buildWebhookDiffFields, type LocalGameSnapshot } from "@/lib/services/webhookDiffFields";
-import type { WebhookDiffResult } from "@/types/webhook-diff";
+import { storedDiffToFields } from "@/lib/services/webhookStoredDiff";
+import type { DiffField, WebhookDiffResult } from "@/types/webhook-diff";
+import type { WebhookEventStatus } from "@/types/webhooks";
 
 export type WebhookDiffOutcome =
   | { status: "ok"; result: WebhookDiffResult }
@@ -92,19 +94,25 @@ export async function computeWebhookEventDiff(
 
   const translations = (game.game_translations ?? []) as GameTranslation[];
   const enTrans = translations.find((t) => t.language_code === "en");
-  const local = await loadLocalSnapshot(supabase, gameId, game, enTrans);
-  const fields = buildWebhookDiffFields(event.payload as Record<string, unknown>, local);
+  const fields: DiffField[] =
+    storedDiffToFields(event.field_diff) ??
+    buildWebhookDiffFields(
+      event.payload as Record<string, unknown>,
+      await loadLocalSnapshot(supabase, gameId, game, enTrans)
+    );
 
   return {
     status: "ok",
     result: {
       eventId,
+      eventStatus: event.status as WebhookEventStatus,
       gameId,
       gameName: enTrans?.title ?? (game.slug as string) ?? "Unknown",
       igdbId: event.igdb_id as number,
       fields,
-      changedCount: fields.filter((f) => f.status !== "unchanged").length,
-      conflictCount: fields.filter((f) => f.status === "conflict").length,
+      changedCount: fields.filter((f) => f.status === "filled" || f.status === "overwritten")
+        .length,
+      reviewCount: fields.filter((f) => f.status === "review").length,
     },
   };
 }

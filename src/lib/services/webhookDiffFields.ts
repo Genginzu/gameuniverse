@@ -88,13 +88,21 @@ function addDirectFields(add: AddField, payload: Record<string, unknown>, local:
   );
 }
 
+/** Webhooks send raw ids: only expanded objects carry displayable data. */
+function objectsOnly<T>(value: unknown): T[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is T => item !== null && typeof item === "object");
+}
+
 function companyList(payload: Record<string, unknown>) {
-  const companies =
-    (payload.involved_companies as
-      | Array<{ company: { name: string; slug: string }; developer: boolean; publisher: boolean }>
-      | undefined) ?? [];
+  const companies = objectsOnly<{
+    company?: { name: string; slug: string };
+    developer: boolean;
+    publisher: boolean;
+  }>(payload.involved_companies);
   const list: string[] = [];
   for (const ic of companies) {
+    if (!ic.company?.name) continue;
     if (ic.developer) list.push(`${ic.company.name} (dev)`);
     if (ic.publisher) list.push(`${ic.company.name} (pub)`);
   }
@@ -102,11 +110,11 @@ function companyList(payload: Record<string, unknown>) {
 }
 
 function addTaxonomyFields(add: AddField, payload: Record<string, unknown>, local: LocalGameSnapshot) {
-  const igdbGenres = (payload.genres as Array<{ slug: string; name: string }> | undefined) ?? [];
+  const igdbGenres = objectsOnly<{ slug: string; name: string }>(payload.genres);
   add(
     "genres",
     "fields.genres",
-    sorted(igdbGenres.map((g) => g.name)).join(", ") || null,
+    sorted(igdbGenres.map((g) => g.name).filter(Boolean)).join(", ") || null,
     sorted(local.genres).join(", ") || null,
     "genres"
   );
@@ -155,18 +163,19 @@ function addMediaFields(add: AddField, payload: Record<string, unknown>, local: 
     "artworks"
   );
 
-  const igdbVideos =
-    (payload.videos as Array<{ video_id: string; name?: string }> | undefined) ?? [];
+  const igdbVideos = objectsOnly<{ video_id?: string; name?: string }>(payload.videos);
   add(
     "videos",
     "fields.videos",
-    igdbVideos.map((v) => v.name || v.video_id).join(", ") || null,
-    local.videos.map((v) => v.split(":")[1] || v).join(", ") || null,
+    igdbVideos
+      .map((v) => v.name || v.video_id)
+      .filter(Boolean)
+      .join(", ") || null,
+    local.videos.join(", ") || null,
     "videos"
   );
 
-  const igdbAgeRatings =
-    (payload.age_ratings as Array<{ rating_category: number }> | undefined) ?? [];
+  const igdbAgeRatings = objectsOnly<{ rating_category: number }>(payload.age_ratings);
   add(
     "age_ratings",
     "fields.ageRatings",
@@ -185,7 +194,19 @@ function addMediaFields(add: AddField, payload: Record<string, unknown>, local: 
   );
 }
 
-/** A changed field is a conflict when an admin override protects it. */
+function toDisplay(value: unknown): string | null {
+  return value === null || value === undefined || value === "" ? null : String(value);
+}
+
+/** Same policy as the processor: IGDB empty keeps, local empty fills, else review. */
+function legacyStatus(igdb: string | null, local: string | null, hasOverride: boolean): DiffFieldStatus {
+  if (igdb === null) return "kept";
+  if (igdb === local) return "unchanged";
+  if (local === null && !hasOverride) return "filled";
+  return "review";
+}
+
+/** Diff of events processed before the processor stored its own (field_diff). */
 export function buildWebhookDiffFields(
   payload: Record<string, unknown>,
   local: LocalGameSnapshot
@@ -193,10 +214,10 @@ export function buildWebhookDiffFields(
   const fields: DiffField[] = [];
   const add: AddField = (field, label, igdbValue, localValue, overrideField) => {
     const hasOverride = overrideField ? local.overrides.has(overrideField) : false;
-    const valuesEqual = JSON.stringify(igdbValue) === JSON.stringify(localValue);
-    let status: DiffFieldStatus = "unchanged";
-    if (!valuesEqual) status = hasOverride ? "conflict" : "changed";
-    fields.push({ field, label, igdbValue, localValue, status, hasOverride });
+    const igdb = toDisplay(igdbValue);
+    const current = toDisplay(localValue);
+    const status = legacyStatus(igdb, current, hasOverride);
+    fields.push({ field, label, igdbValue: igdb, localValue: current, status, hasOverride });
   };
   addDirectFields(add, payload, local);
   addTaxonomyFields(add, payload, local);

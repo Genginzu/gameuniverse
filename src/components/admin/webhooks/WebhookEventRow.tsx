@@ -23,6 +23,7 @@ const STATUS_STYLES: Record<string, string> = {
     "bg-palette-primary-100 text-palette-primary-800 dark:bg-palette-primary-900/30 dark:text-palette-primary-400",
   processing: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   processed: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  needs_review: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   failed: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   ignored: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
 };

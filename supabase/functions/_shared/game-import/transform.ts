@@ -66,15 +66,26 @@ export function transformIGDBToSupabase(igdbGame: IGDBGame): GameInsertData {
   };
 }
 
+/** Copies only the non-null values: IGDB sending nothing never wipes local data. */
+function nonNullFields(data: Partial<GameInsertData>): Partial<GameInsertData> {
+  return Object.fromEntries(
+    Object.entries(data).filter(([, value]) => value !== null && value !== undefined)
+  ) as Partial<GameInsertData>;
+}
+
+/**
+ * Left out on purpose: metascore (Metacritic, not IGDB) and is_adult
+ * (recomputed from the themes by set_games_metadata).
+ */
 export function transformIGDBToSupabaseUpdate(igdbGame: IGDBGame): Partial<GameInsertData> {
   const baseData = transformIGDBToSupabase(igdbGame);
 
   return {
-    release_date: baseData.release_date,
-    metascore: baseData.metascore,
-    cover_image_url: baseData.cover_image_url,
-    background_image_url: baseData.background_image_url,
+    ...nonNullFields({
+      release_date: baseData.release_date,
+      cover_image_url: baseData.cover_image_url,
+      background_image_url: baseData.background_image_url,
+    }),
     last_synced_at: baseData.last_synced_at,
-    is_adult: baseData.is_adult,
   };
 }

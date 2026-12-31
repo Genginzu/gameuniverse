@@ -28,6 +28,8 @@ export interface GameApiResponse {
   igdb_id: number | null;
   /** IGDB metadata, already in the form shape (admin GET). */
   metadata?: Partial<AdminGameMetadataFormData>;
+  /** False when the music could not be read: the save must not send it. */
+  music_loaded?: boolean;
   cover_image_url: string | null;
   background_image_url: string | null;
   background_color: string | null;
@@ -77,6 +79,7 @@ export interface GameApiResponse {
     content_descriptors: string[];
   }>;
   versions: Array<{
+    igdb_id?: number | null;
     version_title: string;
     description: string | null;
     cover_image_url: string | null;
@@ -108,6 +111,8 @@ export interface GameApiResponse {
     title: string | null;
     thumbnail_url: string | null;
     video_type: string | null;
+    description?: string | null;
+    duration_seconds?: number | null;
     display_order: number | null;
     is_featured: boolean;
   }>;
@@ -167,6 +172,7 @@ export function toFormData(game: GameApiResponse): AdminGameFormData {
       content_descriptors: r.content_descriptors ?? [],
     })),
     versions: (game.versions ?? []).map((v) => ({
+      igdb_id: v.igdb_id ?? null,
       version_title: v.version_title,
       description: v.description ?? "",
       cover_image_url: v.cover_image_url ?? "",
@@ -200,6 +206,8 @@ export function toFormData(game: GameApiResponse): AdminGameFormData {
       title: v.title ?? "",
       thumbnail_url: v.thumbnail_url ?? "",
       video_type: v.video_type ?? "",
+      description: v.description ?? null,
+      duration_seconds: v.duration_seconds ?? null,
       display_order: v.display_order,
       is_featured: v.is_featured,
     })),
@@ -208,6 +216,8 @@ export function toFormData(game: GameApiResponse): AdminGameFormData {
     music_youtube_video_url: game.music?.youtube_video_url ?? "",
     is_esport: game.is_esport ?? false,
     ...metadataFormData(game.metadata),
+    metadata_loaded: game.metadata !== undefined,
+    music_loaded: game.music_loaded !== false,
   };
 }
 

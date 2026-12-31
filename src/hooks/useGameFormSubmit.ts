@@ -10,13 +10,7 @@ export function buildGamePayload(
   mode: "create" | "edit",
   gameId?: string
 ) {
-  const validTranslations = data.translations
-    .filter((t) => t.title && t.title.trim().length > 0)
-    .map((t) => ({
-      language_code: t.language_code,
-      title: t.title!,
-      description: t.description || null,
-    }));
+  const validTranslations = buildTranslationsPayload(data.translations);
 
   const toNum = (v: unknown) => (v === "" || v === undefined || v === null ? null : Number(v));
 
@@ -67,10 +61,23 @@ export function buildGamePayload(
         display_order: i,
         is_featured: a.is_featured,
       })),
+    videos: data.videos
+      .filter((v) => v.url.trim().length > 0)
+      .map((v, i) => ({
+        url: v.url,
+        title: v.title?.trim() || "Trailer",
+        thumbnail_url: v.thumbnail_url || null,
+        video_type: v.video_type || null,
+        description: v.description || null,
+        duration_seconds: v.duration_seconds ?? null,
+        display_order: i,
+        is_featured: v.is_featured,
+      })),
     age_ratings: data.age_ratings,
     versions: data.versions
       .filter((v) => v.version_title.trim().length > 0)
       .map((v, i) => ({
+        igdb_id: v.igdb_id ?? null,
         version_title: v.version_title,
         description: v.description || null,
         cover_image_url: v.cover_image_url || null,
@@ -100,14 +107,38 @@ export function buildGamePayload(
       store_url: p.store_url || null,
       is_available: p.is_available,
     })),
-    music: {
-      composer: data.music_composer || null,
-      spotify_embed_url: data.music_spotify_embed_url || null,
-      youtube_video_url: data.music_youtube_video_url || null,
-    },
+    music:
+      data.music_loaded === false
+        ? undefined
+        : {
+            composer: data.music_composer || null,
+            spotify_embed_url: data.music_spotify_embed_url || null,
+            youtube_video_url: data.music_youtube_video_url || null,
+          },
     game_platforms: data.game_platforms,
-    metadata: buildMetadataPayload(data),
+    metadata: data.metadata_loaded === false ? undefined : buildMetadataPayload(data),
   };
+}
+
+/**
+ * Translations sent on save. The save replaces every row, so a translation with
+ * texts but no title is kept, titled with the EN title (title is required).
+ */
+function buildTranslationsPayload(translations: AdminGameFormData["translations"]) {
+  const hasText = (value?: string | null) => Boolean(value && value.trim().length > 0);
+  const fallbackTitle =
+    translations.find((t) => t.language_code === "en" && hasText(t.title))?.title ??
+    translations.find((t) => hasText(t.title))?.title;
+
+  return translations
+    .filter((t) => hasText(t.title) || hasText(t.description) || hasText(t.storyline))
+    .map((t) => ({
+      language_code: t.language_code,
+      title: hasText(t.title) ? t.title! : fallbackTitle,
+      description: t.description || null,
+      storyline: t.storyline || null,
+    }))
+    .filter((t): t is typeof t & { title: string } => Boolean(t.title));
 }
 
 /** Admin metadata without the chip display names. */

@@ -4,7 +4,7 @@
  * Each handler updates the event status as it progresses:
  *   received → processing → processed (success)
  *                          → failed   (error)
- *                          → received (left for manual review on conflicts)
+ *                          → needs_review (IGDB would replace local data)
  *
  * Automatic runs (DB trigger, INSERT only) first claim the event with
  * `claimReceivedEvent`; admin runs (force=true) skip the claim.
@@ -22,7 +22,7 @@ export async function updateEventStatus(
   const supabase = getSupabaseAdmin();
   const update: Record<string, unknown> = { status };
 
-  if (status === "processed" || status === "failed") {
+  if (status === "processed" || status === "failed" || status === "needs_review") {
     update.processed_at = new Date().toISOString();
   }
   if (errorMessage) {
@@ -47,6 +47,14 @@ export async function claimReceivedEvent(eventId: string): Promise<boolean> {
 
   if (error) throw new Error(`Failed to claim event ${eventId}: ${error.message}`);
   return Array.isArray(data) && data.length > 0;
+}
+
+/** Stores the per-field outcome shown on the admin diff page. */
+export async function saveEventFieldDiff(eventId: string, fieldDiff: unknown[]): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  await untypedTable(supabase, "igdb_webhook_events")
+    .update({ field_diff: fieldDiff })
+    .eq("id", eventId);
 }
 
 export async function linkEventToGameId(eventId: string, gameId: string): Promise<void> {

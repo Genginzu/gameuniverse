@@ -6,7 +6,13 @@
 export type WebhookEventType = "create" | "update" | "delete";
 
 /** Processing status of a webhook event */
-export type WebhookEventStatus = "received" | "processing" | "processed" | "failed" | "ignored";
+export type WebhookEventStatus =
+  | "received"
+  | "processing"
+  | "processed"
+  | "needs_review"
+  | "failed"
+  | "ignored";
 
 /** All IGDB API endpoints available for webhook registration */
 export const IGDB_ENDPOINTS = [
