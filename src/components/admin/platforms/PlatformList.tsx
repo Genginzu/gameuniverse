@@ -1,6 +1,5 @@
 "use client";
 
-import { AppImage } from "@/components/ui/app-image";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { AdminTableSkeleton } from "@/components/admin/shared/AdminTableSkeleton";
@@ -10,6 +9,8 @@ import type { AdminPlatform } from "@/types/admin-platforms";
 import type { PaginationInfo } from "@/types/pagination";
 import { Icon } from "@iconify/react";
 import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
+import { getPlatformDisplayName } from "@/lib/utils/platformDisplayName";
+import { PlatformIcon } from "./PlatformIcon";
 
 interface PlatformListProps {
   platforms: AdminPlatform[];
@@ -25,12 +26,6 @@ interface PlatformListProps {
 }
 
 type SortField = "slug" | "name" | "game_count";
-
-function getPlatformName(platform: AdminPlatform, locale: string): string {
-  const translation = platform.translations.find((t) => t.language_code === locale);
-  if (translation?.name) return translation.name;
-  return platform.translations[0]?.name ?? platform.slug;
-}
 
 export function PlatformList({
   platforms,
@@ -130,7 +125,7 @@ export function PlatformList({
               </thead>
               <tbody className={ADMIN_TABLE.tbody}>
                 {platforms.map((platform) => {
-                  const name = getPlatformName(platform, locale);
+                  const name = getPlatformDisplayName(platform, locale);
                   return (
                     <tr
                       key={platform.id}
@@ -144,17 +139,7 @@ export function PlatformList({
                         {name}
                       </td>
                       <td className="px-4 py-3">
-                        {platform.iconUrl ? (
-                          <AppImage
-                            src={platform.iconUrl}
-                            alt={name}
-                            width={24}
-                            height={24}
-                            className="h-6 w-6 rounded object-contain"
-                          />
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
+                        <PlatformIcon icon={platform.iconUrl} alt={name} />
                       </td>
                       <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
                         {t("gameCount", { count: platform.gameCount })}

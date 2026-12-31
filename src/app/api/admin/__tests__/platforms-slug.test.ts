@@ -233,6 +233,79 @@ describe("Admin Platforms [slug] API", () => {
       expect(body.platform.translations[0].name).toBe("PS5 Modifié");
       expect(body.platform.gameCount).toBe(2);
     });
+
+    test("accepts an Iconify icon and removes a translation whose name was cleared", async () => {
+      const platformUpdate = vi.fn((_fields: Record<string, unknown>) => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      }));
+      const upsert = vi.fn((_rows: unknown, _opts: unknown) => Promise.resolve({ error: null }));
+      const deleteIn = vi.fn((_col: string, _values: string[]) => Promise.resolve({ error: null }));
+      const deleteEq = vi.fn(() => ({ in: deleteIn }));
+      let platformCalls = 0;
+
+      mockSupabaseFrom = vi.fn((table: string) => {
+        if (table === "platforms") {
+          platformCalls++;
+          if (platformCalls === 2) return { update: platformUpdate };
+          const data = platformCalls === 1 ? { id: "plat-uuid-1" } : samplePlatform;
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({ single: vi.fn(() => Promise.resolve({ data, error: null })) })),
+            })),
+          };
+        }
+        if (table === "platform_translations") {
+          return { upsert, delete: vi.fn(() => ({ eq: deleteEq })) };
+        }
+        return {
+          select: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ count: 0, error: null })) })),
+        };
+      });
+
+      const res = await PUT(
+        makeRequest("http://localhost/api/admin/platforms/playstation-5", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            iconUrl: "simple-icons:playstation",
+            translations: [
+              { language_code: "fr", name: "", abbreviation: "" },
+              { language_code: "en", name: "PlayStation 5", abbreviation: "PS5" },
+            ],
+          }),
+        }),
+        makeParams("playstation-5")
+      );
+      expect(res.status).toBe(200);
+      expect(platformUpdate.mock.calls[0][0].icon_url).toBe("simple-icons:playstation");
+      expect(upsert.mock.calls[0][0]).toEqual([
+        {
+          platform_id: "plat-uuid-1",
+          language_code: "en",
+          name: "PlayStation 5",
+          abbreviation: "PS5",
+        },
+      ]);
+      expect(deleteEq).toHaveBeenCalledWith("platform_id", "plat-uuid-1");
+      expect(deleteIn).toHaveBeenCalledWith("language_code", ["fr"]);
+    });
+
+    test("returns 400 when every translation name is empty", async () => {
+      const res = await PUT(
+        makeRequest("http://localhost/api/admin/platforms/ps5", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            translations: [
+              { language_code: "fr", name: "" },
+              { language_code: "en", name: "  " },
+            ],
+          }),
+        }),
+        makeParams("ps5")
+      );
+      expect(res.status).toBe(400);
+    });
   });
 
   // =====================
@@ -297,24 +370,19 @@ describe("Admin Platforms [slug] API", () => {
       expect(body.usageCount).toBe(5);
     });
 
-    test("deletes platform successfully when not in use", async () => {
-      let translationsDeleted = false;
-      let platformDeleted = false;
+    test("deletes platform with a single DELETE when not in use", async () => {
+      const platformDelete = vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) }));
+      const otherTableDeletes = vi.fn();
 
       mockSupabaseFrom = vi.fn((table: string) => {
         if (table === "platforms") {
           return {
             select: vi.fn(() => ({
               eq: vi.fn(() => ({
-                single: vi.fn(() =>
-                  Promise.resolve({ data: { id: "plat-uuid-1", slug: "ps5" }, error: null })
-                ),
+                single: vi.fn(() => Promise.resolve({ data: { id: "plat-uuid-1" }, error: null })),
               })),
             })),
-            delete: vi.fn(() => {
-              platformDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
+            delete: platformDelete,
           };
         }
         if (table === "game_platforms") {
@@ -322,17 +390,10 @@ describe("Admin Platforms [slug] API", () => {
             select: vi.fn(() => ({
               eq: vi.fn(() => Promise.resolve({ count: 0, error: null })),
             })),
+            delete: otherTableDeletes,
           };
         }
-        if (table === "platform_translations") {
-          return {
-            delete: vi.fn(() => {
-              translationsDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
-          };
-        }
-        return {};
+        return { delete: otherTableDeletes };
       });
 
       const res = await DELETE_HANDLER(
@@ -342,24 +403,23 @@ describe("Admin Platforms [slug] API", () => {
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body.success).toBe(true);
-      expect(translationsDeleted).toBe(true);
-      expect(platformDeleted).toBe(true);
+      expect(platformDelete).toHaveBeenCalledTimes(1);
+      expect(otherTableDeletes).not.toHaveBeenCalled();
     });
 
-    test("deletes platform with force=true including game_platforms cleanup", async () => {
-      let gamePlatformsDeleted = false;
+    test("deletes a used platform with force=true, game links cascading in the database", async () => {
+      const platformDelete = vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) }));
+      const gamePlatformsDelete = vi.fn();
 
       mockSupabaseFrom = vi.fn((table: string) => {
         if (table === "platforms") {
           return {
             select: vi.fn(() => ({
               eq: vi.fn(() => ({
-                single: vi.fn(() =>
-                  Promise.resolve({ data: { id: "plat-uuid-1", slug: "ps5" }, error: null })
-                ),
+                single: vi.fn(() => Promise.resolve({ data: { id: "plat-uuid-1" }, error: null })),
               })),
             })),
-            delete: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) })),
+            delete: platformDelete,
           };
         }
         if (table === "game_platforms") {
@@ -367,15 +427,7 @@ describe("Admin Platforms [slug] API", () => {
             select: vi.fn(() => ({
               eq: vi.fn(() => Promise.resolve({ count: 3, error: null })),
             })),
-            delete: vi.fn(() => {
-              gamePlatformsDeleted = true;
-              return { eq: vi.fn(() => Promise.resolve({ error: null })) };
-            }),
-          };
-        }
-        if (table === "platform_translations") {
-          return {
-            delete: vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) })),
+            delete: gamePlatformsDelete,
           };
         }
         return {};
@@ -386,7 +438,37 @@ describe("Admin Platforms [slug] API", () => {
         makeParams("ps5")
       );
       expect(res.status).toBe(200);
-      expect(gamePlatformsDeleted).toBe(true);
+      expect(platformDelete).toHaveBeenCalledTimes(1);
+      expect(gamePlatformsDelete).not.toHaveBeenCalled();
+    });
+
+    test("returns 500 when the platform DELETE fails", async () => {
+      mockSupabaseFrom = vi.fn((table: string) => {
+        if (table === "platforms") {
+          return {
+            select: vi.fn(() => ({
+              eq: vi.fn(() => ({
+                single: vi.fn(() => Promise.resolve({ data: { id: "plat-uuid-1" }, error: null })),
+              })),
+            })),
+            delete: vi.fn(() => ({
+              eq: vi.fn(() => Promise.resolve({ error: { message: "DB error" } })),
+            })),
+          };
+        }
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => Promise.resolve({ count: 0, error: null })),
+          })),
+        };
+      });
+
+      const res = await DELETE_HANDLER(
+        makeRequest("http://localhost/api/admin/platforms/ps5"),
+        makeParams("ps5")
+      );
+      expect(res.status).toBe(500);
+      expect((await res.json()).error).toBe("Failed to delete platform");
     });
   });
 });
