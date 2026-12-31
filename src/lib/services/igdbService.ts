@@ -8,6 +8,7 @@ import {
   IGDBGameVersion,
   IGDBDlcExtension,
   IGDBCharacter,
+  IGDBCharacterTaxonomy,
 } from "@/types/igdb";
 import { logger } from "@/lib/logger";
 import { releaseYearRange } from "@/lib/utils/igdbReleaseYear";
@@ -577,6 +578,21 @@ export class IGDBService {
     } catch {
       return 0;
     }
+  }
+
+  /**
+   * IGDB gender and species of one character, or null when IGDB has no such
+   * character. Throws on HTTP errors so a failed call never clears local data.
+   */
+  static async getCharacterTaxonomy(igdbId: number): Promise<IGDBCharacterTaxonomy | null> {
+    const body = `fields character_gender.id, character_gender.name, character_species.id, character_species.name; where id = ${igdbId};`;
+    const response = await this.igdbFetch("characters", body);
+    if (!response.ok) {
+      await this.logFailure("getCharacterTaxonomy", response);
+      throw new Error(`IGDB character request failed (${response.status})`);
+    }
+    const rows = (await response.json()) as IGDBCharacterTaxonomy[];
+    return rows[0] ?? null;
   }
 
   /**

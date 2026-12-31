@@ -15,6 +15,7 @@ const AdminDeleteDialog = dynamic(
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { Icon } from "@iconify/react";
+import { taxonomyDisplayName } from "@/lib/utils/taxonomyDisplayName";
 
 export default function AdminSpeciesPage() {
   const t = useTranslations("admin.species");
@@ -25,6 +26,8 @@ export default function AdminSpeciesPage() {
     onDeleted: () => toast({ title: t("deleteDialog.success"), variant: "success" }),
     onError: () => toast({ title: t("deleteDialog.errorGeneric"), variant: "destructive" }),
   });
+
+  const speciesName = (sp: AdminSpeciesListItem) => taxonomyDisplayName(sp, locale);
 
   const speciesColumns: AdminColumnDef<AdminSpeciesListItem>[] = [
     {
@@ -37,10 +40,7 @@ export default function AdminSpeciesPage() {
       key: "name",
       labelKey: "columns.name",
       sortable: true,
-      render: (sp) => {
-        const tr = sp.translations.find((t) => t.language_code === locale);
-        return tr?.name ?? sp.translations[0]?.name ?? sp.slug;
-      },
+      render: speciesName,
       className: "px-4 py-3 font-medium text-gray-900 dark:text-white",
     },
     {
@@ -71,9 +71,10 @@ export default function AdminSpeciesPage() {
           onPageChange={species.setPage}
           onSearch={species.setSearch}
           onSort={(field, order) => species.setSort({ field, order })}
-          onEdit={(sp) => router.push(`/admin/species/${sp.slug}/edit`)}
+          onEdit={(sp) => router.push(`/admin/species/${sp.id}/edit`)}
           onDelete={deletion.request}
           isLoading={species.isLoading}
+          hasError={Boolean(species.error)}
           currentSort={species.sort}
           currentSearch={species.search}
           translationNamespace="admin.species"
@@ -84,7 +85,7 @@ export default function AdminSpeciesPage() {
         <AdminDeleteDialog
           {...deletion.dialog}
           translationNamespace="admin.species.deleteDialog"
-          warningParams={{ name: deletion.target?.slug ?? "" }}
+          warningParams={{ name: deletion.target ? speciesName(deletion.target) : "" }}
         />
       </section>
     </div>

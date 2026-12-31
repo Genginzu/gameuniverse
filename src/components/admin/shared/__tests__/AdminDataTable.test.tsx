@@ -64,6 +64,12 @@ describe("AdminDataTable", () => {
     expect(screen.getByText("empty")).toBeInTheDocument();
   });
 
+  it("shows a load error instead of the empty state when the list failed", () => {
+    renderTable({ items: [], hasError: true });
+    expect(screen.getByRole("alert")).toHaveTextContent("loadError");
+    expect(screen.queryByText("empty")).not.toBeInTheDocument();
+  });
+
   it("hides the table while loading", () => {
     renderTable({ isLoading: true });
     expect(screen.queryByText("action")).not.toBeInTheDocument();

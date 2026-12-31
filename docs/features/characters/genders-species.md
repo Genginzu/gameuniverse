@@ -69,7 +69,10 @@ dans la locale courante, dans l'onglet description.
 
 1. Naviguer vers `/admin/genders` ou `/admin/species`
 2. Créer une entrée avec un slug et des traductions FR/EN
-3. Modifier ou supprimer via les actions du tableau
+3. Modifier ou supprimer via les actions du tableau (l'édition passe par
+   l'UUID : `/admin/species/<id>/edit`)
+4. La recherche porte sur le slug et sur les noms traduits dans toutes les
+   langues ; le nombre de personnages vient d'un `characters(count)` embarqué
 
 ### Admin — Assigner à un personnage
 
@@ -85,6 +88,10 @@ dans la locale courante, dans l'onglet description.
 2. Synchroniser un champ individuel ou tous les champs
 3. Les champs modifiés manuellement sont marqués comme « override » (badge
    ambre) et ne sont pas écrasés par un sync-all
+4. Genre et espèce lisent `character_gender` / `character_species` sur IGDB et
+   les relient par `igdb_id` (l'entrée locale est créée si elle manque, IGDB
+   sans valeur vide le champ). Les champs traductions, image et jeux ne font
+   encore que mettre à jour `updated_at`.
 
 ### Importeur de personnages
 

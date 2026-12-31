@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useCharacterSync } from "@/hooks/useCharacterSync";
-import { CHARACTER_TRACKABLE_FIELDS } from "@/lib/services/igdb-character-sync";
+import { CHARACTER_TRACKABLE_FIELDS } from "@/lib/services/admin-characters/characterTrackableFields";
 import type { CharacterTrackableField } from "@/types/admin-characters";
 import { Icon } from "@iconify/react";
 
