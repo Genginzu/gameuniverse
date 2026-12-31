@@ -1,13 +1,16 @@
 import { z } from "zod";
 
+/** BCP 47 tag: lowercase language subtag, then script (Hant), region (BR, 419) or variant subtags. */
+export const LANGUAGE_CODE_PATTERN = /^[a-z]{2,3}(-(?:[A-Za-z]{2,8}|[0-9]{3}))*$/;
+
 export const adminLanguageFormSchema = z.object({
   code: z
     .string()
     .min(2, "Le code doit contenir au moins 2 caractères")
     .max(10, "Le code ne peut pas dépasser 10 caractères")
     .regex(
-      /^[a-z]([a-z-]*[a-z])?$/,
-      "Le code doit contenir uniquement des lettres minuscules et des tirets"
+      LANGUAGE_CODE_PATTERN,
+      "Le code doit être un code de langue BCP 47 (ex : fr, pt-BR, zh-Hant)"
     ),
   name: z
     .string()

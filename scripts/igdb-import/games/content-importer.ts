@@ -4,6 +4,7 @@ import { createScriptClient } from "../shared/supabase-client";
 import { IGDBService } from "../../../src/lib/services/igdbService";
 import type { IGDBGame } from "../../../src/types/igdb";
 import { transformIgdbVideos } from "./video-transform";
+import { languageCodeFromLocale } from "../../../src/lib/utils/languageCode";
 
 interface GameLanguage {
   name: string;
@@ -20,7 +21,9 @@ export async function createTranslations(gameId: string, igdbGame: IGDBGame): Pr
   const storyline = igdbGame.storyline || null;
   await createScriptClient()
     .from("game_translations")
-    .insert([{ game_id: gameId, language_code: "en", title: igdbGame.name, description, storyline }]);
+    .insert([
+      { game_id: gameId, language_code: "en", title: igdbGame.name, description, storyline },
+    ]);
 }
 
 /** Screenshots and artworks in IGDB order; the first of each is featured. */
@@ -76,7 +79,7 @@ export async function createVideos(
   }
 }
 
-/** One entry per base language code (fr-CA → fr), merging the support types. */
+/** One entry per language code (see languageCodeFromLocale), merging the support types. */
 function collectGameLanguages(
   languageSupports: NonNullable<IGDBGame["language_supports"]>
 ): GameLanguage[] {
@@ -85,7 +88,7 @@ function collectGameLanguages(
   for (const ls of languageSupports) {
     if (!ls.language?.locale) continue;
 
-    const code = ls.language.locale.split("-")[0].toLowerCase();
+    const code = languageCodeFromLocale(ls.language.locale);
     const language = byCode.get(code) ?? {
       name: ls.language.name || ls.language.native_name || code,
       nativeName: ls.language.native_name || ls.language.name || code,

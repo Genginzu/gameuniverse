@@ -6,6 +6,7 @@
 import { getSupabaseAdmin } from "../supabase-admin.ts";
 import { logger } from "../logger.ts";
 import type { IGDBGame } from "../igdb-types.ts";
+import { languageCodeFromLocale } from "./languageCode.ts";
 
 export async function createLanguages(gameId: string, igdbGame: IGDBGame): Promise<void> {
   if (!igdbGame.language_supports || igdbGame.language_supports.length === 0) return;
@@ -27,7 +28,7 @@ export async function createLanguages(gameId: string, igdbGame: IGDBGame): Promi
 
   for (const ls of igdbGame.language_supports) {
     if (!ls.language?.locale) continue;
-    const langCode = ls.language.locale.split("-")[0].toLowerCase();
+    const langCode = languageCodeFromLocale(ls.language.locale);
     const langName = ls.language.name || ls.language.native_name || langCode;
     const langNativeName = ls.language.native_name || ls.language.name || langCode;
 
