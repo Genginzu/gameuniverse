@@ -3141,6 +3141,7 @@
         "nameEnPlaceholder": "Name in English",
         "abbreviation": "Abréviation",
         "abbreviationPlaceholder": "ex : PS5",
+        "translationsHint": "Un seul nom suffit. Vider un nom retire la traduction de cette langue.",
         "create": "Créer la plateforme",
         "save": "Enregistrer",
         "cancel": "Annuler",

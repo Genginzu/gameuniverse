@@ -52,6 +52,20 @@ statistiques du dashboard joueur.
 2. Créer une plateforme avec slug, icône (optionnel), et traductions FR/EN
 3. Les plateformes sont automatiquement disponibles dans les filtres publics
 
+Règles de l'admin :
+
+- **Traductions** : un seul nom (FR ou EN) est requis. Vider un nom en édition
+  supprime la traduction de cette langue.
+- **Icône** : nom Iconify choisi avec l'IconPicker (`simple-icons:playstation`)
+  ou URL d'image ; la liste affiche l'un ou l'autre.
+- **Nombre de jeux** : calculé en SQL par la RPC `get_game_filter_counts`
+  (pas de comptage JS, plafonné à 1000 lignes par PostgREST).
+- **Recherche** : slug, puis noms et abréviations dans toutes les langues.
+- **Tri par nom** : même repli que l'affichage (locale, EN, autre nom, slug).
+- **Suppression** : un seul `DELETE` sur `platforms` ; traductions et liens
+  `game_platforms` suivent par `ON DELETE CASCADE`. Sans `?force=true`, refus
+  (409) si des jeux utilisent la plateforme.
+
 ### Import IGDB
 
 Les plateformes sont automatiquement créées lors de l'import de jeux depuis
@@ -74,5 +88,6 @@ au moins une des plateformes sélectionnées.
 - `src/components/characters/CharacterPlatformFilter.tsx` — Filtre UI
   personnages
 - `src/components/admin/platforms/` — Composants admin (PlatformList,
-  PlatformForm, DeletePlatformDialog)
+  PlatformForm, PlatformIcon)
+- `src/lib/utils/platformDisplayName.ts` — Nom affiché et type d'icône
 - `scripts/igdb-import/platform-importer.ts` — Import IGDB

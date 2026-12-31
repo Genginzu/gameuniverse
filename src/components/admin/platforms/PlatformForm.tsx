@@ -130,6 +130,7 @@ export function PlatformForm({ platform, onSuccess, onCancel }: PlatformFormProp
               </FormItem>
             )}
           />
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t("translationsHint")}</p>
           <PlatformFormTranslations form={form} t={t} />
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>

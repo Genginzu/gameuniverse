@@ -6,8 +6,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
+import { fetchGameFilterCounts } from "@/lib/services/gameFilterCounts";
+import { getPlatformDisplayName } from "@/lib/utils/platformDisplayName";
 import { ilikeAnyFilter, type SearchableQuery } from "@/lib/utils/postgrestFilter";
-import type { PlatformFormData, PlatformQueryParams } from "@/lib/validations/admin-platform-form";
+import {
+  hasTranslationName,
+  type PlatformFormData,
+  type PlatformQueryParams,
+  type PlatformTranslationData,
+} from "@/lib/validations/admin-platform-form";
 import type { AdminPlatform } from "@/types/admin-platforms";
 
 type Client = SupabaseClient<Database>;
@@ -43,41 +50,34 @@ export function toAdminPlatform(row: PlatformRow, gameCount: number): AdminPlatf
   };
 }
 
-async function findPlatformIdsByName(supabase: Client, search: string, locale: string) {
+/** Rows to write for the translations that carry a name; unnamed ones are dropped. */
+export function toTranslationRows(platformId: string, translations: PlatformTranslationData[]) {
+  return translations.filter(hasTranslationName).map((t) => ({
+    platform_id: platformId,
+    language_code: t.language_code,
+    name: t.name.trim(),
+    abbreviation: t.abbreviation?.trim() || null,
+  }));
+}
+
+/** Matches names and abbreviations in every language, so an English-only name is found from FR. */
+async function findPlatformIdsByName(supabase: Client, search: string) {
   const { data: matchingTranslations } = await supabase
     .from("platform_translations")
     .select("platform_id")
-    .eq("language_code", locale)
-    .ilike("name", `%${search.trim()}%`);
-  return (matchingTranslations || []).map((t) => t.platform_id).filter(Boolean) as string[];
-}
-
-async function countGamesByPlatform(supabase: Client, platformIds: string[]) {
-  if (platformIds.length === 0) return {} as Record<string, number>;
-  const { data: gamePlatforms } = await supabase
-    .from("game_platforms")
-    .select("platform_id")
-    .in("platform_id", platformIds);
-  return (gamePlatforms || []).reduce(
-    (acc, gp) => {
-      acc[gp.platform_id] = (acc[gp.platform_id] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
+    .or(ilikeAnyFilter(["name", "abbreviation"], search));
+  const ids = (matchingTranslations || []).map((t) => t.platform_id).filter(Boolean);
+  return [...new Set(ids)] as string[];
 }
 
 function sortPlatforms(platforms: AdminPlatform[], query: PlatformQueryParams) {
   const { sort_by, sort_order, locale } = query;
+  const direction = sort_order === "asc" ? 1 : -1;
   platforms.sort((a, b) => {
-    if (sort_by === "game_count") {
-      const diff = a.gameCount - b.gameCount;
-      return sort_order === "asc" ? diff : -diff;
-    }
-    const nameA = a.translations.find((t) => t.language_code === locale)?.name || a.slug;
-    const nameB = b.translations.find((t) => t.language_code === locale)?.name || b.slug;
-    const comparison = nameA.localeCompare(nameB);
-    return sort_order === "asc" ? comparison : -comparison;
+    if (sort_by === "game_count") return (a.gameCount - b.gameCount) * direction;
+    const nameA = getPlatformDisplayName(a, locale);
+    const nameB = getPlatformDisplayName(b, locale);
+    return nameA.localeCompare(nameB, locale, { sensitivity: "base" }) * direction;
   });
 }
 
@@ -86,11 +86,9 @@ export async function listAdminPlatforms(
   supabase: Client,
   query: PlatformQueryParams
 ): Promise<{ ok: true; platforms: AdminPlatform[]; totalCount: number } | PlatformFailure> {
-  const { page, limit, search, sort_by, sort_order, locale } = query;
+  const { page, limit, search, sort_by, sort_order } = query;
   const offset = (page - 1) * limit;
-  const searchPlatformIds = search?.trim()
-    ? await findPlatformIdsByName(supabase, search, locale)
-    : null;
+  const searchPlatformIds = search?.trim() ? await findPlatformIdsByName(supabase, search) : null;
 
   const applySearchFilter = <Q extends SearchableQuery<Q>>(dbQuery: Q): Q => {
     if (!search?.trim()) return dbQuery;
@@ -122,11 +120,8 @@ export async function listAdminPlatforms(
   }
 
   const rows = (platformsRaw || []) as PlatformRow[];
-  const gameCounts = await countGamesByPlatform(
-    supabase,
-    rows.map((p) => p.id)
-  );
-  let platforms = rows.map((p) => toAdminPlatform(p, gameCounts[p.id] || 0));
+  const gameCounts = (await fetchGameFilterCounts(supabase)).platform;
+  let platforms = rows.map((p) => toAdminPlatform(p, gameCounts.get(p.id) ?? 0));
   if (sort_by === "name" || sort_by === "game_count") {
     sortPlatforms(platforms, query);
     platforms = platforms.slice(offset, offset + limit);
@@ -158,12 +153,7 @@ export async function createAdminPlatform(
     return { status: "failed", message: "Failed to create platform" };
   }
 
-  const translationRows = translations.map((t) => ({
-    platform_id: platform.id,
-    language_code: t.language_code,
-    name: t.name,
-    abbreviation: t.abbreviation || null,
-  }));
+  const translationRows = toTranslationRows(platform.id, translations);
   const { error: translationError } = await supabase
     .from("platform_translations")
     .insert(translationRows);

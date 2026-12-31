@@ -84,6 +84,29 @@ describe("Property 10: Admin platform validation", () => {
     expect(emptyAbbr.success).toBe(true);
   });
 
+  it("accepts an empty name in one language when the other one is named", () => {
+    const result = adminPlatformFormSchema.safeParse({
+      slug: "amiga",
+      translations: [
+        { language_code: "fr", name: "" },
+        { language_code: "en", name: "Amiga" },
+      ],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("reports a missing name on the first translation field", () => {
+    const result = adminPlatformFormSchema.safeParse({
+      slug: "amiga",
+      translations: [
+        { language_code: "fr", name: " " },
+        { language_code: "en", name: "" },
+      ],
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].path).toEqual(["translations", 0, "name"]);
+  });
+
   it("accepts an optional iconUrl", () => {
     const result = adminPlatformFormSchema.safeParse({
       slug: "ps5",

@@ -16,12 +16,7 @@ const AdminDeleteDialog = dynamic(
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { Icon } from "@iconify/react";
-
-function getPlatformName(platform: AdminPlatform, locale: string): string {
-  const translation = platform.translations.find((t) => t.language_code === locale);
-  if (translation?.name) return translation.name;
-  return platform.translations[0]?.name ?? platform.slug;
-}
+import { getPlatformDisplayName } from "@/lib/utils/platformDisplayName";
 
 export default function AdminPlatformsPage() {
   const t = useTranslations("admin.platforms");
@@ -57,6 +52,7 @@ export default function AdminPlatformsPage() {
         {showForm && (
           <div className="mb-6">
             <PlatformForm
+              key={editingPlatform?.id ?? "new"}
               platform={editingPlatform ?? null}
               onSuccess={handleFormSuccess}
               onCancel={() => setEditingPlatform(null)}
@@ -81,7 +77,7 @@ export default function AdminPlatformsPage() {
           {...deletion.dialog}
           translationNamespace="admin.platforms.deleteDialog"
           warningParams={{
-            name: deletion.target ? getPlatformName(deletion.target, locale) : "",
+            name: deletion.target ? getPlatformDisplayName(deletion.target, locale) : "",
           }}
         />
       </section>
