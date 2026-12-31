@@ -12,6 +12,7 @@ export const genresResource = defineAdminResource<AdminGenre>({
     translations: (raw.translations as AdminGenre["translations"]) ?? [],
   }),
   defaultSort: { field: "slug", order: "asc" },
+  localized: true,
   usage: true,
   forceDelete: true,
 });
