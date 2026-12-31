@@ -10,7 +10,7 @@ const EXISTING: AdminAchievement = {
   tier: "bronze",
   threshold: 1,
   xpValue: 50,
-  icon: "trophy",
+  icon: "mdi:trophy",
   nameFr: "Premier jeu",
   nameEn: "First Game",
   descriptionFr: "Ajoutez votre premier jeu",
@@ -44,6 +44,12 @@ describe("toAchievementFormDefaults", () => {
   it("maps every form field from an existing achievement and drops the id", () => {
     const { id: _id, ...expected } = EXISTING;
     expect(toAchievementFormDefaults(EXISTING)).toEqual(expected);
+  });
+
+  it("turns a seeded Lucide component name into the Iconify id the picker shows", () => {
+    expect(toAchievementFormDefaults({ ...EXISTING, icon: "BookOpen" }).icon).toBe(
+      "lucide:book-open"
+    );
   });
 
   it("produces edit-mode defaults that satisfy the form schema", () => {

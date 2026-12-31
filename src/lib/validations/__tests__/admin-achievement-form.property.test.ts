@@ -22,10 +22,12 @@ const validCategoryGenerator = fc.constantFrom(...CATEGORIES);
 const validTierGenerator = fc.constantFrom(...TIERS);
 const validPositiveIntGenerator = fc.integer({ min: 1, max: 10000 });
 const validIconGenerator = fc.stringMatching(/^[a-zA-Z0-9_-]{1,50}$/);
-const validNameGenerator = fc.string({ minLength: 1, maxLength: 200 }).filter((s) => s.length >= 1);
+const validNameGenerator = fc
+  .string({ minLength: 1, maxLength: 200 })
+  .filter((s) => s.trim().length >= 1);
 const validDescriptionGenerator = fc
   .string({ minLength: 1, maxLength: 500 })
-  .filter((s) => s.length >= 1);
+  .filter((s) => s.trim().length >= 1);
 const validSortOrderGenerator = fc.integer({ min: 0, max: 1000 });
 
 /** Generates a fully valid achievement form object */

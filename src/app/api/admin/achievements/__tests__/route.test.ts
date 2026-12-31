@@ -11,14 +11,10 @@ let mockSupabaseFrom: ReturnType<typeof vi.fn> | null;
 
 const routeEnv = useTestRouteEnvironment({ signedInAs: "admin" });
 
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: () =>
-    Promise.resolve({
-      from: (table: string) => {
-        if (mockSupabaseFrom) return mockSupabaseFrom(table);
-        return {};
-      },
-    }),
+vi.mock("@/lib/supabase-admin", () => ({
+  getSupabaseAdmin: () => ({
+    from: (table: string) => (mockSupabaseFrom ? mockSupabaseFrom(table) : {}),
+  }),
 }));
 
 vi.mock("@/lib/logger", () => ({
@@ -94,19 +90,7 @@ describe("Admin Achievements API — GET/POST", () => {
     });
 
     test("returns paginated achievements", async () => {
-      const selectMock = vi.fn((_cols: string, opts?: { count?: string; head?: boolean }) => {
-        if (opts?.head) {
-          // Count query: no search → applySearchFilter returns as-is → awaited
-          const result = { count: 1, error: null };
-          return Object.assign(Promise.resolve(result), result);
-        }
-        // Data query: no search → returned as-is → .order().range()
-        return {
-          order: vi.fn(() => ({
-            range: vi.fn(() => Promise.resolve({ data: [MOCK_ROW], error: null })),
-          })),
-        };
-      });
+      const selectMock = vi.fn(() => Promise.resolve({ data: [MOCK_ROW], error: null }));
       mockSupabaseFrom = vi.fn(() => ({ select: selectMock }));
 
       const res = await GET(makeRequest(BASE_URL));
@@ -124,24 +108,37 @@ describe("Admin Achievements API — GET/POST", () => {
       });
     });
 
-    test("filters by search term via or clause", async () => {
-      const orMock = vi.fn(() => ({
-        order: vi.fn(() => ({
-          range: vi.fn(() => Promise.resolve({ data: [MOCK_ROW], error: null })),
-        })),
+    test("pages a stable tier order: bronze, silver, gold, ties by catalog order", async () => {
+      const rows = [
+        { ...MOCK_ROW, id: "1", key: "a_gold", tier: "gold", sort_order: 1 },
+        { ...MOCK_ROW, id: "2", key: "b_silver", tier: "silver", sort_order: 1 },
+        { ...MOCK_ROW, id: "3", key: "c_bronze", tier: "bronze", sort_order: 2 },
+        { ...MOCK_ROW, id: "4", key: "d_bronze", tier: "bronze", sort_order: 1 },
+      ];
+      mockSupabaseFrom = vi.fn(() => ({
+        select: vi.fn(() => Promise.resolve({ data: rows, error: null })),
       }));
-      const countOrMock = vi.fn(() => Promise.resolve({ count: 1, error: null }));
 
-      const selectMock = vi.fn((_cols: string, opts?: { head?: boolean }) => {
-        if (opts?.head) return { or: countOrMock };
-        return { or: orMock };
-      });
-      mockSupabaseFrom = vi.fn(() => ({ select: selectMock }));
+      const page = async (n: number) => {
+        const res = await GET(makeRequest(`${BASE_URL}?sort_by=tier&limit=2&page=${n}`));
+        return (await res.json()) as { achievements: { key: string }[]; pagination: object };
+      };
+      const first = await page(1);
+      const second = await page(2);
 
-      const res = await GET(makeRequest(`${BASE_URL}?search=first`));
+      expect(first.achievements.map((a) => a.key)).toEqual(["d_bronze", "c_bronze"]);
+      expect(second.achievements.map((a) => a.key)).toEqual(["b_silver", "a_gold"]);
+      expect(first.pagination).toMatchObject({ totalCount: 4, totalPages: 2, hasNextPage: true });
+    });
+
+    test("searches the name column of the requested locale", async () => {
+      const orMock = vi.fn(() => Promise.resolve({ data: [MOCK_ROW], error: null }));
+      mockSupabaseFrom = vi.fn(() => ({ select: vi.fn(() => ({ or: orMock })) }));
+
+      const res = await GET(makeRequest(`${BASE_URL}?search=first&locale=en`));
       expect(res.status).toBe(200);
-      expect(orMock).toHaveBeenCalled();
-      expect(countOrMock).toHaveBeenCalled();
+      expect(orMock).toHaveBeenCalledWith(expect.stringContaining("name_en.ilike"));
+      expect(orMock).toHaveBeenCalledWith(expect.not.stringContaining("name_fr"));
     });
   });
 
@@ -183,6 +180,17 @@ describe("Admin Achievements API — GET/POST", () => {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...VALID_ACHIEVEMENT, threshold: -1 }),
+        })
+      );
+      expect(res.status).toBe(400);
+    });
+
+    test("returns 400 for a key longer than the 50-character column", async () => {
+      const res = await POST(
+        makeRequest(BASE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...VALID_ACHIEVEMENT, key: `a${"b".repeat(50)}` }),
         })
       );
       expect(res.status).toBe(400);

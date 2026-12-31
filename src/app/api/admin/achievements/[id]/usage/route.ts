@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { defineRoute, notFound } from "@/lib/api/route";
 import {
   countAchievementUsage,
-  findAchievementKey,
+  findAchievementRef,
 } from "@/lib/services/admin-achievements/achievementCatalog";
 
 /**
@@ -12,11 +12,15 @@ import {
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
   const { id } = params;
-  const supabase = await createRouteHandlerClient();
+  const supabase = getSupabaseAdmin();
 
-  const key = await findAchievementKey(supabase, id, "Error fetching achievement for usage check");
-  if (!key) throw notFound("Achievement not found");
+  const achievement = await findAchievementRef(
+    supabase,
+    id,
+    "Error fetching achievement for usage check"
+  );
+  if (!achievement) throw notFound("Achievement not found");
 
-  const usageCount = await countAchievementUsage(supabase, key, id);
+  const usageCount = await countAchievementUsage(supabase, achievement.key, id);
   return NextResponse.json({ usageCount });
 });
