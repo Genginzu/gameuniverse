@@ -11,11 +11,11 @@ describe("rolesResource", () => {
     });
   });
 
-  it("is keyed by slug, forces deletes and exposes usage", () => {
+  it("is keyed by slug, localized, forces deletes and exposes usage", () => {
     expect(
       rolesResource.keyOf({ id: "r1", slug: "hero", characterCount: 0, translations: [] })
     ).toBe("hero");
-    expect(rolesResource.localized).toBe(false);
+    expect(rolesResource.localized).toBe(true);
     expect(rolesResource.forceDelete).toBe(true);
     expect(rolesResource.usage).toBe(true);
   });

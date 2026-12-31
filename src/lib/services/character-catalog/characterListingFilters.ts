@@ -8,18 +8,36 @@ type Client = SupabaseClient<any>;
 
 const unique = (ids: string[]) => [...new Set<string>(ids)];
 
+/** PostgREST returns at most 1000 rows per request: the links are read page by page. */
+const LINK_PAGE_SIZE = 1000;
+
+async function characterIdsLinkedToRoles(supabase: Client, roleIds: string[]) {
+  const characterIds: string[] = [];
+  for (let from = 0; ; from += LINK_PAGE_SIZE) {
+    const { data: links, error } = await supabase
+      .from("character_character_roles")
+      .select("character_id")
+      .in("role_id", roleIds)
+      .order("character_id")
+      .order("role_id")
+      .range(from, from + LINK_PAGE_SIZE - 1);
+    if (error || !links) break;
+    characterIds.push(...links.map((r: { character_id: string }) => r.character_id));
+    if (links.length < LINK_PAGE_SIZE) break;
+  }
+  return unique(characterIds);
+}
+
 /** Characters having one of the role slugs; null when no role filter is set. */
 async function characterIdsForRoles(supabase: Client, roles: string[]) {
   if (roles.length === 0) return null;
   const { data: roleRows } = await supabase.from("character_roles").select("id").in("slug", roles);
   if (!roleRows || roleRows.length === 0) return [];
 
-  const roleIds = roleRows.map((r: { id: string }) => r.id);
-  const { data: links } = await supabase
-    .from("character_character_roles")
-    .select("character_id")
-    .in("role_id", roleIds);
-  return unique((links || []).map((r: { character_id: string }) => r.character_id));
+  return characterIdsLinkedToRoles(
+    supabase,
+    roleRows.map((r: { id: string }) => r.id)
+  );
 }
 
 /** Characters appearing in a game of one of the platform slugs; null without platform filter. */

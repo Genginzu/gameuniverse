@@ -27,6 +27,7 @@ interface AdminDataTableProps<T> {
   onEdit: (item: T) => void;
   onDelete: (item: T) => void;
   isLoading: boolean;
+  hasError?: boolean;
   currentSort: { field: string; order: "asc" | "desc" };
   currentSearch?: string;
   translationNamespace: string;
@@ -46,6 +47,7 @@ export function AdminDataTable<T>({
   onEdit,
   onDelete,
   isLoading,
+  hasError = false,
   currentSort,
   currentSearch = "",
   translationNamespace,
@@ -80,12 +82,18 @@ export function AdminDataTable<T>({
         placeholder={t("searchPlaceholder")}
         buttonLabel={t("search")}
       />
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t(totalCountKey, { count: pagination.totalCount })}
-      </p>
+      {!hasError && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t(totalCountKey, { count: pagination.totalCount })}
+        </p>
+      )}
 
       {isLoading ? (
         <AdminTableSkeleton columns={colCount} rows={8} />
+      ) : hasError ? (
+        <div className={ADMIN_TABLE.empty} role="alert">
+          <p className="text-red-600 dark:text-red-400">{tTable("loadError")}</p>
+        </div>
       ) : items.length === 0 ? (
         <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t(emptyKey)}</p>

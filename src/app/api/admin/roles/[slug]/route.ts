@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { createRouteHandlerClient } from "@/lib/supabase-server";
 import { conflict, defineRoute, notFound } from "@/lib/api/route";
 import {
@@ -7,11 +6,7 @@ import {
   getAdminRole,
   updateAdminRoleTranslations,
 } from "@/lib/services/adminRoleDetailService";
-import { roleTranslationSchema } from "@/lib/validations/admin-role-form";
-
-const updateRoleSchema = z.object({
-  translations: z.array(roleTranslationSchema).min(1, "Au moins une traduction est requise"),
-});
+import { updateRoleSchema } from "@/lib/validations/admin-role-form";
 
 /**
  * GET /api/admin/roles/[slug]

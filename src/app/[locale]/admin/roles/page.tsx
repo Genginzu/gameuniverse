@@ -74,6 +74,7 @@ export default function AdminRolesPage() {
           onEdit={(role) => router.push(`/admin/roles/${role.slug}/edit`)}
           onDelete={deletion.request}
           isLoading={roles.isLoading}
+          hasError={Boolean(roles.error)}
           currentSort={roles.sort}
           currentSearch={roles.search}
           translationNamespace="admin.characterRoles"

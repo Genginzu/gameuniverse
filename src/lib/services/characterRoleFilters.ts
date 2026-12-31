@@ -17,25 +17,7 @@ interface RoleRow {
   id: string;
   slug: string;
   character_role_translations: { language_code: string; name: string }[];
-}
-
-async function countCharactersByRole(
-  supabase: SupabaseClient<Database>,
-  roleIds: string[]
-): Promise<Record<string, number>> {
-  if (roleIds.length === 0) return {};
-  const { data } = await supabase
-    .from("character_character_roles")
-    .select("role_id")
-    .in("role_id", roleIds);
-
-  return ((data || []) as { role_id: string }[]).reduce(
-    (acc, row) => {
-      acc[row.role_id] = (acc[row.role_id] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
+  character_character_roles?: { count: number }[];
 }
 
 /** Roles named in `locale` (first translation otherwise); null on a database error. */
@@ -43,9 +25,12 @@ export async function listCharacterRoleFilters(
   supabase: SupabaseClient<Database>,
   locale: string
 ): Promise<CharacterRoleFilter[] | null> {
+  // The link count is computed by PostgREST: fetching the links would stop at 1000 rows.
   const { data: roles, error } = await supabase
     .from("character_roles")
-    .select("id, slug, character_role_translations(language_code, name)")
+    .select(
+      "id, slug, character_role_translations(language_code, name), character_character_roles(count)"
+    )
     .order("slug", { ascending: true });
 
   if (error) {
@@ -53,11 +38,7 @@ export async function listCharacterRoleFilters(
     return null;
   }
 
-  const typedRoles = (roles || []) as RoleRow[];
-  const charCounts = await countCharactersByRole(
-    supabase,
-    typedRoles.map((r) => r.id)
-  );
+  const typedRoles = (roles || []) as unknown as RoleRow[];
 
   return typedRoles.map((role) => {
     const translation =
@@ -67,7 +48,7 @@ export async function listCharacterRoleFilters(
       id: role.id,
       slug: role.slug,
       name: translation?.name ?? role.slug,
-      characterCount: charCounts[role.id] || 0,
+      characterCount: role.character_character_roles?.[0]?.count ?? 0,
     };
   });
 }

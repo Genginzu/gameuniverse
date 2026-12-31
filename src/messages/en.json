@@ -1952,7 +1952,8 @@
       "delete": "Delete",
       "page": "Page {current} of {total}",
       "previousPage": "Previous page",
-      "nextPage": "Next page"
+      "nextPage": "Next page",
+      "loadError": "Unable to load the list."
     },
     "title": "Administration",
     "forbidden": "You do not have the required permissions to access this page.",
