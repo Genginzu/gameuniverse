@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.10.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.9.0...gameuniverse-v0.10.0) (2026-12-31)
+
+
+### Features
+
+* admin two-level sidebar with category rail and sub-sidebar ([#500](https://github.com/Genginzu/gameuniverse/issues/500)) ([44afb35](https://github.com/Genginzu/gameuniverse/commit/44afb356d96ee93f2c454d2f72f95d308b882871))
+* regional game languages and admin languages fixes ([#508](https://github.com/Genginzu/gameuniverse/issues/508)) ([b870d26](https://github.com/Genginzu/gameuniverse/commit/b870d264576da110cb76205f27902f8bbe54223c))
+
+
+### Bug Fixes
+
+* admin achievements writes, stable sorting, localized search and form validation ([#519](https://github.com/Genginzu/gameuniverse/issues/519)) ([154ae75](https://github.com/Genginzu/gameuniverse/commit/154ae75af84d1a7951403cad686268fad52399c4))
+* admin bulk import skips fruitless games and respects overrides ([#510](https://github.com/Genginzu/gameuniverse/issues/510)) ([5cf64ed](https://github.com/Genginzu/gameuniverse/commit/5cf64edaaf82c229c26dcfc1cc0316a12d61158b))
+* admin character bulk import failures, placeholders and labels ([#518](https://github.com/Genginzu/gameuniverse/issues/518)) ([df2436e](https://github.com/Genginzu/gameuniverse/commit/df2436e78c49d6a29a93083221bfab912dc8ea04))
+* admin character comments paging, search, names and validation messages ([#517](https://github.com/Genginzu/gameuniverse/issues/517)) ([bf23cd6](https://github.com/Genginzu/gameuniverse/commit/bf23cd6d1f93607b95ddd7f61c870c1f7d1f5596))
+* admin character roles data, sorting, counts and deletes ([#513](https://github.com/Genginzu/gameuniverse/issues/513)) ([7360d10](https://github.com/Genginzu/gameuniverse/commit/7360d1002aea3be1b72681d967ee56c665ea2175))
+* admin characters list sorting, saves and pickers ([#512](https://github.com/Genginzu/gameuniverse/issues/512)) ([9492e70](https://github.com/Genginzu/gameuniverse/commit/9492e7065f6127343ba807f3ee5b20ac5711e7b6))
+* admin companies editing, type derivation and distinct game counts ([#511](https://github.com/Genginzu/gameuniverse/issues/511)) ([18ea166](https://github.com/Genginzu/gameuniverse/commit/18ea166a8aeeee6d0acd3eea35d65b5a0b2d49ef))
+* admin franchises slug check, igdb lock and game cache ([#505](https://github.com/Genginzu/gameuniverse/issues/505)) ([ce2b861](https://github.com/Genginzu/gameuniverse/commit/ce2b8612555c1e8ffeb3bd49f8580175678690f7))
+* admin genders and species editing, character counts and translations ([#515](https://github.com/Genginzu/gameuniverse/issues/515)) ([1fbe29b](https://github.com/Genginzu/gameuniverse/commit/1fbe29bb5a24c1c57da5f520ac20b7410fe666e2))
+* admin genres game counts, locale and blocked deletion ([#503](https://github.com/Genginzu/gameuniverse/issues/503)) ([bba2bf1](https://github.com/Genginzu/gameuniverse/commit/bba2bf15fa84cdb1a29e78d0294b3c31193cd901))
+* admin platforms editing, game counts, icons and translations ([#506](https://github.com/Genginzu/gameuniverse/issues/506)) ([7e3059c](https://github.com/Genginzu/gameuniverse/commit/7e3059c8316af4f82351e268e704890d5dd3d470))
+* admin player achievements catalog, durable revocations, atomic XP and error states ([#520](https://github.com/Genginzu/gameuniverse/issues/520)) ([469333b](https://github.com/Genginzu/gameuniverse/commit/469333b9dda1f41f40f27a6562f1059c00a0e1d4))
+* admin reviews form errors, empty last page, load errors and list performance ([#509](https://github.com/Genginzu/gameuniverse/issues/509)) ([4931a98](https://github.com/Genginzu/gameuniverse/commit/4931a98249a686c088b11cef1401e339f742b86f))
+* admin species and genders editing, counts, search and IGDB sync ([#514](https://github.com/Genginzu/gameuniverse/issues/514)) ([608a764](https://github.com/Genginzu/gameuniverse/commit/608a7641fbff1d46a0be57669974cb42a8b53c08))
+* harden admin age classifications forms, services and IGDB import ([#507](https://github.com/Genginzu/gameuniverse/issues/507)) ([8e96a0c](https://github.com/Genginzu/gameuniverse/commit/8e96a0cbc01893daad03f4cc186946fe8b6be8cf))
+* IGDB webhook updates fill empty fields, auto-apply additions and queue changes for review ([#502](https://github.com/Genginzu/gameuniverse/issues/502)) ([34eefe9](https://github.com/Genginzu/gameuniverse/commit/34eefe955c6d2567ccc871d1fefb36fdcac01f7f))
+* label franchise and series links with icons on game detail ([#504](https://github.com/Genginzu/gameuniverse/issues/504)) ([cd49c2e](https://github.com/Genginzu/gameuniverse/commit/cd49c2e53c28d5992711427f9d1cb5a102e7d615))
+* remove per-game import toasts in admin webhooks ([#516](https://github.com/Genginzu/gameuniverse/issues/516)) ([e286ba0](https://github.com/Genginzu/gameuniverse/commit/e286ba0ef16898620465dab886b01eea7aaa854a))
+
 ## [0.9.0](https://github.com/Genginzu/gameuniverse/compare/gameuniverse-v0.8.0...gameuniverse-v0.9.0) (2026-12-30)
 
 
