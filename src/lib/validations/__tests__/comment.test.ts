@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { commentSchema } from "@/lib/validations/comment";
+import { commentSchema, commentValidationKey } from "@/lib/validations/comment";
 
 describe("commentSchema", () => {
   it("accepts valid content", () => {
@@ -43,30 +43,38 @@ describe("commentSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("shows error message for empty content", () => {
+  it("reports contentRequired for empty content", () => {
     const result = commentSchema.safeParse({ content: "" });
     expect(result.success).toBe(false);
     if (!result.success) {
-      const messages = result.error.issues.map((i) => i.message);
-      expect(messages).toContain("Le commentaire est requis");
+      expect(result.error.issues.map((i) => i.message)).toContain("contentRequired");
     }
   });
 
-  it("shows error message for whitespace-only content", () => {
+  it("reports contentRequired for whitespace-only content", () => {
     const result = commentSchema.safeParse({ content: "   " });
     expect(result.success).toBe(false);
     if (!result.success) {
-      const messages = result.error.issues.map((i) => i.message);
-      expect(messages).toContain("Le commentaire ne peut pas être vide");
+      expect(result.error.issues.map((i) => i.message)).toContain("contentRequired");
     }
   });
 
-  it("shows error message for content exceeding 1000 chars", () => {
+  it("reports contentTooLong for content exceeding 1000 chars", () => {
     const result = commentSchema.safeParse({ content: "x".repeat(1001) });
     expect(result.success).toBe(false);
     if (!result.success) {
-      const messages = result.error.issues.map((i) => i.message);
-      expect(messages).toContain("Le commentaire ne doit pas dépasser 1000 caractères");
+      expect(result.error.issues.map((i) => i.message)).toContain("contentTooLong");
     }
+  });
+});
+
+describe("commentValidationKey", () => {
+  it("keeps known keys", () => {
+    expect(commentValidationKey("contentRequired")).toBe("contentRequired");
+    expect(commentValidationKey("contentTooLong")).toBe("contentTooLong");
+  });
+
+  it("maps unknown messages to invalid", () => {
+    expect(commentValidationKey("Expected string")).toBe("invalid");
   });
 });

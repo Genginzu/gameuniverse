@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useAdminResource } from "@/hooks/useAdminResource";
 import { useAdminDeleteFlow } from "@/hooks/useAdminDeleteFlow";
 import { commentsResource } from "@/lib/admin-resource/resources/comments";
@@ -23,12 +24,19 @@ export default function AdminCommentsPage() {
     onError: () => toast({ title: t("deleteDialog.errorGeneric"), variant: "destructive" }),
   });
 
+  const locale = useLocale();
+  const { currentPage } = comments.pagination;
+  const { setPage } = comments;
+  // Deleting the last row of the last page leaves a page past the end: step back.
+  const isPastLastPage =
+    !comments.isLoading && !comments.error && comments.rows.length === 0 && currentPage > 1;
+  useEffect(() => {
+    if (isPastLastPage) setPage(currentPage - 1);
+  }, [isPastLastPage, currentPage, setPage]);
+
   const formatDate = (dateStr: string) => {
-    try {
-      return new Date(dateStr).toLocaleDateString();
-    } catch {
-      return "—";
-    }
+    const date = new Date(dateStr);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(locale);
   };
 
   const commentColumns: AdminColumnDef<AdminComment>[] = [
@@ -77,6 +85,7 @@ export default function AdminCommentsPage() {
         onEdit={(comment) => router.push(`/admin/comments/${comment.id}/edit`)}
         onDelete={deletion.request}
         isLoading={comments.isLoading}
+        hasError={Boolean(comments.error)}
         currentSort={comments.sort}
         currentSearch={comments.search}
         translationNamespace="admin.comments"

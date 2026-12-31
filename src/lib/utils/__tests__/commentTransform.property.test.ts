@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
 import type { Comment, CommentsResponse } from "@/types/comment";
 import type { AdminComment } from "@/types/admin-comments";
@@ -50,7 +50,6 @@ const adminCommentGenerator: fc.Arbitrary<AdminComment> = fc.record({
   createdAt: isoDateGenerator,
   updatedAt: isoDateGenerator,
   playerName: nullableString,
-  playerEmail: nullableString,
   characterName: fc.string({ minLength: 1, maxLength: 100 }),
   characterId: fc.uuid(),
 });
@@ -137,7 +136,6 @@ describe("Comment Data Transformation - Property-Based Tests", () => {
             "createdAt",
             "updatedAt",
             "playerName",
-            "playerEmail",
             "characterName",
             "characterId",
           ];

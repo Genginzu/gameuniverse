@@ -742,6 +742,11 @@
       "form": {
         "labelCreate": "Votre commentaire",
         "labelEdit": "Modifier votre commentaire",
+        "validation": {
+          "contentRequired": "Le commentaire ne peut pas être vide.",
+          "contentTooLong": "Le commentaire ne doit pas dépasser 1000 caractères.",
+          "invalid": "Commentaire invalide."
+        },
         "placeholder": "Partagez votre avis sur ce personnage…",
         "submit": "Envoyer",
         "submitEdit": "Modifier",
@@ -3025,6 +3030,12 @@
         "characterLabel": "Personnage",
         "contentLabel": "Contenu",
         "contentPlaceholder": "Contenu du commentaire...",
+        "validation": {
+          "contentRequired": "Le commentaire ne peut pas être vide.",
+          "contentTooLong": "Le commentaire ne doit pas dépasser 1000 caractères.",
+          "invalid": "Commentaire invalide."
+        },
+        "saveError": "Une erreur est survenue lors de l'enregistrement du commentaire.",
         "save": "Enregistrer",
         "saving": "Enregistrement..."
       },

@@ -7,7 +7,6 @@ export interface AdminComment {
   createdAt: string;
   updatedAt: string;
   playerName: string | null;
-  playerEmail: string | null;
   characterName: string;
   characterId: string;
 }
@@ -15,7 +14,8 @@ export interface AdminComment {
 /** Commentaire complet pour le formulaire d'édition admin */
 export interface AdminCommentDetail {
   id: string;
-  userId: string;
+  /** NULL once the author deleted their account. */
+  userId: string | null;
   characterId: string;
   content: string;
   createdAt: string;
