@@ -21,7 +21,7 @@ export interface AdminRating {
   rating_system_id: string;
   code: string;
   display_name: string;
-  minimum_age: number;
+  minimum_age: number | null;
   color_hex: string | null;
   icon_url: string | null;
   translations: RatingTranslation[];

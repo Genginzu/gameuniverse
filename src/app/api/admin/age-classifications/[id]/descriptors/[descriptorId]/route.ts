@@ -16,7 +16,7 @@ import {
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
   const supabase = await createRouteHandlerClient();
-  const descriptor = await getAdminDescriptor(supabase, params.descriptorId);
+  const descriptor = await getAdminDescriptor(supabase, params.id, params.descriptorId);
   if (!descriptor) throw notFound("Content descriptor not found");
   return NextResponse.json({ descriptor });
 });
@@ -46,9 +46,9 @@ export const PUT = defineRoute(
  * Delete a content descriptor (only if not associated with games)
  */
 export const DELETE = defineRoute({ auth: "admin" }, async ({ params }) => {
-  const { descriptorId } = params;
+  const { id, descriptorId } = params;
   const supabase = await createRouteHandlerClient();
-  if (!(await descriptorExists(supabase, descriptorId))) {
+  if (!(await descriptorExists(supabase, id, descriptorId))) {
     throw notFound("Content descriptor not found");
   }
 

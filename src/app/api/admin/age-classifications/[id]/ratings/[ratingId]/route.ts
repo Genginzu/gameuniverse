@@ -15,7 +15,7 @@ import {
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
   const supabase = await createRouteHandlerClient();
-  const rating = await getAdminRating(supabase, params.ratingId);
+  const rating = await getAdminRating(supabase, params.id, params.ratingId);
   if (!rating) throw notFound("Rating not found");
   return NextResponse.json({ rating });
 });
@@ -44,9 +44,9 @@ export const PUT = defineRoute(
  * Translations are deleted by cascade. Only allowed if not associated with games.
  */
 export const DELETE = defineRoute({ auth: "admin" }, async ({ params }) => {
-  const { ratingId } = params;
+  const { id, ratingId } = params;
   const supabase = await createRouteHandlerClient();
-  if (!(await ratingExists(supabase, ratingId))) throw notFound("Rating not found");
+  if (!(await ratingExists(supabase, id, ratingId))) throw notFound("Rating not found");
 
   const usageCount = await countRatingGames(supabase, ratingId);
   if (usageCount > 0) throw conflict("Rating is in use", { type: "IN_USE", usageCount });

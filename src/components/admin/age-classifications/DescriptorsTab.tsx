@@ -6,7 +6,10 @@ import { useAdminResource } from "@/hooks/useAdminResource";
 import { useAdminDeleteFlow } from "@/hooks/useAdminDeleteFlow";
 import { descriptorsResource } from "@/lib/admin-resource/resources/descriptors";
 import { useAdminEntityForm } from "@/hooks/useAdminEntityForm";
-import { descriptorForm } from "@/lib/admin-resource/forms/ageClassificationForms";
+import {
+  descriptorForm,
+  toDescriptorFormData,
+} from "@/lib/admin-resource/forms/ageClassificationForms";
 import { DescriptorsTable } from "./DescriptorsTable";
 import { DescriptorForm } from "./DescriptorForm";
 import { AdminDeleteDialog } from "@/components/admin/shared/AdminDeleteDialog";
@@ -41,17 +44,6 @@ export function DescriptorsTab({ ratingSystemId }: DescriptorsTabProps) {
   } = useAdminEntityForm(descriptorForm, formMode, {
     pathParams: { ratingSystemId },
     id: editingDescriptor?.id,
-    initialData: editingDescriptor
-      ? {
-          code: editingDescriptor.code,
-          icon_url: editingDescriptor.icon_url ?? "",
-          translations: editingDescriptor.translations.map((t) => ({
-            language_code: t.language_code,
-            name: t.name,
-            description: t.description ?? "",
-          })),
-        }
-      : undefined,
   });
 
   const handleFormSubmit = useCallback(
@@ -73,19 +65,21 @@ export function DescriptorsTab({ ratingSystemId }: DescriptorsTabProps) {
     [submitDescriptor, editingDescriptor, revalidate, t]
   );
 
-  const handleEdit = useCallback((descriptor: AdminContentDescriptor) => {
-    setIsCreating(false);
-    setEditingDescriptor(descriptor);
-  }, []);
+  // Reset on every open: the shared form instance would otherwise keep the
+  // values of the previously opened (or abandoned) descriptor.
+  const handleEdit = useCallback(
+    (descriptor: AdminContentDescriptor) => {
+      setIsCreating(false);
+      setEditingDescriptor(descriptor);
+      form.reset(toDescriptorFormData(descriptor));
+    },
+    [form]
+  );
 
   const handleCreate = useCallback(() => {
     setEditingDescriptor(null);
     setIsCreating(true);
-    form.reset({
-      code: "",
-      icon_url: "",
-      translations: [{ language_code: "", name: "", description: "" }],
-    });
+    form.reset(descriptorForm.defaultValues());
   }, [form]);
 
   const handleCancel = useCallback(() => {

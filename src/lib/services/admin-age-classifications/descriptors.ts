@@ -5,7 +5,13 @@ import "server-only";
 import { logger } from "@/lib/logger";
 import type { DescriptorFormData } from "@/lib/validations/admin-descriptor-form";
 
-import { type AgeClassificationClient as Client, type Failed, failed } from "./result";
+import {
+  type AgeClassificationClient as Client,
+  type Failed,
+  countRowsPerKey,
+  failed,
+  inList,
+} from "./result";
 
 const DESCRIPTOR_WITH_TRANSLATIONS =
   "id, rating_system_id, code, icon_url, content_descriptor_translations(content_descriptor_id, language_code, name, description)";
@@ -57,24 +63,13 @@ function toAdminDescriptor(row: DescriptorRow, gameCount: number) {
 
 export type AdminDescriptor = ReturnType<typeof toAdminDescriptor>;
 
-async function countGamesByDescriptor(supabase: Client, descriptorIds: string[]) {
-  const counts: Record<string, number> = {};
-  if (descriptorIds.length === 0) return counts;
-  const { data } = await supabase
-    .from("game_rating_descriptors")
-    .select("content_descriptor_id")
-    .in("content_descriptor_id", descriptorIds);
-  for (const row of data || []) {
-    counts[row.content_descriptor_id] = (counts[row.content_descriptor_id] || 0) + 1;
-  }
-  return counts;
-}
-
+/** game_rating_descriptors has a composite key and no `id` column. */
 export async function countDescriptorGames(supabase: Client, descriptorId: string) {
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from("game_rating_descriptors")
-    .select("id", { count: "exact", head: true })
+    .select("content_descriptor_id", { count: "exact", head: true })
     .eq("content_descriptor_id", descriptorId);
+  if (error) throw error;
   return count || 0;
 }
 
@@ -102,8 +97,11 @@ export async function listAdminDescriptors(
   const rows = (data || []) as unknown as DescriptorRow[];
   const term = search.trim().toLowerCase();
   const filtered = term ? rows.filter((d) => matchesSearch(d, term)) : rows;
-  const gameCounts = await countGamesByDescriptor(
+  filtered.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+  const gameCounts = await countRowsPerKey(
     supabase,
+    "game_rating_descriptors",
+    "content_descriptor_id",
     filtered.map((d) => d.id)
   );
   return {
@@ -168,37 +166,62 @@ export async function createAdminDescriptor(
   };
 }
 
-export async function getAdminDescriptor(supabase: Client, descriptorId: string) {
+/** The descriptor, or null when it does not exist or belongs to another system. */
+export async function getAdminDescriptor(supabase: Client, systemId: string, descriptorId: string) {
   const { data, error } = await supabase
     .from("content_descriptors")
     .select(DESCRIPTOR_WITH_TRANSLATIONS)
     .eq("id", descriptorId)
-    .single();
+    .eq("rating_system_id", systemId)
+    .maybeSingle();
   if (error || !data) return null;
   const gameCount = await countDescriptorGames(supabase, descriptorId);
   return toAdminDescriptor(data as unknown as DescriptorRow, gameCount);
 }
 
-async function findDescriptor(supabase: Client, descriptorId: string) {
+async function findDescriptor(supabase: Client, systemId: string, descriptorId: string) {
   const { data, error } = await supabase
     .from("content_descriptors")
     .select("id, rating_system_id")
     .eq("id", descriptorId)
-    .single();
+    .eq("rating_system_id", systemId)
+    .maybeSingle();
   return error || !data ? null : data;
 }
 
-export async function descriptorExists(supabase: Client, descriptorId: string) {
-  return (await findDescriptor(supabase, descriptorId)) !== null;
+export async function descriptorExists(supabase: Client, systemId: string, descriptorId: string) {
+  return (await findDescriptor(supabase, systemId, descriptorId)) !== null;
 }
 
-async function deleteTranslations(supabase: Client, descriptorId: string) {
-  const { error } = await supabase
+/**
+ * Upserts the submitted translations, then removes the other languages. A
+ * failed upsert leaves the existing translations untouched.
+ */
+async function replaceTranslations(
+  supabase: Client,
+  descriptorId: string,
+  translations: DescriptorTranslations
+): Promise<Failed | null> {
+  const { error: upsertError } = await supabase
+    .from("content_descriptor_translations")
+    .upsert(translationRows(descriptorId, translations), {
+      onConflict: "content_descriptor_id,language_code",
+    });
+  if (upsertError) {
+    logger.error("Error upserting descriptor translations", { error: upsertError });
+    return failed("Failed to update descriptor translations");
+  }
+
+  const { error: deleteError } = await supabase
     .from("content_descriptor_translations")
     .delete()
-    .eq("content_descriptor_id", descriptorId);
-  if (error) logger.error("Error deleting descriptor translations", { error });
-  return error;
+    .eq("content_descriptor_id", descriptorId)
+    .not("language_code", "in", inList(translations.map((t) => t.language_code)));
+  if (deleteError) {
+    logger.error("Error deleting stale descriptor translations", { error: deleteError });
+    return failed("Failed to update descriptor translations");
+  }
+  return null;
 }
 
 /** Updates the descriptor fields, then replaces its translations. */
@@ -213,7 +236,7 @@ export async function updateAdminDescriptor(
   | { status: "conflict" }
   | Failed
 > {
-  const existing = await findDescriptor(supabase, descriptorId);
+  const existing = await findDescriptor(supabase, systemId, descriptorId);
   if (!existing) return { status: "not_found" };
   if (await descriptorCodeTaken(supabase, systemId, form.code, descriptorId)) {
     return { status: "conflict" };
@@ -229,16 +252,8 @@ export async function updateAdminDescriptor(
     return failed("Failed to update descriptor");
   }
 
-  if (await deleteTranslations(supabase, descriptorId)) {
-    return failed("Failed to update descriptor translations");
-  }
-  const { error: insertError } = await supabase
-    .from("content_descriptor_translations")
-    .insert(translationRows(descriptorId, form.translations));
-  if (insertError) {
-    logger.error("Error inserting descriptor translations", { error: insertError });
-    return failed("Failed to update descriptor translations");
-  }
+  const translationFailure = await replaceTranslations(supabase, descriptorId, form.translations);
+  if (translationFailure) return translationFailure;
 
   const gameCount = await countDescriptorGames(supabase, descriptorId);
   return {
@@ -254,14 +269,11 @@ export async function updateAdminDescriptor(
   };
 }
 
-/** Deletes the translations first, then the descriptor. */
+/** Translations are deleted by cascade. */
 export async function deleteAdminDescriptor(
   supabase: Client,
   descriptorId: string
 ): Promise<Failed | null> {
-  if (await deleteTranslations(supabase, descriptorId)) {
-    return failed("Failed to delete descriptor translations");
-  }
   const { error } = await supabase.from("content_descriptors").delete().eq("id", descriptorId);
   if (!error) return null;
   logger.error("Error deleting descriptor", { error });

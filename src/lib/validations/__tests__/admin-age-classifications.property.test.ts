@@ -118,7 +118,7 @@ const validDescriptorCodeGenerator = fc
   .string({ minLength: 1, maxLength: 30 })
   .filter((s) => s.trim().length > 0);
 
-const validLanguageCodeGenerator = fc.stringMatching(/^[a-z]{2,5}$/);
+const validLanguageCodeGenerator = fc.stringMatching(/^[a-z]{2}$/);
 
 const validTranslationGenerator = fc
   .tuple(
@@ -132,9 +132,10 @@ const validTranslationGenerator = fc
     description,
   }));
 
-const validTranslationsArrayGenerator = fc.array(validTranslationGenerator, {
+const validTranslationsArrayGenerator = fc.uniqueArray(validTranslationGenerator, {
   minLength: 1,
   maxLength: 5,
+  selector: (translation) => translation.language_code,
 });
 
 const validDescriptorFormGenerator = fc

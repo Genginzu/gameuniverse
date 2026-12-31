@@ -107,7 +107,7 @@ export function RatingsTable({
                     {rating.display_name}
                   </td>
                   <td className="px-4 py-3 text-gray-600 dark:text-gray-300">
-                    {rating.minimum_age}
+                    {rating.minimum_age ?? t("ageUnknown")}
                   </td>
                   <td className="px-4 py-3">
                     {rating.color_hex ? (
