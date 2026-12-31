@@ -71,7 +71,7 @@ export default function AdminSpeciesPage() {
           onPageChange={species.setPage}
           onSearch={species.setSearch}
           onSort={(field, order) => species.setSort({ field, order })}
-          onEdit={(sp) => router.push(`/admin/species/${sp.slug}/edit`)}
+          onEdit={(sp) => router.push(`/admin/species/${sp.id}/edit`)}
           onDelete={deletion.request}
           isLoading={species.isLoading}
           currentSort={species.sort}

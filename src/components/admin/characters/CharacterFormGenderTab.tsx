@@ -2,14 +2,14 @@
 
 import type { CharacterFormTabProps } from "@/types/admin-characters";
 import { useAdminResource } from "@/hooks/useAdminResource";
-import { gendersResource } from "@/lib/admin-resource/resources/genders";
+import { genderOptionsResource } from "@/lib/admin-resource/resources/genders";
 import { useLocale } from "next-intl";
 import { Icon } from "@iconify/react";
 import { cn } from "@/lib/utils";
 
 export function CharacterFormGenderTab({ form, t }: CharacterFormTabProps) {
   const locale = useLocale();
-  const { rows: genders, isLoading: loading } = useAdminResource(gendersResource);
+  const { rows: genders, isLoading: loading } = useAdminResource(genderOptionsResource);
 
   const currentGenderId = form.watch("gender_id") ?? null;
 

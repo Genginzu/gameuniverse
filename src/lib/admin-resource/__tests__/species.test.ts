@@ -24,6 +24,6 @@ describe("speciesResource", () => {
     ).toBe("s1");
     expect(speciesResource.usage).toBe(true);
     expect(speciesResource.forceDelete).toBe(false);
-    expect(speciesResource.localized).toBe(false);
+    expect(speciesResource.localized).toBe(true);
   });
 });

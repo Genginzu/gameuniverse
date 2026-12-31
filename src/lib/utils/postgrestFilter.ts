@@ -10,6 +10,11 @@ export function quoteFilterValue(value: string): string {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
+/** Escapes the LIKE wildcards (`%`, `_`) and `\` so a search term matches literally. */
+export function escapeLikeWildcards(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
 /** `col1.ilike."%term%",col2.ilike."%term%"` for a case-insensitive "contains" search. */
 export function ilikeAnyFilter(columns: readonly string[], search: string): string {
   const pattern = quoteFilterValue(`%${search.trim()}%`);
