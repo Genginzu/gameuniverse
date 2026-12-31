@@ -156,9 +156,9 @@ describe("useAdminResource", () => {
     const { result } = render(genres);
     await waitFor(() => expect(result.current.rows).toHaveLength(1));
 
-    const count = await result.current.checkUsage({ slug: "rpg", label: "" });
+    const usage = await result.current.checkUsage({ slug: "rpg", label: "" });
 
-    expect(count).toBe(7);
+    expect(usage).toEqual({ usageCount: 7, blockingCount: 0 });
     expect(calls().at(-1)).toBe("GET /api/admin/genres/rpg/usage");
     expect(calls().some((call) => !call.startsWith("GET"))).toBe(false);
   });

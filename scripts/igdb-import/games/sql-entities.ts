@@ -9,6 +9,7 @@ import {
   mergeCompanyTypes,
   type CompanyType,
 } from "../../../src/lib/utils/companyType";
+import { languageCodeFromLocale } from "../../../src/lib/utils/languageCode";
 
 /** Escape a string for SQL (single quotes and newlines) */
 export function esc(val: unknown): string {
@@ -110,7 +111,7 @@ export function collectRatings(
 
 export function collectLanguages(game: IGDBGame, map: Map<string, LanguageEntry>) {
   for (const ls of game.language_supports ?? []) {
-    const code = ls.language?.locale?.split("-")[0]?.toLowerCase();
+    const code = ls.language?.locale ? languageCodeFromLocale(ls.language.locale) : undefined;
     if (!code || map.has(code)) continue;
     map.set(code, {
       code,

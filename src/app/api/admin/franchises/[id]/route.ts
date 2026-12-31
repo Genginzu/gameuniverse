@@ -18,14 +18,18 @@ export const GET = defineRoute({ auth: "admin" }, async ({ params }) => {
   return NextResponse.json({ franchise });
 });
 
-/** PUT /api/admin/franchises/[id] — updates name, slug and descriptions. */
+/**
+ * PUT /api/admin/franchises/[id] — updates name, slug and descriptions. IGDB
+ * franchises keep their name and slug: the next sync would overwrite them.
+ */
 export const PUT = defineRoute(
   { auth: "admin", body: adminFranchiseFormSchema },
   async ({ params, body }) => {
     const supabase = await createRouteHandlerClient();
     const existing = await getAdminFranchise(supabase, params.id);
     if (!existing) throw notFound("Franchise not found");
-    const franchise = await saveAdminFranchise(supabase, body, params.id);
+    const form = existing.igdbId ? { ...body, name: existing.name, slug: existing.slug } : body;
+    const franchise = await saveAdminFranchise(supabase, form, params.id);
     if (!franchise) throw conflict("A franchise with this slug already exists");
     revalidateFranchisePages([existing.slug, franchise.slug]);
     return NextResponse.json({ franchise });

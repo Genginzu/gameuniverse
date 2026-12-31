@@ -31,6 +31,13 @@ export interface AdminListFilters {
 
 export type AdminRawRow = Record<string, unknown>;
 
+/** Body of `GET <item>/usage`. */
+export interface AdminUsage {
+  usageCount: number;
+  /** References that forbid the delete; only set by entities that declare them. */
+  blockingCount?: number;
+}
+
 export interface AdminResourceConfig<TRow> {
   /** Collection endpoint, e.g. "/api/admin/genres". A function for nested resources. */
   path: string | ((pathParams: Record<string, string>) => string);

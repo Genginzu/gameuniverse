@@ -1,4 +1,9 @@
-import { IGDBGame, IGDB_RATING_CATEGORIES, IGDB_ALL_RATINGS, type IGDBAgeRating } from "@/types/igdb";
+import {
+  IGDBGame,
+  IGDB_RATING_CATEGORIES,
+  IGDB_ALL_RATINGS,
+  type IGDBAgeRating,
+} from "@/types/igdb";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { IGDBService } from "../igdbService";
 import { logger } from "@/lib/logger";
@@ -160,10 +165,12 @@ export async function createAgeRatings(
           }
           descriptor = newDescriptor;
 
-          await supabase.from("content_descriptor_translations").insert([
-            { content_descriptor_id: descriptor.id, language_code: "en", name: desc.description },
-            { content_descriptor_id: descriptor.id, language_code: "fr", name: desc.description },
-          ]);
+          // IGDB descriptions are English: the French name is left for the translation workflow.
+          await supabase
+            .from("content_descriptor_translations")
+            .insert([
+              { content_descriptor_id: descriptor.id, language_code: "en", name: desc.description },
+            ]);
         }
 
         await supabase.from("game_rating_descriptors").insert({

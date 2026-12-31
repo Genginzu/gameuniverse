@@ -22,6 +22,7 @@ export interface AdminReviewsTableProps {
   onDelete: (review: AdminReview) => void;
   canDelete: boolean;
   isLoading: boolean;
+  hasError?: boolean;
   currentSort: { field: string; order: "asc" | "desc" };
   currentSearch: string;
 }
@@ -38,6 +39,7 @@ export function AdminReviewsTable({
   onDelete,
   canDelete,
   isLoading,
+  hasError = false,
   currentSort,
   currentSearch = "",
 }: AdminReviewsTableProps) {
@@ -78,12 +80,18 @@ export function AdminReviewsTable({
         placeholder={t("searchPlaceholder")}
         buttonLabel={t("search")}
       />
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t("totalReviews", { count: pagination.totalCount })}
-      </p>
+      {!hasError && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t("totalReviews", { count: pagination.totalCount })}
+        </p>
+      )}
 
       {isLoading ? (
         <AdminTableSkeleton columns={5} rows={8} />
+      ) : hasError ? (
+        <div className={ADMIN_TABLE.empty} role="alert">
+          <p className="text-red-600 dark:text-red-400">{t("loadError")}</p>
+        </div>
       ) : reviews.length === 0 ? (
         <div className={ADMIN_TABLE.empty}>
           <p className="text-gray-500 dark:text-gray-400">{t("noReviews")}</p>

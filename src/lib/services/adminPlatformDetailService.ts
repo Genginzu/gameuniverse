@@ -11,17 +11,17 @@ import {
   type PlatformRow,
   type PlatformWriteFailure,
   toAdminPlatform,
+  toTranslationRows,
 } from "@/lib/services/adminPlatformService";
-import type { PlatformTranslationData } from "@/lib/validations/admin-platform-form";
+import {
+  hasTranslationName,
+  type PlatformUpdateData,
+} from "@/lib/validations/admin-platform-form";
 import type { AdminPlatform } from "@/types/admin-platforms";
 
 type Client = SupabaseClient<Database>;
 
-export interface PlatformUpdateInput {
-  slug?: string;
-  iconUrl?: string;
-  translations: PlatformTranslationData[];
-}
+export type PlatformUpdateInput = PlatformUpdateData;
 
 async function countPlatformGames(supabase: Client, platformId: string) {
   return supabase
@@ -46,10 +46,12 @@ export async function getAdminPlatform(
   return toAdminPlatform(platform as PlatformRow, gameCount || 0);
 }
 
-async function findPlatformId(supabase: Client, slug: string, withSlug: boolean) {
-  const platforms = supabase.from("platforms");
-  const request = withSlug ? platforms.select("id, slug") : platforms.select("id");
-  const { data: existing, error } = await request.eq("slug", slug).single();
+async function findPlatformId(supabase: Client, slug: string) {
+  const { data: existing, error } = await supabase
+    .from("platforms")
+    .select("id")
+    .eq("slug", slug)
+    .single();
   return error || !existing ? null : existing.id;
 }
 
@@ -73,35 +75,56 @@ async function updatePlatformRow(
   return { status: "failed", message: "Failed to update platform" };
 }
 
+/** Upserts the named translations and removes the languages whose name was cleared. */
+async function syncTranslations(
+  supabase: Client,
+  platformId: string,
+  input: PlatformUpdateInput
+): Promise<string | null> {
+  const { error: upsertError } = await supabase
+    .from("platform_translations")
+    .upsert(toTranslationRows(platformId, input.translations), {
+      onConflict: "platform_id,language_code",
+    });
+  if (upsertError) {
+    logger.error("Error upserting platform translations", { error: upsertError });
+    return "Failed to update platform translations";
+  }
+
+  const clearedLanguages = input.translations
+    .filter((t) => !hasTranslationName(t))
+    .map((t) => t.language_code);
+  if (clearedLanguages.length === 0) return null;
+  const { error: deleteError } = await supabase
+    .from("platform_translations")
+    .delete()
+    .eq("platform_id", platformId)
+    .in("language_code", clearedLanguages);
+  if (deleteError) {
+    logger.error("Error removing platform translations", { error: deleteError });
+    return "Failed to remove platform translations";
+  }
+  return null;
+}
+
 export async function updateAdminPlatform(
   supabase: Client,
   slug: string,
   input: PlatformUpdateInput
 ): Promise<{ status: "updated"; platform: AdminPlatform } | PlatformWriteFailure> {
-  const platformId = await findPlatformId(supabase, slug, false);
+  const platformId = await findPlatformId(supabase, slug);
   if (!platformId) return { status: "not_found" };
 
   const updateFailure = await updatePlatformRow(supabase, platformId, slug, input);
   if (updateFailure) return updateFailure;
 
-  const translationRows = input.translations.map((t) => ({
-    platform_id: platformId,
-    language_code: t.language_code,
-    name: t.name,
-    abbreviation: t.abbreviation || null,
-  }));
-  const { error: upsertError } = await supabase
-    .from("platform_translations")
-    .upsert(translationRows, { onConflict: "platform_id,language_code" });
-  if (upsertError) {
-    logger.error("Error upserting platform translations", { error: upsertError });
-    return { status: "failed", message: "Failed to update platform translations" };
-  }
+  const translationFailure = await syncTranslations(supabase, platformId, input);
+  if (translationFailure) return { status: "failed", message: translationFailure };
 
   const { data: updated, error: fetchError } = await supabase
     .from("platforms")
     .select(PLATFORM_DETAIL_COLUMNS)
-    .eq("slug", input.slug || slug)
+    .eq("id", platformId)
     .single();
   if (fetchError || !updated) {
     return { status: "failed", message: "Failed to fetch updated platform" };
@@ -116,37 +139,17 @@ export type PlatformDeleteResult =
   | { status: "in_use"; usageCount: number }
   | Exclude<PlatformWriteFailure, { status: "conflict" }>;
 
-async function deletePlatformRows(supabase: Client, platformId: string, gameCount: number) {
-  if (gameCount > 0) {
-    const { error } = await supabase.from("game_platforms").delete().eq("platform_id", platformId);
-    if (error) {
-      logger.error("Error cleaning up game_platforms", { error });
-      return "Failed to remove platform references from games";
-    }
-  }
-  const { error: translationError } = await supabase
-    .from("platform_translations")
-    .delete()
-    .eq("platform_id", platformId);
-  if (translationError) {
-    logger.error("Error deleting platform translations", { error: translationError });
-    return "Failed to delete platform translations";
-  }
-  const { error: deleteError } = await supabase.from("platforms").delete().eq("id", platformId);
-  if (deleteError) {
-    logger.error("Error deleting platform", { error: deleteError });
-    return "Failed to delete platform";
-  }
-  return null;
-}
-
-/** Deletes a platform and its translations; `force` first removes its game links. */
+/**
+ * Deletes a platform; `force` allows it while games still use it. A single
+ * DELETE keeps it atomic: `platform_translations` and `game_platforms` follow
+ * through their `ON DELETE CASCADE` foreign keys.
+ */
 export async function deleteAdminPlatform(
   supabase: Client,
   slug: string,
   force: boolean
 ): Promise<PlatformDeleteResult> {
-  const platformId = await findPlatformId(supabase, slug, true);
+  const platformId = await findPlatformId(supabase, slug);
   if (!platformId) return { status: "not_found" };
 
   const { count: usageCount, error: usageError } = await countPlatformGames(supabase, platformId);
@@ -158,6 +161,10 @@ export async function deleteAdminPlatform(
   const gameCount = usageCount || 0;
   if (gameCount > 0 && !force) return { status: "in_use", usageCount: gameCount };
 
-  const failure = await deletePlatformRows(supabase, platformId, gameCount);
-  return failure ? { status: "failed", message: failure } : { status: "deleted" };
+  const { error: deleteError } = await supabase.from("platforms").delete().eq("id", platformId);
+  if (deleteError) {
+    logger.error("Error deleting platform", { error: deleteError });
+    return { status: "failed", message: "Failed to delete platform" };
+  }
+  return { status: "deleted" };
 }

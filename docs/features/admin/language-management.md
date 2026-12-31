@@ -1,4 +1,4 @@
-# Gestion des Langues - Interface d'Administration
+﻿# Gestion des Langues - Interface d'Administration
 
 ## Description
 
@@ -47,18 +47,43 @@ L'interface est entièrement traduite en français et en anglais.
   nom natif de chaque langue. Utiliser la barre de recherche pour filtrer par
   code ou nom, et cliquer sur les en-têtes de colonnes pour trier.
 - **Créer** : Cliquer sur « Nouvelle langue » pour accéder au formulaire de
-  création. Renseigner le code (2-10 caractères, lettres minuscules et tirets),
-  le nom anglais (obligatoire) et le nom natif (optionnel).
+  création. Renseigner le code BCP 47 (2-10 caractères : `fr`, `pt-BR`,
+  `zh-Hant`, `es-419`), le nom anglais (obligatoire) et le nom natif
+  (optionnel).
 - **Modifier** : Cliquer sur le bouton « Modifier » d'une langue pour éditer son
   nom anglais et son nom natif. Le code n'est pas modifiable.
 - **Supprimer** : Cliquer sur « Supprimer » pour ouvrir la modale de
   confirmation. Si la langue est utilisée par des jeux, un avertissement
   supplémentaire indique le nombre de jeux concernés.
 
+### Codes de langue venant d'IGDB
+
+Les imports, la sync IGDB par champ, la phase « languages » de la sync globale,
+les Edge Functions et les scripts `scripts/igdb-import/` convertissent la locale
+IGDB avec `languageCodeFromLocale` (`src/lib/utils/languageCode.ts`, copie Deno
+dans `supabase/functions/_shared/game-import/languageCode.ts`) :
+
+| Locale IGDB       | Code stocké |
+| ----------------- | ----------- |
+| `zh-CN`           | `zh-Hans`   |
+| `zh-TW`           | `zh-Hant`   |
+| `pt-BR`           | `pt-BR`     |
+| `pt-PT`           | `pt`        |
+| `es-ES` / `es-MX` | `es`        |
+| `en-US` / `en-GB` | `en`        |
+| autres (`fr-FR`)  | code de base (`fr`) |
+
+Le code `zh` (« Chinese / 中文 ») ne vient plus d'IGDB : il reste sur les jeux
+dont la variante n'est pas connue, jusqu'à leur prochaine sync des langues. La
+migration `20261229000002` remet ces jeux dans la file de la phase « languages »
+de la sync globale (`/admin/global-sync`). Un jeu qu'IGDB liste sans langue
+garde ses langues locales.
+
 ### Locales du site
 
 - La section « Locales du site » affiche les langues de traduction configurées
-  (fr, en) avec leur code, nom, indicateur de locale par défaut et nombre de
-  clés de traduction.
+  dans `src/i18n/routing.ts` avec leur code, nom, indicateur de locale par
+  défaut et nombre de clés de traduction, compté dans `src/messages/*.json`
+  au rendu de la page.
 - Ces locales sont gérées via la configuration du code source et ne sont pas
   modifiables depuis l'interface.

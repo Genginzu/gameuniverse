@@ -2080,6 +2080,33 @@ export type Database = {
           },
         ];
       };
+      game_bulk_import_attempts: {
+        Row: {
+          attempted_at: string;
+          field: string;
+          game_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempted_at?: string;
+          field: string;
+          game_id: string;
+        };
+        Update: {
+          attempted_at?: string;
+          field?: string;
+          game_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "game_bulk_import_attempts_game_id_fkey";
+            columns: ["game_id"];
+            isOneToOne: false;
+            referencedRelation: "games";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       game_collection_items: {
         Row: {
           added_at: string;
@@ -5882,6 +5909,13 @@ export type Database = {
           slug: string;
           total: number;
           view_count: number;
+        }[];
+      };
+      list_games_missing_field_after: {
+        Args: { p_after: string | null; p_column: string; p_limit: number; p_override: string };
+        Returns: {
+          id: string;
+          igdb_id: number;
         }[];
       };
       open_coin_wallet: { Args: { p_player_id: string }; Returns: undefined };

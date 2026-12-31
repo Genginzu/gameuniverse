@@ -20,7 +20,10 @@ interface GenreDetailRow {
   genre_translations: { language_code: string; name: string; description: string | null }[];
 }
 
-export type DeleteGenreOutcome = { status: "deleted" } | { status: "in_use"; usageCount: number };
+export type DeleteGenreOutcome =
+  | { status: "deleted" }
+  | { status: "in_use"; usageCount: number }
+  | { status: "blocked"; blockingCount: number };
 
 function toAdminGenre(row: GenreDetailRow, gameCount: number | null): AdminGenre {
   return {
@@ -96,7 +99,27 @@ export async function updateAdminGenreTranslations(
   return succeed(toAdminGenre(updated as GenreDetailRow, count));
 }
 
-/** Refuses a genre used by games unless `force`, which first removes its game links. */
+/**
+ * Groups and communities keep their genre through `ON DELETE SET NULL`: a genre
+ * they reference is never deleted, even with `force`.
+ */
+async function countGenreBlockingRefs(supabase: AdminGamesClient, genreId: string) {
+  const results = await Promise.all([
+    supabase.from("groups").select("id", { count: "exact", head: true }).eq("genre_id", genreId),
+    supabase
+      .from("communities")
+      .select("id", { count: "exact", head: true })
+      .eq("genre_id", genreId),
+  ]);
+  const failed = results.find((result) => result.error);
+  if (failed) return { error: failed.error, count: 0 };
+  return { error: null, count: results.reduce((total, result) => total + (result.count ?? 0), 0) };
+}
+
+/**
+ * Refuses a genre linked to groups or communities, and one used by games unless
+ * `force`. The FK cascade removes its translations and game links.
+ */
 export async function deleteAdminGenre(
   supabase: AdminGamesClient,
   slug: string,
@@ -109,6 +132,13 @@ export async function deleteAdminGenre(
     .single();
   if (checkError || !existing) return notFoundFailure(GENRE_NOT_FOUND);
 
+  const blocking = await countGenreBlockingRefs(supabase, existing.id);
+  if (blocking.error) {
+    logger.error("Error checking genre group/community usage", { error: blocking.error });
+    return errorFailure("Failed to check genre usage");
+  }
+  if (blocking.count > 0) return succeed({ status: "blocked", blockingCount: blocking.count });
+
   const { count, error: usageError } = await countGenreGames(supabase, existing.id);
   if (usageError) {
     logger.error("Error checking genre usage", { error: usageError });
@@ -117,26 +147,6 @@ export async function deleteAdminGenre(
 
   const gameCount = count || 0;
   if (gameCount > 0 && !force) return succeed({ status: "in_use", usageCount: gameCount });
-
-  if (gameCount > 0) {
-    const { error: cleanupError } = await supabase
-      .from("game_genres")
-      .delete()
-      .eq("genre_id", existing.id);
-    if (cleanupError) {
-      logger.error("Error cleaning up game_genres", { error: cleanupError });
-      return errorFailure("Failed to remove genre references from games");
-    }
-  }
-
-  const { error: translationDeleteError } = await supabase
-    .from("genre_translations")
-    .delete()
-    .eq("genre_id", existing.id);
-  if (translationDeleteError) {
-    logger.error("Error deleting genre translations", { error: translationDeleteError });
-    return errorFailure("Failed to delete genre translations");
-  }
 
   const { error: deleteError } = await supabase.from("genres").delete().eq("id", existing.id);
   if (deleteError) {

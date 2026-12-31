@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { reviewSchema } from "../review";
+import { REVIEW_VALIDATION_KEYS, reviewSchema } from "../review";
+import fr from "@/messages/fr.json";
+import en from "@/messages/en.json";
 
 const VALID = {
   rating: 15,
@@ -40,5 +42,25 @@ describe("reviewSchema", () => {
     expect(result.success).toBe(false);
     const paths = result.error?.issues.map((issue) => issue.path.join("."));
     expect(paths).toEqual(expect.arrayContaining(["rating", "content"]));
+  });
+
+  it("uses translatable validation keys as issue messages", () => {
+    const result = reviewSchema.safeParse({
+      rating: 25,
+      content: "<p></p>",
+      positivePoints: [""],
+      negativePoints: Array.from({ length: 11 }, (_, i) => `N${i}`),
+    });
+    const messages = result.error?.issues.map((issue) => issue.message) ?? [];
+    expect(messages.length).toBeGreaterThan(0);
+    for (const message of messages) expect(REVIEW_VALIDATION_KEYS).toContain(message);
+  });
+
+  it.each(["fr", "en"])("has a %s translation for every validation key", (locale) => {
+    const messages = locale === "fr" ? fr : en;
+    const translations = messages.gameDetails.reviews.validation as Record<string, string>;
+    for (const key of [...REVIEW_VALIDATION_KEYS, "invalid"]) {
+      expect(translations[key]).toBeTruthy();
+    }
   });
 });

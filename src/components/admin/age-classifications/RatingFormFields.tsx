@@ -72,7 +72,13 @@ export function RatingFormFields({
             <FormItem>
               <FormLabel>{t("minimumAge")}</FormLabel>
               <FormControl>
-                <Input type="number" min={0} placeholder="0" {...field} />
+                <Input
+                  type="number"
+                  min={0}
+                  placeholder={t("minimumAgeUnknown")}
+                  {...field}
+                  value={field.value ?? ""}
+                />
               </FormControl>
               <FormDescription>{t("minimumAgeDescription")}</FormDescription>
               <FormMessage />

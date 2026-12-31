@@ -82,6 +82,13 @@ export default function EditRatingSystemPage() {
   );
 
   const [activeTab, setActiveTab] = useState<TabId>("info");
+  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(
+    () => new Set<TabId>(["info"])
+  );
+  const openTab = useCallback((tab: TabId) => {
+    setActiveTab(tab);
+    setVisitedTabs((previous) => (previous.has(tab) ? previous : new Set([...previous, tab])));
+  }, []);
   const [initialData, setInitialData] = useState<RatingSystemFormData | undefined>(undefined);
   const [systemName, setSystemName] = useState("");
   const [loadingSystem, setLoadingSystem] = useState(true);
@@ -180,7 +187,7 @@ export default function EditRatingSystemPage() {
           <button
             key={tab.id}
             type="button"
-            onClick={() => setActiveTab(tab.id)}
+            onClick={() => openTab(tab.id)}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === tab.id
                 ? "bg-gray-900 text-white dark:bg-white dark:text-gray-900"
@@ -192,14 +199,22 @@ export default function EditRatingSystemPage() {
         ))}
       </nav>
 
-      {/* Tab content */}
-      {activeTab === "info" && initialData && (
-        <EditSystemForm systemId={systemId} initialData={initialData} />
+      {/* Tabs stay mounted once visited so switching tabs keeps unsaved input. */}
+      <div hidden={activeTab !== "info"}>
+        {initialData && <EditSystemForm systemId={systemId} initialData={initialData} />}
+      </div>
+
+      {visitedTabs.has("ratings") && (
+        <div hidden={activeTab !== "ratings"}>
+          <RatingsTab ratingSystemId={systemId} />
+        </div>
       )}
 
-      {activeTab === "ratings" && <RatingsTab ratingSystemId={systemId} />}
-
-      {activeTab === "descriptors" && <DescriptorsTab ratingSystemId={systemId} />}
+      {visitedTabs.has("descriptors") && (
+        <div hidden={activeTab !== "descriptors"}>
+          <DescriptorsTab ratingSystemId={systemId} />
+        </div>
+      )}
     </div>
   );
 }

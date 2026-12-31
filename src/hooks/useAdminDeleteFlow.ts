@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import type { AdminUsage } from "@/types/admin-resource";
 
 interface DeletableList<TRow> {
   remove: (row: TRow) => Promise<void>;
-  checkUsage: (row: TRow) => Promise<number | undefined>;
+  checkUsage: (row: TRow) => Promise<AdminUsage | undefined>;
 }
 
 interface DeleteFlowCallbacks<TRow> {
@@ -17,7 +18,7 @@ export function useAdminDeleteFlow<TRow>(
   { onDeleted, onError }: DeleteFlowCallbacks<TRow> = {}
 ) {
   const [target, setTarget] = useState<TRow | null>(null);
-  const [usageCount, setUsageCount] = useState<number | undefined>(undefined);
+  const [usage, setUsage] = useState<AdminUsage | undefined>(undefined);
   const [isDeleting, setIsDeleting] = useState(false);
   const currentTarget = useRef<TRow | null>(null);
   const { remove, checkUsage } = list;
@@ -26,10 +27,10 @@ export function useAdminDeleteFlow<TRow>(
     (row: TRow) => {
       currentTarget.current = row;
       setTarget(row);
-      setUsageCount(undefined);
+      setUsage(undefined);
       checkUsage(row)
-        .then((count) => {
-          if (currentTarget.current === row) setUsageCount(count);
+        .then((result) => {
+          if (currentTarget.current === row) setUsage(result);
         })
         .catch(() => undefined);
     },
@@ -60,6 +61,13 @@ export function useAdminDeleteFlow<TRow>(
   return {
     target,
     request,
-    dialog: { isOpen: target !== null, usageCount, isDeleting, onConfirm, onClose },
+    dialog: {
+      isOpen: target !== null,
+      usageCount: usage?.usageCount,
+      blockingCount: usage?.blockingCount,
+      isDeleting,
+      onConfirm,
+      onClose,
+    },
   };
 }

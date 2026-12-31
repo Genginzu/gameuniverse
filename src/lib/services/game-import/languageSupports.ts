@@ -1,4 +1,5 @@
 import type { IGDBGame } from "@/types/igdb";
+import { languageCodeFromLocale } from "@/lib/utils/languageCode";
 
 export interface GroupedLanguageSupport {
   code: string;
@@ -16,7 +17,7 @@ export function groupLanguageSupports(igdbGame: IGDBGame): GroupedLanguageSuppor
   for (const ls of igdbGame.language_supports ?? []) {
     if (!ls.language?.locale) continue;
 
-    const code = ls.language.locale.split("-")[0].toLowerCase();
+    const code = languageCodeFromLocale(ls.language.locale);
     const existing = languageMap.get(code) ?? {
       code,
       name: ls.language.name || ls.language.native_name || code,

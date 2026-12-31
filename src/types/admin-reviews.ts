@@ -8,7 +8,6 @@ export interface AdminReview {
   createdAt: string;
   updatedAt: string;
   playerName: string | null;
-  playerEmail: string | null;
   gameTitle: string;
   gameId: string;
 }
@@ -16,7 +15,8 @@ export interface AdminReview {
 /** Review complète pour le formulaire d'édition admin */
 export interface AdminReviewDetail {
   id: string;
-  userId: string;
+  /** null when the author deleted their account (review anonymised). */
+  userId: string | null;
   gameId: string;
   rating: number;
   content: string;

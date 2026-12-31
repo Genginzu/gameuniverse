@@ -5,7 +5,13 @@ import "server-only";
 import { logger } from "@/lib/logger";
 import type { RatingFormData } from "@/lib/validations/admin-rating-form";
 
-import { type AgeClassificationClient as Client, type Failed, failed } from "./result";
+import {
+  type AgeClassificationClient as Client,
+  type Failed,
+  countRowsPerKey,
+  failed,
+  inList,
+} from "./result";
 
 const RATING_COLUMNS =
   "id, rating_system_id, code, display_name, minimum_age, color_hex, icon_url, sort_order";
@@ -27,6 +33,10 @@ type RatingTranslations = RatingFormData["translations"];
 
 const mapTranslations = (translations: RatingTranslations | RatingRow["rating_translations"]) =>
   translations.map((t) => ({ language_code: t.language_code, description: t.description }));
+
+/** An empty description means "no translation for this language". */
+const filledTranslations = (translations: RatingTranslations) =>
+  translations.filter((t) => t.description.trim() !== "");
 
 function toAdminRating(row: RatingRow, gameCount: number) {
   return {
@@ -63,25 +73,23 @@ const translationsTable = (supabase: Client) => (supabase as any).from("rating_t
 const translationRows = (ratingId: string, translations: RatingTranslations) =>
   mapTranslations(translations).map((t) => ({ rating_id: ratingId, ...t }));
 
-async function countGamesByRating(supabase: Client, ratingIds: string[]) {
-  const counts: Record<string, number> = {};
-  if (ratingIds.length === 0) return counts;
-  const { data } = await supabase
+export async function countRatingGames(supabase: Client, ratingId: string): Promise<number> {
+  const { count, error } = await supabase
     .from("game_ratings")
-    .select("rating_id")
-    .in("rating_id", ratingIds);
-  for (const row of data || []) {
-    if (row.rating_id) counts[row.rating_id] = (counts[row.rating_id] || 0) + 1;
-  }
-  return counts;
+    .select("rating_id", { count: "exact", head: true })
+    .eq("rating_id", ratingId);
+  if (error) throw error;
+  return count || 0;
 }
 
-export async function countRatingGames(supabase: Client, ratingId: string): Promise<number> {
-  const { count } = await supabase
-    .from("game_ratings")
-    .select("id", { count: "exact", head: true })
-    .eq("rating_id", ratingId);
-  return count || 0;
+/** Explicit order first, then by age (unknown last), then by code. */
+function compareRatings(a: RatingRow, b: RatingRow) {
+  const bySortOrder = (a.sort_order ?? 0) - (b.sort_order ?? 0);
+  if (bySortOrder !== 0) return bySortOrder;
+  const unknownAge = Number.MAX_SAFE_INTEGER;
+  const byAge = (a.minimum_age ?? unknownAge) - (b.minimum_age ?? unknownAge);
+  if (byAge !== 0) return byAge;
+  return a.code.localeCompare(b.code, undefined, { numeric: true });
 }
 
 export async function listAdminRatings(
@@ -105,10 +113,12 @@ export async function listAdminRatings(
         (r) => r.code.toLowerCase().includes(term) || r.display_name.toLowerCase().includes(term)
       )
     : rows;
-  filtered.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  filtered.sort(compareRatings);
 
-  const gameCounts = await countGamesByRating(
+  const gameCounts = await countRowsPerKey(
     supabase,
+    "game_ratings",
+    "rating_id",
     filtered.map((r) => r.id)
   );
   return { status: "ok", ratings: filtered.map((r) => toAdminRating(r, gameCounts[r.id] || 0)) };
@@ -148,9 +158,10 @@ export async function createAdminRating(
     return failed("Failed to create rating");
   }
 
-  if (form.translations.length > 0) {
+  const translations = filledTranslations(form.translations);
+  if (translations.length > 0) {
     const { error: translationError } = await translationsTable(supabase).insert(
-      translationRows(rating.id, form.translations)
+      translationRows(rating.id, translations)
     );
     if (translationError) {
       logger.error("Error creating rating translations", { error: translationError });
@@ -161,53 +172,72 @@ export async function createAdminRating(
 
   return {
     status: "ok",
-    rating: { ...rating, translations: mapTranslations(form.translations), gameCount: 0 },
+    rating: { ...rating, translations: mapTranslations(translations), gameCount: 0 },
   };
 }
 
-export async function getAdminRating(supabase: Client, ratingId: string) {
+/** The rating, or null when it does not exist or belongs to another system. */
+export async function getAdminRating(supabase: Client, systemId: string, ratingId: string) {
   const { data, error } = await supabase
     .from("ratings")
     .select(RATING_WITH_TRANSLATIONS)
     .eq("id", ratingId)
-    .single();
+    .eq("rating_system_id", systemId)
+    .maybeSingle();
   if (error || !data) return null;
   const gameCount = await countRatingGames(supabase, ratingId);
   return toAdminRating(data as unknown as RatingRow, gameCount);
 }
 
-async function findRating(supabase: Client, ratingId: string) {
+async function findRating(supabase: Client, systemId: string, ratingId: string) {
   const { data, error } = await supabase
     .from("ratings")
     .select("id, rating_system_id")
     .eq("id", ratingId)
-    .single();
+    .eq("rating_system_id", systemId)
+    .maybeSingle();
   return error || !data ? null : data;
 }
 
-export async function ratingExists(supabase: Client, ratingId: string): Promise<boolean> {
-  return (await findRating(supabase, ratingId)) !== null;
+export async function ratingExists(
+  supabase: Client,
+  systemId: string,
+  ratingId: string
+): Promise<boolean> {
+  return (await findRating(supabase, systemId, ratingId)) !== null;
 }
 
+/**
+ * Upserts the filled translations, then removes the other languages. A failed
+ * upsert leaves the existing translations untouched.
+ */
 async function replaceTranslations(
   supabase: Client,
   ratingId: string,
   translations: RatingTranslations
 ): Promise<Failed | null> {
-  const { error: deleteError } = await translationsTable(supabase)
-    .delete()
-    .eq("rating_id", ratingId);
-  if (deleteError) {
-    logger.error("Error deleting rating translations", { error: deleteError });
-    return failed("Failed to update rating translations");
+  if (translations.length > 0) {
+    const { error: upsertError } = await translationsTable(supabase).upsert(
+      translationRows(ratingId, translations),
+      { onConflict: "rating_id,language_code" }
+    );
+    if (upsertError) {
+      logger.error("Error upserting rating translations", { error: upsertError });
+      return failed("Failed to update rating translations");
+    }
   }
-  if (translations.length === 0) return null;
 
-  const { error: insertError } = await translationsTable(supabase).insert(
-    translationRows(ratingId, translations)
-  );
-  if (insertError) {
-    logger.error("Error inserting rating translations", { error: insertError });
+  let staleQuery = translationsTable(supabase).delete().eq("rating_id", ratingId);
+  if (translations.length > 0) {
+    staleQuery = staleQuery.not(
+      "language_code",
+      "in",
+      inList(translations.map((t) => t.language_code))
+    );
+  }
+  const { error: deleteError } = await staleQuery;
+  if (deleteError) {
+    logger.error("Error deleting stale rating translations", { error: deleteError });
     return failed("Failed to update rating translations");
   }
   return null;
@@ -222,7 +252,7 @@ export async function updateAdminRating(
 ): Promise<
   { status: "ok"; rating: AdminRating } | { status: "not_found" } | { status: "conflict" } | Failed
 > {
-  const existing = await findRating(supabase, ratingId);
+  const existing = await findRating(supabase, systemId, ratingId);
   if (!existing) return { status: "not_found" };
   if (await ratingCodeTaken(supabase, systemId, form.code, ratingId)) return { status: "conflict" };
 
@@ -233,7 +263,8 @@ export async function updateAdminRating(
     return failed("Failed to update rating");
   }
 
-  const translationFailure = await replaceTranslations(supabase, ratingId, form.translations);
+  const translations = filledTranslations(form.translations);
+  const translationFailure = await replaceTranslations(supabase, ratingId, translations);
   if (translationFailure) return translationFailure;
 
   const gameCount = await countRatingGames(supabase, ratingId);
@@ -243,7 +274,7 @@ export async function updateAdminRating(
       id: ratingId,
       rating_system_id: existing.rating_system_id,
       ...values,
-      translations: mapTranslations(form.translations),
+      translations: mapTranslations(translations),
       gameCount,
     },
   };

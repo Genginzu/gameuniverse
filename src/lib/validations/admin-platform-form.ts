@@ -1,33 +1,52 @@
 import { z } from "zod";
 
 /**
- * Schéma Zod pour le formulaire admin de plateforme (création/modification).
- * Suit le même pattern que admin-genre-form.ts.
+ * Schémas Zod du formulaire admin de plateforme (création/modification).
+ * Un nom vide retire la traduction de cette langue : seule une langue nommée est exigée.
  */
 
 export const platformTranslationSchema = z.object({
   language_code: z.string().min(1),
-  name: z.string().min(1, "Le nom est requis").max(100),
+  name: z.string().max(100),
   abbreviation: z.string().max(20).optional().or(z.literal("")),
 });
 
-export const adminPlatformFormSchema = z
-  .object({
-    slug: z
-      .string()
-      .min(2, "Le slug doit contenir au moins 2 caractères")
-      .max(50, "Le slug ne peut pas dépasser 50 caractères")
-      .regex(/^[a-z]([a-z0-9-]*[a-z0-9])?$/, "Lettres minuscules, chiffres et tirets uniquement"),
-    iconUrl: z.string().optional().or(z.literal("")),
-    translations: z.array(platformTranslationSchema),
-  })
-  .refine((data) => data.translations.some((t) => t.name && t.name.trim().length > 0), {
+export type PlatformTranslationData = z.infer<typeof platformTranslationSchema>;
+
+export function hasTranslationName(translation: PlatformTranslationData): boolean {
+  return translation.name.trim().length > 0;
+}
+
+const slugSchema = z
+  .string()
+  .min(2, "Le slug doit contenir au moins 2 caractères")
+  .max(50, "Le slug ne peut pas dépasser 50 caractères")
+  .regex(/^[a-z]([a-z0-9-]*[a-z0-9])?$/, "Lettres minuscules, chiffres et tirets uniquement");
+
+/** Iconify icon name (`mdi:sony-playstation`) chosen with the IconPicker, or an image URL. */
+const iconSchema = z.string().max(200).optional();
+
+const translationsSchema = z
+  .array(platformTranslationSchema)
+  .refine((translations) => translations.some(hasTranslationName), {
     message: "Au moins un nom (FR ou EN) est requis",
-    path: ["translations"],
+    path: [0, "name"],
   });
 
+export const adminPlatformFormSchema = z.object({
+  slug: slugSchema,
+  iconUrl: iconSchema,
+  translations: translationsSchema,
+});
+
+export const adminPlatformUpdateSchema = z.object({
+  slug: slugSchema.optional(),
+  iconUrl: iconSchema,
+  translations: translationsSchema,
+});
+
 export type PlatformFormData = z.infer<typeof adminPlatformFormSchema>;
-export type PlatformTranslationData = z.infer<typeof platformTranslationSchema>;
+export type PlatformUpdateData = z.infer<typeof adminPlatformUpdateSchema>;
 
 /** Validation des query params pour le listing admin des plateformes */
 export const platformQuerySchema = z.object({

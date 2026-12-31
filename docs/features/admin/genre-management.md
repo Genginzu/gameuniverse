@@ -42,9 +42,10 @@ Le module suit le pattern commun des listes admin (voir
 ## Utilisation
 
 - **Consulter** : La page affiche un tableau paginé avec le slug, le nom traduit
-  dans la locale courante et le nombre de jeux associés. Utiliser la barre de
-  recherche pour filtrer par slug ou nom, et cliquer sur les en-têtes de
-  colonnes pour trier.
+  dans la locale courante et le nombre de jeux associés (compté en SQL par la RPC
+  `get_game_filter_counts`). Utiliser la barre de recherche pour filtrer par slug
+  ou nom (dans la locale courante), et cliquer sur les en-têtes de colonnes pour
+  trier.
 - **Créer** : Cliquer sur « Nouveau genre » pour accéder au formulaire de
   création. Renseigner le slug (2-50 caractères, lettres minuscules, chiffres et
   tirets, commence par une lettre) et les traductions (nom obligatoire, max 100
@@ -54,4 +55,11 @@ Le module suit le pattern commun des listes admin (voir
   traductions. Le slug n'est pas modifiable.
 - **Supprimer** : Cliquer sur « Supprimer » pour ouvrir la modale de
   confirmation. Si le genre est utilisé par des jeux, un avertissement indique
-  le nombre de jeux concernés et propose une suppression forcée.
+  le nombre de jeux concernés et propose une suppression forcée (les liens
+  `game_genres` et les traductions partent en cascade).
+- **Suppression bloquée** : un genre rattaché à un groupe ou à une communauté
+  (`groups.genre_id`, `communities.genre_id`) ne peut pas être supprimé, même
+  avec `?force=true`. La modale affiche le nombre de groupes et communautés
+  concernés et masque le bouton de suppression ; l'API répond `409` avec
+  `type: "BLOCKED"` et `blockingCount`. `GET /api/admin/genres/[slug]/usage`
+  renvoie `{ usageCount, blockingCount }`.

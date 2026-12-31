@@ -18,4 +18,8 @@ describe("genresResource", () => {
     expect(genresResource.forceDelete).toBe(true);
     expect(genresResource.usage).toBe(true);
   });
+
+  it("sends the UI locale so name search and sort match the displayed names", () => {
+    expect(genresResource.localized).toBe(true);
+  });
 });

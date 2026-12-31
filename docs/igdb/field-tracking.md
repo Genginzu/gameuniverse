@@ -111,6 +111,22 @@ est conservée.
 - La resynchro complète ne touche ni au metascore (Metacritic), ni aux couleurs
   (recalculées depuis la cover), ni à `is_adult` (recalculé depuis les thèmes).
 - Seul l'admin peut vider un champ, depuis le formulaire d'édition.
+
+### Import en masse admin (`/admin/bulk-import/[champ]`)
+
+- Les listes, les compteurs et le mode « Tout » (RPC
+  `list_games_missing_field_after`) excluent les mêmes jeux : champ surchargé
+  par un admin (`game_field_overrides`) ou déjà tenté sans résultat
+  (`game_bulk_import_attempts`, migration `20261228000009`).
+- Quand la source n'a pas de valeur (jeu absent d'IGDB, pas de cover, pas de
+  temps de jeu, pas de score Metacritic…), aucune valeur factice n'est écrite :
+  le jeu reçoit une ligne `game_bulk_import_attempts` et sort de la liste.
+- Un jeu ignoré à cause d'un override n'est jamais modifié.
+- Metascore : un Metacritic injoignable (403, 429, réseau) compte comme un échec
+  et le jeu reste dans la liste, pour être retenté.
+- Pour retenter un jeu déjà tenté, supprimer sa ligne dans
+  `game_bulk_import_attempts`.
+
 ### Import IGDB
 
 Le script d'import (`scripts/igdb-import/`) consulte `game_field_overrides`

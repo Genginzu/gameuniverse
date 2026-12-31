@@ -73,7 +73,7 @@ journalise l'erreur.
 | `recommendationFeedback` | 60     | 10 min  | `POST` / `DELETE /api/recommendations/dismissals`                               |
 | `adminImageSearch`       | 30     | 1 h     | `POST /api/admin/ai-image-search` (Google CSE, 100 requêtes/jour)               |
 | `adminTranslate`         | 120    | 10 min  | `POST /api/admin/translations/translate` et `translate-batch`                   |
-| `adminBulkSync`          | 60     | 10 min  | `bulk-import/sync`, `bulk-import/sync-metascore`, `bulk-import-characters/sync` |
+| `adminBulkSync`          | 60     | 10 min  | `bulk-import/sync`, `bulk-import-characters/sync`                               |
 | `adminEsportSync`        | 10     | 10 min  | `POST /api/admin/esport/incremental-sync` et `full-sync`                        |
 
 Les phases `global-sync` n'ont pas de limite : leur boucle client enchaîne les

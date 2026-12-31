@@ -13,7 +13,7 @@ type Client = SupabaseClient<Database>;
 
 interface ReviewDetailRow {
   id: string;
-  user_id: string;
+  user_id: string | null;
   game_id: string;
   rating: number;
   content: string;
@@ -21,7 +21,7 @@ interface ReviewDetailRow {
   negative_points: string[];
   created_at: string;
   updated_at: string;
-  games: { game_translations: Array<{ title: string }> } | null;
+  games: { game_translations: Array<{ title: string; language_code?: string }> } | null;
 }
 
 // No profiles join: game_reviews has no FK to profiles.
@@ -29,8 +29,14 @@ const DETAIL_SELECT = `
   id, user_id, game_id, rating, content,
   positive_points, negative_points,
   created_at, updated_at,
-  games(game_translations(title))
+  games(game_translations(title, language_code))
 `;
+
+/** Same preference as the list (`list_admin_reviews`): French, then English, then any. */
+function pickGameTitle(translations: Array<{ title: string; language_code?: string }> = []) {
+  const byLanguage = (code: string) => translations.find((tr) => tr.language_code === code);
+  return (byLanguage("fr") ?? byLanguage("en") ?? translations[0])?.title ?? "";
+}
 
 function toAdminReviewDetail(row: ReviewDetailRow, playerName: string | null): AdminReviewDetail {
   return {
@@ -44,7 +50,7 @@ function toAdminReviewDetail(row: ReviewDetailRow, playerName: string | null): A
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     playerName,
-    gameTitle: row.games?.game_translations?.[0]?.title ?? "",
+    gameTitle: pickGameTitle(row.games?.game_translations),
   };
 }
 
@@ -103,7 +109,6 @@ export async function updateAdminReview(
       content: form.content,
       positive_points: form.positivePoints,
       negative_points: form.negativePoints,
-      updated_at: new Date().toISOString(),
     })
     .eq("id", reviewId);
   if (updateError) {

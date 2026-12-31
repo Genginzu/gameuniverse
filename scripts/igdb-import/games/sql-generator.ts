@@ -30,6 +30,7 @@ import {
   type RatingEntry,
   type LanguageEntry,
 } from "./sql-entities";
+import { languageCodeFromLocale } from "../../../src/lib/utils/languageCode";
 
 /**
  * Generate a single SQL file from assembled IGDBGame objects.
@@ -198,7 +199,7 @@ function generateSingleGameSql(game: IGDBGame): string[] {
   if (game.language_supports?.length) {
     const langMap = new Map<string, { name: string; audio: boolean; subs: boolean; ui: boolean }>();
     for (const ls of game.language_supports) {
-      const code = ls.language?.locale?.split("-")[0]?.toLowerCase();
+      const code = ls.language?.locale ? languageCodeFromLocale(ls.language.locale) : undefined;
       if (!code) continue;
       const e = langMap.get(code) ?? {
         name: ls.language.name || code,

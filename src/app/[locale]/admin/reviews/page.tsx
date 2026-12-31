@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
@@ -24,6 +25,16 @@ export default function AdminReviewsPage() {
     onError: () => toast({ title: t("deleteDialog.errorGeneric"), variant: "destructive" }),
   });
 
+  // Deleting the last row of the last page leaves an empty page whose total reads 0:
+  // step back so the remaining reviews and the pagination show again.
+  const { currentPage } = reviews.pagination;
+  const { setPage } = reviews;
+  const isPastLastPage =
+    !reviews.isLoading && !reviews.error && reviews.rows.length === 0 && currentPage > 1;
+  useEffect(() => {
+    if (isPastLastPage) setPage(currentPage - 1);
+  }, [isPastLastPage, currentPage, setPage]);
+
   return (
     <div className="p-4 lg:p-6">
       <div className="mb-6">
@@ -39,7 +50,8 @@ export default function AdminReviewsPage() {
         onEdit={(id) => router.push(`/admin/reviews/${id}/edit`)}
         onDelete={deletion.request}
         canDelete={canDelete}
-        isLoading={reviews.isLoading}
+        isLoading={reviews.isLoading || isPastLastPage}
+        hasError={Boolean(reviews.error)}
         currentSort={reviews.sort}
         currentSearch={reviews.search}
       />
@@ -48,7 +60,7 @@ export default function AdminReviewsPage() {
         {...deletion.dialog}
         translationNamespace="admin.reviews.deleteDialog"
         warningParams={{
-          player: deletion.target?.playerName ?? "",
+          player: deletion.target?.playerName ?? t("anonymousPlayer"),
           game: deletion.target?.gameTitle ?? "",
         }}
       />

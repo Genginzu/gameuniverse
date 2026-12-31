@@ -6,7 +6,8 @@ import {
   BULK_IMPORTABLE_COLUMNS,
   isBulkFieldAlias,
 } from "./igdb-fields/registry";
-import { syncTrackedFields } from "./igdb-fields/override-aware-sync";
+import { fetchOverriddenFields, syncTrackedFields } from "./igdb-fields/override-aware-sync";
+import { applyMetacriticScore } from "./igdb-fields/sync-map";
 import type { SyncSupabaseClient } from "./igdb-sync";
 
 type RouteSupabaseClient = Awaited<ReturnType<typeof createRouteHandlerClient>>;
@@ -15,6 +16,28 @@ interface BulkSyncResult {
   success: boolean;
   value?: unknown;
   error?: string;
+}
+
+/** `error` of a result skipped because an admin overrode the field. */
+export const SKIPPED_OVERRIDE = "skipped:override";
+
+/**
+ * Metacritic metascore: unlike the registry syncer, an unreachable Metacritic
+ * (403, 429, network) is a failure, so a blocked scraper is not reported as done.
+ */
+async function syncMetascore(
+  supabase: SyncSupabaseClient,
+  gameId: string
+): Promise<BulkSyncResult> {
+  const overridden = await fetchOverriddenFields(supabase, gameId);
+  if (overridden.has("metascore")) {
+    return { success: true, value: null, error: SKIPPED_OVERRIDE };
+  }
+  const lookup = await applyMetacriticScore(supabase, gameId);
+  if (lookup?.status === "error") {
+    return { success: false, error: `Metacritic: ${lookup.error}` };
+  }
+  return { success: true, value: lookup?.status === "found" ? lookup.score : null };
 }
 
 async function readSyncedValue(
@@ -57,6 +80,9 @@ export async function syncSingleField(
 
   try {
     const supabase = await createRouteHandlerClient();
+    if (field === "metascore") {
+      return await syncMetascore(supabase as unknown as SyncSupabaseClient, gameId);
+    }
     const outcome = await syncTrackedFields(supabase as unknown as SyncSupabaseClient, {
       gameId,
       igdbId,
@@ -65,7 +91,7 @@ export async function syncSingleField(
     });
 
     if (outcome.skippedFields.length > 0) {
-      return { success: true, value: null, error: "skipped:override" };
+      return { success: true, value: null, error: SKIPPED_OVERRIDE };
     }
     if (outcome.status === "igdb_game_not_found") return { success: true, value: null };
 

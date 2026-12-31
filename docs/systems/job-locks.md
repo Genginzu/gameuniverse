@@ -39,7 +39,6 @@ export const POST = defineRoute({ auth: "admin" }, async () =>
 | ----------------------------- | --------------------------------------------- |
 | `global-sync:<phase>`         | `POST /api/admin/global-sync/<phase>` (13)    |
 | `bulk-import:games`           | `POST /api/admin/bulk-import/sync`            |
-| `bulk-import:games-metascore` | `POST /api/admin/bulk-import/sync-metascore`  |
 | `bulk-import:characters`      | `POST /api/admin/bulk-import-characters/sync` |
 
 Les syncs esport gardent leurs verrous propres (`pandascore_acquire_lock`, job

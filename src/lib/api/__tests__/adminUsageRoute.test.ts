@@ -132,6 +132,7 @@ interface RouteCase {
   keyColumn: string;
   refTable: string;
   refColumn: string;
+  extraBody?: Record<string, unknown>;
 }
 
 const routeCases: RouteCase[] = [
@@ -143,6 +144,7 @@ const routeCases: RouteCase[] = [
     keyColumn: "slug",
     refTable: "game_genres",
     refColumn: "genre_id",
+    extraBody: { blockingCount: 0 },
   },
   {
     name: "platforms",
@@ -210,6 +212,26 @@ const routeCases: RouteCase[] = [
   },
 ];
 
+describe("genres usage route", () => {
+  beforeEach(() => {
+    failingTable = null;
+    mutations = [];
+  });
+
+  it("counts groups and communities as blocking references", async () => {
+    tables = {
+      genres: [{ id: "g1", slug: "rpg" }],
+      game_genres: [{ genre_id: "g1" }],
+      groups: [{ genre_id: "g1" }, { genre_id: "other" }],
+      communities: [{ genre_id: "g1" }, { genre_id: "g1" }],
+    };
+    const { GET } = await import("@/app/api/admin/genres/[slug]/usage/route");
+    const res = await GET(request, params({ slug: "rpg" }));
+    expect(await res.json()).toEqual({ usageCount: 1, blockingCount: 3 });
+    expect(mutations).toEqual([]);
+  });
+});
+
 describe("admin usage routes", () => {
   beforeEach(() => {
     failingTable = null;
@@ -224,7 +246,7 @@ describe("admin usage routes", () => {
     };
     const { GET } = await routeCase.load();
     const res = await GET(request, params(routeCase.routeParams));
-    expect(await res.json()).toEqual({ usageCount: 1 });
+    expect(await res.json()).toEqual({ usageCount: 1, ...routeCase.extraBody });
     expect(mutations).toEqual([]);
   });
 

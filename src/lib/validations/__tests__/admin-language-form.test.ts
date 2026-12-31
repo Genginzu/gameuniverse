@@ -22,12 +22,27 @@ describe("adminLanguageFormSchema", () => {
       expect(result.success).toBe(true);
     });
 
+    it.each(["pt-BR", "zh-Hans", "zh-Hant", "es-419", "fil"])(
+      "accepts the BCP 47 code %s stored in supported_languages",
+      (code) => {
+        expect(adminLanguageFormSchema.safeParse({ code, name: "Language" }).success).toBe(true);
+      }
+    );
+
     it("accepts a 10-character code", () => {
+      const result = adminLanguageFormSchema.safeParse({
+        code: "zh-Hant-TW",
+        name: "Chinese (Taiwan)",
+      });
+      expect(result.success).toBe(true);
+    });
+
+    it("rejects a primary subtag longer than 3 letters", () => {
       const result = adminLanguageFormSchema.safeParse({
         code: "abcdefghij",
         name: "Test Language",
       });
-      expect(result.success).toBe(true);
+      expect(result.success).toBe(false);
     });
 
     it("rejects a single character code", () => {
@@ -46,7 +61,7 @@ describe("adminLanguageFormSchema", () => {
       expect(result.success).toBe(false);
     });
 
-    it("rejects uppercase letters", () => {
+    it("rejects an uppercase primary subtag", () => {
       const result = adminLanguageFormSchema.safeParse({
         code: "FR",
         name: "French",
@@ -190,7 +205,7 @@ describe("adminLanguageFormSchema", () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         const codeErrors = result.error.issues.filter((i) => i.path[0] === "code");
-        expect(codeErrors.some((e) => e.message.includes("lettres minuscules"))).toBe(true);
+        expect(codeErrors.some((e) => e.message.includes("BCP 47"))).toBe(true);
       }
     });
 

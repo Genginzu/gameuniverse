@@ -1474,6 +1474,19 @@
       "rating": {
         "ariaLabel": "Rating out of {max}"
       },
+      "validation": {
+        "ratingRequired": "Rating is required",
+        "ratingInteger": "Rating must be a whole number",
+        "ratingMin": "Rating must be at least 0",
+        "ratingMax": "Rating must be at most 20",
+        "contentRequired": "Review content is required",
+        "contentTooLong": "Content must not exceed 5000 characters",
+        "pointEmpty": "A point cannot be empty",
+        "pointTooLong": "A point must not exceed 200 characters",
+        "positivePointsMax": "Maximum 10 positive points",
+        "negativePointsMax": "Maximum 10 negative points",
+        "invalid": "Invalid value"
+      },
       "votes": {
         "helpful": "Helpful",
         "notHelpful": "Not helpful",
@@ -1624,6 +1637,10 @@
         "franchiseGames": "In the same franchise",
         "franchiseGamesTitle": "More from the <accent>franchise</accent>",
         "viewFranchise": "View {name}",
+        "linkKind": {
+          "franchise": "Franchise",
+          "series": "Series"
+        },
         "viewAll": "View all"
       },
       "universe": {
@@ -2681,6 +2698,7 @@
         "warning": "Are you sure you want to delete \"{name}\"?",
         "irreversible": "This action is irreversible. The genre will be permanently deleted.",
         "usageWarning": "{count, plural, one {This genre is used by 1 game.} other {This genre is used by # games.}}",
+        "blockedWarning": "{count, plural, one {This genre is linked to 1 group or community. Remove it from that group or community before deleting it.} other {This genre is linked to # groups or communities. Remove it from them before deleting it.}}",
         "confirm": "Delete",
         "cancel": "Cancel",
         "deleting": "Deleting...",
@@ -2766,6 +2784,7 @@
         "name": "Name",
         "slug": "Slug",
         "slugDescription": "Used in the /franchises/slug URL. Lowercase letters, digits and hyphens.",
+        "igdbManaged": "IGDB franchise: the name and slug are synced from IGDB and cannot be edited.",
         "description": "Description",
         "descriptionPlaceholder": "Franchise overview in this language",
         "create": "Create franchise",
@@ -2942,6 +2961,7 @@
       "nextPage": "Next page",
       "anonymousPlayer": "Anonymous player",
       "ratingOutOf": "{rating}/20",
+      "loadError": "Could not load reviews. Please try again later.",
       "editPage": {
         "title": "Edit Review",
         "loading": "Loading review...",
@@ -2956,7 +2976,8 @@
         "ratingLabel": "Rating",
         "contentLabel": "Content",
         "positivePointsLabel": "Positive points",
-        "negativePointsLabel": "Negative points"
+        "negativePointsLabel": "Negative points",
+        "saveError": "An error occurred while saving the review."
       },
       "deleteDialog": {
         "title": "Delete Review",
@@ -3132,6 +3153,7 @@
         "nameEnPlaceholder": "Name in English",
         "abbreviation": "Abbreviation",
         "abbreviationPlaceholder": "e.g.: PS5",
+        "translationsHint": "One name is enough. Clearing a name removes that language's translation.",
         "create": "Create platform",
         "save": "Save",
         "cancel": "Cancel",
@@ -3160,6 +3182,7 @@
       "noSystems": "No classification system found",
       "backToList": "Back to list",
       "backToSystem": "Back to system",
+      "locales": { "fr": "French", "en": "English" },
       "loading": "Loading…",
       "loadError": "Error loading system",
       "columns": {
@@ -3213,6 +3236,7 @@
         "searchLabel": "Search ratings",
         "totalRatings": "{count, plural, =0 {No ratings} one {1 rating} other {# ratings}}",
         "noRatings": "No rating found",
+        "ageUnknown": "Unknown",
         "newRatingTitle": "New Rating",
         "editRatingTitle": "Edit Rating",
         "notFound": "Rating not found",
@@ -3224,7 +3248,8 @@
           "displayName": "Display Name",
           "displayNamePlaceholder": "PEGI 3, Everyone…",
           "minimumAge": "Minimum Age",
-          "minimumAgeDescription": "Minimum required age (0 or more)",
+          "minimumAgeDescription": "Minimum required age (0 or more). Leave empty if unknown.",
+          "minimumAgeUnknown": "Unknown",
           "color": "Color",
           "colorPlaceholder": "#FF5733",
           "colorPreview": "Color preview {color}",
@@ -3236,6 +3261,7 @@
           "sortOrderDescription": "Determines display order (0 = first)",
           "translations": "Translations",
           "translationDescription": "Rating description",
+          "translationOptional": "Optional — leave empty if there is no description in this language",
           "create": "Create",
           "save": "Save"
         },
@@ -3280,8 +3306,8 @@
           "noTranslations": "No translations. Click \"Add translation\" to get started.",
           "translationIndex": "Translation {index}",
           "removeTranslation": "Remove translation {index}",
-          "languageCode": "Language Code",
-          "languageCodePlaceholder": "fr, en, de…",
+          "languageCode": "Language",
+          "languageCodePlaceholder": "Choose a language",
           "name": "Name",
           "namePlaceholder": "Descriptor name",
           "description": "Description",

@@ -40,7 +40,8 @@ export const PUT = defineRoute(
 
 /**
  * DELETE /api/admin/genres/[slug] - Delete a genre
- * Supports ?force=true to delete even if the genre is used by games
+ * Supports ?force=true to delete even if the genre is used by games.
+ * Always refused while groups or communities reference the genre.
  */
 export const DELETE = defineRoute({ auth: "admin" }, async ({ request, params }) => {
   const { searchParams } = new URL(request.url);
@@ -49,6 +50,15 @@ export const DELETE = defineRoute({ auth: "admin" }, async ({ request, params })
   const supabase = await createRouteHandlerClient();
   const result = await deleteAdminGenre(supabase, params.slug, force);
   if (!result.ok) return failureResponse(result);
+
+  if (result.value.status === "blocked") {
+    const { blockingCount } = result.value;
+    throw conflict("Genre is linked to groups or communities", {
+      type: "BLOCKED",
+      blockingCount,
+      message: `This genre is linked to ${blockingCount} group(s) or community(ies). Remove it from them first.`,
+    });
+  }
 
   if (result.value.status === "in_use") {
     const { usageCount } = result.value;

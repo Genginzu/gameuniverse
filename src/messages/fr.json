@@ -1474,6 +1474,19 @@
       "rating": {
         "ariaLabel": "Note sur {max}"
       },
+      "validation": {
+        "ratingRequired": "La note est requise",
+        "ratingInteger": "La note doit être un nombre entier",
+        "ratingMin": "La note doit être au minimum 0",
+        "ratingMax": "La note doit être au maximum 20",
+        "contentRequired": "Le contenu de l'avis est requis",
+        "contentTooLong": "Le contenu ne doit pas dépasser 5000 caractères",
+        "pointEmpty": "Un point ne peut pas être vide",
+        "pointTooLong": "Un point ne doit pas dépasser 200 caractères",
+        "positivePointsMax": "Maximum 10 points positifs",
+        "negativePointsMax": "Maximum 10 points négatifs",
+        "invalid": "Valeur invalide"
+      },
       "votes": {
         "helpful": "Utile",
         "notHelpful": "Pas utile",
@@ -1624,6 +1637,10 @@
         "franchiseGames": "Dans la même franchise",
         "franchiseGamesTitle": "Autres jeux de la <accent>franchise</accent>",
         "viewFranchise": "Voir {name}",
+        "linkKind": {
+          "franchise": "Franchise",
+          "series": "Série"
+        },
         "viewAll": "Voir tout"
       },
       "universe": {
@@ -2684,6 +2701,7 @@
         "warning": "Êtes-vous sûr de vouloir supprimer « {name} » ?",
         "irreversible": "Cette action est irréversible. Le genre sera définitivement supprimé.",
         "usageWarning": "{count, plural, one {Ce genre est utilisé par 1 jeu.} other {Ce genre est utilisé par # jeux.}}",
+        "blockedWarning": "{count, plural, one {Ce genre est rattaché à 1 groupe ou communauté. Retirez-le de ce groupe ou de cette communauté avant de le supprimer.} other {Ce genre est rattaché à # groupes ou communautés. Retirez-le de ces groupes et communautés avant de le supprimer.}}",
         "confirm": "Supprimer",
         "cancel": "Annuler",
         "deleting": "Suppression...",
@@ -2769,6 +2787,7 @@
         "name": "Nom",
         "slug": "Slug",
         "slugDescription": "Utilisé dans l'URL /franchises/slug. Lettres minuscules, chiffres et tirets.",
+        "igdbManaged": "Franchise IGDB : le nom et le slug sont synchronisés depuis IGDB et ne sont pas modifiables.",
         "description": "Description",
         "descriptionPlaceholder": "Présentation de la franchise dans cette langue",
         "create": "Créer la franchise",
@@ -2945,6 +2964,7 @@
       "nextPage": "Page suivante",
       "anonymousPlayer": "Joueur anonyme",
       "ratingOutOf": "{rating}/20",
+      "loadError": "Impossible de charger les avis. Réessayez plus tard.",
       "editPage": {
         "title": "Modifier l'avis",
         "loading": "Chargement de l'avis...",
@@ -2959,7 +2979,8 @@
         "ratingLabel": "Note",
         "contentLabel": "Contenu",
         "positivePointsLabel": "Points positifs",
-        "negativePointsLabel": "Points négatifs"
+        "negativePointsLabel": "Points négatifs",
+        "saveError": "Une erreur est survenue lors de l'enregistrement de l'avis."
       },
       "deleteDialog": {
         "title": "Supprimer l'avis",
@@ -3135,6 +3156,7 @@
         "nameEnPlaceholder": "Name in English",
         "abbreviation": "Abréviation",
         "abbreviationPlaceholder": "ex : PS5",
+        "translationsHint": "Un seul nom suffit. Vider un nom retire la traduction de cette langue.",
         "create": "Créer la plateforme",
         "save": "Enregistrer",
         "cancel": "Annuler",
@@ -3163,6 +3185,7 @@
       "noSystems": "Aucun système de classification trouvé",
       "backToList": "Retour à la liste",
       "backToSystem": "Retour au système",
+      "locales": { "fr": "Français", "en": "Anglais" },
       "loading": "Chargement…",
       "loadError": "Erreur lors du chargement du système",
       "columns": {
@@ -3216,6 +3239,7 @@
         "searchLabel": "Rechercher des notes",
         "totalRatings": "{count, plural, =0 {Aucune note} one {1 note} other {# notes}}",
         "noRatings": "Aucune note trouvée",
+        "ageUnknown": "Inconnu",
         "newRatingTitle": "Nouvelle note",
         "editRatingTitle": "Modifier la note",
         "notFound": "Note introuvable",
@@ -3227,7 +3251,8 @@
           "displayName": "Nom d'affichage",
           "displayNamePlaceholder": "PEGI 3, Everyone…",
           "minimumAge": "Âge minimum",
-          "minimumAgeDescription": "Âge minimum requis (0 ou plus)",
+          "minimumAgeDescription": "Âge minimum requis (0 ou plus). Laisser vide si inconnu.",
+          "minimumAgeUnknown": "Inconnu",
           "color": "Couleur",
           "colorPlaceholder": "#FF5733",
           "colorPreview": "Aperçu couleur {color}",
@@ -3239,6 +3264,7 @@
           "sortOrderDescription": "Détermine l'ordre d'affichage (0 = premier)",
           "translations": "Traductions",
           "translationDescription": "Description de la note",
+          "translationOptional": "Optionnel — laisser vide si aucune description dans cette langue",
           "create": "Créer",
           "save": "Enregistrer"
         },
@@ -3283,8 +3309,8 @@
           "noTranslations": "Aucune traduction. Cliquez sur « Ajouter une traduction » pour commencer.",
           "translationIndex": "Traduction {index}",
           "removeTranslation": "Supprimer la traduction {index}",
-          "languageCode": "Code de langue",
-          "languageCodePlaceholder": "fr, en, de…",
+          "languageCode": "Langue",
+          "languageCodePlaceholder": "Choisir une langue",
           "name": "Nom",
           "namePlaceholder": "Nom du descripteur",
           "description": "Description",
