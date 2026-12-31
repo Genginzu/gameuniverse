@@ -11,10 +11,10 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { LoadingButton } from "@/components/ui/loading-button";
-import type { AdminAchievement } from "@/types/admin-achievements";
 
 export interface AssignAchievementDialogProps {
-  achievement: AdminAchievement | null;
+  achievementName: string;
+  xpValue: number;
   playerName: string;
   isOpen: boolean;
   onClose: () => void;
@@ -23,7 +23,8 @@ export interface AssignAchievementDialogProps {
 }
 
 export function AssignAchievementDialog({
-  achievement,
+  achievementName,
+  xpValue,
   playerName,
   isOpen,
   onClose,
@@ -39,14 +40,14 @@ export function AssignAchievementDialog({
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
             {t("message", {
-              achievement: achievement?.key ?? "",
+              achievement: achievementName,
               player: playerName,
             })}
           </DialogDescription>
         </DialogHeader>
 
         <p className="text-sm text-emerald-600 dark:text-emerald-400">
-          {t("xpInfo", { xp: achievement?.xpValue ?? 0 })}
+          {t("xpInfo", { xp: xpValue })}
         </p>
 
         <DialogFooter>

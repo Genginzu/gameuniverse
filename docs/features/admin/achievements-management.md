@@ -25,8 +25,8 @@ FR/EN.
   comme la colonne `VARCHAR(50)`), seuils et XP entiers positifs, champs
   bilingues obligatoires. Les messages d'erreur sont des clés traduites
   (`adminAchievements.form.validation`)
-- **Icône** : sélecteur `IconPicker` (identifiants Iconify). Les noms Lucide
-  des succès seedés (`BookOpen`) sont convertis à l'ouverture du formulaire
+- **Icône** : sélecteur `IconPicker` (identifiants Iconify). Les noms Lucide des
+  succès seedés (`BookOpen`) sont convertis à l'ouverture du formulaire
 - **Suppression forcée** : retire le succès de tous les joueurs et leur reprend
   l'XP gagnée (clampée à 0, niveau recalculé), puis supprime l'entrée
 - **Player Achievement Manager** : recherche de joueur, visualisation des succès
@@ -34,6 +34,7 @@ FR/EN.
 - **Protection admin** : toutes les routes protégées par
   `defineRoute({ auth: "admin" })`
 - **Internationalisation** : namespace `adminAchievements` FR/EN
+
 ## Accès
 
 ### Navigation
@@ -75,7 +76,7 @@ modification échouaient et la suppression ne supprimait rien.
 
 ### Tables existantes
 
-Aucune migration nécessaire. Les tables utilisées sont :
+Les tables utilisées sont :
 
 | Table                 | Rôle                              |
 | --------------------- | --------------------------------- |
@@ -83,6 +84,18 @@ Aucune migration nécessaire. Les tables utilisées sont :
 | `player_achievements` | Succès débloqués par joueur       |
 | `player_xp`           | XP total et niveau par joueur     |
 | `profiles`            | Recherche de joueurs par username |
+
+La migration `20270102000001_admin_player_achievement_integrity.sql` ajoute
+(objets server-only, aucun grant client) :
+
+- `player_achievements.xp_awarded` : XP accordé au déblocage, retiré tel quel au
+  retrait même si le catalogue a changé depuis.
+- `player_achievement_revocations` : retraits faits par un admin. L'
+  `AchievementEngine` ne redébloque jamais automatiquement un succès retiré ;
+  une nouvelle attribution admin efface la ligne.
+- RPC `add_player_xp(p_user_id, p_delta)` : ajout/retrait d'XP atomique (verrou
+  de ligne, clampé à 0), utilisé par l'engine et l'admin via
+  `src/lib/services/playerXpService.ts`.
 
 ### Traductions
 
@@ -107,9 +120,13 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
 2. Rechercher un joueur par username ou UUID
 3. Visualiser ses succès : débloqués (avec date) et verrouillés (grisés)
 4. Attribuer un succès verrouillé : confirmation avec XP ajouté, recalcul du
-   niveau via `computeLevel()`
+   niveau via `computeLevel()`. Si l'écriture d'XP échoue, l'attribution est
+   annulée
 5. Retirer un succès débloqué : confirmation avec XP retiré (clampé à 0),
-   recalcul du niveau
+   recalcul du niveau. Le retrait est durable : le succès ne se redébloque plus
+   automatiquement pour ce joueur
+6. Le gestionnaire charge tout le catalogue (jusqu'à 100 succès, plafond de la
+   route liste) ; les erreurs de chargement s'affichent avec un bouton Réessayer
 
 ## Architecture
 
@@ -125,18 +142,19 @@ Clés i18n sous le namespace `adminAchievements` dans `src/messages/fr.json` et
 
 ### Composants UI (`src/components/admin/achievements/`)
 
-| Fichier                        | Rôle                                         |
-| ------------------------------ | -------------------------------------------- |
-| `AchievementsTable.tsx`        | Tableau paginé avec recherche et tri         |
-| `AchievementForm.tsx`          | Orchestrateur du formulaire                  |
-| `AchievementFormFields.tsx`    | Clé, icône, catégorie, palier                |
-| `AchievementFormSections.tsx`  | Champs numériques et traductions             |
-| `AchievementFieldMessage.tsx`  | Message d'erreur traduit d'un champ          |
-| `PlayerAchievementManager.tsx` | Orchestrateur du gestionnaire joueur         |
-| `PlayerAchievementList.tsx`    | Liste succès débloqués/verrouillés           |
-| `PlayerSearchResults.tsx`      | Résultats de recherche joueur                |
-| `AssignAchievementDialog.tsx`  | Dialog de confirmation d'attribution         |
-| `RevokeAchievementDialog.tsx`  | Dialog de confirmation de retrait            |
+| Fichier                          | Rôle                                              |
+| -------------------------------- | ------------------------------------------------- |
+| `AchievementsTable.tsx`          | Tableau paginé avec recherche et tri              |
+| `AchievementForm.tsx`            | Orchestrateur du formulaire                       |
+| `AchievementFormFields.tsx`      | Clé, icône, catégorie, palier                     |
+| `AchievementFormSections.tsx`    | Champs numériques et traductions                  |
+| `AchievementFieldMessage.tsx`    | Message d'erreur traduit d'un champ               |
+| `PlayerAchievementManager.tsx`   | Orchestrateur du gestionnaire joueur              |
+| `SelectedPlayerAchievements.tsx` | Succès du joueur choisi, dialogs, toasts, erreurs |
+| `PlayerAchievementList.tsx`      | Liste succès débloqués/verrouillés                |
+| `PlayerSearchResults.tsx`        | Résultats de recherche joueur                     |
+| `AssignAchievementDialog.tsx`    | Dialog de confirmation d'attribution              |
+| `RevokeAchievementDialog.tsx`    | Dialog de confirmation de retrait                 |
 
 La liste utilise `useAdminResource(achievementsResource)` et
 `useAdminDeleteFlow` (`src/lib/admin-resource/resources/achievements.ts`), avec
@@ -144,22 +162,32 @@ le dialog partagé `AdminDeleteDialog`.
 
 ### Services (`src/lib/services/admin-achievements/`)
 
-| Fichier                 | Rôle                                                 |
-| ----------------------- | ---------------------------------------------------- |
-| `achievementCatalog.ts` | CRUD du catalogue, comptage d'usage                  |
-| `achievementRemoval.ts` | Retrait d'un succès à tous ses joueurs + reprise XP  |
-| `playerAchievements.ts` | Attribution/retrait pour un joueur                   |
+| Fichier                 | Rôle                                                |
+| ----------------------- | --------------------------------------------------- |
+| `achievementCatalog.ts` | CRUD du catalogue, comptage d'usage                 |
+| `achievementRemoval.ts` | Retrait d'un succès à tous ses joueurs + reprise XP |
+| `playerAchievements.ts` | Attribution/retrait durable pour un joueur          |
+
+`src/lib/services/playerXpService.ts` applique les deltas d'XP via la RPC
+`add_player_xp` (engine et attribution/retrait joueur).
+
+### Hooks (`src/hooks/`)
+
+| Fichier                          | Rôle                                         |
+| -------------------------------- | -------------------------------------------- |
+| `useAdminPlayerSearch.ts`        | Recherche joueur debouncée (SWR)             |
+| `usePlayerAchievementManager.ts` | Succès du joueur (SWR), attribution, retrait |
 
 ### Autres fichiers
 
-| Fichier                                         | Rôle                              |
-| ----------------------------------------------- | --------------------------------- |
-| `src/types/admin-achievements.ts`               | Types TypeScript admin            |
-| `src/types/achievement.ts`                      | Catégories et paliers (ordre)     |
-| `src/lib/validations/admin-achievement-form.ts` | Schémas Zod, clés de validation   |
-| `src/lib/utils/achievementSort.ts`              | Tri du catalogue admin            |
-| `src/lib/utils/achievementFormDefaults.ts`      | Valeurs initiales du formulaire   |
-| `src/hooks/usePlayerAchievementManager.ts`      | Recherche joueur, attribution     |
+| Fichier                                         | Rôle                            |
+| ----------------------------------------------- | ------------------------------- |
+| `src/types/admin-achievements.ts`               | Types TypeScript admin          |
+| `src/types/achievement.ts`                      | Catégories et paliers (ordre)   |
+| `src/lib/validations/admin-achievement-form.ts` | Schémas Zod, clés de validation |
+| `src/lib/utils/achievementSort.ts`              | Tri du catalogue admin          |
+| `src/lib/utils/achievementFormDefaults.ts`      | Valeurs initiales du formulaire |
+| `src/hooks/usePlayerAchievementManager.ts`      | Recherche joueur, attribution   |
 
 ## Tests
 

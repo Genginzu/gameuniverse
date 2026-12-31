@@ -4486,12 +4486,32 @@ export type Database = {
         };
         Relationships: [];
       };
+      player_achievement_revocations: {
+        Row: {
+          achievement_key: string;
+          revoked_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          achievement_key: string;
+          revoked_at?: string;
+          user_id: string;
+        };
+        Update: {
+          achievement_key?: string;
+          revoked_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       player_achievements: {
         Row: {
           achievement_key: string;
           id: string;
           unlocked_at: string;
           user_id: string;
+          xp_awarded: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -4499,12 +4519,14 @@ export type Database = {
           id?: string;
           unlocked_at?: string;
           user_id: string;
+          xp_awarded?: number | null;
         };
         Update: {
           achievement_key?: string;
           id?: string;
           unlocked_at?: string;
           user_id?: string;
+          xp_awarded?: number | null;
         };
         Relationships: [];
       };
@@ -5511,6 +5533,10 @@ export type Database = {
       };
     };
     Functions: {
+      add_player_xp: {
+        Args: { p_delta: number; p_user_id: string };
+        Returns: { new_xp: number; previous_xp: number }[];
+      };
       apply_igdb_popularity: { Args: { p_rows: Json }; Returns: number };
       are_friends: { Args: { p_player_a: string; p_player_b: string }; Returns: boolean };
       assert_games_column: { Args: { p_column: string }; Returns: undefined };

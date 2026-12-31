@@ -11,6 +11,7 @@ export interface PlayerSearchResultsProps {
   players: PlayerSearchResult[];
   searchLoading: boolean;
   hasQuery: boolean;
+  hasError: boolean;
   onSelect: (player: PlayerSearchResult) => void;
 }
 
@@ -18,6 +19,7 @@ export function PlayerSearchResults({
   players,
   searchLoading,
   hasQuery,
+  hasError,
   onSelect,
 }: PlayerSearchResultsProps) {
   const t = useTranslations("adminAchievements.playerManager");
@@ -28,6 +30,10 @@ export function PlayerSearchResults({
         <LoadingSpinner size="sm" />
       </div>
     );
+  }
+
+  if (hasError) {
+    return <p className="mt-4 text-sm text-red-600 dark:text-red-400">{t("searchError")}</p>;
   }
 
   if (hasQuery && players.length === 0) {

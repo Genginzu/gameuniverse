@@ -1,5 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { computeLevel } from "@/lib/services/levelSystem";
+import { applyPlayerXpDelta } from "@/lib/services/playerXpService";
 import { achievementUnlocked } from "@/lib/services/notifications";
 import { logger } from "@/lib/logger";
 import type { AchievementCategory } from "@/types/achievement";
@@ -70,7 +70,20 @@ export class AchievementEngine {
         return EMPTY_RESULT;
       }
 
-      const unlockedKeys = new Set((unlocked ?? []).map((row) => row.achievement_key));
+      // An achievement an admin revoked is never re-unlocked automatically.
+      const { data: revoked, error: revokedError } = await supabase
+        .from("player_achievement_revocations")
+        .select("achievement_key")
+        .eq("user_id", userId);
+
+      if (revokedError) {
+        logger.error("Failed to fetch revoked achievements", { error: revokedError, userId });
+        return EMPTY_RESULT;
+      }
+
+      const unlockedKeys = new Set(
+        [...(unlocked ?? []), ...(revoked ?? [])].map((row) => row.achievement_key)
+      );
 
       // 3. Récupérer le compteur actuel du joueur pour cette catégorie
       const playerCount = await AchievementEngine.getPlayerCount(userId, category);
@@ -89,7 +102,7 @@ export class AchievementEngine {
       for (const entry of toUnlock) {
         const { error: insertError } = await supabase
           .from("player_achievements")
-          .insert({ user_id: userId, achievement_key: entry.key });
+          .insert({ user_id: userId, achievement_key: entry.key, xp_awarded: entry.xp_value });
 
         if (insertError) {
           // Code 23505 = UNIQUE constraint violation (doublon)
@@ -164,61 +177,17 @@ export class AchievementEngine {
   }
 
   /**
-   * Upsert l'XP du joueur et met à jour le niveau du profil si nécessaire.
-   * Retourne le nouveau niveau si changé, null sinon.
-   *
-   * XP et niveau sont des écritures server-only (issue #372) : on utilise le
-   * client service-role (supabase-admin.ts) qui bypasse les RLS client-only.
+   * Adds the XP of the newly unlocked achievements and syncs the profile level.
+   * Returns the new level when it changed, null otherwise (or when the write fails:
+   * the evaluation never blocks the player's action).
    */
   private static async updateXpAndLevel(userId: string, xpToAdd: number): Promise<number | null> {
-    const supabase = getSupabaseAdmin();
-
-    // Récupérer l'XP actuel (ou 0 si pas de ligne)
-    const { data: xpRow } = await supabase
-      .from("player_xp")
-      .select("xp_total")
-      .eq("user_id", userId)
-      .single();
-
-    const previousXp = xpRow?.xp_total ?? 0;
-    const newXpTotal = previousXp + xpToAdd;
-
-    // Upsert player_xp
-    const { error: xpError } = await supabase.from("player_xp").upsert(
-      {
-        user_id: userId,
-        xp_total: newXpTotal,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" }
-    );
-
-    if (xpError) {
-      logger.error("Failed to upsert player XP", { error: xpError, userId });
+    try {
+      const change = await applyPlayerXpDelta(getSupabaseAdmin(), userId, xpToAdd);
+      return change.newLevel;
+    } catch {
       return null;
     }
-
-    // Calculer les niveaux avant/après
-    const previousLevel = computeLevel(previousXp);
-    const newLevel = computeLevel(newXpTotal);
-
-    if (newLevel !== previousLevel) {
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .update({ level: newLevel })
-        .eq("id", userId);
-
-      if (profileError) {
-        logger.error("Failed to update profile level", {
-          error: profileError,
-          userId,
-        });
-      }
-
-      return newLevel;
-    }
-
-    return null;
   }
 }
 

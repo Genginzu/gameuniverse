@@ -5,13 +5,13 @@ import { conflict, defineRoute, notFound, validationError } from "@/lib/api/rout
 import { playerAchievementActionSchema } from "@/lib/validations/admin-achievement-form";
 import {
   assignPlayerAchievement,
-  listPlayerAchievementKeys,
+  listPlayerAchievements,
   revokePlayerAchievement,
 } from "@/lib/services/admin-achievements/playerAchievements";
 
 /**
  * GET /api/admin/achievements/players?userId=<uuid>
- * Returns the list of achievement_keys unlocked by the player.
+ * Returns the achievements the player holds: { key, unlockedAt }[].
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   const userId = new URL(request.url).searchParams.get("userId");
@@ -20,7 +20,7 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   }
 
   const supabase = await createRouteHandlerClient();
-  const achievements = await listPlayerAchievementKeys(supabase, userId);
+  const achievements = await listPlayerAchievements(supabase, userId);
   return NextResponse.json({ achievements });
 });
 
@@ -38,14 +38,15 @@ export const POST = defineRoute(
       body.achievementKey
     );
     if (result.status === "achievement_not_found") throw notFound("Achievement not found");
-    if (result.status === "already_assigned") throw conflict("Achievement already assigned");
+    if (result.status === "already_assigned")
+      throw conflict("Achievement already assigned", { reason: "already_assigned" });
     return NextResponse.json({ success: true }, { status: 201 });
   }
 );
 
 /**
  * DELETE /api/admin/achievements/players
- * Revoke an achievement from a player: remove player_achievements, subtract XP, update level.
+ * Revoke an achievement from a player: remove player_achievements, record the revocation\n * (never re-unlocked automatically), subtract the XP granted at unlock, update level.
  */
 export const DELETE = defineRoute(
   { auth: "admin", body: playerAchievementActionSchema },
@@ -56,7 +57,8 @@ export const DELETE = defineRoute(
       body.achievementKey
     );
     if (result.status === "achievement_not_found") throw notFound("Achievement not found");
-    if (result.status === "not_assigned") throw notFound("Achievement not assigned to player");
+    if (result.status === "not_assigned")
+      throw notFound("Achievement not assigned to player", { reason: "not_assigned" });
     return NextResponse.json({ success: true });
   }
 );

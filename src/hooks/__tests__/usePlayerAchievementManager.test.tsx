@@ -1,271 +1,152 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
+
 import { usePlayerAchievementManager } from "@/hooks/usePlayerAchievementManager";
+import { PlayerAchievementActionError } from "@/lib/utils/playerAchievementAction";
+import { createSWRWrapper } from "@/test-helpers/swr-wrapper";
 
 const originalFetch = globalThis.fetch;
 
-const mockPlayers = [
-  { id: "u1", username: "alice", avatarUrl: null },
-  { id: "u2", username: "bob", avatarUrl: "https://example.com/bob.png" },
-];
+const alice = { id: "u1", username: "alice", avatarUrl: null };
+const bob = { id: "u2", username: "bob", avatarUrl: null };
 
-const mockPlayerAchievements = ["first_game", "reviewer"];
+const unlockedByUser: Record<string, unknown[]> = {
+  u1: [{ key: "first_game", unlockedAt: "2026-01-01T00:00:00Z", xpAwarded: 10 }],
+  u2: [{ key: "reviewer", unlockedAt: "2026-02-01T00:00:00Z", xpAwarded: 20 }],
+};
 
-function createDefaultFetch() {
-  return vi.fn((url: string, options?: RequestInit) => {
-    if (typeof url === "string" && url.includes("/players/search")) {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ players: mockPlayers }),
-      });
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+function mockFetch(handler?: (url: string, init?: RequestInit) => Response | undefined) {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const handled = handler?.(url, init);
+    if (handled) return handled;
+    if (!init?.method) {
+      const userId = new URL(url, "http://localhost").searchParams.get("userId") ?? "";
+      return jsonResponse({ achievements: unlockedByUser[userId] ?? [] });
     }
-    if (typeof url === "string" && url.includes("/players") && !options?.method) {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ achievements: mockPlayerAchievements }),
-      });
-    }
-    if (options?.method === "POST") {
-      return Promise.resolve({
-        ok: true,
-        status: 201,
-        json: () => Promise.resolve({ success: true }),
-      });
-    }
-    if (options?.method === "DELETE") {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ success: true }),
-      });
-    }
-    return Promise.resolve({
-      ok: true,
-      status: 200,
-      json: () => Promise.resolve({}),
-    });
-  }) as unknown as typeof fetch;
+    return jsonResponse({ success: true }, init.method === "POST" ? 201 : 200);
+  });
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  return fetchMock;
+}
+
+function renderManager() {
+  return renderHook(() => usePlayerAchievementManager(), { wrapper: createSWRWrapper() });
 }
 
 describe("usePlayerAchievementManager", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
   afterEach(() => {
-    vi.useRealTimers();
     globalThis.fetch = originalFetch;
   });
 
-  it("should debounce search and call API after 300ms", async () => {
-    globalThis.fetch = createDefaultFetch();
+  it("does not fetch anything before a player is selected", () => {
+    const fetchMock = mockFetch();
+    const { result } = renderManager();
 
-    const { result } = renderHook(() => usePlayerAchievementManager());
-
-    act(() => {
-      result.current.searchPlayers("ali");
-    });
-
-    // Not called yet (debounce pending)
-    expect(globalThis.fetch).not.toHaveBeenCalled();
-
-    // Advance past debounce
-    await act(async () => {
-      vi.advanceTimersByTime(300);
-    });
-
-    vi.useRealTimers();
-
-    await waitFor(
-      () => {
-        expect(result.current.searchLoading).toBe(false);
-      },
-      { timeout: 2000 }
-    );
-
-    expect(result.current.players).toEqual(mockPlayers);
-    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
-    const searchUrl = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
-    expect(searchUrl).toContain("/players/search");
-    expect(searchUrl).toContain("q=ali");
+    expect(result.current.selectedPlayer).toBeNull();
+    expect(result.current.unlockedAchievements).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("should clear results when search query is empty", () => {
-    globalThis.fetch = createDefaultFetch();
+  it("loads the selected player's achievements with their unlock date", async () => {
+    mockFetch();
+    const { result } = renderManager();
 
-    const { result } = renderHook(() => usePlayerAchievementManager());
+    act(() => result.current.selectPlayer(alice));
 
-    act(() => {
-      result.current.searchPlayers("");
-    });
-
-    expect(result.current.players).toEqual([]);
-    expect(result.current.searchLoading).toBe(false);
+    await waitFor(() => expect(result.current.unlockedAchievements).toHaveLength(1));
+    expect(result.current.unlockedAchievements[0]).toEqual(unlockedByUser.u1[0]);
   });
 
-  it("should set selectedPlayer and fetch achievements on selectPlayer", async () => {
-    vi.useRealTimers();
-    globalThis.fetch = createDefaultFetch();
-
-    const { result } = renderHook(() => usePlayerAchievementManager());
-
-    await act(async () => {
-      await result.current.selectPlayer(mockPlayers[0]);
-    });
-
-    await waitFor(
-      () => {
-        expect(result.current.achievementsLoading).toBe(false);
-      },
-      { timeout: 2000 }
-    );
-
-    expect(result.current.selectedPlayer).toEqual(mockPlayers[0]);
-    expect(result.current.playerAchievements).toEqual(mockPlayerAchievements);
-  });
-
-  it("should assign achievement via POST and refresh", async () => {
-    vi.useRealTimers();
-    globalThis.fetch = createDefaultFetch();
-
-    const { result } = renderHook(() => usePlayerAchievementManager());
-
-    await act(async () => {
-      await result.current.selectPlayer(mockPlayers[0]);
-    });
-
-    await waitFor(() => {
-      expect(result.current.achievementsLoading).toBe(false);
-    });
-
-    await act(async () => {
-      await result.current.assignAchievement("new_achievement");
-    });
-
-    const calls = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls;
-    const postCall = calls.find((call) => call[1] && (call[1] as RequestInit).method === "POST");
-    expect(postCall).toBeDefined();
-    const body = JSON.parse((postCall![1] as RequestInit).body as string);
-    expect(body).toEqual({ userId: "u1", achievementKey: "new_achievement" });
-  });
-
-  it("should revoke achievement via DELETE and refresh", async () => {
-    vi.useRealTimers();
-    globalThis.fetch = createDefaultFetch();
-
-    const { result } = renderHook(() => usePlayerAchievementManager());
-
-    await act(async () => {
-      await result.current.selectPlayer(mockPlayers[0]);
-    });
-
-    await waitFor(() => {
-      expect(result.current.achievementsLoading).toBe(false);
-    });
-
-    await act(async () => {
-      await result.current.revokeAchievement("first_game");
-    });
-
-    const calls = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls;
-    const deleteCall = calls.find(
-      (call) => call[1] && (call[1] as RequestInit).method === "DELETE"
-    );
-    expect(deleteCall).toBeDefined();
-    const body = JSON.parse((deleteCall![1] as RequestInit).body as string);
-    expect(body).toEqual({ userId: "u1", achievementKey: "first_game" });
-  });
-
-  it("should throw when assigning without a selected player", async () => {
-    vi.useRealTimers();
-    globalThis.fetch = createDefaultFetch();
-
-    const { result } = renderHook(() => usePlayerAchievementManager());
-
-    let caughtError: Error | null = null;
-    try {
-      await act(async () => {
-        await result.current.assignAchievement("some_key");
-      });
-    } catch (err) {
-      caughtError = err as Error;
-    }
-
-    expect(caughtError).toBeInstanceOf(Error);
-    expect(caughtError?.message).toBe("No player selected");
-  });
-
-  it("should handle search failure", async () => {
-    globalThis.fetch = vi.fn(() =>
-      Promise.resolve({
-        ok: false,
-        status: 500,
-        json: () => Promise.resolve({ error: "Search failed" }),
-      })
-    ) as unknown as typeof fetch;
-
-    const { result } = renderHook(() => usePlayerAchievementManager());
-
-    act(() => {
-      result.current.searchPlayers("test");
-    });
-
-    await act(async () => {
-      vi.advanceTimersByTime(300);
-    });
-
-    vi.useRealTimers();
-
-    await waitFor(
-      () => {
-        expect(result.current.searchLoading).toBe(false);
-      },
-      { timeout: 2000 }
-    );
-
-    expect(result.current.error).toBeInstanceOf(Error);
-    expect(result.current.error?.message).toBe("Search failed");
-  });
-
-  it("should handle assign failure", async () => {
-    vi.useRealTimers();
-    globalThis.fetch = vi.fn((url: string, options?: RequestInit) => {
-      if (options?.method === "POST") {
-        return Promise.resolve({
-          ok: false,
-          status: 409,
-          json: () => Promise.resolve({ error: "Achievement already assigned" }),
-        });
+  it("never shows a previous player's slow answer after switching players", async () => {
+    let releaseAlice: (() => void) | undefined;
+    const slowFetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("userId=u1")) {
+        await new Promise<void>((resolve) => (releaseAlice = resolve));
       }
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ achievements: mockPlayerAchievements }),
-      });
-    }) as unknown as typeof fetch;
+      const userId = new URL(url, "http://localhost").searchParams.get("userId") ?? "";
+      return jsonResponse({ achievements: unlockedByUser[userId] ?? [] });
+    });
+    globalThis.fetch = slowFetch as unknown as typeof fetch;
 
-    const { result } = renderHook(() => usePlayerAchievementManager());
+    const { result } = renderManager();
+    act(() => result.current.selectPlayer(alice));
+    act(() => result.current.selectPlayer(bob));
+
+    await waitFor(() =>
+      expect(result.current.unlockedAchievements.map((entry) => entry.key)).toEqual(["reviewer"])
+    );
+    await act(async () => releaseAlice?.());
+
+    expect(result.current.selectedPlayer).toEqual(bob);
+    expect(result.current.unlockedAchievements.map((entry) => entry.key)).toEqual(["reviewer"]);
+  });
+
+  it("exposes the load error instead of an empty list", async () => {
+    mockFetch((_url, init) =>
+      init?.method ? undefined : jsonResponse({ error: "boom", code: "internal" }, 500)
+    );
+    const { result } = renderManager();
+
+    act(() => result.current.selectPlayer(alice));
+
+    await waitFor(() => expect(result.current.achievementsError).toBeDefined());
+    expect(result.current.unlockedAchievements).toEqual([]);
+  });
+
+  it("assigns an achievement then reloads the player's achievements", async () => {
+    const fetchMock = mockFetch();
+    const { result } = renderManager();
+    act(() => result.current.selectPlayer(alice));
+    await waitFor(() => expect(result.current.achievementsLoading).toBe(false));
 
     await act(async () => {
-      await result.current.selectPlayer(mockPlayers[0]);
+      await result.current.assignAchievement("reviewer");
     });
 
-    await waitFor(() => {
-      expect(result.current.achievementsLoading).toBe(false);
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
+    expect(post?.[0]).toBe("/api/admin/achievements/players");
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+      userId: "u1",
+      achievementKey: "reviewer",
+    });
+    const reads = fetchMock.mock.calls.filter(([, init]) => !init?.method);
+    expect(reads.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("revokes with DELETE and reports a not-assigned refusal", async () => {
+    mockFetch((_url, init) =>
+      init?.method === "DELETE"
+        ? jsonResponse({ error: "nope", code: "not_found", reason: "not_assigned" }, 404)
+        : undefined
+    );
+    const { result } = renderManager();
+    act(() => result.current.selectPlayer(alice));
+    await waitFor(() => expect(result.current.achievementsLoading).toBe(false));
+
+    let caught: unknown;
+    await act(async () => {
+      caught = await result.current.revokeAchievement("first_game").catch((error) => error);
     });
 
-    let caughtError: Error | null = null;
-    try {
-      await act(async () => {
-        await result.current.assignAchievement("first_game");
-      });
-    } catch (err) {
-      caughtError = err as Error;
-    }
+    expect(caught).toBeInstanceOf(PlayerAchievementActionError);
+    expect((caught as PlayerAchievementActionError).failure).toBe("not_assigned");
+  });
 
-    expect(caughtError).toBeInstanceOf(Error);
-    expect(caughtError?.message).toBe("Achievement already assigned");
+  it("rejects an action when no player is selected", async () => {
+    mockFetch();
+    const { result } = renderManager();
+
+    await expect(result.current.assignAchievement("first_game")).rejects.toThrow(
+      "No player selected"
+    );
   });
 });

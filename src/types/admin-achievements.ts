@@ -21,6 +21,17 @@ export interface AdminAchievement {
   sortOrder: number;
 }
 
+/** An achievement a player holds, as returned by GET /api/admin/achievements/players. */
+export interface PlayerUnlockedAchievement {
+  key: string;
+  unlockedAt: string;
+  /** XP granted at unlock (removed on revoke); null for legacy rows. */
+  xpAwarded: number | null;
+}
+
+/** Why an admin assign/revoke request was refused (drives the toast message). */
+export type PlayerAchievementActionFailure = "already_assigned" | "not_assigned" | "generic";
+
 /** Résultat de recherche joueur */
 export interface PlayerSearchResult {
   id: string;
