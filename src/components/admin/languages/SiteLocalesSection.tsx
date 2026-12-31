@@ -6,14 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@iconify/react";
 import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
-
-export interface SiteLocale {
-  code: string;
-  name: string;
-  nativeName: string;
-  isDefault: boolean;
-  translationKeyCount: number;
-}
+import type { SiteLocale } from "@/types/admin-languages";
 
 export interface SiteLocalesSectionProps {
   locales: SiteLocale[];
@@ -39,22 +32,13 @@ export function SiteLocalesSection({ locales }: SiteLocalesSectionProps) {
             <table className={ADMIN_TABLE.table} role="table">
               <thead className={ADMIN_TABLE.thead}>
                 <tr>
-                  <th
-                    scope="col"
-                    className={ADMIN_TABLE.th}
-                  >
+                  <th scope="col" className={ADMIN_TABLE.th}>
                     {t("code")}
                   </th>
-                  <th
-                    scope="col"
-                    className={ADMIN_TABLE.th}
-                  >
+                  <th scope="col" className={ADMIN_TABLE.th}>
                     {t("name")}
                   </th>
-                  <th
-                    scope="col"
-                    className={ADMIN_TABLE.th}
-                  >
+                  <th scope="col" className={ADMIN_TABLE.th}>
                     <div className="flex items-center gap-1">
                       <Icon icon="fa:key" className="h-3 w-3" />
                       <span>{t("translationKeys", { count: 0 }).replace("0 ", "")}</span>
