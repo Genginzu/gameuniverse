@@ -13,6 +13,7 @@ vi.mock("../AdminSidebarNav", () => ({
   ),
 }));
 vi.mock("../AdminSidebarUserMenu", () => ({ AdminSidebarUserMenu: () => null }));
+vi.mock("../AdminDesktopNav", () => ({ AdminDesktopNav: () => null }));
 
 function renderSidebar(role: AdminUser["role"], sidebarOpen = false) {
   const setSidebarOpen = vi.fn();
@@ -31,12 +32,13 @@ describe("AdminSidebar", () => {
   it.each([
     ["admin", "bg-red-100"],
     ["contributor", "bg-palette-primary-100"],
-  ] as const)("renders the %s role badge with its color", (role, colorClass) => {
-    renderSidebar(role);
-    const badges = screen.getAllByText(`roles.${role}`);
-    expect(badges).toHaveLength(2);
-    badges.forEach((badge) => expect(badge).toHaveClass(colorClass));
-  });
+  ] as const)(
+    "renders the %s role badge with its color in the mobile drawer",
+    (role, colorClass) => {
+      renderSidebar(role);
+      expect(screen.getByText(`roles.${role}`)).toHaveClass(colorClass);
+    }
+  );
 
   it("closes the mobile drawer from its close button and with Escape", () => {
     const setSidebarOpen = renderSidebar("admin", true);
@@ -77,12 +79,12 @@ describe("AdminSidebar", () => {
   it("closes the drawer after navigating on small screens only", () => {
     window.innerWidth = 375;
     const setSidebarOpen = renderSidebar("admin", true);
-    fireEvent.click(screen.getAllByText("nav-link")[1]);
+    fireEvent.click(screen.getByText("nav-link"));
     expect(setSidebarOpen).toHaveBeenCalledWith(false);
 
     setSidebarOpen.mockClear();
     window.innerWidth = 1280;
-    fireEvent.click(screen.getAllByText("nav-link")[0]);
+    fireEvent.click(screen.getByText("nav-link"));
     expect(setSidebarOpen).not.toHaveBeenCalled();
   });
 });

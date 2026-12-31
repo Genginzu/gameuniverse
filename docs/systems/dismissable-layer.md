@@ -17,8 +17,8 @@ Aucune route : module client utilisé par `EditorialSubSidebar`,
 `EditorialMobileNav`, `EditorialMegaMenu`, `HeaderUserDropdown`,
 `HeaderLanguageSwitcher`, `SearchOverlay`, `EditorialDialog`,
 `NotificationDropdown`, `GameSortMenu`, `GameSearchBar`, `SearchBar`,
-`AdminSidebar`, `AdminSidebarUserMenu`, `FriendCard`, `CoachPricingSection`,
-`GameFormSimilarGamesTab`.
+`AdminSidebar`, `AdminSubSidebar`, `AdminSidebarUserMenu`, `FriendCard`,
+`CoachPricingSection`, `GameFormSimilarGamesTab`.
 
 ## Prérequis
 

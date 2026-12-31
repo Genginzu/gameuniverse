@@ -133,3 +133,20 @@ export interface NavigationModel {
   /** Href of the single Active Link, or `null`. */
   activeHref: string | null;
 }
+
+export type AdminNavCategoryKey = "games" | "characters" | "players" | "esport" | "tools";
+
+export interface AdminNavItem {
+  href: string;
+  icon: string;
+  /** Key under the `admin` i18n namespace. */
+  labelKey: string;
+}
+
+export interface AdminNavCategory {
+  key: AdminNavCategoryKey;
+  icon: string;
+  /** Key under the `admin` i18n namespace. */
+  labelKey: string;
+  items: readonly AdminNavItem[];
+}
