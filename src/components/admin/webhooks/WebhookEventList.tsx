@@ -64,7 +64,6 @@ export function WebhookEventList({
   const handleImport = useCallback(
     async (igdbId: number, refresh = true) => {
       setImportingIds((prev) => new Set(prev).add(igdbId));
-      toast({ title: t("importStarted", { id: igdbId }) });
       try {
         const res = await fetch("/api/games/import", {
           method: "POST",
@@ -80,7 +79,6 @@ export function WebhookEventList({
               body: JSON.stringify({ igdbId, gameId: data.game.id }),
             }).catch(() => {});
           }
-          toast({ title: t("importDone", { id: igdbId }), variant: "success" });
           if (refresh) onRefresh?.();
         } else {
           const body = await res.json().catch(() => ({}));

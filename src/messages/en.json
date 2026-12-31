@@ -4808,8 +4808,6 @@
     "deleteStarted": "Deleting game…",
     "deleteDone": "Game deleted successfully",
     "deleteFailed": "Failed to delete game",
-    "importStarted": "Importing IGDB game #{id}…",
-    "importDone": "IGDB game #{id} imported successfully",
     "importFailed": "Failed to import IGDB game #{id}",
     "importAll": "Import all",
     "importCountLabel": "games",
