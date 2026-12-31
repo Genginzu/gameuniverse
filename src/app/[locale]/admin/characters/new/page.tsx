@@ -18,9 +18,11 @@ export default function NewCharacterPage() {
   const router = useRouter();
   const {
     form,
-    availableGames,
-    availableCharacters,
+    knownGames,
+    knownCharacters,
     availableRoles,
+    rememberGame,
+    rememberCharacter,
     loadingOptions,
     submitCharacter,
     isSubmitting,
@@ -31,6 +33,7 @@ export default function NewCharacterPage() {
       try {
         await submitCharacter(data);
         toast({ title: t("createPage.success"), variant: "success" });
+        setTimeout(() => router.push("/admin/characters"), 500);
       } catch (err) {
         const message = err instanceof Error ? err.message : t("createPage.errorGeneric");
         const isDuplicate = isDuplicateErrorMessage(message);
@@ -60,9 +63,11 @@ export default function NewCharacterPage() {
         <CharacterForm
           mode="create"
           form={form}
-          availableGames={availableGames}
-          availableCharacters={availableCharacters}
+          knownGames={knownGames}
+          knownCharacters={knownCharacters}
           availableRoles={availableRoles}
+          onRememberGame={rememberGame}
+          onRememberCharacter={rememberCharacter}
           loadingOptions={loadingOptions}
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}

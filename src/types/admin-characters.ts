@@ -80,6 +80,29 @@ export interface CharacterPayload {
   role_ids: string[];
 }
 
+/** Minimal game info shown in the character form (games tab, image search) */
+export interface AvailableGame {
+  id: string;
+  title: string;
+  slug: string;
+  coverImage: string | null;
+}
+
+/** Minimal character info shown in the relationships tab */
+export interface AvailableCharacter {
+  id: string;
+  name: string;
+  slug: string;
+  mainImage: string | null;
+}
+
+/** Minimal role info for the role selection */
+export interface AvailableRole {
+  id: string;
+  slug: string;
+  name: string;
+}
+
 /** Catégories de champs synchronisables depuis IGDB pour les personnages */
 export type CharacterTrackableField =
   "translations" | "main_image" | "gender" | "species" | "games";

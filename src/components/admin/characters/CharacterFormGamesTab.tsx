@@ -2,28 +2,28 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { CharacterFormTabProps } from "@/types/admin-characters";
-import type { AvailableGame } from "@/hooks/useCharacterForm";
+import type { AvailableGame, CharacterFormTabProps } from "@/types/admin-characters";
 import { AssignedGameRow, GameSearchPicker } from "./CharacterGameParts";
 import { Icon } from "@iconify/react";
 
 interface GamesTabProps extends CharacterFormTabProps {
-  availableGames: AvailableGame[];
+  knownGames: AvailableGame[];
+  onRememberGame: (game: AvailableGame) => void;
 }
 
-export function CharacterFormGamesTab({ form, t, availableGames }: GamesTabProps) {
+export function CharacterFormGamesTab({ form, t, knownGames, onRememberGame }: GamesTabProps) {
   const [showPicker, setShowPicker] = useState(false);
   const watchedGames = form.watch("games");
 
   const assignedIds = watchedGames.map((g) => g.game_id);
   const assignedGames = assignedIds
-    .map((id) => availableGames.find((g) => g.id === id))
+    .map((id) => knownGames.find((g) => g.id === id))
     .filter(Boolean) as AvailableGame[];
-  const unassignedGames = availableGames.filter((g) => !assignedIds.includes(g.id));
 
-  const addGame = (gameId: string) => {
+  const addGame = (game: AvailableGame) => {
+    onRememberGame(game);
     const current = form.getValues("games");
-    form.setValue("games", [...current, { game_id: gameId, is_primary: current.length === 0 }], {
+    form.setValue("games", [...current, { game_id: game.id, is_primary: current.length === 0 }], {
       shouldValidate: true,
     });
     setShowPicker(false);
@@ -49,7 +49,7 @@ export function CharacterFormGamesTab({ form, t, availableGames }: GamesTabProps
     <div className="space-y-4">
       {assignedGames.length === 0 ? (
         <p className="py-6 text-center text-sm text-gray-400 dark:text-gray-500">
-          {t("noGames") ?? "Aucun jeu associé"}
+          {t("noGames")}
         </p>
       ) : (
         <div className="space-y-2">
@@ -70,7 +70,7 @@ export function CharacterFormGamesTab({ form, t, availableGames }: GamesTabProps
       )}
       {showPicker ? (
         <GameSearchPicker
-          availableGames={unassignedGames}
+          excludeIds={assignedIds}
           onSelect={addGame}
           onClose={() => setShowPicker(false)}
           t={t}
@@ -82,10 +82,9 @@ export function CharacterFormGamesTab({ form, t, availableGames }: GamesTabProps
           size="sm"
           onClick={() => setShowPicker(true)}
           className="gap-1.5"
-          disabled={unassignedGames.length === 0}
         >
           <Icon icon="fa:plus" className="h-3 w-3" />
-          {t("addGame") ?? "Ajouter un jeu"}
+          {t("addGame")}
         </Button>
       )}
       {form.formState.errors.games && (
