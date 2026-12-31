@@ -5,11 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Icon } from "@iconify/react";
 import { useTranslations } from "next-intl";
-import { commentSchema, type CommentInput } from "@/lib/validations/comment";
+import {
+  COMMENT_MAX_LENGTH,
+  commentSchema,
+  commentValidationKey,
+  type CommentInput,
+} from "@/lib/validations/comment";
 import { LoadingButton } from "@/components/ui/loading-button";
 import type { CommentFormData } from "@/types/comment";
-
-const MAX_CHARS = 1000;
 
 interface CommentFormProps {
   initialContent?: string;
@@ -40,7 +43,7 @@ export function CommentForm({
 
   const contentValue = watch("content");
   const trimmedLength = contentValue?.trim().length ?? 0;
-  const isOverLimit = trimmedLength > MAX_CHARS;
+  const isOverLimit = trimmedLength > COMMENT_MAX_LENGTH;
 
   const handleFormSubmit = async (data: CommentInput) => {
     setSubmitError(null);
@@ -72,10 +75,14 @@ export function CommentForm({
 
         <div className="flex items-center justify-between">
           <div className="min-h-5">
-            {errors.content && <p className="text-destructive text-sm">{errors.content.message}</p>}
+            {errors.content?.message && (
+              <p role="alert" className="text-destructive text-sm">
+                {t(`validation.${commentValidationKey(errors.content.message)}`)}
+              </p>
+            )}
           </div>
           <span className={`text-xs ${isOverLimit ? "text-destructive" : "text-editorial-muted"}`}>
-            {trimmedLength}/{MAX_CHARS}
+            {trimmedLength}/{COMMENT_MAX_LENGTH}
           </span>
         </div>
       </div>

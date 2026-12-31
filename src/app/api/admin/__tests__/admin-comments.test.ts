@@ -19,7 +19,13 @@ const sampleCommentRow = {
   content: "Great character with amazing abilities",
   created_at: "2024-02-15T10:00:00Z",
   updated_at: "2024-02-15T10:00:00Z",
-  characters: { id: "char-1", character_translations: [{ name: "Link" }] },
+  characters: {
+    id: "char-1",
+    character_translations: [
+      { name: "Link (EN)", language_code: "en" },
+      { name: "Link (FR)", language_code: "fr" },
+    ],
+  },
 };
 
 vi.mock("@/lib/supabase-server", () => ({
@@ -32,20 +38,12 @@ vi.mock("@/lib/supabase-server", () => ({
     }),
 }));
 
-// Emails come from auth.users through the auth admin API (issues #375, #387).
 const mockRpc = vi.fn();
+const mockGetUserById = vi.fn();
 vi.mock("@/lib/supabase-admin", () => ({
   getSupabaseAdmin: () => ({
     rpc: mockRpc,
-    auth: {
-      admin: {
-        getUserById: (id: string) =>
-          Promise.resolve({
-            data: { user: id === "user-1" ? { id, email: "player1@test.com" } : null },
-            error: null,
-          }),
-      },
-    },
+    auth: { admin: { getUserById: mockGetUserById } },
   }),
 }));
 
@@ -132,10 +130,20 @@ describe("Admin Comments API", () => {
 
       const comment = body.comments[0];
       expect(comment.playerName).toBe("player1");
-      expect(comment.playerEmail).toBe("player1@test.com");
+      expect(comment).not.toHaveProperty("playerEmail");
+      expect(mockGetUserById).not.toHaveBeenCalled();
       expect(comment.characterName).toBe("Link");
       expect(comment.contentExcerpt).toBeDefined();
       expect(comment.createdAt).toBeDefined();
+    });
+
+    test("escapes LIKE wildcards in the search term", async () => {
+      mockRpc.mockResolvedValue({ data: [], error: null });
+      await GET_LIST(makeRequest("http://localhost/api/admin/comments?search=50%25_off"));
+      expect(mockRpc).toHaveBeenCalledWith(
+        "list_admin_comments",
+        expect.objectContaining({ p_term: "50\\%\\_off" })
+      );
     });
 
     test("returns 500 when the search RPC fails", async () => {
@@ -214,7 +222,31 @@ describe("Admin Comments API", () => {
       expect(body.id).toBe("comment-1");
       expect(body.content).toBe("Great character with amazing abilities");
       expect(body.playerName).toBe("player1");
-      expect(body.characterName).toBe("Link");
+      expect(body.characterName).toBe("Link (FR)");
+    });
+
+    test("skips the profile lookup for an anonymised comment", async () => {
+      mockSupabaseFrom = vi.fn((table: string) => {
+        if (table === "profiles") throw new Error("profiles must not be queried");
+        return {
+          select: vi.fn(() => ({
+            eq: vi.fn(() => ({
+              single: vi.fn(() =>
+                Promise.resolve({ data: { ...sampleCommentRow, user_id: null }, error: null })
+              ),
+            })),
+          })),
+        };
+      });
+
+      const res = await GET_DETAIL(
+        makeRequest("http://localhost/api/admin/comments/comment-1"),
+        makeParams("comment-1")
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.userId).toBeNull();
+      expect(body.playerName).toBeNull();
     });
   });
 

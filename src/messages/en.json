@@ -742,6 +742,11 @@
       "form": {
         "labelCreate": "Your comment",
         "labelEdit": "Edit your comment",
+        "validation": {
+          "contentRequired": "The comment cannot be empty.",
+          "contentTooLong": "The comment must not exceed 1000 characters.",
+          "invalid": "Invalid comment."
+        },
         "placeholder": "Share your thoughts on this character…",
         "submit": "Submit",
         "submitEdit": "Update",
@@ -3022,6 +3027,12 @@
         "characterLabel": "Character",
         "contentLabel": "Content",
         "contentPlaceholder": "Comment content...",
+        "validation": {
+          "contentRequired": "The comment cannot be empty.",
+          "contentTooLong": "The comment must not exceed 1000 characters.",
+          "invalid": "Invalid comment."
+        },
+        "saveError": "An error occurred while saving the comment.",
         "save": "Save",
         "saving": "Saving..."
       },
