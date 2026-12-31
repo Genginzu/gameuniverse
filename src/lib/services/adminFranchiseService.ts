@@ -92,18 +92,31 @@ async function saveDescriptions(supabase: Client, franchiseId: string, form: Fra
   if (error) throw new Error(`franchise_translations: ${error.message}`);
 }
 
-/** Inserts or updates a franchise; returns null on a slug conflict. */
+/**
+ * `franchises.slug` has no UNIQUE constraint: IGDB syncs upsert franchises by
+ * igdb_id and must not fail on a slug an admin already took, so the admin
+ * checks the slug itself.
+ */
+async function isSlugTaken(supabase: Client, slug: string, excludeId?: string): Promise<boolean> {
+  let request = supabase.from("franchises").select("id").eq("slug", slug).limit(1);
+  if (excludeId) request = request.neq("id", excludeId);
+  const { data, error } = await request;
+  if (error) throw new Error(`franchises: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
+/** Inserts or updates a franchise; returns null when another franchise uses the slug. */
 export async function saveAdminFranchise(
   supabase: Client,
   form: FranchiseFormData,
   id?: string
 ): Promise<AdminFranchise | null> {
+  if (await isSlugTaken(supabase, form.slug, id)) return null;
   const values = { name: form.name.trim(), slug: form.slug, updated_at: new Date().toISOString() };
   const request = id
     ? supabase.from("franchises").update(values).eq("id", id)
     : supabase.from("franchises").insert(values);
   const { data, error } = await request.select("id").single();
-  if (error?.code === "23505") return null;
   if (error) throw new Error(`franchises: ${error.message}`);
   const franchiseId = (data as { id: string }).id;
   await saveDescriptions(supabase, franchiseId, form);

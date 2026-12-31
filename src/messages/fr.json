@@ -2774,6 +2774,7 @@
         "name": "Nom",
         "slug": "Slug",
         "slugDescription": "Utilisé dans l'URL /franchises/slug. Lettres minuscules, chiffres et tirets.",
+        "igdbManaged": "Franchise IGDB : le nom et le slug sont synchronisés depuis IGDB et ne sont pas modifiables.",
         "description": "Description",
         "descriptionPlaceholder": "Présentation de la franchise dans cette langue",
         "create": "Créer la franchise",
