@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@/lib/supabase-server";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import {
   CHARACTER_IMPORTABLE_FIELDS,
   isCharacterBulkField,
-  listCharactersMissingField,
+  listCharactersMissingImage,
 } from "@/lib/services/admin-bulk-import/characterFieldGaps";
 import { defineRoute, validationError } from "@/lib/api/route";
 
 /**
  * GET /api/admin/bulk-import-characters/characters?field=image&limit=20&offset=0
+ * The gap RPC and its attempts table are server-only: service-role client.
  */
 export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
   const { searchParams } = request.nextUrl;
@@ -23,8 +24,7 @@ export const GET = defineRoute({ auth: "admin" }, async ({ request }) => {
     );
   }
 
-  const supabase = await createRouteHandlerClient();
-  const page = await listCharactersMissingField(supabase, field, limit, offset);
+  const page = await listCharactersMissingImage(getSupabaseAdmin(), limit, offset);
   if (!page) return NextResponse.json({ error: "Failed to fetch characters" }, { status: 500 });
   return NextResponse.json(page);
 });

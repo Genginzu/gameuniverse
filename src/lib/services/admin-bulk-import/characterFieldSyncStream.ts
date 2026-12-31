@@ -5,64 +5,60 @@ import "server-only";
 import { logger } from "@/lib/logger";
 import { syncCharacterField } from "@/lib/services/bulkCharacterFieldSync";
 
-import { applyCharacterFieldFallback, fetchCharactersMissingFieldPage } from "./characterFieldGaps";
+import {
+  type CharacterBulkField,
+  fetchCharactersMissingImagePage,
+  recordCharacterFieldAttempt,
+} from "./characterFieldGaps";
 import type { BulkImportClient } from "./gameFieldGaps";
 import { type SyncTally, createSseStream, sendDone, wait } from "./sseStream";
 import { runSyncQueue } from "./syncQueue";
 
 const DELAY_MS = 100;
 const PAGE_SIZE = 200;
-const NO_IMAGE_FALLBACK = "/assets/no-cover.png";
-
-const FIELD_FALLBACKS: Record<string, { column: string; fallback: string }> = {
-  image: { column: "main_image", fallback: NO_IMAGE_FALLBACK },
-  background: { column: "background_image", fallback: NO_IMAGE_FALLBACK },
-};
 
 type CharacterRef = { id: string; igdbId: number };
 
 export interface CharacterFieldSyncRequest {
-  field: string | undefined;
+  field: CharacterBulkField;
   /** null in "all" mode: the characters missing the field are fetched page by page. */
   characterIds: CharacterRef[] | null;
   /** "All" mode resume point: the `nextCursor` of the previous chunk. */
   cursor: string | null;
 }
 
-async function applyFallback(
-  getClient: () => Promise<BulkImportClient>,
-  charId: string,
-  column: string,
-  fallback: string
+async function recordAttempt(
+  supabase: BulkImportClient,
+  characterId: string,
+  field: CharacterBulkField
 ) {
   try {
-    await applyCharacterFieldFallback(await getClient(), charId, column, fallback);
+    await recordCharacterFieldAttempt(supabase, characterId, field);
   } catch (error) {
-    logger.warn("Failed to apply character fallback", { charId, column, error });
+    logger.warn("Failed to record character bulk import attempt", { characterId, field, error });
   }
 }
 
 /**
  * Syncs characters one by one, streaming per-character events and a `done`
  * summary whose `nextCursor` is non-null when "all" mode has more to do.
+ * A character IGDB has no value for is recorded as attempted so it leaves the
+ * missing list; nothing is written to the character itself.
+ * `supabase` is the service-role client (gap RPCs and attempts are server-only).
  */
 export function createCharacterFieldSyncStream(
   { field, characterIds, cursor }: CharacterFieldSyncRequest,
-  getClient: () => Promise<BulkImportClient>,
+  supabase: BulkImportClient,
   requestSignal?: AbortSignal
 ): ReadableStream {
-  const fallbackConfig = field ? FIELD_FALLBACKS[field] : undefined;
-
   return createSseStream(async (send, signal) => {
     const tally: SyncTally = { successCount: 0, failCount: 0 };
 
-    const syncChar = async (id: string, igdbId: number) => {
+    const syncChar = async ({ id, igdbId }: CharacterRef) => {
       send({ type: "syncing", igdbId, gameId: id });
       try {
-        const result = await syncCharacterField(id, igdbId, field || "image");
-        if (fallbackConfig && result.value === null) {
-          await applyFallback(getClient, id, fallbackConfig.column, fallbackConfig.fallback);
-        }
+        const result = await syncCharacterField(supabase, id, igdbId, field);
+        if (result.success && result.value === null) await recordAttempt(supabase, id, field);
         if (result.success) {
           tally.successCount++;
           send({ type: "success", igdbId, gameId: id });
@@ -79,18 +75,15 @@ export function createCharacterFieldSyncStream(
       await wait(DELAY_MS);
     };
 
-    const getPage = async (afterId: string | null) =>
-      field ? fetchCharactersMissingFieldPage(await getClient(), field, afterId, PAGE_SIZE) : [];
-
     try {
       const nextCursor = await runSyncQueue({
         items: characterIds,
-        fetchPage: getPage,
+        fetchPage: (afterId) => fetchCharactersMissingImagePage(supabase, afterId, PAGE_SIZE),
         pageSize: PAGE_SIZE,
         workers: 1,
         cursor,
         signal,
-        syncItem: ({ id, igdbId }) => syncChar(id, igdbId),
+        syncItem: syncChar,
       });
       sendDone(send, tally, undefined, { nextCursor });
     } catch (error) {

@@ -4938,8 +4938,7 @@
     "title": "Import en masse des personnages",
     "description": "Synchronisez les données manquantes depuis IGDB pour vos personnages existants.",
     "fields": {
-      "image": "Image",
-      "background": "Fond"
+      "image": "Image"
     },
     "gamesCount": "{count, plural, =0 {Aucun personnage} one {1 personnage} other {# personnages}} sans {field}",
     "batchSize": "Quantité",

@@ -127,6 +127,23 @@ est conservée.
 - Pour retenter un jeu déjà tenté, supprimer sa ligne dans
   `game_bulk_import_attempts`.
 
+### Import en masse des personnages (`/admin/bulk-import-characters/image`)
+
+- Seule l'image (`main_image`, mug shot IGDB `cover_big`) est importable : IGDB
+  n'a pas d'image de fond pour les personnages, le champ « Fond » a été retiré.
+- Listes, compteurs et mode « Tout » passent par les RPC
+  `count_characters_missing_image`, `list_characters_missing_image` et
+  `list_characters_missing_image_after` (migration `20270101000001`, service role).
+  Elles excluent les personnages surchargés (`character_field_overrides`) ou déjà
+  tentés sans résultat (`character_bulk_import_attempts`).
+- Sans mug shot IGDB, aucune valeur factice n'est écrite : le personnage reçoit
+  une ligne `character_bulk_import_attempts` et sort de la liste.
+- Une réponse IGDB en erreur ou une écriture refusée compte comme un échec : le
+  personnage reste dans la liste pour être retenté.
+- L'image n'est écrite que si `main_image` est encore vide.
+- Pour retenter un personnage, supprimer sa ligne dans
+  `character_bulk_import_attempts`.
+
 ### Import IGDB
 
 Le script d'import (`scripts/igdb-import/`) consulte `game_field_overrides`

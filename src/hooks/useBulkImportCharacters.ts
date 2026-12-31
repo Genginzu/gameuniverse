@@ -9,7 +9,8 @@ const fetcher = (url: string) => fetch(url).then((r) => r.json());
 // "All" mode syncs server-side by chunks: the list only previews the first rows, the total comes along.
 const ALL_MODE_PREVIEW = 100;
 
-export type CharacterImportField = "image" | "background";
+// IGDB has no character background image: only the portrait is importable.
+export type CharacterImportField = "image";
 
 interface GamesResponse {
   games: BulkGame[];
