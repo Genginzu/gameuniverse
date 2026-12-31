@@ -1624,6 +1624,10 @@
         "franchiseGames": "Dans la même franchise",
         "franchiseGamesTitle": "Autres jeux de la <accent>franchise</accent>",
         "viewFranchise": "Voir {name}",
+        "linkKind": {
+          "franchise": "Franchise",
+          "series": "Série"
+        },
         "viewAll": "Voir tout"
       },
       "universe": {
