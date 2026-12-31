@@ -12,6 +12,7 @@ export const rolesResource = defineAdminResource<AdminRole>({
     translations: (raw.translations as AdminRole["translations"]) ?? [],
   }),
   defaultSort: { field: "slug", order: "asc" },
+  localized: true,
   usage: true,
   forceDelete: true,
 });

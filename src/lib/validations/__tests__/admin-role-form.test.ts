@@ -41,6 +41,41 @@ describe("adminRoleFormSchema", () => {
       })
     ).toThrow();
   });
+
+  it("accepts a language left empty when another one has a name", () => {
+    const result = adminRoleFormSchema.safeParse({
+      slug: "hero",
+      translations: [
+        { language_code: "fr", name: "Hero" },
+        { language_code: "en", name: "" },
+      ],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects translations where no language has a name, on the first name field", () => {
+    const result = adminRoleFormSchema.safeParse({
+      slug: "hero",
+      translations: [
+        { language_code: "fr", name: " " },
+        { language_code: "en", name: "" },
+      ],
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([["translations", 0, "name"]]);
+  });
+
+  it("rejects a description without its name", () => {
+    const result = adminRoleFormSchema.safeParse({
+      slug: "hero",
+      translations: [
+        { language_code: "fr", name: "Hero" },
+        { language_code: "en", name: "", description: "Main character" },
+      ],
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([["translations", 1, "name"]]);
+  });
 });
 
 describe("roleQuerySchema", () => {

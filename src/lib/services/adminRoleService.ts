@@ -9,7 +9,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { logger } from "@/lib/logger";
 import { ilikeAnyFilter } from "@/lib/utils/postgrestFilter";
-import type { RoleFormData, RoleQueryParams } from "@/lib/validations/admin-role-form";
+import type {
+  RoleFormData,
+  RoleQueryParams,
+  RoleTranslationData,
+} from "@/lib/validations/admin-role-form";
 import type { AdminRole } from "@/types/admin-roles";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,6 +21,9 @@ export type RoleClient = SupabaseClient<any>;
 
 export const ROLE_DETAIL_COLUMNS =
   "id, slug, character_role_translations(role_id, language_code, name, description)";
+
+/** PostgREST counts the links server-side: fetching them would stop at 1000 rows. */
+const ROLE_LIST_COLUMNS = `${ROLE_DETAIL_COLUMNS}, character_character_roles(count)`;
 
 export interface RoleRow {
   id: string;
@@ -29,12 +36,26 @@ export interface RoleRow {
   }[];
 }
 
+type RoleListRow = RoleRow & { character_character_roles?: { count: number }[] };
+
 export type RoleWriteFailure =
   { status: "not_found" } | { status: "conflict" } | { status: "failed"; message: string };
 
 interface SearchableQuery<T> {
   or(filters: string): T;
   ilike(column: string, pattern: string): T;
+}
+
+/** Database rows for the named translations; a language left without a name is skipped. */
+export function toTranslationRows(roleId: string, translations: RoleTranslationData[]) {
+  return translations
+    .filter((t) => t.name.trim())
+    .map((t) => ({
+      role_id: roleId,
+      language_code: t.language_code,
+      name: t.name.trim(),
+      description: t.description?.trim() || null,
+    }));
 }
 
 export function toAdminRole(row: RoleRow, characterCount: number): AdminRole {
@@ -50,28 +71,14 @@ export function toAdminRole(row: RoleRow, characterCount: number): AdminRole {
   };
 }
 
-async function findRoleIdsByName(supabase: RoleClient, search: string, locale: string) {
+/** Matches every language: the list falls back to another language's name when one is missing. */
+async function findRoleIdsByName(supabase: RoleClient, search: string) {
   const { data } = await supabase
     .from("character_role_translations")
     .select("role_id")
-    .eq("language_code", locale)
     .ilike("name", `%${search.trim()}%`);
-  return ((data || []) as { role_id: string }[]).map((t) => t.role_id).filter(Boolean);
-}
-
-async function countCharactersByRole(supabase: RoleClient, roleIds: string[]) {
-  if (roleIds.length === 0) return {} as Record<string, number>;
-  const { data } = await supabase
-    .from("character_character_roles")
-    .select("role_id")
-    .in("role_id", roleIds);
-  return ((data || []) as { role_id: string }[]).reduce(
-    (acc, row) => {
-      acc[row.role_id] = (acc[row.role_id] || 0) + 1;
-      return acc;
-    },
-    {} as Record<string, number>
-  );
+  const ids = ((data || []) as { role_id: string }[]).map((t) => t.role_id).filter(Boolean);
+  return [...new Set(ids)];
 }
 
 /** The name sort is applied after fetching, then paginated in memory. */
@@ -81,7 +88,7 @@ export async function listAdminRoles(
 ): Promise<{ ok: true; roles: AdminRole[]; totalCount: number } | { ok: false; message: string }> {
   const { page, limit, search, sort_by, sort_order, locale } = query;
   const offset = (page - 1) * limit;
-  const searchRoleIds = search?.trim() ? await findRoleIdsByName(supabase, search, locale) : null;
+  const searchRoleIds = search?.trim() ? await findRoleIdsByName(supabase, search) : null;
 
   const applySearchFilter = <T extends SearchableQuery<T>>(dbQuery: T): T => {
     if (!search?.trim()) return dbQuery;
@@ -99,7 +106,7 @@ export async function listAdminRoles(
     return { ok: false, message: "Failed to count roles" };
   }
 
-  let dataQuery = applySearchFilter(supabase.from("character_roles").select(ROLE_DETAIL_COLUMNS));
+  let dataQuery = applySearchFilter(supabase.from("character_roles").select(ROLE_LIST_COLUMNS));
   if (sort_by === "slug") {
     dataQuery = dataQuery
       .order("slug", { ascending: sort_order === "asc" })
@@ -111,17 +118,18 @@ export async function listAdminRoles(
     return { ok: false, message: "Failed to fetch roles" };
   }
 
-  const rows = (rolesRaw || []) as RoleRow[];
-  const charCounts = await countCharactersByRole(
-    supabase,
-    rows.map((r) => r.id)
+  const rows = (rolesRaw || []) as RoleListRow[];
+  let roles = rows.map(({ character_character_roles: links, ...row }) =>
+    toAdminRole(row, links?.[0]?.count ?? 0)
   );
-  let roles = rows.map((r) => toAdminRole(r, charCounts[r.id] || 0));
   if (sort_by === "name") {
+    const displayName = (role: AdminRole) =>
+      role.translations.find((t) => t.language_code === locale)?.name ??
+      role.translations[0]?.name ??
+      role.slug;
     roles.sort((a, b) => {
-      const nameA = a.translations.find((t) => t.language_code === locale)?.name || a.slug;
-      const nameB = b.translations.find((t) => t.language_code === locale)?.name || b.slug;
-      return sort_order === "asc" ? nameA.localeCompare(nameB) : -nameA.localeCompare(nameB);
+      const order = displayName(a).localeCompare(displayName(b));
+      return sort_order === "asc" ? order : -order;
     });
     roles = roles.slice(offset, offset + limit);
   }
@@ -147,12 +155,7 @@ export async function createAdminRole(
     return { status: "failed", message: "Failed to create role" };
   }
 
-  const translationRows = form.translations.map((t) => ({
-    role_id: role.id,
-    language_code: t.language_code,
-    name: t.name,
-    description: t.description || null,
-  }));
+  const translationRows = toTranslationRows(role.id, form.translations);
   const { error: translationError } = await supabase
     .from("character_role_translations")
     .insert(translationRows);

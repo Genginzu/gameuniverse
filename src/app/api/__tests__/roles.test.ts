@@ -45,6 +45,7 @@ describe("GET /api/roles", () => {
                       { language_code: "en", name: "Hero" },
                       { language_code: "fr", name: "Héros" },
                     ],
+                    character_character_roles: [{ count: 2 }],
                   },
                   {
                     id: "r2",
@@ -53,20 +54,9 @@ describe("GET /api/roles", () => {
                       { language_code: "en", name: "Villain" },
                       { language_code: "fr", name: "Méchant" },
                     ],
+                    character_character_roles: [{ count: 1 }],
                   },
                 ],
-                error: null,
-              })
-            ),
-          })),
-        };
-      }
-      if (table === "character_character_roles") {
-        return {
-          select: vi.fn(() => ({
-            in: vi.fn(() =>
-              Promise.resolve({
-                data: [{ role_id: "r1" }, { role_id: "r1" }, { role_id: "r2" }],
                 error: null,
               })
             ),

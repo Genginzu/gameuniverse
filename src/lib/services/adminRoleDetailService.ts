@@ -9,6 +9,7 @@ import {
   type RoleRow,
   type RoleWriteFailure,
   toAdminRole,
+  toTranslationRows,
 } from "@/lib/services/adminRoleService";
 import type { RoleTranslationData } from "@/lib/validations/admin-role-form";
 import type { AdminRole } from "@/types/admin-roles";
@@ -55,12 +56,7 @@ export async function updateAdminRoleTranslations(
   const roleId = await findRoleId(supabase, slug, "id");
   if (!roleId) return { status: "not_found" };
 
-  const translationRows = translations.map((t) => ({
-    role_id: roleId,
-    language_code: t.language_code,
-    name: t.name,
-    description: t.description || null,
-  }));
+  const translationRows = toTranslationRows(roleId, translations);
   const { error: upsertError } = await supabase
     .from("character_role_translations")
     .upsert(translationRows, { onConflict: "role_id,language_code" });
@@ -69,37 +65,26 @@ export async function updateAdminRoleTranslations(
     return { status: "failed", message: "Failed to update role translations" };
   }
 
+  const namedLanguages = new Set(translationRows.map((row) => row.language_code));
+  const clearedLanguages = translations
+    .map((t) => t.language_code)
+    .filter((code) => !namedLanguages.has(code));
+  if (clearedLanguages.length > 0) {
+    const { error: clearError } = await supabase
+      .from("character_role_translations")
+      .delete()
+      .eq("role_id", roleId)
+      .in("language_code", clearedLanguages);
+    if (clearError) {
+      logger.error("Error removing cleared role translations", { error: clearError });
+      return { status: "failed", message: "Failed to update role translations" };
+    }
+  }
+
   const updated = await fetchRoleRow(supabase, slug);
   if (!updated) return { status: "failed", message: "Failed to fetch updated role" };
   const { count: characterCount } = await countRoleCharacters(supabase, roleId);
   return { status: "updated", role: toAdminRole(updated, characterCount || 0) };
-}
-
-async function deleteRoleRows(supabase: RoleClient, roleId: string, characterCount: number) {
-  if (characterCount > 0) {
-    const { error } = await supabase
-      .from("character_character_roles")
-      .delete()
-      .eq("role_id", roleId);
-    if (error) {
-      logger.error("Error cleaning up character_character_roles", { error });
-      return "Failed to remove role references from characters";
-    }
-  }
-  const { error: translationError } = await supabase
-    .from("character_role_translations")
-    .delete()
-    .eq("role_id", roleId);
-  if (translationError) {
-    logger.error("Error deleting role translations", { error: translationError });
-    return "Failed to delete role translations";
-  }
-  const { error: deleteError } = await supabase.from("character_roles").delete().eq("id", roleId);
-  if (deleteError) {
-    logger.error("Error deleting role", { error: deleteError });
-    return "Failed to delete role";
-  }
-  return null;
 }
 
 export type RoleDeleteResult =
@@ -107,7 +92,7 @@ export type RoleDeleteResult =
   | { status: "in_use"; usageCount: number }
   | Exclude<RoleWriteFailure, { status: "conflict" }>;
 
-/** Deletes a role and its translations; `force` first removes its character links. */
+/** Deletes a role with its translations; `force` allows it while characters still use it. */
 export async function deleteAdminRole(
   supabase: RoleClient,
   slug: string,
@@ -125,6 +110,11 @@ export async function deleteAdminRole(
   const characterCount = usageCount || 0;
   if (characterCount > 0 && !force) return { status: "in_use", usageCount: characterCount };
 
-  const failure = await deleteRoleRows(supabase, roleId, characterCount);
-  return failure ? { status: "failed", message: failure } : { status: "deleted" };
+  // One statement: the foreign keys cascade to the translations and the character links.
+  const { error: deleteError } = await supabase.from("character_roles").delete().eq("id", roleId);
+  if (deleteError) {
+    logger.error("Error deleting role", { error: deleteError });
+    return { status: "failed", message: "Failed to delete role" };
+  }
+  return { status: "deleted" };
 }

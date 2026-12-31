@@ -4,9 +4,10 @@
 -- À exécuter manuellement dans le SQL Editor de Supabase
 --
 -- Supprime : jeux, personnages, companies, genres, platforms, stores,
---            genders, species, character_roles, ratings, webhooks,
+--            genders, species, ratings, webhooks,
 --            et toutes les traductions associées.
 -- Conserve : profiles, auth, languages, supported_languages, achievements,
+--            character_roles (rôles de référence),
 --            player data (posts, friendships, goals, xp, conversations).
 -- ============================================================================
 
@@ -74,9 +75,6 @@ DELETE FROM genders;
 DELETE FROM species_translations;
 DELETE FROM species;
 
--- ── Character Roles ─────────────────────────────────────────────────────────
-DELETE FROM character_role_translations;
-DELETE FROM character_roles;
 
 -- ── Ratings & Content Descriptors ───────────────────────────────────────────
 DELETE FROM rating_translations;

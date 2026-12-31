@@ -38,6 +38,27 @@ function supaChain(result: { data?: any; error?: any; count?: number }) {
   return c;
 }
 
+/** Like supaChain, but records each `table.method(args)` call in `calls`. */
+function recordingChain(
+  table: string,
+  calls: Array<{ table: string; method: string; args: unknown[] }>,
+  result: { data?: any; error?: any; count?: number }
+) {
+  const c: any = new Proxy(
+    {},
+    {
+      get: (_, prop) => {
+        if (prop === "then") return (resolve: any) => resolve(result);
+        return (...args: unknown[]) => {
+          calls.push({ table, method: String(prop), args });
+          return c;
+        };
+      },
+    }
+  );
+  return c;
+}
+
 beforeEach(() => {
   mockSupabaseFrom = undefined;
 });
@@ -122,9 +143,77 @@ describe("PUT /api/admin/roles/[slug]", () => {
     );
     expect(res.status).toBe(400);
   });
+
+  test("upserts named languages and deletes the ones cleared", async () => {
+    const calls: Array<{ table: string; method: string; args: unknown[] }> = [];
+    const roleRow = { id: "r1", slug: "protagonist", character_role_translations: [] };
+    mockSupabaseFrom = (table: string) =>
+      recordingChain(table, calls, {
+        data: table === "character_roles" ? roleRow : null,
+        error: null,
+        count: 0,
+      });
+
+    const res = await PUT(
+      makeRequest("http://localhost/api/admin/roles/protagonist", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          translations: [
+            { language_code: "fr", name: "Protagoniste", description: "" },
+            { language_code: "en", name: "", description: "" },
+          ],
+        }),
+      }),
+      makeParams("protagonist")
+    );
+    expect(res.status).toBe(200);
+
+    const translationCalls = calls.filter((c) => c.table === "character_role_translations");
+    expect(translationCalls.find((c) => c.method === "upsert")?.args[0]).toEqual([
+      { role_id: "r1", language_code: "fr", name: "Protagoniste", description: null },
+    ]);
+    expect(translationCalls.some((c) => c.method === "delete")).toBe(true);
+    expect(translationCalls.find((c) => c.method === "in")?.args).toEqual([
+      "language_code",
+      ["en"],
+    ]);
+  });
 });
 
 describe("DELETE /api/admin/roles/[slug]", () => {
+  test("force-deletes a used role with a single delete on character_roles", async () => {
+    const calls: Array<{ table: string; method: string; args: unknown[] }> = [];
+    mockSupabaseFrom = (table: string) =>
+      recordingChain(table, calls, {
+        data: table === "character_roles" ? { id: "r1", slug: "protagonist" } : null,
+        error: null,
+        count: 3,
+      });
+
+    const res = await DELETE_HANDLER(
+      makeRequest("http://localhost/api/admin/roles/protagonist?force=true"),
+      makeParams("protagonist")
+    );
+    expect(res.status).toBe(200);
+    const deletes = calls.filter((c) => c.method === "delete").map((c) => c.table);
+    expect(deletes).toEqual(["character_roles"]);
+  });
+
+  test("refuses to delete a used role without force", async () => {
+    mockSupabaseFrom = (table: string) =>
+      supaChain({
+        data: table === "character_roles" ? { id: "r1", slug: "protagonist" } : null,
+        error: null,
+        count: 3,
+      });
+
+    const res = await DELETE_HANDLER(
+      makeRequest("http://localhost/api/admin/roles/protagonist"),
+      makeParams("protagonist")
+    );
+    expect(res.status).toBe(409);
+  });
   test("returns 403 when not admin", async () => {
     routeEnv.signIn("user");
     const res = await DELETE_HANDLER(
