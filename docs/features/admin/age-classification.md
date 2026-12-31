@@ -99,10 +99,11 @@ admin.
   code ou nom d'affichage.
 - **Créer** : Cliquer sur « Nouvelle note » pour accéder à la page dédiée de
   création (`/admin/age-classifications/[id]/ratings/new`). Renseigner le code
-  (unique dans le système), le nom d'affichage, l'âge minimum (≥ 0), la couleur
-  hexadécimale (optionnelle), l'URL d'icône (optionnelle), l'ordre de tri et les
-  traductions de description (code de langue + description, max 500 caractères).
-  Un toast de succès s'affiche et redirige vers la page d'édition du système.
+  (unique dans le système), le nom d'affichage, l'âge minimum (≥ 0, vide si
+  inconnu, ex : ESRB RP), la couleur hexadécimale (optionnelle), l'URL d'icône
+  (optionnelle), l'ordre de tri et les descriptions traduites (max 500
+  caractères). Un toast de succès s'affiche et redirige vers la page d'édition
+  du système.
 - **Modifier** : Cliquer sur une ligne du tableau ou sur le bouton d'édition
   pour accéder à la page dédiée d'édition
   (`/admin/age-classifications/[id]/ratings/[ratingId]/edit`). Les traductions
@@ -111,10 +112,13 @@ admin.
 - **Supprimer** : Confirmation requise via la boîte de dialogue dans l'onglet.
   Si la note est associée à des jeux via `game_ratings`, la suppression est
   bloquée.
-- **Traductions** : La section « Traductions » du formulaire permet d'ajouter,
-  modifier et supprimer des descriptions traduites. Chaque traduction associe un
-  code de langue et une description. Le tableau vide est accepté (pas de
-  traduction obligatoire).
+- **Traductions** : Le formulaire affiche un champ de description par langue du
+  site (fr, en). Une description vide signifie « pas de traduction dans cette
+  langue » : elle est supprimée à l'enregistrement. Les traductions sont mises à
+  jour par upsert, puis les langues retirées sont supprimées, pour qu'un échec
+  n'efface jamais les traductions existantes.
+- **Ordre** : La liste trie par ordre de tri, puis par âge minimum (inconnu en
+  dernier), puis par code.
 
 ### Descripteurs de contenu (onglet dans la page d'édition)
 
@@ -122,8 +126,17 @@ admin.
   avec leur code et les traductions disponibles. Recherche par code ou nom
   traduit.
 - **Créer** : Renseigner le code (unique dans le système), l'URL d'icône
-  (optionnelle) et les traductions (nom obligatoire, description optionnelle)
-  pour chaque langue supportée.
-- **Modifier** : Éditer le code, l'icône et les traductions d'un descripteur.
+  (optionnelle) et les traductions (langue choisie parmi les langues du site,
+  une seule fois chacune ; nom obligatoire, description optionnelle).
+- **Modifier** : Éditer l'icône et les traductions d'un descripteur (le code
+  n'est pas modifiable).
 - **Supprimer** : Confirmation requise. Si le descripteur est associé à des jeux
-  via `game_rating_descriptors`, la suppression est bloquée.
+  via `game_rating_descriptors`, la suppression est bloquée (contrôle côté
+  serveur, pas seulement dans la modale).
+- **Import IGDB** : un descripteur créé par l'import reçoit seulement son nom
+  anglais ; le nom français passe par le workflow de traduction.
+
+### Cohérence des URL
+
+Les routes `.../[id]/ratings/[ratingId]` et `.../[id]/descriptors/[descriptorId]`
+répondent 404 si l'élément n'appartient pas au système `[id]`.

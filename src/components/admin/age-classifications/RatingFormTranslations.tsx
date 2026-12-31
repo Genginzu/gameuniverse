@@ -4,9 +4,17 @@ import { useEffect } from "react";
 import { type UseFormReturn } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Textarea } from "@/components/ui/textarea";
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import {
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+  FormDescription,
+} from "@/components/ui/form";
 import type { RatingFormData } from "@/lib/validations/admin-rating-form";
 import type { SupportedLanguage } from "@/types/admin-languages";
+import { alignRatingTranslations, isAlignedWith } from "@/lib/utils/alignRatingTranslations";
 
 export interface RatingFormTranslationsProps {
   form: UseFormReturn<RatingFormData>;
@@ -16,19 +24,12 @@ export interface RatingFormTranslationsProps {
 export function RatingFormTranslations({ form, supportedLanguages }: RatingFormTranslationsProps) {
   const t = useTranslations("admin.ageClassifications.ratings.form");
 
-  // Sync translations array with supported languages
   useEffect(() => {
     if (supportedLanguages.length === 0) return;
-
-    const current = form.getValues("translations");
-    const updated = supportedLanguages.map((lang) => {
-      const existing = current.find((tr) => tr.language_code === lang.code);
-      return existing ?? { language_code: lang.code, description: "" };
-    });
-
-    // Only update if the translations array length differs (avoid infinite loops)
-    if (current.length !== updated.length) {
-      form.setValue("translations", updated);
+    const codes = supportedLanguages.map((lang) => lang.code);
+    const current = form.getValues("translations") ?? [];
+    if (!isAlignedWith(current, codes)) {
+      form.setValue("translations", alignRatingTranslations(current, codes));
     }
   }, [supportedLanguages, form]);
 
@@ -58,10 +59,12 @@ export function RatingFormTranslations({ form, supportedLanguages }: RatingFormT
                     <Textarea
                       placeholder={t("translationDescription")}
                       {...field}
+                      value={field.value ?? ""}
                       maxLength={500}
                       rows={3}
                     />
                   </FormControl>
+                  <FormDescription>{t("translationOptional")}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}

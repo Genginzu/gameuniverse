@@ -8,6 +8,9 @@ import {
   adminDescriptorFormSchema,
   type DescriptorFormData,
 } from "@/lib/validations/admin-descriptor-form";
+import { routing } from "@/i18n/routing";
+import { alignRatingTranslations } from "@/lib/utils/alignRatingTranslations";
+import type { AdminContentDescriptor } from "@/types/admin-age-classifications";
 
 const systemPath = (pathParams: Record<string, string>) =>
   `/api/admin/age-classifications/${encodeURIComponent(pathParams.ratingSystemId ?? "")}`;
@@ -37,11 +40,11 @@ export const ratingForm = defineAdminForm<RatingFormData>({
   defaultValues: () => ({
     code: "",
     display_name: "",
-    minimum_age: 0,
+    minimum_age: null,
     color_hex: "",
     icon_url: "",
     sort_order: 0,
-    translations: [],
+    translations: alignRatingTranslations([], routing.locales),
   }),
   toPayload: (data) => ({
     code: data.code,
@@ -50,7 +53,7 @@ export const ratingForm = defineAdminForm<RatingFormData>({
     color_hex: data.color_hex || "",
     icon_url: data.icon_url || "",
     sort_order: data.sort_order,
-    translations: data.translations ?? [],
+    translations: (data.translations ?? []).filter((t) => t.description.trim() !== ""),
   }),
 });
 
@@ -60,7 +63,7 @@ export const descriptorForm = defineAdminForm<DescriptorFormData>({
   defaultValues: () => ({
     code: "",
     icon_url: "",
-    translations: [{ language_code: "", name: "", description: "" }],
+    translations: [{ language_code: routing.defaultLocale, name: "", description: "" }],
   }),
   toPayload: (data) => ({
     code: data.code,
@@ -72,3 +75,15 @@ export const descriptorForm = defineAdminForm<DescriptorFormData>({
     })),
   }),
 });
+
+export function toDescriptorFormData(descriptor: AdminContentDescriptor): DescriptorFormData {
+  return {
+    code: descriptor.code,
+    icon_url: descriptor.icon_url ?? "",
+    translations: descriptor.translations.map((translation) => ({
+      language_code: translation.language_code,
+      name: translation.name,
+      description: translation.description ?? "",
+    })),
+  };
+}

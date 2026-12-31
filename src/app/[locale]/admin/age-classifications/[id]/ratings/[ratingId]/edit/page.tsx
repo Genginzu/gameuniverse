@@ -13,6 +13,8 @@ import { toast } from "@/hooks/use-toast";
 
 import type { RatingFormData } from "@/lib/validations/admin-rating-form";
 import type { AdminRating } from "@/types/admin-age-classifications";
+import { routing } from "@/i18n/routing";
+import { alignRatingTranslations } from "@/lib/utils/alignRatingTranslations";
 import { Icon } from "@iconify/react";
 import { ADMIN_FORM_PAGE } from "@/components/admin/shared/adminLayoutStyles";
 
@@ -54,7 +56,7 @@ export default function EditRatingPage() {
             color_hex: json.rating.color_hex ?? "",
             icon_url: json.rating.icon_url ?? "",
             sort_order: json.rating.sort_order,
-            translations: json.rating.translations ?? [],
+            translations: alignRatingTranslations(json.rating.translations ?? [], routing.locales),
           });
         }
       } catch {

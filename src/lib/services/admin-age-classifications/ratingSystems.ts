@@ -9,7 +9,12 @@ import type {
   RatingSystemQueryParams,
 } from "@/lib/validations/admin-rating-system-form";
 
-import { type AgeClassificationClient as Client, type Failed, failed } from "./result";
+import {
+  type AgeClassificationClient as Client,
+  type Failed,
+  countRowsPerKey,
+  failed,
+} from "./result";
 
 const SYSTEM_COLUMNS = "id, code, name, description, country_codes, website_url";
 
@@ -52,25 +57,12 @@ export async function ratingSystemExists(supabase: Client, id: string): Promise<
   return !error && Boolean(data);
 }
 
-function tally(rows: Array<{ rating_system_id: string | null }> | null) {
-  const counts = new Map<string, number>();
-  for (const row of rows || []) {
-    if (!row.rating_system_id) continue;
-    counts.set(row.rating_system_id, (counts.get(row.rating_system_id) || 0) + 1);
-  }
-  return counts;
-}
-
 async function countChildrenBySystem(supabase: Client, systemIds: string[]) {
-  if (systemIds.length === 0) return { ratings: new Map(), descriptors: new Map() };
-  const [{ data: ratingRows }, { data: descriptorRows }] = await Promise.all([
-    supabase.from("ratings").select("rating_system_id").in("rating_system_id", systemIds),
-    supabase
-      .from("content_descriptors")
-      .select("rating_system_id")
-      .in("rating_system_id", systemIds),
+  const [ratings, descriptors] = await Promise.all([
+    countRowsPerKey(supabase, "ratings", "rating_system_id", systemIds),
+    countRowsPerKey(supabase, "content_descriptors", "rating_system_id", systemIds),
   ]);
-  return { ratings: tally(ratingRows), descriptors: tally(descriptorRows) };
+  return { ratings, descriptors };
 }
 
 export async function countSystemChildren(supabase: Client, systemId: string) {
@@ -124,7 +116,7 @@ export async function listAdminRatingSystems(
   return {
     status: "ok",
     ratingSystems: rows.map((system) =>
-      withCounts(system, counts.ratings.get(system.id) || 0, counts.descriptors.get(system.id) || 0)
+      withCounts(system, counts.ratings[system.id] || 0, counts.descriptors[system.id] || 0)
     ),
     totalCount: totalCount || 0,
   };

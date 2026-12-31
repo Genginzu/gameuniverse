@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
+import { routing } from "@/i18n/routing";
+import { DescriptorLanguageSelect } from "./DescriptorLanguageSelect";
 
 import type { DescriptorFormData } from "@/lib/validations/admin-descriptor-form";
 import { Icon } from "@iconify/react";
@@ -20,9 +22,13 @@ export function DescriptorFormTranslations({ form }: DescriptorFormTranslationsP
     control: form.control,
     name: "translations",
   });
+  const takenCodes = (form.watch("translations") ?? []).map((tr) => tr.language_code);
+  const nextFreeCode = routing.locales.find((code) => !takenCodes.includes(code));
+  const translationsError = form.formState.errors.translations;
+  const translationsErrorMessage = translationsError?.root?.message ?? translationsError?.message;
 
   const handleAddTranslation = () => {
-    append({ language_code: "", name: "", description: "" });
+    if (nextFreeCode) append({ language_code: nextFreeCode, name: "", description: "" });
   };
 
   return (
@@ -31,17 +37,16 @@ export function DescriptorFormTranslations({ form }: DescriptorFormTranslationsP
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
           {t("translations")}
         </h3>
-        <Button type="button" variant="outline" size="sm" onClick={handleAddTranslation}>
-          <Icon icon="fa:plus" className="mr-2 h-3 w-3" />
-          {t("addTranslation")}
-        </Button>
+        {nextFreeCode && (
+          <Button type="button" variant="outline" size="sm" onClick={handleAddTranslation}>
+            <Icon icon="fa:plus" className="mr-2 h-3 w-3" />
+            {t("addTranslation")}
+          </Button>
+        )}
       </div>
 
-      {/* Erreur globale sur le tableau de traductions */}
-      {form.formState.errors.translations?.root && (
-        <p className="text-destructive text-sm font-medium">
-          {form.formState.errors.translations.root.message}
-        </p>
+      {translationsErrorMessage && (
+        <p className="text-destructive text-sm font-medium">{translationsErrorMessage}</p>
       )}
 
       {fields.length === 0 && (
@@ -74,24 +79,7 @@ export function DescriptorFormTranslations({ form }: DescriptorFormTranslationsP
             </div>
 
             <div className="space-y-4">
-              {/* Code de langue */}
-              <FormField
-                control={form.control}
-                name={`translations.${index}.language_code`}
-                render={({ field: formField }) => (
-                  <FormItem>
-                    <FormLabel>{t("languageCode")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("languageCodePlaceholder")}
-                        {...formField}
-                        maxLength={10}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <DescriptorLanguageSelect form={form} index={index} takenCodes={takenCodes} />
 
               {/* Nom */}
               <FormField

@@ -91,6 +91,8 @@ export const IGDB_ALL_RATINGS: Record<
   25: { code: "15", name: "GRAC 15", age: 15, system: "GRAC" },
   26: { code: "18", name: "GRAC 18", age: 18, system: "GRAC" },
   27: { code: "TEST", name: "GRAC Testing", age: null, system: "GRAC" },
+  // IGDB lists both 26 ("19+", Korean age) and 40 ("18+"): the same adults-only rating.
+  40: { code: "18", name: "GRAC 18", age: 18, system: "GRAC" },
   // CLASS_IND (organization 6)
   28: { code: "L", name: "CLASS_IND L", age: 0, system: "CLASS_IND" },
   29: { code: "10", name: "CLASS_IND 10", age: 10, system: "CLASS_IND" },
