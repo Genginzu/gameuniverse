@@ -33,8 +33,12 @@ export async function replaceAgeRatings(
   // Delete existing descriptors first (via cascade or manually)
   const { data: existingRatings } = await supabase
     .from("game_ratings")
-    .select("id")
+    .select("id, rating_id, assigned_date")
     .eq("game_id", gameId);
+  // A rating kept by the admin keeps its original assignment date.
+  const assignedDates = new Map(
+    (existingRatings ?? []).map((r) => [r.rating_id, r.assigned_date] as const)
+  );
 
   if (existingRatings && existingRatings.length > 0) {
     const ratingIds = existingRatings.map((r) => r.id);
@@ -49,6 +53,7 @@ export async function replaceAgeRatings(
     game_id: gameId,
     rating_id: r.rating_id,
     is_primary: r.is_primary,
+    ...(assignedDates.get(r.rating_id) ? { assigned_date: assignedDates.get(r.rating_id) } : {}),
   }));
   const { data: insertedRatings, error: ratingsError } = await supabase
     .from("game_ratings")

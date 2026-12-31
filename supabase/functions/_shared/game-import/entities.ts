@@ -24,7 +24,7 @@ export async function ensureRelatedEntities(igdbGame: IGDBGame): Promise<Related
   return { genreIds, developerIds, publisherIds };
 }
 
-async function ensureGenres(
+export async function ensureGenres(
   igdbGenres: Array<{ id: number; name: string; slug: string } | null | undefined>
 ): Promise<string[]> {
   // Filter out genres without a usable slug — IGDB occasionally sends
@@ -72,7 +72,7 @@ async function ensureGenres(
   return genreIds;
 }
 
-async function ensureCompanies(
+export async function ensureCompanies(
   involvedCompanies: Array<
     | {
         company?: { id: number; name: string; slug: string } | null;
@@ -263,6 +263,15 @@ export async function syncPlatforms(gameId: string, igdbGame: IGDBGame): Promise
     (existingLinks ?? []).map((l: { platform_id: string }) => l.platform_id)
   );
   const newIds = platformIds.filter((id) => !existingIds.has(id));
+
+  // IGDB sent platforms: those it no longer lists are removed.
+  const { error: pruneError } = await supabase
+    .from("game_platforms")
+    .delete()
+    .eq("game_id", gameId)
+    .not("platform_id", "in", `(${platformIds.join(",")})`);
+  if (pruneError) logger.error("Error pruning platforms", { gameId, error: pruneError });
+
   if (newIds.length === 0) return;
 
   const rows = newIds.map((platformId) => ({ game_id: gameId, platform_id: platformId }));

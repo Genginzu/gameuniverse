@@ -137,7 +137,12 @@ export interface CurrentGameData {
   playtime_hastily?: number | null;
   playtime_normally?: number | null;
   playtime_completely?: number | null;
-  translations?: Array<{ language_code: string; title?: string; description?: string }>;
+  translations?: Array<{
+    language_code: string;
+    title?: string;
+    description?: string;
+    storyline?: string;
+  }>;
   genres?: Array<{ genre_id: string }>;
   companies?: Array<{ company_id: string; role: string; is_primary: boolean }>;
   screenshots?: Array<{ url: string }>;

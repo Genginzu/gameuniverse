@@ -1,21 +1,26 @@
-import { IGDBGame, IGDB_RATING_CATEGORIES, IGDB_ALL_RATINGS } from "@/types/igdb";
+import { IGDBGame, IGDB_RATING_CATEGORIES, IGDB_ALL_RATINGS, type IGDBAgeRating } from "@/types/igdb";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { IGDBService } from "../igdbService";
 import { logger } from "@/lib/logger";
 
-/**
- * Creates age ratings for a game from IGDB data.
- */
-export async function createAgeRatings(gameId: string, igdbGame: IGDBGame): Promise<void> {
-  if (!igdbGame.age_ratings || igdbGame.age_ratings.length === 0) {
-    return;
-  }
-
+/** IGDB age ratings of a game; empty when IGDB has none or the call failed. */
+async function fetchAgeRatings(igdbGame: IGDBGame): Promise<IGDBAgeRating[]> {
+  if (!igdbGame.age_ratings || igdbGame.age_ratings.length === 0) return [];
   const ageRatingIds = igdbGame.age_ratings
     .map((ar) => ar.id)
     .filter((id): id is number => id !== undefined);
+  return IGDBService.getAgeRatings(ageRatingIds);
+}
 
-  const ageRatings = await IGDBService.getAgeRatings(ageRatingIds);
+/**
+ * Creates age ratings for a game from IGDB data (or already fetched ratings).
+ */
+export async function createAgeRatings(
+  gameId: string,
+  igdbGame: IGDBGame,
+  prefetched?: IGDBAgeRating[]
+): Promise<void> {
+  const ageRatings = prefetched ?? (await fetchAgeRatings(igdbGame));
 
   if (ageRatings.length === 0) {
     return;
@@ -174,6 +179,10 @@ export async function createAgeRatings(gameId: string, igdbGame: IGDBGame): Prom
  * Updates age ratings for an existing game.
  */
 export async function updateAgeRatings(gameId: string, igdbGame: IGDBGame): Promise<void> {
+  // Fetched before deleting: IGDB sending nothing (or failing) keeps the local ratings.
+  const ageRatings = await fetchAgeRatings(igdbGame);
+  if (ageRatings.length === 0) return;
+
   const supabase = await getSupabaseAdmin();
 
   const { data: existingRatings } = await supabase
@@ -188,5 +197,5 @@ export async function updateAgeRatings(gameId: string, igdbGame: IGDBGame): Prom
     await supabase.from("game_ratings").delete().eq("game_id", gameId);
   }
 
-  await createAgeRatings(gameId, igdbGame);
+  await createAgeRatings(gameId, igdbGame, ageRatings);
 }

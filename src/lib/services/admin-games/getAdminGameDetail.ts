@@ -37,10 +37,9 @@ export async function getAdminGameDetail(
   const adminGameData = mapAdminGameDetail(game);
 
   // Fetch music data separately (table may not exist yet)
-  const musicData = await loadGameMusic(supabase, gameId);
-  if (musicData) {
-    adminGameData.music = musicData;
-  }
+  const { loaded: musicLoaded, music } = await loadGameMusic(supabase, gameId);
+  if (music) adminGameData.music = music;
+  if (!musicLoaded) adminGameData.music_loaded = false;
 
   // IGDB metadata (tables of migration 20261026000001), best-effort
   try {

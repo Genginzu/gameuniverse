@@ -3943,9 +3943,11 @@ export type Database = {
           entity_type: string;
           error_message: string | null;
           event_type: string;
+          field_diff: Json | null;
           game_id: string | null;
           id: string;
           igdb_id: number;
+          list_priority: number;
           payload: NonNullable<Json>;
           payload_hash: string | null;
           processed_at: string | null;
@@ -3958,9 +3960,11 @@ export type Database = {
           entity_type: string;
           error_message?: string | null;
           event_type: string;
+          field_diff?: Json | null;
           game_id?: string | null;
           id?: string;
           igdb_id: number;
+          list_priority?: never;
           payload?: NonNullable<Json>;
           payload_hash?: string | null;
           processed_at?: string | null;
@@ -3972,9 +3976,11 @@ export type Database = {
           entity_type?: string;
           error_message?: string | null;
           event_type?: string;
+          field_diff?: Json | null;
           game_id?: string | null;
           id?: string;
           igdb_id?: number;
+          list_priority?: never;
           payload?: NonNullable<Json>;
           payload_hash?: string | null;
           processed_at?: string | null;

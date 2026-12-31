@@ -133,7 +133,7 @@ describe("syncVideos", () => {
   });
 
   // Requirement 3.2 — empty videos: delete existing, skip insert
-  it("deletes existing videos and returns early when IGDB has empty videos array", async () => {
+  it("keeps existing videos when IGDB has an empty videos array", async () => {
     const igdbGame = makeIgdbGame([]);
 
     await syncVideos(mock.client, "game-uuid", igdbGame);
@@ -141,7 +141,7 @@ describe("syncVideos", () => {
     const deleteCalls = mock.calls.filter(
       (c) => c.table === "game_videos" && c.operation === "delete"
     );
-    expect(deleteCalls).toHaveLength(1);
+    expect(deleteCalls).toHaveLength(0);
 
     const insertCalls = mock.calls.filter(
       (c) => c.table === "game_videos" && c.operation === "insert"
@@ -150,7 +150,7 @@ describe("syncVideos", () => {
   });
 
   // Requirement 3.2 — undefined videos field
-  it("deletes existing videos and returns early when IGDB has no videos field", async () => {
+  it("keeps existing videos when IGDB has no videos field", async () => {
     const igdbGame = makeIgdbGame();
 
     await syncVideos(mock.client, "game-uuid", igdbGame);
@@ -158,7 +158,7 @@ describe("syncVideos", () => {
     const deleteCalls = mock.calls.filter(
       (c) => c.table === "game_videos" && c.operation === "delete"
     );
-    expect(deleteCalls).toHaveLength(1);
+    expect(deleteCalls).toHaveLength(0);
 
     const insertCalls = mock.calls.filter(
       (c) => c.table === "game_videos" && c.operation === "insert"

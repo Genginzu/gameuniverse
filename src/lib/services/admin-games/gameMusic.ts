@@ -18,18 +18,26 @@ function toMusicRow(gameId: string, music: NonNullable<GameMusicInput>) {
   };
 }
 
-/** Reads the soundtrack row of a game (best-effort). */
+/**
+ * Reads the soundtrack row of a game (best-effort). `loaded` is false when the
+ * read failed (not when the game simply has no music), so the edit form knows
+ * it must not save the music back.
+ */
 export async function loadGameMusic(supabase: AdminGamesClient, gameId: string) {
   try {
-    const { data: musicData } = await supabase
+    const { data: musicData, error } = await supabase
       .from("game_music")
       .select("composer, spotify_embed_url, youtube_video_url")
       .eq("game_id", gameId)
-      .single();
-    return musicData ?? undefined;
+      .maybeSingle();
+    if (error) {
+      logger.warn("Failed to load game music", { gameId, error });
+      return { loaded: false, music: undefined };
+    }
+    return { loaded: true, music: musicData ?? undefined };
   } catch {
     logger.warn("game_music table not available yet");
-    return undefined;
+    return { loaded: false, music: undefined };
   }
 }
 

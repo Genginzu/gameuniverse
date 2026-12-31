@@ -58,6 +58,11 @@ export const gameTranslationSchema = z.object({
     .max(5000, "Description must be less than 5000 characters")
     .optional()
     .nullable(),
+  storyline: z
+    .string()
+    .max(10000, "Storyline must be less than 10000 characters")
+    .optional()
+    .nullable(),
 });
 
 // Game company relation validation schema
@@ -149,6 +154,7 @@ export const gameVersionTranslationSchema = z.object({
 });
 
 export const gameVersionSchema = z.object({
+  igdb_id: z.number().int().min(0).optional().nullable(),
   version_title: z
     .string()
     .min(1, "Version title is required")

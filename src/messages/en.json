@@ -4744,7 +4744,8 @@
       "processing": "Processing",
       "processed": "Processed",
       "failed": "Failed",
-      "ignored": "Ignored"
+      "ignored": "Ignored",
+      "needs_review": "To review"
     },
     "filters": {
       "eventType": "Event type",
@@ -4795,8 +4796,11 @@
     "diff": {
       "title": "Diff: {name}",
       "back": "Back to webhooks",
+      "openGame": "Open the game in admin",
+      "openImage": "Open the full-size image",
       "changedCount": "{count, plural, =0 {No changes} one {1 change} other {# changes}}",
-      "conflictCount": "{count, plural, one {1 conflict} other {# conflicts}}",
+      "reviewCount": "{count, plural, one {1 field to review} other {# fields to review}}",
+      "itemCount": "{count, plural, one {1 item} other {# items}}",
       "noChanges": "No differences detected between IGDB and local data.",
       "columns": {
         "field": "Field",
@@ -4821,18 +4825,31 @@
         "artworks": "Artworks",
         "videos": "Videos",
         "ageRatings": "Age ratings",
-        "similarGames": "Similar games"
+        "similarGames": "Similar games",
+        "themes": "Themes",
+        "gameModes": "Game modes",
+        "playerPerspectives": "Perspectives",
+        "multiplayerModes": "Multiplayer modes",
+        "franchises": "Franchises and series",
+        "keywords": "Keywords",
+        "gameEngines": "Game engines",
+        "websites": "Official links",
+        "igdbRating": "IGDB rating"
       },
       "statuses": {
         "unchanged": "Unchanged",
-        "changed": "Changed",
-        "conflict": "Conflict"
+        "filled": "Added",
+        "review": "To review",
+        "kept": "Not sent",
+        "overwritten": "Overwritten"
       },
       "adminEdited": "Admin edited",
       "autoApply": "Auto",
       "overwrite": "Overwrite",
       "willOverwrite": "Will overwrite",
-      "applyChanges": "Apply changes",
+      "keptLocal": "Local value kept",
+      "keepLocal": "Keep local values",
+      "applyChanges": "Overwrite selected fields",
       "applySuccess": "Changes applied successfully.",
       "applyError": "Failed to apply changes.",
       "applied": "Applied",

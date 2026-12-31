@@ -58,6 +58,7 @@ export const adminGameVersionTranslationSchema = z.object({
 });
 
 export const adminGameVersionSchema = z.object({
+  igdb_id: z.number().int().min(0).optional().nullable(),
   version_title: z.string().min(1, "Version title is required").max(255),
   description: z.string().max(5000).optional().or(z.literal("")),
   cover_image_url: z.string().url("Invalid URL").optional().or(z.literal("")),
@@ -93,6 +94,8 @@ export const adminGameVideoSchema = z.object({
   title: z.string().max(255).optional().or(z.literal("")),
   thumbnail_url: z.string().url("Invalid URL").optional().or(z.literal("")),
   video_type: z.string().max(50).optional().or(z.literal("")),
+  description: z.string().max(1000).optional().nullable(),
+  duration_seconds: z.number().int().min(0).optional().nullable(),
   display_order: z.number().int().min(0).optional().nullable(),
   is_featured: z.boolean().default(false),
 });
@@ -159,6 +162,10 @@ export const adminGameFormSchema = z.object({
   music_youtube_video_url: z.string().url("Invalid URL").optional().or(z.literal("")),
   is_esport: z.boolean().default(false),
   ...adminGameMetadataFields,
+  /** False when the edit page could not load the IGDB metadata: the save must not send it. */
+  metadata_loaded: z.boolean().optional(),
+  /** False when the edit page could not read the music: the save must not send it. */
+  music_loaded: z.boolean().optional(),
 });
 
 export type AdminGameFormData = z.infer<typeof adminGameFormSchema>;

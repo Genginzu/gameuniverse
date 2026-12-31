@@ -82,8 +82,8 @@ export function mapIgdbPrefillBase(igdbGame: IGDBGame): IgdbPrefillBase {
     })),
     videos: (igdbGame.videos ?? []).map((video, index) => ({
       url: `https://www.youtube.com/watch?v=${video.video_id}`,
-      title: video.name || "Video",
-      thumbnail_url: `https://img.youtube.com/vi/${video.video_id}/maxresdefault.jpg`,
+      title: video.name || "Trailer",
+      thumbnail_url: `https://img.youtube.com/vi/${video.video_id}/hqdefault.jpg`,
       video_type: "trailer",
       display_order: index,
       is_featured: index === 0,

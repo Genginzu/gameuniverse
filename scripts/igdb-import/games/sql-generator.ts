@@ -114,9 +114,8 @@ function generateSingleGameSql(game: IGDBGame): string[] {
   );
 
   // Translation
-  const desc = game.summary || game.storyline || null;
   lines.push(
-    `INSERT INTO game_translations (game_id, language_code, title, description) SELECT id, 'en', ${esc(game.name)}, ${esc(desc)} FROM games WHERE igdb_id = ${igdbId} ON CONFLICT (game_id, language_code) DO NOTHING;`
+    `INSERT INTO game_translations (game_id, language_code, title, description, storyline) SELECT id, 'en', ${esc(game.name)}, ${esc(game.summary || null)}, ${esc(game.storyline || null)} FROM games WHERE igdb_id = ${igdbId} ON CONFLICT (game_id, language_code) DO NOTHING;`
   );
 
   // Genres
@@ -126,12 +125,17 @@ function generateSingleGameSql(game: IGDBGame): string[] {
     );
   }
 
-  // Companies
+  // Companies: one row per role, the first developer / publisher is primary (as the import).
+  const primaryTaken = { developer: false, publisher: false };
   for (const ic of game.involved_companies ?? []) {
-    const role = ic.developer ? "developer" : "publisher";
-    lines.push(
-      `INSERT INTO game_companies (game_id, company_id, role, is_primary) SELECT g.id, c.id, ${esc(role)}, false FROM games g, companies c WHERE g.igdb_id = ${igdbId} AND c.slug = ${esc(ic.company.slug)} ON CONFLICT DO NOTHING;`
-    );
+    const roles = (["developer", "publisher"] as const).filter((role) => ic[role]);
+    for (const role of roles) {
+      const isPrimary = !primaryTaken[role];
+      primaryTaken[role] = true;
+      lines.push(
+        `INSERT INTO game_companies (game_id, company_id, role, is_primary) SELECT g.id, c.id, ${esc(role)}, ${isPrimary} FROM games g, companies c WHERE g.igdb_id = ${igdbId} AND c.slug = ${esc(ic.company.slug)} ON CONFLICT DO NOTHING;`
+      );
+    }
   }
 
   // Platforms
@@ -161,7 +165,7 @@ function generateSingleGameSql(game: IGDBGame): string[] {
   for (let i = 0; i < (game.videos?.length ?? 0); i++) {
     const v = game.videos![i];
     const url = `https://www.youtube.com/watch?v=${v.video_id}`;
-    const thumb = `https://img.youtube.com/vi/${v.video_id}/maxresdefault.jpg`;
+    const thumb = `https://img.youtube.com/vi/${v.video_id}/hqdefault.jpg`;
     lines.push(
       `INSERT INTO game_videos (game_id, url, thumbnail_url, title, video_type, display_order, is_featured) SELECT id, ${esc(url)}, ${esc(thumb)}, ${esc(v.name || "Trailer")}, 'trailer', ${i}, ${i === 0} FROM games WHERE igdb_id = ${igdbId} ON CONFLICT DO NOTHING;`
     );

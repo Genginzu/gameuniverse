@@ -41,13 +41,14 @@ export async function replaceVersions(
   await supabase.from("game_versions").delete().eq("game_id", gameId);
 
   for (const v of versions) {
-    const { translations: versionTranslations, ...versionData } = v;
+    const { translations: versionTranslations, igdb_id: igdbId, ...versionData } = v;
     const { data: inserted, error: versionError } = await supabase
       .from("game_versions")
       .insert({
         ...versionData,
         game_id: gameId,
-        igdb_id: 0,
+        // 0 = version created in the admin (no IGDB id)
+        igdb_id: igdbId ?? 0,
       })
       .select("id")
       .single();

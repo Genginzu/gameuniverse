@@ -113,10 +113,10 @@ export async function fetchLocalVideos(
 ): Promise<string[]> {
   const { data } = await supabase
     .from("game_videos")
-    .select("youtube_id, title")
+    .select("url, title")
     .eq("game_id", gameId)
     .order("display_order");
-  return (data ?? []).map((r) => `${r.youtube_id}:${r.title ?? ""}`);
+  return (data ?? []).map((r) => (r.title as string | null) || (r.url as string));
 }
 
 export async function fetchLocalSimilarGamesCount(

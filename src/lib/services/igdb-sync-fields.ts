@@ -64,10 +64,13 @@ export async function syncDirectFields(
   const { coverUrl, backgroundUrl, releaseDate, metascore } = transformIGDBGameData(igdbGame);
   const updates: Record<string, unknown> = {};
 
-  if (fields.includes("cover_image")) updates.cover_image_url = coverUrl;
-  if (fields.includes("background_image")) updates.background_image_url = backgroundUrl;
-  if (fields.includes("release_date")) updates.release_date = releaseDate;
-  if (fields.includes("metascore")) updates.metascore = metascore;
+  // A value IGDB does not have never wipes the local one.
+  if (fields.includes("cover_image") && coverUrl) updates.cover_image_url = coverUrl;
+  if (fields.includes("background_image") && backgroundUrl) {
+    updates.background_image_url = backgroundUrl;
+  }
+  if (fields.includes("release_date") && releaseDate) updates.release_date = releaseDate;
+  if (fields.includes("metascore") && metascore !== null) updates.metascore = metascore;
 
   if (Object.keys(updates).length > 0) {
     const { error } = await supabase.from("games").update(updates).eq("id", gameId);
@@ -81,11 +84,16 @@ export async function syncTranslations(
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  const description = igdbGame.summary || igdbGame.storyline || null;
+  // Texts IGDB does not have are left out of the upsert, so local ones are kept.
+  const texts = Object.fromEntries(
+    Object.entries({ description: igdbGame.summary, storyline: igdbGame.storyline }).filter(
+      ([, text]) => Boolean(text)
+    )
+  );
   const { error } = await supabase
     .from("game_translations")
     .upsert(
-      { game_id: gameId, language_code: "en", title: igdbGame.name, description },
+      { game_id: gameId, language_code: "en", title: igdbGame.name, ...texts },
       { onConflict: "game_id,language_code" }
     );
   if (error) throw new Error(`Failed to sync translations: ${error.message}`);
@@ -97,8 +105,8 @@ export async function syncGenres(
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_genres", gameId);
   if (!igdbGame.genres || igdbGame.genres.length === 0) return;
+  await deleteByGameId(supabase, "game_genres", gameId);
 
   for (const igdbGenre of igdbGame.genres) {
     const { data: existing } = await supabase
@@ -140,8 +148,16 @@ export async function syncCompanies(
   igdbGame: IGDBGame
 ): Promise<void> {
   // Supprimer les companies existantes du jeu
-  await deleteByGameId(supabase, "game_companies", gameId);
   if (!igdbGame.involved_companies || igdbGame.involved_companies.length === 0) return;
+  await deleteByGameId(supabase, "game_companies", gameId);
+
+  // Same rule as the import: the first developer and the first publisher are primary.
+  const primaryTaken = { developer: false, publisher: false };
+  const isPrimary = (role: "developer" | "publisher") => {
+    const primary = !primaryTaken[role];
+    primaryTaken[role] = true;
+    return primary;
+  };
 
   for (const ic of igdbGame.involved_companies) {
     // Chercher la company par slug dans la DB locale
@@ -173,14 +189,24 @@ export async function syncCompanies(
     if (ic.developer) {
       await supabase
         .from("game_companies")
-        .insert({ game_id: gameId, company_id: companyId, role: "developer", is_primary: false })
+        .insert({
+          game_id: gameId,
+          company_id: companyId,
+          role: "developer",
+          is_primary: isPrimary("developer"),
+        })
         .select("id")
         .single();
     }
     if (ic.publisher) {
       await supabase
         .from("game_companies")
-        .insert({ game_id: gameId, company_id: companyId, role: "publisher", is_primary: false })
+        .insert({
+          game_id: gameId,
+          company_id: companyId,
+          role: "publisher",
+          is_primary: isPrimary("publisher"),
+        })
         .select("id")
         .single();
     }
@@ -193,8 +219,8 @@ export async function syncPlatforms(
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_platforms", gameId);
   if (!igdbGame.platforms || igdbGame.platforms.length === 0) return;
+  await deleteByGameId(supabase, "game_platforms", gameId);
 
   for (const igdbPlatform of igdbGame.platforms) {
     const name = igdbPlatform.name || `platform-${igdbPlatform.id}`;
@@ -245,8 +271,8 @@ export async function syncScreenshots(
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_screenshots", gameId);
   if (!igdbGame.screenshots || igdbGame.screenshots.length === 0) return;
+  await deleteByGameId(supabase, "game_screenshots", gameId);
 
   for (let i = 0; i < igdbGame.screenshots.length; i++) {
     await supabase
@@ -268,8 +294,8 @@ export async function syncArtworks(
   gameId: string,
   igdbGame: IGDBGame
 ): Promise<void> {
-  await deleteByGameId(supabase, "game_artwork", gameId);
   if (!igdbGame.artworks || igdbGame.artworks.length === 0) return;
+  await deleteByGameId(supabase, "game_artwork", gameId);
 
   for (let i = 0; i < igdbGame.artworks.length; i++) {
     await supabase

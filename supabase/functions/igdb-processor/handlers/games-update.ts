@@ -1,29 +1,29 @@
 /**
  * Handler for `games update` webhook events.
  *
- * Applies non-overridden fields from the IGDB payload to the local game.
- * If admin overrides conflict with the payload, the event stays as
- * `received` so an admin can review and resolve via the diff page.
+ * Empty local fields are filled from IGDB, fields IGDB leaves empty are kept,
+ * and fields where IGDB would replace existing local data are left for an
+ * admin: the event is then marked `needs_review` (« À vérifier »).
  *
  * The same handler is reused by the admin "apply manually" route via
- * the `force` flag: callers can pass force=true to bypass the conflict
- * gate, and forceFields to selectively overwrite admin-overridden fields.
+ * the `force` flag: the admin's decision closes the review (event
+ * `processed`), and forceFields lists the fields to overwrite.
  */
 
-import { getSupabaseAdmin } from "../../_shared/supabase-admin.ts";
 import { logger } from "../../_shared/logger.ts";
+import { getSupabaseAdmin } from "../../_shared/supabase-admin.ts";
 import { applyWebhookPayload } from "../../_shared/webhook-diff-applier.ts";
 import { GameImportService } from "../../_shared/game-import-service.ts";
-import { linkEventToGameId, updateEventStatus } from "../lib/event-status.ts";
+import { linkEventToGameId, saveEventFieldDiff, updateEventStatus } from "../lib/event-status.ts";
 
 export interface HandleGameUpdateInput {
   eventId: string;
   gameId: string | null;
   igdbId: number;
   payload: Record<string, unknown>;
-  /** Skip the conflict gate; mark as processed even if there are skipped fields */
+  /** Admin run: closes the review even if some fields still differ */
   force?: boolean;
-  /** Field names to force-apply even if an admin override exists */
+  /** Field names to overwrite with the IGDB value */
   forceFields?: string[];
 }
 
@@ -36,9 +36,8 @@ export async function handleGameUpdate(input: HandleGameUpdateInput): Promise<{
   const { eventId, igdbId, payload, force = false, forceFields = [] } = input;
   let { gameId } = input;
 
-  // No local game yet: auto-import (same behaviour as the previous Vercel
-  // implementation). This protects against a race where an `update` arrives
-  // for a game we haven't imported yet.
+  // No local game yet: auto-import. This protects against a race where an
+  // `update` arrives for a game we haven't imported yet.
   if (!gameId) {
     await updateEventStatus(eventId, "processing");
     const importResult = await GameImportService.importFromIGDB(igdbId);
@@ -49,57 +48,37 @@ export async function handleGameUpdate(input: HandleGameUpdateInput): Promise<{
     gameId = importResult.gameId;
     await linkEventToGameId(eventId, gameId);
     await updateEventStatus(eventId, "processed");
-    return {
-      success: true,
-      appliedFields: ["auto-imported"],
-      skippedFields: [],
-    };
+    return { success: true, appliedFields: ["auto-imported"], skippedFields: [] };
   }
 
   await updateEventStatus(eventId, "processing");
 
-  const supabase = getSupabaseAdmin();
-  const result = await applyWebhookPayload(supabase, {
+  const result = await applyWebhookPayload(getSupabaseAdmin(), {
     gameId,
     payload,
     forceFields: new Set(forceFields),
   });
+
+  if (result.diff.length > 0) await saveEventFieldDiff(eventId, result.diff);
 
   if (result.error) {
     await updateEventStatus(eventId, "failed", result.error);
     return { success: false, error: result.error };
   }
 
-  // When called from the receiver pipeline (force=false): leave conflicts
-  // as `received` for admin review. The trigger fires on INSERT only, so
-  // this UPDATE does not re-invoke the processor.
-  if (!force && result.skippedFields.length > 0) {
-    await updateEventStatus(eventId, "received");
-    logger.info("Webhook: game update partially applied, conflicts pending", {
-      eventId,
-      gameId,
-      applied: result.appliedFields,
-      conflicts: result.skippedFields,
-    });
-    return {
-      success: true,
-      appliedFields: result.appliedFields,
-      skippedFields: result.skippedFields,
-    };
-  }
-
-  await updateEventStatus(eventId, "processed");
-  logger.info("Webhook: game update applied", {
+  const needsReview = !force && result.reviewFields.length > 0;
+  await updateEventStatus(eventId, needsReview ? "needs_review" : "processed");
+  logger.info(needsReview ? "Webhook: game update needs review" : "Webhook: game update applied", {
     eventId,
     gameId,
     applied: result.appliedFields,
-    skipped: result.skippedFields,
+    review: result.reviewFields,
     force,
   });
 
   return {
     success: true,
     appliedFields: result.appliedFields,
-    skippedFields: result.skippedFields,
+    skippedFields: result.reviewFields,
   };
 }

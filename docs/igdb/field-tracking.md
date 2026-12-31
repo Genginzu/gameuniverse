@@ -95,6 +95,22 @@ Les catégories de champs synchronisables (liste complète dans
 Les champs de métadonnées sont décrits dans
 [game-metadata.md](../features/games/game-metadata.md).
 
+### Règle commune : IGDB vide n'efface rien
+
+Tous les chemins d'écriture IGDB (synchro admin par champ, resynchro complète,
+import, webhook, import en masse) suivent la même règle : quand IGDB ne renvoie
+rien pour un champ (liste vide, valeur nulle, appel en échec), la donnée locale
+est conservée.
+
+- Les listes (genres, plateformes, captures, vidéos, classifications d'âge,
+  versions, DLC, langues, jeux similaires) sont lues auprès d'IGDB **avant**
+  toute suppression ; elles ne sont remplacées que si IGDB renvoie des données.
+- `set_games_metadata` (migration `20261228000008`) garde thèmes, mots-clés,
+  sites, modes multijoueur et note IGDB quand la liste reçue est vide, mais
+  horodate quand même `igdb_*_synced_at`.
+- La resynchro complète ne touche ni au metascore (Metacritic), ni aux couleurs
+  (recalculées depuis la cover), ni à `is_adult` (recalculé depuis les thèmes).
+- Seul l'admin peut vider un champ, depuis le formulaire d'édition.
 ### Import IGDB
 
 Le script d'import (`scripts/igdb-import/`) consulte `game_field_overrides`

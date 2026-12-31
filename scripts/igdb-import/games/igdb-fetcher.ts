@@ -134,7 +134,7 @@ export async function fetchGamesBatch(
            platforms.id, platforms.name,
            videos.video_id, videos.name,
            ${IGDB_METADATA_FIELDS},
-           dlcs, expansions, bundles;
+           dlcs, expansions, bundles, similar_games;
     where ${buildWhereClause(options)};
     sort first_release_date desc;
     limit ${Math.min(limit, BATCH_SIZE)};

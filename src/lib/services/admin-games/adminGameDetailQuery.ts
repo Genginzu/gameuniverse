@@ -24,7 +24,8 @@ const ADMIN_GAME_DETAIL_SELECT = `
     id,
     language_code,
     title,
-    description
+    description,
+    storyline
   ),
   game_genres(
     genre_id,
@@ -104,6 +105,7 @@ const ADMIN_GAME_DETAIL_SELECT = `
   ),
   game_versions(
     id,
+    igdb_id,
     version_title,
     description,
     cover_image_url,

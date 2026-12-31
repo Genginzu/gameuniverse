@@ -90,6 +90,8 @@ export async function createLanguages(gameId: string, igdbGame: IGDBGame): Promi
 }
 
 export async function updateLanguages(gameId: string, igdbGame: IGDBGame): Promise<void> {
+  // IGDB listing no language keeps the local ones.
+  if (!igdbGame.language_supports || igdbGame.language_supports.length === 0) return;
   const supabase = getSupabaseAdmin();
   await supabase.from("game_languages").delete().eq("game_id", gameId);
   await createLanguages(gameId, igdbGame);

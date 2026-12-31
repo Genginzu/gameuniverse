@@ -114,9 +114,11 @@ export async function listWebhookEvents(
 
   // count "estimated" avoids a full COUNT(*) that can hit statement_timeout on this table.
   // The list only needs the payload name: the full JSON stays out of the response.
+  // list_priority (generated column): needs review first, then games to import, then the rest.
   let query = supabase
     .from("igdb_webhook_events")
     .select(EVENT_LIST_COLUMNS, { count: "estimated" })
+    .order("list_priority", { ascending: true })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
   if (entityType) query = query.eq("entity_type", entityType);

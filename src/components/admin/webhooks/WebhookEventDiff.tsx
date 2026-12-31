@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import useSWR from "swr";
+import { Link, useRouter } from "@/i18n/navigation";
+import useSWR, { useSWRConfig } from "swr";
 import { Icon } from "@iconify/react";
 import type { WebhookDiffResult, ApplyDiffResult } from "@/types/webhook-diff";
 import { DiffRow } from "./WebhookDiffRow";
 import { ADMIN_TABLE } from "@/components/admin/shared/adminTableStyles";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
+
+/** Event list pages, refreshed so the list shows the new status on return. */
+const isEventListKey = (key: unknown) =>
+  typeof key === "string" && key.startsWith("/api/admin/webhooks/events?");
 
 interface WebhookEventDiffProps {
   eventId: string;
@@ -22,6 +26,7 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
   const [applying, setApplying] = useState(false);
   const [result, setResult] = useState<ApplyDiffResult | null>(null);
 
+  const { mutate: mutateCache } = useSWRConfig();
   const { data, error, isLoading } = useSWR<WebhookDiffResult>(
     `/api/admin/webhooks/events/${eventId}/diff`,
     fetcher
@@ -47,6 +52,10 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
       });
       const json = (await res.json()) as ApplyDiffResult;
       setResult(json);
+      if (json.success) {
+        await mutateCache(isEventListKey);
+        router.push("/admin/webhooks");
+      }
     } catch {
       setResult({ success: false, appliedFields: [], skippedFields: [], error: "Network error" });
     } finally {
@@ -81,11 +90,14 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
     );
   }
 
-  const hasChanges = data.changedCount > 0;
+  const hasDifferences = data.fields.some((field) => field.status !== "unchanged");
+  // A processed event was already decided: only a new overwrite selection reopens it.
+  const alreadyDecided = data.eventStatus === "processed" && forceFields.size === 0;
+  const showApply = data.reviewCount > 0 && !result?.success && !alreadyDecided;
 
   return (
     <div className="space-y-6 p-4 lg:p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <button
             onClick={() => router.push("/admin/webhooks")}
@@ -99,13 +111,22 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
           </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             IGDB #{data.igdbId} — {t("changedCount", { count: data.changedCount })}
-            {data.conflictCount > 0 && (
+            {data.reviewCount > 0 && (
               <span className="ml-2 text-amber-600 dark:text-amber-400">
-                ({t("conflictCount", { count: data.conflictCount })})
+                ({t("reviewCount", { count: data.reviewCount })})
               </span>
             )}
           </p>
         </div>
+        <Link
+          href={`/admin/games/${data.gameId}/edit`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-palette-secondary-50 text-palette-secondary-700 hover:bg-palette-secondary-100 dark:bg-palette-secondary-900/20 dark:text-palette-secondary-400 dark:hover:bg-palette-secondary-900/40 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-all duration-300"
+        >
+          <Icon icon="lucide:external-link" className="h-4 w-4" />
+          {t("openGame")}
+        </Link>
       </div>
 
       {result && (
@@ -165,7 +186,7 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
         </table>
       </div>
 
-      {hasChanges && !result?.success && (
+      {showApply && (
         <div className="flex justify-end">
           <button
             onClick={handleApply}
@@ -177,12 +198,12 @@ export function WebhookEventDiff({ eventId }: WebhookEventDiffProps) {
             ) : (
               <Icon icon="lucide:check" className="h-4 w-4" />
             )}
-            {t("applyChanges")}
+            {forceFields.size > 0 ? t("applyChanges") : t("keepLocal")}
           </button>
         </div>
       )}
 
-      {!hasChanges && (
+      {!hasDifferences && (
         <div className={ADMIN_TABLE.empty}>
           <Icon icon="lucide:check-circle" className="mx-auto h-10 w-10 text-green-500" />
           <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t("noChanges")}</p>
