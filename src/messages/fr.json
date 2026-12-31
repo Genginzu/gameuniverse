@@ -1474,6 +1474,19 @@
       "rating": {
         "ariaLabel": "Note sur {max}"
       },
+      "validation": {
+        "ratingRequired": "La note est requise",
+        "ratingInteger": "La note doit être un nombre entier",
+        "ratingMin": "La note doit être au minimum 0",
+        "ratingMax": "La note doit être au maximum 20",
+        "contentRequired": "Le contenu de l'avis est requis",
+        "contentTooLong": "Le contenu ne doit pas dépasser 5000 caractères",
+        "pointEmpty": "Un point ne peut pas être vide",
+        "pointTooLong": "Un point ne doit pas dépasser 200 caractères",
+        "positivePointsMax": "Maximum 10 points positifs",
+        "negativePointsMax": "Maximum 10 points négatifs",
+        "invalid": "Valeur invalide"
+      },
       "votes": {
         "helpful": "Utile",
         "notHelpful": "Pas utile",
@@ -2951,6 +2964,7 @@
       "nextPage": "Page suivante",
       "anonymousPlayer": "Joueur anonyme",
       "ratingOutOf": "{rating}/20",
+      "loadError": "Impossible de charger les avis. Réessayez plus tard.",
       "editPage": {
         "title": "Modifier l'avis",
         "loading": "Chargement de l'avis...",
@@ -2965,7 +2979,8 @@
         "ratingLabel": "Note",
         "contentLabel": "Contenu",
         "positivePointsLabel": "Points positifs",
-        "negativePointsLabel": "Points négatifs"
+        "negativePointsLabel": "Points négatifs",
+        "saveError": "Une erreur est survenue lors de l'enregistrement de l'avis."
       },
       "deleteDialog": {
         "title": "Supprimer l'avis",

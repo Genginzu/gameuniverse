@@ -7,7 +7,6 @@ import type { z } from "zod";
 
 import type { Database } from "@/lib/database.types";
 import { logger } from "@/lib/logger";
-import { fetchUserEmails } from "@/lib/services/userEmailsServerService";
 import type { adminReviewQuerySchema } from "@/lib/validations/admin-review-query";
 import type { AdminReview } from "@/types/admin-reviews";
 
@@ -21,7 +20,12 @@ function toExcerpt(html: string, maxLength = 100): string {
   return plain.slice(0, maxLength) + "…";
 }
 
-function toAdminReview(row: ReviewListRow, emails: Map<string, string | null>): AdminReview {
+/** `list_admin_reviews` wraps the term in `%...%`: escape LIKE wildcards so `_` or `%` match literally. */
+function toLikeTerm(search: string | undefined): string {
+  return (search?.trim() ?? "").replace(/[\\%_]/g, "\\$&");
+}
+
+function toAdminReview(row: ReviewListRow): AdminReview {
   return {
     id: row.id,
     rating: row.rating,
@@ -29,7 +33,6 @@ function toAdminReview(row: ReviewListRow, emails: Map<string, string | null>): 
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     playerName: row.username ?? null,
-    playerEmail: emails.get(row.user_id) ?? null,
     gameTitle: row.game_title ?? "",
     gameId: row.game_id,
   };
@@ -49,7 +52,7 @@ export async function listAdminReviews(
 ): Promise<AdminReviewListResult> {
   const { search, sort_by, sort_order, page, limit } = query;
   const { data, error } = await supabase.rpc("list_admin_reviews", {
-    p_term: search?.trim() ?? "",
+    p_term: toLikeTerm(search),
     p_sort_by: sort_by,
     p_ascending: sort_order === "asc",
     p_limit: limit,
@@ -61,11 +64,9 @@ export async function listAdminReviews(
   }
 
   const rows = data ?? [];
-  // Emails live in auth.users (issue #375), resolved through the service role.
-  const emails = await fetchUserEmails([...new Set(rows.map((r) => r.user_id))]);
   return {
     ok: true,
-    reviews: rows.map((r) => toAdminReview(r, emails)),
+    reviews: rows.map(toAdminReview),
     totalCount: Number(rows[0]?.total ?? 0),
   };
 }

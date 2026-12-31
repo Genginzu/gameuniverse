@@ -9,6 +9,7 @@ import { LoadingButton } from "@/components/ui/loading-button";
 import { RatingInput } from "@/components/games/reviews/RatingInput";
 import { RichTextEditor } from "@/components/games/reviews/RichTextEditor";
 import { ReviewPointsList } from "@/components/games/reviews/ReviewPointsList";
+import { ReviewFieldError } from "@/components/games/reviews/ReviewFieldError";
 import type { AdminReviewDetail } from "@/types/admin-reviews";
 
 export interface AdminReviewFormProps {
@@ -19,6 +20,7 @@ export interface AdminReviewFormProps {
 
 export function AdminReviewForm({ review, onSubmit, isSubmitting }: AdminReviewFormProps) {
   const t = useTranslations("admin.reviews.editPage");
+  const tReviews = useTranslations("admin.reviews");
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -40,7 +42,7 @@ export function AdminReviewForm({ review, onSubmit, isSubmitting }: AdminReviewF
     try {
       await onSubmit(data);
     } catch (err) {
-      const message = err instanceof Error ? err.message : t("errorGeneric");
+      const message = err instanceof Error ? err.message : t("saveError");
       setSubmitError(message);
     }
   };
@@ -53,7 +55,9 @@ export function AdminReviewForm({ review, onSubmit, isSubmitting }: AdminReviewF
           <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
             {t("playerLabel")}
           </span>
-          <p className="text-gray-900 dark:text-white">{review.playerName ?? "—"}</p>
+          <p className="text-gray-900 dark:text-white">
+            {review.playerName ?? tReviews("anonymousPlayer")}
+          </p>
         </div>
         <div>
           <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
@@ -75,7 +79,7 @@ export function AdminReviewForm({ review, onSubmit, isSubmitting }: AdminReviewF
             <RatingInput value={field.value} onChange={field.onChange} max={20} />
           )}
         />
-        {errors.rating && <p className="text-destructive text-sm">{errors.rating.message}</p>}
+        <ReviewFieldError error={errors.rating} />
       </div>
 
       {/* Content */}
@@ -88,7 +92,7 @@ export function AdminReviewForm({ review, onSubmit, isSubmitting }: AdminReviewF
           name="content"
           render={({ field }) => <RichTextEditor content={field.value} onChange={field.onChange} />}
         />
-        {errors.content && <p className="text-destructive text-sm">{errors.content.message}</p>}
+        <ReviewFieldError error={errors.content} />
       </div>
 
       {/* Points */}
@@ -106,11 +110,7 @@ export function AdminReviewForm({ review, onSubmit, isSubmitting }: AdminReviewF
               />
             )}
           />
-          {errors.positivePoints && (
-            <p className="text-destructive mt-2 text-sm">
-              {errors.positivePoints.message ?? errors.positivePoints.root?.message}
-            </p>
-          )}
+          <ReviewFieldError error={errors.positivePoints} className="mt-2" />
         </div>
 
         <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4">
@@ -126,11 +126,7 @@ export function AdminReviewForm({ review, onSubmit, isSubmitting }: AdminReviewF
               />
             )}
           />
-          {errors.negativePoints && (
-            <p className="text-destructive mt-2 text-sm">
-              {errors.negativePoints.message ?? errors.negativePoints.root?.message}
-            </p>
-          )}
+          <ReviewFieldError error={errors.negativePoints} className="mt-2" />
         </div>
       </div>
 

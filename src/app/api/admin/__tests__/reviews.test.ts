@@ -34,34 +34,16 @@ const listRow = {
   total: 2,
 };
 
-vi.mock("@/lib/supabase-server", () => ({
-  createRouteHandlerClient: () =>
-    Promise.resolve({
-      from: (table: string) => {
-        if (mockSupabaseFrom) return mockSupabaseFrom(table);
-        return {};
-      },
-    }),
-}));
-
-// Emails come from auth.users through the auth admin API (issues #375, #387).
-const AUTH_EMAILS: Record<string, string> = {
-  "user-1": "player1@test.com",
-  "user-2": "player2@test.com",
-};
 const mockRpc = vi.fn();
+const mockGetUserById = vi.fn();
 vi.mock("@/lib/supabase-admin", () => ({
   getSupabaseAdmin: () => ({
     rpc: mockRpc,
-    auth: {
-      admin: {
-        getUserById: (id: string) =>
-          Promise.resolve({
-            data: { user: AUTH_EMAILS[id] ? { id, email: AUTH_EMAILS[id] } : null },
-            error: null,
-          }),
-      },
+    from: (table: string) => {
+      if (mockSupabaseFrom) return mockSupabaseFrom(table);
+      return {};
     },
+    auth: { admin: { getUserById: mockGetUserById } },
   }),
 }));
 
@@ -155,11 +137,23 @@ describe("Admin Reviews API", () => {
       // Verify AdminReview shape (Req 1.2)
       const review = body.reviews[0];
       expect(review.playerName).toBe("player1");
-      expect(review.playerEmail).toBe("player1@test.com");
+      expect(review).not.toHaveProperty("playerEmail");
+      expect(mockGetUserById).not.toHaveBeenCalled();
       expect(review.gameTitle).toBe("Zelda");
       expect(review.rating).toBe(15);
       expect(review.contentExcerpt).toBe("Great game with nice graphics");
       expect(review.createdAt).toBeDefined();
+    });
+
+    test("escapes LIKE wildcards in the search term", async () => {
+      mockRpc.mockResolvedValue({ data: [], error: null });
+
+      await GET_LIST(makeRequest("http://localhost/api/admin/reviews?search=%20a_b%25c%5C%20"));
+
+      expect(mockRpc).toHaveBeenLastCalledWith(
+        "list_admin_reviews",
+        expect.objectContaining({ p_term: "a\\_b\\%c\\\\" })
+      );
     });
 
     test("returns empty list when no reviews exist", async () => {
@@ -228,6 +222,37 @@ describe("Admin Reviews API", () => {
       expect(body.negativePoints).toEqual(["Too short"]);
       expect(body.playerName).toBe("player1");
       expect(body.gameTitle).toBe("Zelda");
+    });
+
+    test("prefers the French game title, then English", async () => {
+      const row = {
+        ...sampleReviewRow,
+        games: {
+          game_translations: [
+            { title: "Zelda DE", language_code: "de" },
+            { title: "Zelda EN", language_code: "en" },
+            { title: "Zelda FR", language_code: "fr" },
+          ],
+        },
+      };
+      mockSupabaseFrom = vi.fn((table: string) => ({
+        select: vi.fn(() => ({
+          eq: vi.fn(() => ({
+            single: vi.fn(() =>
+              Promise.resolve({
+                data: table === "profiles" ? { username: "player1" } : row,
+                error: null,
+              })
+            ),
+          })),
+        })),
+      }));
+
+      const res = await GET_DETAIL(
+        makeRequest("http://localhost/api/admin/reviews/review-1"),
+        makeParams("review-1")
+      );
+      expect((await res.json()).gameTitle).toBe("Zelda FR");
     });
 
     test("returns 404 when review not found", async () => {
@@ -309,6 +334,9 @@ describe("Admin Reviews API", () => {
         content: "<p>Updated review content</p>",
       };
       let callCount = 0;
+      const updateMock = vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      }));
 
       mockSupabaseFrom = vi.fn((table: string) => {
         if (table === "profiles") {
@@ -335,12 +363,7 @@ describe("Admin Reviews API", () => {
           };
         }
         if (callCount === 2) {
-          // Update
-          return {
-            update: vi.fn(() => ({
-              eq: vi.fn(() => Promise.resolve({ error: null })),
-            })),
-          };
+          return { update: updateMock };
         }
         // Fetch updated
         return {
@@ -363,6 +386,10 @@ describe("Admin Reviews API", () => {
       expect(res.status).toBe(200);
       const body = await res.json();
       expect(body.rating).toBe(18);
+      // A moderation edit must not look like an edit by the author.
+      expect(updateMock).toHaveBeenCalledWith(
+        expect.not.objectContaining({ updated_at: expect.anything() })
+      );
     });
   });
 

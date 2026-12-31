@@ -62,16 +62,12 @@ export default function EditReviewPage() {
           body: JSON.stringify(data),
         });
 
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body.error || t("editPage.errorGeneric"));
-        }
+        if (!res.ok) throw new Error(`Failed to save review (${res.status})`);
 
         toast({ title: t("editPage.success"), variant: "success" });
         router.push("/admin/reviews");
-      } catch (err) {
-        const message = err instanceof Error ? err.message : t("editPage.errorGeneric");
-        toast({ title: message, variant: "destructive" });
+      } catch {
+        toast({ title: t("editPage.saveError"), variant: "destructive" });
       } finally {
         setIsSubmitting(false);
       }

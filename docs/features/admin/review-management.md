@@ -29,9 +29,10 @@ note, points positifs/négatifs).
 - **Rôle administrateur** : Seuls les utilisateurs avec le rôle admin peuvent
   accéder à cette fonctionnalité. Les requêtes non autorisées reçoivent une
   erreur 403.
-- **Politiques RLS** : La migration
-  `supabase/migrations/20240218000001_admin_review_rls.sql` ajoute les
-  politiques permettant aux admins de modifier et supprimer toute review.
+- **Service role** : après le contrôle admin de `defineRoute`, les routes
+  lisent et écrivent avec `getSupabaseAdmin()`. La liste passe par la RPC
+  `list_admin_reviews` (réservée au service role), qui filtre, trie et pagine
+  en SQL. Les jokers `%` et `_` de la recherche sont échappés.
 - **Tables Supabase** : La table `game_reviews` doit exister, ainsi que
   `profiles` (nom joueur) et `game_translations` (titre jeu) pour les jointures.
 
@@ -45,7 +46,13 @@ note, points positifs/négatifs).
   formulaire pré-rempli. Le formulaire permet de modifier la note, le contenu
   enrichi, les points positifs et les points négatifs. La validation est
   identique à celle côté joueur (note entre 0 et 20, contenu non vide, max 5000
-  caractères, points max 200 caractères chacun).
+  caractères, points max 200 caractères chacun). Les messages d'erreur sont
+  traduits (`gameDetails.reviews.validation`), y compris pour un point vide.
+  Une modification admin ne change pas `updated_at` : l'avis n'apparaît pas
+  comme modifié par son auteur.
+- **Auteur supprimé** : un avis dont l'auteur a supprimé son compte s'affiche
+  « Joueur anonyme » dans la liste, l'édition et la confirmation de suppression.
 - **Supprimer** : Cliquer sur le bouton de suppression pour ouvrir la boîte de
   dialogue de confirmation affichant le nom du joueur et le titre du jeu. La
-  suppression est définitive.
+  suppression est définitive. Si la page courante devient vide, la liste
+  revient à la page précédente.
